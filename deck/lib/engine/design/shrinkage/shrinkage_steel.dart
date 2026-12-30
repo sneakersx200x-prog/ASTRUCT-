@@ -376,6 +376,52 @@ Check footingShrinkageCheck({
   return null;
 }
 
+/// The mesh a slab panel is given, decided once.
+///
+/// The drawing, the bar table and the check row all read this one answer: the
+/// requirement comes from [slabShrinkageCheck] on the panel's own thickness and
+/// grade, the bar is [shrinkageBarFor] at the spacing ceiling, and the area is
+/// that bar's. Two callers working the mesh out separately is how a drawing
+/// shows Ø8@200 while the check row reports that nothing was placed - which is
+/// what the board printed: `not computed`, a dash, and a mesh on the plate.
+///
+/// Null when the clause cannot be read at all - no grade, no thickness - or
+/// when even the largest standard bar at the ceiling falls short of the
+/// requirement. Both are the caller's to name, and neither is a mesh.
+({
+  double diaMm,
+  double spacingMm,
+  double areaMm2,
+  double requiredMm2PerMetre,
+})? slabShrinkageMesh({
+  required SlabShrinkage which,
+  required double? fcu,
+  required double? fy,
+  required double? thicknessMm,
+  bool mildSteel = false,
+}) {
+  final Check row = slabShrinkageCheck(
+    elementId: '',
+    which: which,
+    fcu: fcu,
+    thicknessMm: thicknessMm,
+    placed: const PlacedSteel.none(''),
+    fy: fy,
+    mildSteel: mildSteel,
+  );
+  final double? required = row.limit;
+  if (required == null || required <= 0) return null;
+  final ({double diaMm, double spacingMm, double areaMm2})? bar =
+      shrinkageBarFor(requiredMm2PerMetre: required);
+  if (bar == null) return null;
+  return (
+    diaMm: bar.diaMm,
+    spacingMm: bar.spacingMm,
+    areaMm2: bar.areaMm2,
+    requiredMm2PerMetre: required,
+  );
+}
+
 /// A row for an element none of these clauses reaches.
 ///
 /// NOT APPLICABLE with the reason, not an absent row: an element missing from a

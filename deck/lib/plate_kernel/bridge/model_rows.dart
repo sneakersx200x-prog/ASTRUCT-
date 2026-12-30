@@ -19,7 +19,6 @@ import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/shrinkage/shrinkage_steel.dart';
 import '../../engine/input/project/project_inputs.dart';
-import '../../engine/results/check.dart';
 import '../plate_kernel.dart';
 
 /// What a plate needs to know about one beam line's design, and nothing else.
@@ -248,12 +247,11 @@ GeneralPlanInput? generalPlanFromModel(
 /// The shrinkage and temperature mesh of one panel: a second layer of bars,
 /// both ways, from the clause's own area.
 ///
-/// The area is the slab's own row ([slabShrinkageCheck], clause 6-2-1-2-6 for a
-/// suspended slab), and the bar is [shrinkageBarFor]'s answer: the clause asks
-/// for an area per metre, the spacing has a ceiling, and the smallest standard
-/// bar that meets the area at that ceiling is the bar. Nothing here chooses a
-/// diameter or a spacing of its own, and a model that does not hold the grade
-/// gets no mesh rather than a bar nobody sized.
+/// The clause is the caller's: 6-2-1-2-6 for a suspended slab, 6-7-4-3 for one
+/// cast on the ground, and the two are not interchangeable - the ground slab
+/// carries the floor of five 10 mm bars a metre and the suspended one does not.
+/// The area and the bar are [slabShrinkageMesh]'s single answer, the same one
+/// the check row reads, so the drawing and the verdict cannot disagree.
 ///
 /// The marks continue the panel's own series: B1 to B4 are the schedule's four
 /// fields, and the mesh is B5 across and B6 along, so the plan, the table and
@@ -263,39 +261,38 @@ List<SlabBarLine> slabShrinkageBars({
   required double thicknessMm,
   required double? fcu,
   required double? fy,
+  SlabShrinkage which = SlabShrinkage.suspended,
 }) {
-  if (fcu == null || thicknessMm <= 0) return const <SlabBarLine>[];
-  final Check row = slabShrinkageCheck(
-    elementId: panelId,
-    which: SlabShrinkage.suspended,
+  final ({
+    double diaMm,
+    double spacingMm,
+    double areaMm2,
+    double requiredMm2PerMetre,
+  })? mesh = slabShrinkageMesh(
+    which: which,
     fcu: fcu,
-    thicknessMm: thicknessMm,
-    placed: const PlacedSteel.none(kNoExtentNote),
     fy: fy,
+    thicknessMm: thicknessMm,
   );
-  final double? required = row.limit;
-  if (required == null || required <= 0) return const <SlabBarLine>[];
-  final ({double diaMm, double spacingMm, double areaMm2})? bar =
-      shrinkageBarFor(requiredMm2PerMetre: required);
-  if (bar == null) return const <SlabBarLine>[];
+  if (mesh == null) return const <SlabBarLine>[];
   return <SlabBarLine>[
     SlabBarLine(
       mark: 'B5',
-      diameterMm: bar.diaMm,
-      spacingMm: bar.spacingMm,
+      diameterMm: mesh.diaMm,
+      spacingMm: mesh.spacingMm,
       direction: 'x',
       role: 'shrinkage',
-      providedMm2PerMetre: bar.areaMm2,
-      requiredMm2PerMetre: required,
+      providedMm2PerMetre: mesh.areaMm2,
+      requiredMm2PerMetre: mesh.requiredMm2PerMetre,
     ),
     SlabBarLine(
       mark: 'B6',
-      diameterMm: bar.diaMm,
-      spacingMm: bar.spacingMm,
+      diameterMm: mesh.diaMm,
+      spacingMm: mesh.spacingMm,
       direction: 'y',
       role: 'shrinkage',
-      providedMm2PerMetre: bar.areaMm2,
-      requiredMm2PerMetre: required,
+      providedMm2PerMetre: mesh.areaMm2,
+      requiredMm2PerMetre: mesh.requiredMm2PerMetre,
     ),
   ];
 }
@@ -309,6 +306,10 @@ List<SlabBarLine> slabShrinkageBars({
 List<SlabRow> slabRowsFromModel(
   BuildingModel model, {
   List<String>? refusals,
+  /// Whether the slabs are cast on the ground. The shrinkage clause follows the
+  /// element: 6-7-4-3 for a slab on grade, 6-2-1-2-6 for a suspended one, and
+  /// the drawing and the check row take the same answer.
+  bool onGround = false,
 }) {
   final SlabPanels panels = slabPanelsForModel(model);
   for (final String m in panels.missing) {
@@ -340,6 +341,7 @@ List<SlabRow> slabRowsFromModel(
         thicknessMm: p.design.thickness,
         fcu: grades.fcu,
         fy: grades.fy,
+        which: onGround ? SlabShrinkage.onGround : SlabShrinkage.suspended,
       ),
     ];
     rows.add(SlabRow(

@@ -6763,6 +6763,11 @@ const Map<String, String> _ar = {
       'ترتيب الأسياخ في الصفوف: جدول الحديد بيطبع الأسياخ كنص، مش صفوف بأعداد',
   'Column dimensions': 'أبعاد الأعمدة',
   'Deflections': 'الانحرافات',
+  'the worst span: {0} mm against {1} mm, {2}': 'أسوأ بحر: {0} مم مقابل {1} مم، {2}',
+  'no beam line is designed yet, so no span has a deflection to read':
+      'مفيش خط كمرة اتصمم لسه، فمفيش بحر عنده انحراف يتقرا',
+  'the deflection rows are made and carry no number: the span, the service load or the steel is not held':
+      'صفوف الانحراف اتعملت ومعهاش رقم: البحر أو حمل الخدمة أو الحديد مش متسجل',
   'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
       'صف الانحراف بعد التشطيبات مذكور في الشيت (المعادلتين 4-78 و4-79) ومتساب مفتوح، فمفيش رقم بيتقال',
   'Ribbed spans': 'البلاطات المضلعة',

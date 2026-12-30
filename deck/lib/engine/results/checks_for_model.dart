@@ -367,12 +367,26 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
   // The shrinkage and temperature steel, as a row of its own for every slab.
   //
   // It was inside "the minimum steel" and nowhere else, so an element that
-  // never applied the clause read exactly like one that did. The slab's design
-  // places the moment steel and computes no separate shrinkage mesh, so the row
-  // says NOT COMPUTED and carries the area the clause asks for in its note: the
-  // number is visible, and so is the fact that nothing was placed against it.
+  // never applied the clause read exactly like one that did. The panel's mesh
+  // is decided once, by [slabShrinkageMesh], and the row carries that area: the
+  // drawing, the bar table and this verdict read one answer. The row used to
+  // pass `PlacedSteel.none` by hand while the plate drew the mesh, so a panel
+  // with Ø8@200 on the drawing read `not computed` on the board.
   if (slabs != null) {
+    final SlabShrinkage which =
+        reading.slabOnGround ? SlabShrinkage.onGround : SlabShrinkage.suspended;
     for (final SlabPanel panel in slabs.panels) {
+      final ({
+        double diaMm,
+        double spacingMm,
+        double areaMm2,
+        double requiredMm2PerMetre,
+      })? mesh = slabShrinkageMesh(
+        which: which,
+        fcu: reading.grades.fcu,
+        fy: reading.grades.fy,
+        thicknessMm: panel.design.thickness,
+      );
       out.add(ElementCheck(
         elementId: panel.id,
         elementName: trf('slab {0}', <String>[panel.id]),
@@ -380,13 +394,13 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         elementCode: panel.id,
         check: slabShrinkageCheck(
           elementId: panel.id,
-          which: reading.slabOnGround
-              ? SlabShrinkage.onGround
-              : SlabShrinkage.suspended,
+          which: which,
           fcu: reading.grades.fcu,
           fy: reading.grades.fy,
           thicknessMm: panel.design.thickness,
-          placed: const PlacedSteel.none(kNoExtentNote),
+          placed: mesh == null
+              ? const PlacedSteel.none(kNoExtentNote)
+              : PlacedSteel.area(mesh.areaMm2),
         ),
       ));
     }

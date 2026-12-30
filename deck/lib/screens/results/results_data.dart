@@ -16,6 +16,7 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/check.dart';
 import '../../engine/results/bill_blockers.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
@@ -535,6 +536,33 @@ class ResultsData {
       }
     }
 
+    // The deflection rows the beam engine already made. The board said
+    // «not verified» over them, so a building whose every beam had a
+    // deflection read as one where nothing was checked. The row counts the
+    // spans that carry a number and names the worst of them; it computes
+    // nothing of its own.
+    final List<Check> deflectionRows = <Check>[
+      if (elementChecks != null)
+        for (final ElementCheck e in elementChecks)
+          if (e.check.id == 'deflection') e.check,
+    ];
+    final List<Check> deflectionComputed = <Check>[
+      for (final Check c in deflectionRows)
+        if (c.verdict != CheckVerdict.notComputed &&
+            c.value != null &&
+            c.limit != null &&
+            c.limit! > 0)
+          c,
+    ];
+    Check? worstDeflection;
+    for (final Check c in deflectionComputed) {
+      if (worstDeflection == null ||
+          c.value! / c.limit! >
+              worstDeflection.value! / worstDeflection.limit!) {
+        worstDeflection = c;
+      }
+    }
+
     return <FamilyRow>[
         FamilyRow(
           id: 'aggregate',
@@ -717,11 +745,38 @@ class ResultsData {
           id: 'deflections',
           kind: FamilyKind.check,
           label: tr('Deflections'),
-          unit: '',
-          missing: tr(
-            'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and '
-            'left open in the sheet, so no number is claimed',
-          ),
+          unit: tr('spans'),
+          decimals: 0,
+          navId: 'checks',
+          value: deflectionComputed.isEmpty
+              ? null
+              : deflectionComputed.length.toDouble(),
+          state: deflectionComputed.isNotEmpty
+              ? FamilyState.none
+              : (deflectionRows.isEmpty
+                  ? FamilyState.unwired
+                  : FamilyState.noInput),
+          note: worstDeflection == null
+              ? null
+              : trf(
+                  'the worst span: {0} mm against {1} mm, {2}',
+                  <String>[
+                    worstDeflection.value!.toStringAsFixed(1),
+                    worstDeflection.limit!.toStringAsFixed(1),
+                    worstDeflection.elementId,
+                  ],
+                ),
+          missing: deflectionComputed.isNotEmpty
+              ? null
+              : (deflectionRows.isEmpty
+                  ? tr(
+                      'no beam line is designed yet, so no span has a '
+                      'deflection to read',
+                    )
+                  : tr(
+                      'the deflection rows are made and carry no number: the '
+                      'span, the service load or the steel is not held',
+                    )),
         ),
         FamilyRow(
           id: 'ribbed_spans',
