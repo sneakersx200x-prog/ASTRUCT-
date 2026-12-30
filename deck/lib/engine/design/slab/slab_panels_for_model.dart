@@ -96,7 +96,7 @@ SlabPanels slabPanelsForModel(
     );
   }
 
-  final grades = materialsReadiness(model.inputs);
+  final grades = model.grades;
   final fcu = grades.fcu;
   final fy = grades.fy;
   if (fcu == null) missing.add('the concrete grade f_cu');

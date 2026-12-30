@@ -108,6 +108,10 @@ class _CaseRow extends StatelessWidget {
 }
 
 class _ColumnsScreenState extends State<ColumnsScreen> {
+
+  /// The section check the page last drew, and the key it was made under.
+  int _checkKey = -1;
+  SectionCheck? _check;
   String? _pickedBarGroup;
   int? _pickedBar;
 
@@ -234,7 +238,24 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // The section is checked against the project's own design: the reactions
     // and moments come from its frame, not from the workbook's frozen cells.
     // No project, no check - the refusal names it.
-    final SectionCheck check = checkSection(
+    // The check designs the building twice - once plain, once with the section
+    // he typed - and a rebuild that changed nothing used to design it twice
+    // again. It is kept against everything it depends on, so a rebuild with no
+    // change costs nothing and a change costs the two passes once.
+    final int checkKey = Object.hash(
+      app.revision.value,
+      app.valueRevision.value,
+      _b.text,
+      _h.text,
+      _fcu.text,
+      _fy.text,
+      _mode.index,
+    );
+    if (checkKey != _checkKey) {
+      _checkKey = checkKey;
+      _check = null;
+    }
+    final SectionCheck check = _check ??= checkSection(
       bMm: _v(_b),
       hMm: _v(_h),
       config: sectionConfig,

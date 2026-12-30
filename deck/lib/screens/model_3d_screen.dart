@@ -44,10 +44,41 @@ class _Model3DScreenState extends State<Model3DScreen> {
   /// he has tapped nothing, and the picture is then drawn with nothing washed.
   String? _selectedKey;
 
+  /// The building this page draws, kept against the project's revision pair.
+  ///
+  /// This page is rebuilt on every frame of a rotation, and the model was built
+  /// twice on each one: once for the frame, and once again with the pads on it.
+  /// The building has not changed between two frames of a turn, so that was two
+  /// constructions per frame for a picture nobody had edited. It is rebuilt when
+  /// the project changes, on the same key the design cache uses, and not before.
+  int _modelKey = -1;
+  int _boxKey = -1;
+  List<B3Box>? _boxes;
+  BuildingModel? _base;
+  PadsFor3D? _pads;
+  BuildingModel? _model;
+
+  void _keepModel(AppState app) {
+    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    if (key == _modelKey) return;
+    _modelKey = key;
+    final BuildingModel? base = modelFor3D(app.project);
+    _base = base;
+    if (base == null) {
+      _pads = null;
+      _model = null;
+      return;
+    }
+    final PadsFor3D pads = footingsFor3D(base, app.project);
+    _pads = pads;
+    _model = modelFor3D(app.project, footings: pads.pads) ?? base;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final BuildingModel? base = modelFor3D(context.app.project);
+    _keepModel(context.app);
+    final BuildingModel? base = _base;
 
     if (base == null) {
       return Center(
@@ -82,11 +113,17 @@ class _Model3DScreenState extends State<Model3DScreen> {
     // The pads, from the soil numbers the project holds. A layer chip that
     // reads on over nothing is a claim about the picture, so the chip follows
     // what actually reached the model: no pad, no check mark.
-    final PadsFor3D pads = footingsFor3D(base, context.app.project);
-    final BuildingModel model =
-        modelFor3D(context.app.project, footings: pads.pads) ?? base;
+    final PadsFor3D pads = _pads ?? footingsFor3D(base, context.app.project);
+    final BuildingModel model = _model ?? base;
 
-    final List<B3Box> boxes = shownBy(buildBuildingBoxes(model), _layers);
+    // The boxes are the building, not the view: turning the camera does not
+    // change one of them, and they were rebuilt on every frame of a turn.
+    final int boxKey = Object.hash(_modelKey, _layers);
+    if (boxKey != _boxKey || _boxes == null) {
+      _boxKey = boxKey;
+      _boxes = shownBy(buildBuildingBoxes(model), _layers);
+    }
+    final List<B3Box> boxes = _boxes!;
 
     return Column(
       children: <Widget>[

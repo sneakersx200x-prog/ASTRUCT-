@@ -353,7 +353,7 @@ String? beamLineRefusalKey(
   double? fcu,
   double? fy,
 }) {
-  final m = materialsReadiness(model.inputs);
+  final m = model.grades;
   final f = fcu ?? m.fcu;
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
@@ -425,7 +425,7 @@ BeamLineDesign? designBeamLineWithLoads(
   // by the site or an opening, and a member needs two supports. Null, not a
   // design on a zero-length span.
   if (line.beams.isEmpty) return null;
-  final projectMaterials = materialsReadiness(inputs);
+  final projectMaterials = model.grades;
   final gradeFcu = fcu ?? projectMaterials.fcu;
   final gradeFy = fy ?? projectMaterials.fy;
   if (gradeFcu == null || gradeFy == null) return null;

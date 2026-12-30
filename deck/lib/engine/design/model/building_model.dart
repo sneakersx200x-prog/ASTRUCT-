@@ -855,6 +855,15 @@ class BuildingModel {
   /// that designs a line can pass it on without reaching for anything global.
   final ProjectInputs inputs;
 
+  MaterialsReadiness? _grades;
+
+  /// The project's grades, read once for this model.
+  ///
+  /// They are a property of the model's inputs and of nothing else, and the
+  /// engine asked for them per beam line: on his building that was a thousand
+  /// and a half reads of the same four numbers while one page drew.
+  MaterialsReadiness get grades => _grades ??= materialsReadiness(inputs);
+
   final double columnSideM;
   final double beamWidthM;
 
@@ -872,7 +881,20 @@ class BuildingModel {
   /// The depth each line was designed to, in mm, by line name. A line that
   /// could not be sized is absent rather than zero, so nothing reads it as a
   /// section.
-  Map<String, double> get beamDepthPerLine {
+  Map<String, double>? _beamDepths;
+
+  Map<String, double> get beamDepthPerLine => _beamDepths ??= _designBeamDepths();
+
+  /// Designs every line once for this model.
+  ///
+  /// The depth of a line is a property of the model, not of the caller: the
+  /// model is immutable once built, so a second call cannot get a different
+  /// answer, and it was being asked for from a dozen places - the column
+  /// config asked twice in one expression, and every one of those calls
+  /// designed every line again. On his building that was two thousand
+  /// readiness lookups and a beam design per line, on every build of the
+  /// columns page.
+  Map<String, double> _designBeamDepths() {
     final out = <String, double>{};
     for (final line in beamLines) {
       final line_ = designBeamLineWithLoads(this, line);
