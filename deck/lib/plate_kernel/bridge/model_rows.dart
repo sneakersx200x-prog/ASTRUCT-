@@ -463,6 +463,7 @@ List<BeamRow> beamRowsForModel(
         widthMm: d.widthMm,
         coverMm: design.inputs.coverMm,
         stirrupMm: d.stirrupBarMm,
+        nominalMaxAggMm: model.inputs.maybeNumber('cover', 'aggregateSize'),
         sheetMm: <double>[design.inputs.topBarMm],
       ).count;
       final int bottomCount = beamBarLayout(
@@ -470,6 +471,7 @@ List<BeamRow> beamRowsForModel(
         widthMm: d.widthMm,
         coverMm: design.inputs.coverMm,
         stirrupMm: d.stirrupBarMm,
+        nominalMaxAggMm: model.inputs.maybeNumber('cover', 'aggregateSize'),
         sheetMm: <double>[design.inputs.bottomBarMm],
       ).count;
       return BeamSection(

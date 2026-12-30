@@ -46,6 +46,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
+    this.nominalMaxAggMm,
     this.supportWidthAssumed = false,
     this.cantileverApproximate = false,
     this.cantileverWidthM = 0,
@@ -109,6 +110,13 @@ class BeamDesignInputs {
   /// face bears on 300, and taking 500 there makes the capacity larger than the
   /// real one.
   final double supportWidthMm;
+
+  /// The nominal maximum aggregate the project states, mm, or null when it
+  /// states none. cl. 7-3-3-1 asks the clear gap between single bars to be the
+  /// greater of the bar's diameter and 1.5 times this; a beam laid out on an
+  /// aggregate the project never entered is a beam for another building, so
+  /// the layout takes null and the schedule row says which limb it applied.
+  final double? nominalMaxAggMm;
 
   /// True when [supportWidthMm] was not entered and the column's own width
   /// stands in for it. The check still runs, and the row says on its line that
@@ -697,6 +705,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
             widthMm: w,
             coverMm: inp.coverMm,
             stirrupMm: bar,
+            nominalMaxAggMm: inp.nominalMaxAggMm,
             sheetMm: [inp.bottomBarMm],
           );
           final topLayout = beamBarLayout(
@@ -704,6 +713,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
             widthMm: w,
             coverMm: inp.coverMm,
             stirrupMm: bar,
+            nominalMaxAggMm: inp.nominalMaxAggMm,
             sheetMm: [inp.topBarMm],
           );
           final dB = beamLayerDepthMm(

@@ -50,6 +50,8 @@ class Nav {
       NavItem('walls', Icons.view_week_outlined, 'Walls', _ar('Walls')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
       NavItem('tie_beams', Icons.link, 'Tie beams', _ar('Tie beams')),
+      NavItem('combined_footing', Icons.join_full, 'Combined footing',
+          _ar('Combined footing')),
       // A written screen with no way in is a screen nobody opens: the cap
       // page computed and printed and no id reached it.
       NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),

@@ -47,6 +47,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
     'depth': TextEditingController(text: '600'),
     'cover': TextEditingController(text: '25'),
     'bar': TextEditingController(text: '16'),
+    // No default: cl. 7-3-3-1 sets the clear spacing from the nominal maximum
+    // aggregate, and a number typed by the app is a number nobody entered.
+    'aggregate': TextEditingController(),
     'stirrup': TextEditingController(text: '8'),
     'fcu': TextEditingController(text: '30'),
     'fy': TextEditingController(text: '420'),
@@ -117,6 +120,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
             _n('depth') == null ||
             _n('cover') == null ||
             _n('bar') == null ||
+            _n('aggregate') == null ||
             _n('fcu') == null ||
             _n('fy') == null)
         ? null
@@ -131,6 +135,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
             beamDepthMm: _n('depth')!,
             coverMm: _n('cover')!,
             barMm: _n('bar')!,
+            nominalMaxAggMm: _n('aggregate')!,
             fcu: _n('fcu')!,
             fy: _n('fy')!,
             stirrupMm: _n('stirrup') ?? 8,
@@ -203,6 +208,17 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 _field(context, 'fcu', tr('f_cu'), 'N/mm2'),
                 const SizedBox(width: 10),
                 _field(context, 'fy', tr('f_y'), 'N/mm2'),
+              ]),
+              // Its own row: the label is long, and a field squeezed to a third
+              // of a row prints "The nominal maximum aggre..." and tells the
+              // engineer nothing about what to type.
+              Row(children: <Widget>[
+                _field(
+                  context,
+                  'aggregate',
+                  tr('The nominal maximum aggregate'),
+                  'mm',
+                ),
                 const SizedBox(width: 10),
                 const Spacer(),
               ]),

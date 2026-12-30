@@ -30,6 +30,7 @@ PanelledBeamDesign _panelled({
   double spanM = 6,
   double wAverageKnm2 = 12,
 }) => panelledBeamFor(
+        nominalMaxAggMm: 20,
   wAverageKnm2: wAverageKnm2,
   share: 1,
   spacingM: 4,

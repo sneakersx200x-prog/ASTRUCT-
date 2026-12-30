@@ -26,6 +26,7 @@ import '../screens/site/site_screen.dart';
 import '../screens/stair/stair_screen.dart';
 import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
+import '../screens/foundation/combined_footing_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
 import '../screens/tools/tools_screen.dart';
@@ -116,6 +117,8 @@ Widget? screenFor(String navId) => switch (navId) {
   // The stair's page: the bay it stands in and what that bay holds.
   'stair' => const StairScreen(),
   'tie_beams' => const TieBeamsScreen(),
+  // One pad under two columns: the engine was complete and no page opened it.
+  'combined_footing' => const CombinedFootingScreen(),
   // Two ids for one screen: the old tree's list calls it 'column' and the
   // sidebar calls it 'columns'. Both open it, because a reader arriving from
   // either one is asking the same question.

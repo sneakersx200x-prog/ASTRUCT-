@@ -24,6 +24,9 @@ import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_ribbed_for_model.dart';
+import '../../engine/design/slab/ribbed_slab.dart' show RibbedSpanCheck;
+import '../../engine/design/frame/frame_joints_result.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/geotech_project.dart';
@@ -302,6 +305,10 @@ class ResultsData {
       families: _families(
         columns,
         slabPanels: reading.slabPanels,
+        ribbed: ribbedPanelsForModel(model),
+        materials: reading.materials,
+        joints: FrameJointsResult.read(project),
+        jointsStale: FrameJointsResult.hasStaleResult(project),
         slabEnteredMm: model.slabThicknessM * 1000,
         stairCrack: reading.stairCrack,
         why: noGrades,
@@ -515,6 +522,20 @@ class ResultsData {
     // thickness the man entered. The check row compares the two with the
     // thickness the deflection route asks for, on the panel that decides it.
     SlabPanels? slabPanels,
+    /// The material takeoff the bill already produced: its own gravel and sand
+    /// are the aggregate, counted once in one place.
+    ProjectMaterials? materials,
+    /// The joint rows the portal frame page stored, or null when it has not run
+    /// since the project last changed. The board does not design a frame.
+    FrameJointsResult? joints,
+    /// True when a result was stored and the project has moved since: the row
+    /// says the frame is older than the project rather than printing its
+    /// numbers.
+    bool jointsStale = false,
+    /// The ribbed panels the same model designs, when the project's slab type
+    /// says its slabs are ribbed or waffle. A solid project answers with none,
+    /// and that is the row's own third state rather than a gap.
+    RibbedPanels? ribbed,
     BeamCrackResult? stairCrack,
     double? slabEnteredMm,
   }) {
@@ -554,6 +575,32 @@ class ResultsData {
             c.limit! > 0)
           c,
     ];
+    // The aggregate the takeoff counted, or null when it has not run. Read,
+    // not computed: `gravelM3` is the mix's own rate over the board's concrete.
+    final double? aggregateM3 = materials?.takeoff?.gravelM3;
+
+    // The ribbed panels whose span check the engine made: the design the page
+    // and the schedule read. A panel with no centre-to-centre span has no span
+    // check, and is not counted as one that passed.
+    final List<RibbedPanel> ribbedSpanRows = <RibbedPanel>[
+      if (ribbed != null)
+        for (final RibbedPanel p in ribbed.panels)
+          if (p.design.spanCheck != null) p,
+    ];
+    (String, double, String)? ribbedWorstSpan;
+    (String, String)? ribbedImpossible;
+    for (final RibbedPanel p in ribbedSpanRows) {
+      final RibbedSpanCheck sc = p.design.spanCheck!;
+      if (sc.impossible) {
+        ribbedImpossible ??= (p.id, sc.caveat);
+        continue;
+      }
+      if (ribbedWorstSpan == null ||
+          sc.effectiveSpanM > ribbedWorstSpan.$2) {
+        ribbedWorstSpan = (p.id, sc.effectiveSpanM, sc.governedBy);
+      }
+    }
+
     Check? worstDeflection;
     for (final Check c in deflectionComputed) {
       if (worstDeflection == null ||
@@ -564,16 +611,43 @@ class ResultsData {
     }
 
     return <FamilyRow>[
+        // The aggregate the material takeoff already counted: `gravelM3` is the
+        // coarse aggregate of the mix over the concrete the bill measured, and
+        // the sand is counted beside it. The board said «not wired» over a
+        // number the takeoff had already worked out.
         FamilyRow(
           id: 'aggregate',
           kind: FamilyKind.quantity,
-          state: FamilyState.unwired,
           label: tr('Aggregate'),
-          unit: '',
-          missing: tr(
-            'the aggregate calculation is in the engine and its inputs are in '
-            'the project; its result does not reach the bill yet',
-          ),
+          unit: unitOf('m3'),
+          value: aggregateM3,
+          state: aggregateM3 != null
+              ? FamilyState.none
+              : (materials == null || materials.missing.isNotEmpty
+                  ? FamilyState.noInput
+                  : FamilyState.unwired),
+          note: aggregateM3 == null
+              ? null
+              : trf(
+                  'the coarse aggregate of the mix over {0} m3 of concrete; '
+                  'the sand is {1} m3 on its own line',
+                  <String>[
+                    (materials?.concreteVolumeM3 ?? 0).toStringAsFixed(1),
+                    (materials?.takeoff?.sandConcreteM3 ?? 0)
+                        .toStringAsFixed(1),
+                  ],
+                ),
+          missing: aggregateM3 != null
+              ? null
+              : (materials == null
+                  ? tr('the material takeoff has not run for this project')
+                  : (materials.missing.isNotEmpty
+                      ? trf('the material takeoff is missing {0}',
+                          <String>[materials.missing.join(', ')])
+                      : tr(
+                          'the mix produced no gravel: the concrete total or '
+                          'the mix is not held',
+                        ))),
         ),
         // The run's own base shear, or the run's own reason. This row used to
         // print one sentence about a page nobody had opened, on every project,
@@ -630,15 +704,43 @@ class ResultsData {
                   ? null
                   : tr('the element designs do not return their checks yet')),
         ),
+        // The joint rows exist and are made on the portal frame page, from the
+        // capacities that engine hands out. The board does not run a frame to
+        // fill one row: a results page that designs a frame every time it opens
+        // is the same defect as a screen that designs on build. The row names
+        // the page, and it reads a stored result the day the frame page writes
+        // one - which it does not today (it stores only its stiffness choice).
         FamilyRow(
           id: 'frame_joints',
           kind: FamilyKind.check,
           label: tr('Frame joints'),
-          unit: '',
-          missing: tr(
-            'the ductility level and the joint capacities the column design '
-            'does not hand out',
-          ),
+          unit: tr('joints'),
+          decimals: 0,
+          navId: 'portal_frame',
+          value: joints == null ? null : joints.checked.toDouble(),
+          state: joints == null ? FamilyState.noInput : FamilyState.none,
+          note: joints == null
+              ? null
+              : (joints.failed == 0
+                  ? trf('{0} joint rows, none failing', <String>[
+                      '${joints.checked}',
+                    ])
+                  : trf('{0} of {1} joint rows fail', <String>[
+                      '${joints.failed}',
+                      '${joints.checked}',
+                    ])),
+          missing: joints != null
+              ? null
+              : (jointsStale
+                  ? tr(
+                      'the stored joint result is older than the project: the '
+                      'portal frame page has not run since the last change',
+                    )
+                  : tr(
+                      'the joints are checked on the portal frame page: the '
+                      'board does not run a frame, and this project holds no '
+                      'stored joint result',
+                    )),
         ),
         // The stair's crack width, from the detail the bill builds for it.
         FamilyRow(
@@ -778,16 +880,52 @@ class ResultsData {
                       'span, the service load or the steel is not held',
                     )),
         ),
+        // The ribbed panel's spans, from the design the page and the schedule
+        // read: 6-2-1-1-1 takes the moment on the effective span, so the row is
+        // the number the rib steel was designed on. The engine made it and the
+        // board said «not wired» over it.
         FamilyRow(
           id: 'ribbed_spans',
           kind: FamilyKind.check,
-          state: FamilyState.unwired,
           label: tr('Ribbed spans'),
-          unit: '',
-          missing: tr(
-            'the ribbed-span check is in the engine; its result does not reach '
-            'the bill yet',
-          ),
+          unit: tr('panels'),
+          decimals: 0,
+          navId: 'slab',
+          value: ribbedSpanRows.isEmpty ? null : ribbedSpanRows.length.toDouble(),
+          // No number and a named reason, in both of the two cases that have
+          // none: the ribbed design refused or is missing an input, and the
+          // slabs are solid so the clause never reaches this building.
+          state: ribbedSpanRows.isNotEmpty
+              ? FamilyState.none
+              : FamilyState.noInput,
+          note: ribbedWorstSpan == null
+              ? null
+              : trf(
+                  'the panel {0} is designed on the effective span {1} m, {2}',
+                  <String>[
+                    ribbedWorstSpan.$1,
+                    ribbedWorstSpan.$2.toStringAsFixed(3),
+                    tr(ribbedWorstSpan.$3),
+                  ],
+                ),
+          missing: ribbedSpanRows.isNotEmpty
+              ? (ribbedImpossible == null
+                  ? null
+                  : trf('the panel {0} has a span that cannot be built: {1}',
+                      <String>[ribbedImpossible.$1, tr(ribbedImpossible.$2)]))
+              : (ribbed == null
+                  ? tr('the ribbed panels are not read on this page')
+                  : ((ribbed.missing.isNotEmpty || ribbed.refused.isNotEmpty)
+                      ? (ribbed.refused.isNotEmpty
+                          ? trf('the ribbed design is refused: {0}',
+                              <String>[ribbed.refused.first])
+                          : trf('the ribbed design is missing {0}',
+                              <String>[ribbed.missing.join(', ')]))
+                      : tr(
+                          'the slabs are solid: the ribbed spans of 6-2-1-1-1 '
+                          'apply to a ribbed or waffle panel, and this project '
+                          'has none',
+                        ))),
         ),
         // Two different states, and they used to be one sentence: the factors
         // not entered, and the factors entered with nothing to check against.

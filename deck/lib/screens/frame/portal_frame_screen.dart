@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/frame/frame_joint_checks.dart';
 import '../../engine/design/frame/frame_solver.dart';
 import '../../engine/design/frame/portal_frame_engine.dart';
+import '../../engine/design/frame/frame_joints_result.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
@@ -177,6 +178,27 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
 
   void _set(PortalFrameInput next) => setState(() => _input = next);
 
+  /// The revision this page last wrote a joint result for.
+  ///
+  /// Writing a result bumps the project's revision, so an unguarded write in
+  /// `build` would write again on the next build, and again: one stamp is
+  /// remembered here and the write happens once per revision.
+  String? _storedFor;
+
+  void _rememberJoints(BuildContext context, List<FrameJointCheck> rows) {
+    final Project? project = context.app.project;
+    if (project == null) return;
+    if (FrameJointsResult.read(project) != null) return;
+    final String revision = project.modified.toIso8601String();
+    if (_storedFor == revision) return;
+    _storedFor = revision;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      FrameJointsResult.of(rows).saveTo(project);
+      context.app.saveProject(project);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool arabic = isArabic;
@@ -186,6 +208,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     // the page prints all nine the three clauses build, and the clause that
     // governs is the one the verdict reads.
     final List<FrameJointCheck> rows = allJointChecks(input);
+    // The rows the board reads. Stored once per project revision, after the
+    // frame: the page is where a frame is designed, and a board that designed
+    // one every time it opened is the defect this evening was spent removing.
+    _rememberJoints(context, rows);
     return Material(
       type: MaterialType.transparency,
       child: ListView(

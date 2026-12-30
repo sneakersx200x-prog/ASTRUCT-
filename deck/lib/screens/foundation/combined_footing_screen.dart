@@ -1,0 +1,328 @@
+// The combined footing screen: one pad under two columns, and the strap beam
+// when the resultant sits off the centroid far enough to need one.
+//
+// The engine was complete and unreachable: `CombinedFootingDesign.tryFrom` had
+// no caller in `lib`, `CombinedFootingProject` was read by no screen, and the
+// input had no project module at all - so a man could not design a combined
+// footing in this app however many numbers the engine could take.
+//
+// Two rules this screen keeps, both of them the ties screen's:
+//   the numbers are the project's, written on every edit, so the page closing
+//   does not lose them;
+//   a number the project does not hold is named, and the design refuses. Six
+//   of them - the two dead loads, the bearing pressure, the soil modulus and
+//   the two grades - are never filled in here. E_soil decides whether the
+//   footing is analysed as rigid or flexible, so a default of it is an
+//   assumption a man builds from.
+import 'package:flutter/material.dart';
+
+import '../../engine/design/foundation/combined_footing_engine.dart';
+import '../../engine/input/project/combined_footing_input.dart';
+import '../../engine/input/project/combined_footing_project.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/tools/number_input.dart';
+import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
+import '../../theme/field_text.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/section_card.dart';
+
+/// One field the engineer sets on this screen.
+class CombinedFootingField {
+  const CombinedFootingField(
+    this.key,
+    this.labelEn,
+    this.unit, {
+    this.required = false,
+    this.decimals = 0,
+  });
+
+  final String key;
+  final String labelEn;
+  final String unit;
+
+  /// True for the six the project must hold before anything is designed. The
+  /// screen refuses by name while one of them is empty.
+  final bool required;
+  final int decimals;
+}
+
+/// The fields, in the order a man reads them: the two columns, then the soil,
+/// then the section.
+const List<CombinedFootingField> kCombinedFootingFields = <CombinedFootingField>[
+  CombinedFootingField('dead1', 'Dead load on the first column', 'kN', required: true),
+  CombinedFootingField('dead2', 'Dead load on the second column', 'kN', required: true),
+  CombinedFootingField('p1', 'Service load on the first column', 'kN'),
+  CombinedFootingField('p2', 'Service load on the second column', 'kN'),
+  CombinedFootingField('spacing', 'Centre-to-centre spacing', 'mm'),
+  CombinedFootingField('c1x', 'First column, b', 'mm'),
+  CombinedFootingField('c1y', 'First column, h', 'mm'),
+  CombinedFootingField('c2x', 'Second column, b', 'mm'),
+  CombinedFootingField('c2y', 'Second column, h', 'mm'),
+  CombinedFootingField('qAll', 'Allowable bearing pressure', 'kN/m2', required: true),
+  CombinedFootingField('eSoil', 'Soil modulus E_soil', 'kN/m2', required: true),
+  CombinedFootingField('fcu', 'Concrete fcu', 'MPa', required: true),
+  CombinedFootingField('fy', 'Steel fy', 'MPa', required: true),
+  CombinedFootingField('thickness', 'Footing thickness', 'mm'),
+  CombinedFootingField('width', 'Footing width', 'mm'),
+  CombinedFootingField('cover', 'Cover', 'mm'),
+];
+
+class CombinedFootingScreen extends StatefulWidget {
+  const CombinedFootingScreen({super.key});
+
+  @override
+  State<CombinedFootingScreen> createState() => _CombinedFootingScreenState();
+}
+
+class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
+  late final List<TextEditingController> _c = <TextEditingController>[
+    for (final CombinedFootingField f in kCombinedFootingFields)
+      TextEditingController(),
+  ];
+
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    final CombinedFootingInput i = CombinedFootingProject.read(p).input;
+    final Map<String, double?> values = <String, double?>{
+      'dead1': i.dead1Kn,
+      'dead2': i.dead2Kn,
+      'p1': i.p1Kn,
+      'p2': i.p2Kn,
+      'spacing': i.spacingMm,
+      'c1x': i.c1xMm,
+      'c1y': i.c1yMm,
+      'c2x': i.c2xMm,
+      'c2y': i.c2yMm,
+      'qAll': i.qAllKnm2,
+      'eSoil': i.eSoilKnm2,
+      'fcu': i.fcu,
+      'fy': i.fy,
+      'thickness': i.thicknessMm,
+      'width': i.widthMm,
+      'cover': i.coverMm,
+    };
+    for (int k = 0; k < kCombinedFootingFields.length; k++) {
+      final double? v = values[kCombinedFootingFields[k].key];
+      _c[k].text = v == null ? '' : fieldText(v);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in _c) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _value(String key) {
+    final int i = kCombinedFootingFields.indexWhere(
+      (CombinedFootingField f) => f.key == key,
+    );
+    if (i < 0) return null;
+    return parseFinite(_c[i].text.trim().replaceAll(',', '.'));
+  }
+
+  /// The input the screen is showing: the project's own footing with the
+  /// typed numbers on it, and null for a field nobody typed.
+  CombinedFootingInput get _input {
+    final CombinedFootingProject base = CombinedFootingProject.read(
+      context.app.project,
+    );
+    return base.input.copyWith(
+      dead1Kn: _value('dead1'),
+      dead2Kn: _value('dead2'),
+      p1Kn: _value('p1'),
+      p2Kn: _value('p2'),
+      spacingMm: _value('spacing'),
+      c1xMm: _value('c1x'),
+      c1yMm: _value('c1y'),
+      c2xMm: _value('c2x'),
+      c2yMm: _value('c2y'),
+      qAllKnm2: _value('qAll'),
+      eSoilKnm2: _value('eSoil'),
+      fcu: _value('fcu'),
+      fy: _value('fy'),
+      thicknessMm: _value('thickness'),
+      widthMm: _value('width'),
+      coverMm: _value('cover'),
+    );
+  }
+
+  void _write(String key) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final double? v = _value(key);
+    if (v == null) {
+      p.clear(CombinedFootingProject.module, key);
+    } else {
+      p.setValue(CombinedFootingProject.module, key, v);
+    }
+    app.saveProject(p);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final CombinedFootingInput input = _input;
+    final List<String> missing = input.missing;
+    final CombinedFootingDesign? design =
+        missing.isEmpty ? CombinedFootingDesign.tryFrom(input) : null;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        SectionCard(
+          title: tr('The two columns and the soil'),
+          subtitle: tr('From the soil report and the project'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < kCombinedFootingFields.length; i++)
+                _field(context, t, i),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (missing.isNotEmpty)
+          SectionCard(
+            title: tr('Not computed'),
+            subtitle: tr('The design is refused'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final String m in missing)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      trf('missing: {0}', <String>[tr(m)]),
+                      style: ts(context, size: 12.5, color: t.amber),
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                Text(
+                  tr(
+                    'the combined footing is designed from the soil report and '
+                    'the grades: until they are entered there is no footing, and '
+                    'none is drawn',
+                  ),
+                  style: ts(context, size: 12, color: t.muted),
+                ),
+              ],
+            ),
+          )
+        else if (design == null)
+          SectionCard(
+            title: tr('Not computed'),
+            subtitle: tr('The design returned nothing'),
+            child: Text(
+              tr('the input is complete and the engine returned no design'),
+              style: ts(context, size: 12.5, color: t.amber),
+            ),
+          )
+        else
+          _results(context, t, design),
+      ],
+    );
+  }
+
+  Widget _field(BuildContext context, AppTokens t, int i) {
+    final CombinedFootingField f = kCombinedFootingFields[i];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            flex: 5,
+            child: Text(
+              tr(f.labelEn),
+              style: ts(
+                context,
+                size: 12.5,
+                color: f.required && _value(f.key) == null ? t.amber : null,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: TextField(
+              key: ValueKey<String>('combined-footing-${f.key}'),
+              controller: _c[i],
+              textAlign: TextAlign.left,
+              style: ts(context, size: 12.5),
+              decoration: InputDecoration(
+                isDense: true,
+                suffixText: unitOf(f.unit),
+              ),
+              onSubmitted: (_) => _write(f.key),
+              onEditingComplete: () => _write(f.key),
+              onTapOutside: (_) => _write(f.key),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _results(
+    BuildContext context,
+    AppTokens t,
+    CombinedFootingDesign d,
+  ) {
+    final List<(String, String)> rows = <(String, String)>[
+      (tr('The length'), '${d.lengthMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+      (tr('The width'), '${d.i.widthMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+      (tr('The thickness'), '${d.i.thicknessMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+      (tr('The bearing pressure, maximum'), '${d.qMaxKnm2.toStringAsFixed(1)} ${unitOf('kN/m2')}'),
+      (tr('The bearing pressure, minimum'), '${d.qMinKnm2.toStringAsFixed(1)} ${unitOf('kN/m2')}'),
+      (tr('The utilisation'), d.utilisation.toStringAsFixed(3)),
+      (tr('Rigid or flexible'), d.rigid ? tr('rigid') : tr('flexible')),
+      (tr('Punching ratio'), d.punchingRatio.toStringAsFixed(3)),
+      (tr('Shear ratio, longitudinal'), d.shearRatioLongitudinal.toStringAsFixed(3)),
+      (tr('Shear ratio, transverse'), d.shearRatioTransverse.toStringAsFixed(3)),
+      (tr('Bottom steel, longitudinal'),
+          '${d.barsLongitudinal}T${d.i.bottomBarMm.toStringAsFixed(0)} '
+              '@${d.barSpacingMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+      (tr('Top steel'),
+          '${d.barsTop}T${d.i.topBarMm.toStringAsFixed(0)} '
+              '@${d.barSpacingTopMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+      (tr('Transverse steel per metre'),
+          '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} ${unitOf('mm2/m')}'),
+    ];
+    return SectionCard(
+      title: tr('The design'),
+      subtitle: tr('Every number is the engine\'s, on the clause it cites'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (String label, String value) in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 5,
+                    child: Text(label, style: ts(context, size: 12, color: t.muted)),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Text(value, style: ts(context, size: 12)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -19,6 +19,15 @@ String _iso(String s) => '\u2068$s\u2069';
 String _mm(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
+/// The clause's one number: the clear gap is at least this much times the
+/// nominal maximum aggregate.
+///
+/// Its two directions are one statement. A gap of 1.5 D is a maximum size of D
+/// against a gap of D / 1.5, so the aggregate design's "two thirds of the clear
+/// spacing" limit reads the factor from here instead of writing 2/3 beside a
+/// 1.5 that lives somewhere else, and the two cannot drift apart on one design.
+const double kAggregateSpacingFactor = 1.5;
+
 class SpacingRequirement {
   const SpacingRequirement({
     required this.requiredMm,
@@ -60,7 +69,7 @@ SpacingRequirement spacingRequirement({
   double bundleEquivalentMm = 0,
 }) {
   final byBar = barDiaMm;
-  final byAgg = 1.5 * nominalMaxAggMm;
+  final byAgg = kAggregateSpacingFactor * nominalMaxAggMm;
   // A bundle has TWO printed gaps, not one, and the direction is what tells
   // them apart: figure (7-2) under cl. 7-3-3-1, printed p.7-6, puts a between
   // two bundles along the row and b between one row of bundles and the next.
@@ -126,5 +135,28 @@ SpacingRequirement spacingRequirement({
     governing: governing,
     review: review,
     note: note,
+  );
+}
+
+/// The clause's answer, or null when the nominal maximum aggregate has not been
+/// entered.
+///
+/// A missing aggregate is not a zero and it is not the bar. The clause has two
+/// terms and one of them is unknown, so there is no requirement to report: the
+/// caller names the field - `cover/aggregateSize`, on the cover screen - rather
+/// than printing the bar's own diameter as though the clause had asked for it.
+SpacingRequirement? spacingRequirementOrNull({
+  required double barDiaMm,
+  required double? nominalMaxAggMm,
+  bool bundle = false,
+  double bundleEquivalentMm = 0,
+}) {
+  final double? agg = nominalMaxAggMm;
+  if (agg == null || agg.isNaN || agg <= 0) return null;
+  return spacingRequirement(
+    barDiaMm: barDiaMm,
+    nominalMaxAggMm: agg,
+    bundle: bundle,
+    bundleEquivalentMm: bundleEquivalentMm,
   );
 }

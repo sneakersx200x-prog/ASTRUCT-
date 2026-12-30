@@ -214,7 +214,7 @@ class CoverInputs {
     this.columnPlasterType = PlasterType.none,
     this.footingPlasterType = PlasterType.none,
     this.aggregate = AggregateType.carbonate,
-    this.aggregateSizeMm = 20,
+    this.aggregateSizeMm,
     this.beamContinuous = true,
     this.aggregateKnown = true,
     this.beamSupportKnown = true,
@@ -252,10 +252,13 @@ class CoverInputs {
   /// Columns: the aggregate moves the minimum least dimension, not the cover.
   final AggregateType aggregate;
 
-  /// The maximum aggregate size, mm. Nothing reads it yet: the minimum clear
-  /// bar spacing check (7-3-3-1) needs it and is not built, so the input is in
-  /// place and unread rather than the check being built on a guessed 20.
-  final double aggregateSizeMm;
+  /// The maximum aggregate size the project states, mm, or null when it states
+  /// none. Nothing in this class reads it: the clear-spacing checks of 7-3-3-1
+  /// read `cover/aggregateSize` where they are made, and they say in words when
+  /// it is absent. The 20 that stood here as a default was the app's own
+  /// starting value dressed as the project's, which is the one thing this
+  /// class's comments keep saying it does not do.
+  final double? aggregateSizeMm;
 
   /// Beams: continuity and width are part of the table's own conditions.
   final bool beamContinuous;

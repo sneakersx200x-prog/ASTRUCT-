@@ -323,7 +323,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
-    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
+    // Null when the project holds none: the 20 that stood here was the
+    // aggregate card's starting value, and a spacing checked against it is a
+    // check about another building.
+    aggregateSizeMm: a.maybeNumber('cover', 'aggregateSize'),
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,

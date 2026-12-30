@@ -428,11 +428,14 @@ AggregateResult computeAggregate(AggregateInputs i) {
   // 4. Two thirds of the clear spacing the design leaves: cl. 2-2-2-1, p.2-3,
   // sub-item «و», where the fraction is printed as a word - «ثلثى» - beside the
   // clear spacing. It was 0.75 here, which is the ACI practice rule wearing an
-  // ECP clause number; 7-3-3-1 says the same thing from the other side, that the
-  // clear spacing is not less than 1.5 times the nominal aggregate, and
-  // 25 / 1.5 = 16.7.
+  // ECP clause number.
+  //
+  // The fraction is written as a division by [kAggregateSpacingFactor] and not
+  // as 2/3: 7-3-3-1 says the same thing from the other side - the clear spacing
+  // is at least 1.5 times the nominal aggregate - and two fractions written in
+  // two files are two rules that will eventually disagree on one design.
   if (i.clearSpacingMm > 0) {
-    final limit = _floorLimit(2 / 3 * i.clearSpacingMm);
+    final limit = _floorLimit(i.clearSpacingMm / kAggregateSpacingFactor);
     checks.add(
       AggregateCheck(
         id: 'clear',

@@ -6766,6 +6766,8 @@ const Map<String, String> _ar = {
   'Frame joints': 'وصلات الإطار',
   'the ductility level and the joint capacities the column design does not hand out':
       'مستوى المطاولة وقدرات الوصلة: تصميم الأعمدة مش بيطلعهم',
+  'the joints are checked on the portal frame page: the board does not run a frame, and this project holds no stored joint result':
+      'الوصلات بتتفحص على صفحة الإطار البوابي: اللوحة مش بتشغّل إطار، والمشروع ده مش مسجل عنده نتيجة وصلات',
   'no stair is on the plan': 'مفيش سلم على المسقط',
   'the pile cap inputs: no cap is entered': 'مدخلات القاعدة الخازوقية: مفيش قاعدة مدخلة',
   'Clear spacing': 'التباعد الصافي بين الأسياخ',
@@ -6780,7 +6782,92 @@ const Map<String, String> _ar = {
       'صفوف الانحراف اتعملت ومعهاش رقم: البحر أو حمل الخدمة أو الحديد مش متسجل',
   'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
       'صف الانحراف بعد التشطيبات مذكور في الشيت (المعادلتين 4-78 و4-79) ومتساب مفتوح، فمفيش رقم بيتقال',
+  'the coarse aggregate of the mix over {0} m3 of concrete; the sand is {1} m3 on its own line':
+      'الركام الخشن للخلطة على {0} م³ خرسانة؛ والرمل {1} م³ في سطر لوحده',
+  'the material takeoff has not run for this project':
+      'حساب المواد مشتغلش للمشروع ده',
+  'the material takeoff is missing {0}': 'حساب المواد ناقصه {0}',
+  'the mix produced no gravel: the concrete total or the mix is not held':
+      'الخلطة مطلعتش ركام: إجمالي الخرسانة أو الخلطة مش متسجل',
+  'The two columns and the soil':
+      'العمودين والتربة',
+  'From the soil report and the project':
+      'من تقرير التربة والمشروع',
+  'Dead load on the first column':
+      'الحمل الميت على العمود الأول',
+  'Dead load on the second column':
+      'الحمل الميت على العمود التاني',
+  'Service load on the first column':
+      'حمل الخدمة على العمود الأول',
+  'Service load on the second column':
+      'حمل الخدمة على العمود التاني',
+  'Centre-to-centre spacing':
+      'المسافة بين المحورين',
+  'First column, b':
+      'العمود الأول، b',
+  'First column, h':
+      'العمود الأول، h',
+  'Second column, b':
+      'العمود التاني، b',
+  'Second column, h':
+      'العمود التاني، h',
+  'Soil modulus E_soil':
+      'معامل مرونة التربة E_soil',
+  'Footing thickness':
+      'سماكة القاعدة',
+  'Footing width':
+      'عرض القاعدة',
+  'missing: {0}':
+      'ناقص: {0}',
+  'the combined footing is designed from the soil report and the grades: until they are entered there is no footing, and none is drawn':
+      'القاعدة المشتركة بتتصمم من تقرير التربة والرتب: لحد ما يدخلوا مفيش قاعدة، ومفيش حاجة بتترسم',
+  'The design returned nothing':
+      'التصميم مارجّعش حاجة',
+  'the input is complete and the engine returned no design':
+      'المدخلات كاملة والمحرك مارجّعش تصميم',
+  'The bearing pressure, maximum':
+      'ضغط التربة، الأقصى',
+  'The bearing pressure, minimum':
+      'ضغط التربة، الأدنى',
+  'The utilisation':
+      'نسبة الاستغلال',
+  'Rigid or flexible':
+      'جامدة ولا مرنة',
+  'Punching ratio':
+      'نسبة الثقب',
+  'Shear ratio, longitudinal':
+      'نسبة القص الطولي',
+  'Shear ratio, transverse':
+      'نسبة القص العرضي',
+  'Bottom steel, longitudinal':
+      'حديد سفلي طولي',
+  'Transverse steel per metre':
+      'حديد عرضي في المتر',
+  'the soil modulus E_soil, measured by a plate load test or read off the soil report':
+      'معامل مرونة التربة E_soil، مقاس باختبار تحميل بلاطة أو مقروء من تقرير التربة',
+  'Every number is the engine\'s, on the clause it cites':
+      'كل رقم من المحرك، على البند اللي بيستشهد بيه',
+  'The length': 'الطول',
+  'The width': 'العرض',
+  'The thickness': 'السماكة',
+  'joints':
+      'وصلة',
+  '{0} joint rows, none failing':
+      '{0} صف وصلة، ولا واحد راسب',
+  '{0} of {1} joint rows fail':
+      '{0} من {1} صف وصلة راسب',
+  'the stored joint result is older than the project: the portal frame page has not run since the last change':
+      'نتيجة الوصلات المخزّنة أقدم من المشروع: صفحة الإطار البوابي مشتغلتش بعد آخر تعديل',
   'Ribbed spans': 'البلاطات المضلعة',
+  'the panel {0} is designed on the effective span {1} m, {2}':
+      'البلاطة {0} متصممة على البحر الفعال {1} م، {2}',
+  'the panel {0} has a span that cannot be built: {1}':
+      'البلاطة {0} فيها بحر ميتنفذش: {1}',
+  'the ribbed design is refused: {0}': 'تصميم البلاطة المضلعة مرفوض: {0}',
+  'the ribbed design is missing {0}': 'تصميم البلاطة المضلعة ناقصه {0}',
+  'the ribbed panels are not read on this page': 'البلاطات المضلعة مش مقروءة على الصفحة دي',
+  'the slabs are solid: the ribbed spans of 6-2-1-1-1 apply to a ribbed or waffle panel, and this project has none':
+      'البلاطات مصمتة: بنود البحر الفعال 6-2-1-1-1 بتخص البلاطة المضلعة أو ال waffle، والمشروع ده مفيهوش ولا واحدة',
   'the ribbed-span check is in the engine; its result does not reach the bill yet':
       'فحص البلاطات المضلعة موجود في المحرك، ونتيجته مش واصلة للحصر لسه',
   'the seismic page: the overturning and sliding factors are not entered':
@@ -7551,6 +7638,7 @@ const Map<String, String> _ar = {
   'The section and the materials': 'المقطع والمواد',
   'The slab thickness': 'سماكة البلاطة',
   'The beam width': 'عرض الكمرة',
+  'The nominal maximum aggregate': 'المقاس الاعتباري الأكبر للركام',
   'The beam depth': 'عمق الكمرة',
   'The bar': 'السيخ',
   'The link': 'الكانة',

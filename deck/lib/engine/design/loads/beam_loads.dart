@@ -458,6 +458,9 @@ BeamLineDesign? designBeamLineWithLoads(
   // The cover the project holds, raised to its section and its fire period: the
   // beam is designed and drawn at this number, so it cannot be a default.
   var usedInputs = BeamDesignInputs(
+    // The aggregate the project states, for the clear spacing of 7-3-3-1: null
+    // when it states none, and then the gap is the bar's diameter.
+    nominalMaxAggMm: inputs.maybeNumber('cover', 'aggregateSize'),
     fcu: gradeFcu,
     fy: gradeFy,
     coverMm: designCover(
@@ -583,6 +586,7 @@ BeamLineDesign? designBeamLineWithLoads(
       }(),
     };
     usedInputs = BeamDesignInputs(
+      nominalMaxAggMm: inputs.maybeNumber('cover', 'aggregateSize'),
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
       // carry is a beam for another building.

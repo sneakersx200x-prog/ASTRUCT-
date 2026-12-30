@@ -577,10 +577,10 @@ double beamClearWidthMm({
 ///
 /// [clearSpacingMm] has no default on purpose. It used to default to a bare
 /// 25 mm, which is not a number the code prints anywhere: cl. 7-3-3-1 item ب,
-/// printed p.7-6, asks for max(phi, 1.5 D) clear between single bars, and at
-/// D = 20 mm that is 30 mm, not 25. A caller now has to name the spacing it is
-/// using, and the beam's caller takes it from that clause through
-/// [spacingRequirement].
+/// printed p.7-6, asks for the greater of the bar's diameter and 1.5 times the
+/// nominal maximum aggregate. A caller now has to name the spacing it is using,
+/// and the beam's caller takes it from that clause through [spacingRequirement],
+/// on the aggregate the project states - so there is no D written here either.
 int barsPerRow({
   required double clearMm,
   required double diameterMm,
@@ -641,11 +641,15 @@ BeamBarLayout beamBarLayout({
   required List<double> sheetMm,
   double stirrupMm = hisBeamStirrupMm,
 
-  /// The nominal maximum aggregate, mm. The app's aggregate screen carries it
-  /// as an input with 20 mm as its stated default, and 20 is what a caller that
-  /// has no input of its own passes here - named, so the row check is never run
-  /// on an aggregate nobody chose.
-  double nominalMaxAggMm = 20,
+  /// The nominal maximum aggregate, mm, the project states - `cover/
+  /// aggregateSize` - or null when the project holds none.
+  ///
+  /// No default. This used to be 20, and 20 was the aggregate screen's own
+  /// starting value rather than the project's: a spacing checked against a
+  /// 20 mm aggregate nobody entered is a check about another building, and it
+  /// is the sentence `clear_spacing.dart` was written around. Null leaves the
+  /// gap the bar's own diameter and the row says the aggregate is not entered.
+  double? nominalMaxAggMm,
 
   /// Overrides the clear spacing cl. 7-3-3-1 asks for. Null - the default -
   /// takes it from the clause, which is the only number the sheet should print.
@@ -673,6 +677,10 @@ BeamBarLayout beamBarLayout({
       '${stirrupMm.toStringAsFixed(0)} mm link, so no bar fits',
     );
   }
+  // 0 means the project holds no aggregate: the clause's 1.5 D term drops out
+  // and the gap is the bar's own diameter, which is what BeamBarLayout carries
+  // so its note can say which of the two it was.
+  final double aggMm = nominalMaxAggMm ?? 0;
   // The sheet's own diameters first, then the ones above the largest of them.
   final order = <double>[
     ...sheetMm,
@@ -689,7 +697,7 @@ BeamBarLayout beamBarLayout({
     // mm clear - holds four of them and not five.
     final requirement = spacingRequirement(
       barDiaMm: d,
-      nominalMaxAggMm: nominalMaxAggMm,
+      nominalMaxAggMm: aggMm,
     );
     final spacing = clearSpacingMm ?? requirement.requiredMm;
     final perRow = barsPerRow(
@@ -724,7 +732,7 @@ BeamBarLayout beamBarLayout({
       stirrupMm: stirrupMm,
       requiredClearMm: spacing,
       actualClearMm: actual,
-      nominalMaxAggMm: nominalMaxAggMm,
+      nominalMaxAggMm: aggMm,
       escalated: d == sheetMm.firstOrNull && reasons.isEmpty
           ? null
           : (sheetMm.contains(d)

@@ -434,12 +434,13 @@ List<ElementSchedule> beamElementSchedules(
   /// `inputs.coverMm`, which every caller passes.
   required double coverMm,
 
-  /// The nominal maximum aggregate, mm, that the in-row clear spacing is
-  /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for
-  /// max(phi, 1.5 D) clear between single bars. 20 mm is the aggregate screen's
-  /// stated default and the most conservative common size; a caller that holds
-  /// the user's own input passes it here.
-  double nominalMaxAggMm = 20,
+  /// The nominal maximum aggregate, mm, the in-row clear spacing is checked
+  /// against: cl. 7-3-3-1 item ب on printed p.7-6 asks for max(phi, 1.5 D)
+  /// clear between single bars. Read from the project below, never defaulted:
+  /// 20 mm used to stand here, and it was the aggregate screen's starting value
+  /// rather than a number this project holds. A project with no aggregate gets
+  /// the bar's own diameter and the row says so.
+  double? nominalMaxAggMm,
 
   /// The line's torsion design, when it carries any. Without it the schedule is
   /// the bending and shear steel only - which is what every beam in the app used
@@ -447,6 +448,11 @@ List<ElementSchedule> beamElementSchedules(
   /// torsion marks exist in lib/bar_schedule.dart and no schedule read them.
   TorsionDesign? torsion,
 }) {
+  // The project's own aggregate, and null when it holds none. The parameter is
+  // kept for a caller that holds a size the project does not - a test building
+  // one by hand - and it is not a default.
+  final double? aggregateMm =
+      nominalMaxAggMm ?? project.maybeNumber('cover', 'aggregateSize');
   final d = lineDesign.design;
   final out = <ElementSchedule>[];
   for (var i = 0; i < line.beams.length; i++) {
@@ -525,7 +531,7 @@ List<ElementSchedule> beamElementSchedules(
       // 250 mm web and a 10 mm link leaves 180 - and that 4 mm decides whether
       // a fifth bar stands in the row.
       stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
-      nominalMaxAggMm: nominalMaxAggMm,
+      nominalMaxAggMm: aggregateMm,
       sheetMm: [beamBottomBarMm(ProjectInputs(project: project))],
     );
     rows.add(
@@ -559,7 +565,7 @@ List<ElementSchedule> beamElementSchedules(
       widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
       coverMm: coverMm,
       stirrupMm: d.stirrupBarMm > 0 ? d.stirrupBarMm : hisBeamStirrupMm,
-      nominalMaxAggMm: nominalMaxAggMm,
+      nominalMaxAggMm: aggregateMm,
       sheetMm: [beamTopBarMm(ProjectInputs(project: project))],
     );
     rows.add(
@@ -2322,10 +2328,19 @@ String _layoutNote(BeamBarLayout l) {
   final rows = l.rows == 1
       ? 'one row of ${l.perRow}'
       : '${l.rows} rows of ${l.perRow}';
+  // Which limb of 7-3-3-1 set the requirement, and on what. The clause asks for
+  // the greater of the bar's diameter and 1.5 times the nominal maximum
+  // aggregate; a project that states no aggregate is checked on the diameter
+  // alone, and the row says that instead of naming an aggregate the project
+  // never entered.
+  final against = l.nominalMaxAggMm > 0
+      ? 'the ${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at a '
+            '${l.nominalMaxAggMm.toStringAsFixed(0)} mm aggregate'
+      : 'the ${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at '
+            'this bar, the project stating no aggregate size, so the 1.5 D limb '
+            'is not applied';
   final at =
       'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows, '
-      '${l.actualClearMm.toStringAsFixed(0)} mm clear in the fullest row against the '
-      '${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at a '
-      '${l.nominalMaxAggMm.toStringAsFixed(0)} mm aggregate';
+      '${l.actualClearMm.toStringAsFixed(0)} mm clear in the fullest row against $against';
   return l.escalated == null ? '$at.' : '$at. ${l.escalated}.';
 }

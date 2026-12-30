@@ -351,6 +351,11 @@ PanelledBeamDesign? panelledBeamFor({
   /// The link's diameter, taken off the depth before the bar's half: the cover
   /// is measured to the link's surface, not to the bar's.
   double linkMm = 8,
+
+  /// The project's nominal maximum aggregate, in mm. Required: cl. 7-3-3-1 sets
+  /// the clear spacing from it, and a beam laid out without it is detailed to a
+  /// gap nobody stated. The caller refuses first and names the field.
+  required double nominalMaxAggMm,
 }) {
   // A value that is not a finite number is not a dimension: NaN passes every
   // "<= 0" test below, so it is rejected here rather than carried into the
@@ -436,18 +441,27 @@ PanelledBeamDesign? panelledBeamFor({
     widthMm: beamWidthMm,
     coverMm: coverMm,
     barMm: bar,
+    nominalMaxAggMm: nominalMaxAggMm,
   );
   for (var pass = 0; pass < 3; pass++) {
     // No diameter means the steel is not a number a bar can be chosen from.
     // The bar the caller asked for is kept, and the refusals below say why
     // there is no design; a size is never made up in its place.
     final chosen =
-        barDiameterFor(as, widthMm: beamWidthMm, coverMm: coverMm) ?? bar;
+        barDiameterFor(
+          as,
+          widthMm: beamWidthMm,
+          coverMm: coverMm,
+          nominalMaxAggMm: nominalMaxAggMm,
+        ) ??
+        bar;
     final nextD =
         beamDepthMm -
         coverMm -
         linkMm -
-        (layers > 1 ? chosen + clearBetweenLayersMm(chosen) / 2 : chosen / 2);
+        (layers > 1
+            ? chosen + clearBetweenLayersMm(chosen, nominalMaxAggMm) / 2
+            : chosen / 2);
     final nextFlex = panelledFlexureAs(designMoment, nextD, fcd, fyd, b: flange);
     final nextMin = minAt(nextD, nextFlex);
     final nextAs = panelledMaxOf2(nextFlex, nextMin.mm2);
@@ -456,6 +470,7 @@ PanelledBeamDesign? panelledBeamFor({
       widthMm: beamWidthMm,
       coverMm: coverMm,
       barMm: chosen,
+      nominalMaxAggMm: nominalMaxAggMm,
     );
     final settled = chosen == bar && nextLayers == layers;
     bar = chosen;
@@ -564,7 +579,12 @@ PanelledBeamDesign? panelledBeamFor({
     asMinMm2: asMin.mm2,
     governedByMinimum: asFlex.isFinite && asMin.mm2 > asFlex,
     minNote: asMin.note,
-    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    bars: barsFor(
+      as,
+      widthMm: beamWidthMm,
+      coverMm: coverMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+    ),
     layers: layers,
     shearKN: shear,
     qU: qU,
@@ -586,25 +606,35 @@ PanelledBeamDesign? panelledBeamFor({
 /// file laid its bars out at a flat 25 mm, which is under the clause as soon as
 /// the bar is bigger than 25 mm: a 32 mm bar at 25 mm clear is a section whose
 /// steel cannot be poured, and a section that cannot be poured is not a section.
+/// It then took the larger of that answer and 25 mm, and 25 is a number the
+/// clause does not print anywhere - it was this app's practice wearing a
+/// clause's clothes.
 ///
-/// [nominalMaxAggMm] is the project's aggregate. This engine's inputs do not
-/// carry one yet, so the callers here pass zero and only the bar's own term
-/// applies - the aggregate term is the caller's to pass, and until it is passed
-/// the gap is the bar's diameter, never less. The 25 mm floor stays because it
-/// is this app's practice and it is stricter than the clause for small bars.
+/// There is no floor and no placeholder here. Without a nominal maximum
+/// aggregate the clause has no answer, and a gap invented at this point would
+/// be a section detailed to a rule nobody stated - at a 20 mm aggregate it would
+/// be five millimetres tighter than the code allows. The callers refuse before
+/// they get here and name the field, so this argument is required and non-null.
 double clearGapMm(double barDiaMm, double nominalMaxAggMm) {
-  final fromClause = nominalMaxAggMm > 0
-      ? spacingRequirement(
-          barDiaMm: barDiaMm,
-          nominalMaxAggMm: nominalMaxAggMm,
-        ).requiredMm
-      : barDiaMm;
-  return math.max(25.0, fromClause);
+  final SpacingRequirement? req = spacingRequirementOrNull(
+    barDiaMm: barDiaMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
+  if (req == null) {
+    throw ArgumentError.value(
+      nominalMaxAggMm,
+      'nominalMaxAggMm',
+      'cl. 7-3-3-1 has no clear spacing without the nominal maximum aggregate, '
+      'and this app does not invent one: the caller names the field and does '
+      'not lay the bars out',
+    );
+  }
+  return req.requiredMm;
 }
 
 /// The clear distance between two layers of beam bars, in mm: the same gap as
 /// between neighbours, because the clause draws no line between the two.
-double clearBetweenLayersMm(double barDiaMm, [double nominalMaxAggMm = 0]) =>
+double clearBetweenLayersMm(double barDiaMm, double nominalMaxAggMm) =>
     clearGapMm(barDiaMm, nominalMaxAggMm);
 
 /// How many layers the bars of [asMm2] need inside the width, one or two.
@@ -614,7 +644,7 @@ int barLayersFor(
   required double coverMm,
   double linkMm = 8,
   double barMm = 22,
-  double nominalMaxAggMm = 0,
+  required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 1;
   final area = math.pi * barMm * barMm / 4;
@@ -637,7 +667,7 @@ String barsFor(
   double widthMm = 0,
   double coverMm = 0,
   double linkMm = 8,
-  double nominalMaxAggMm = 0,
+  required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
   const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
@@ -743,6 +773,10 @@ PerimeterBeamDesign? perimeterBeamFor({
   double extraKNm = 0,
   bool? mildSteel,
   double linkMm = 8,
+
+  /// The project's nominal maximum aggregate, in mm: cl. 7-3-3-1 sets the clear
+  /// spacing from it, so the bars are not laid out without it.
+  required double nominalMaxAggMm,
 }) {
   if (wAverageKnm2 <= 0 ||
       areaFactorM <= 0 ||
@@ -817,7 +851,12 @@ PerimeterBeamDesign? perimeterBeamFor({
     asMinCodeMm2: asMinSheet,
     minNote: asMinClause.note,
     governedByMinimum: minGoverns,
-    bars: barsFor(as, widthMm: beamWidthMm, coverMm: coverMm),
+    bars: barsFor(
+      as,
+      widthMm: beamWidthMm,
+      coverMm: coverMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+    ),
     basis:
         'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
@@ -850,7 +889,7 @@ double? barDiameterFor(
   required double widthMm,
   required double coverMm,
   double linkMm = 8,
-  double nominalMaxAggMm = 0,
+  required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN ||
       asMm2.isInfinite ||

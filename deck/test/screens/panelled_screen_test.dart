@@ -54,7 +54,17 @@ void main() {
     addTearDown(tester.view.reset);
 
     final AppState state = AppState(webFonts: false);
-    state.openProject(Project(name: 'panelled', modules: <String, Map<String, dynamic>>{}));
+    // The nominal maximum aggregate is the project's, and cl. 7-3-3-1 sets the
+    // clear spacing from it: the page lays no bars out without one, so the
+    // fixture states it the way a project would.
+    state.openProject(
+      Project(
+        name: 'panelled',
+        modules: <String, Map<String, dynamic>>{
+          'panelled': <String, dynamic>{'aggregate': 20},
+        },
+      ),
+    );
     addTearDown(state.dispose);
 
     await tester.pumpWidget(_host(const PanelledScreen(), state));
@@ -64,6 +74,7 @@ void main() {
     // numbers are checked against the engine's, not against a copy of them.
     final PanelledShares shares = panelledShares(longSpanM: 6, shortSpanM: 5)!;
     final PanelledBeamDesign design = panelledBeamFor(
+      nominalMaxAggMm: 20,
       wAverageKnm2: 12,
       share: shares.alpha,
       spacingM: 6,

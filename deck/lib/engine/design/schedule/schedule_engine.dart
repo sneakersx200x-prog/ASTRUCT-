@@ -15,6 +15,7 @@ import 'bar_schedules.dart' show ribbedSlabBarSchedule;
 import '../slab/slab_ribbed_for_model.dart';
 import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
+import '../../input/tools/spacing_requirement.dart';
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -192,19 +193,36 @@ const String scheduleNote =
 
 /// How many layers a group of bars needs in a web, counting every group in the
 /// zone together: the clear width is the section less the two covers and the two
-/// links, and the code's minimum clear spacing is the larger of the bar diameter
-/// and 25 mm, so the governing diameter is the largest in the zone.
-int layersInWeb({
+/// links, and the gap between neighbours is cl. 7-3-3-1 through
+/// [spacingRequirement] - the larger of the bar diameter and 1.5 x the nominal
+/// maximum aggregate - so the governing diameter is the largest in the zone.
+///
+/// This used to say "the code's minimum clear spacing is the larger of the bar
+/// diameter and 25 mm". That sentence was wrong: 25 mm is not in 7-3-3-1, and a
+/// wrong sentence beside a right number reproduces itself in the next file that
+/// reads it. The clause's own gap is used now.
+///
+/// A missing aggregate leaves the clause without an answer, and there is no
+/// number to fall back on: 25 mm is under the clause at a 20 mm aggregate, so a
+/// count taken at 25 would put bars in one layer that the code needs in two.
+/// The count is null then, and the row says which field is missing.
+int? layersInWeb({
   required double widthMm,
   required double coverMm,
   required double stirrupMm,
   required List<(int, double)> groups,
+  double? nominalMaxAggMm,
 }) {
   final live = groups.where((g) => g.$1 > 0).toList();
   if (live.isEmpty) return 0;
   final clear = widthMm - 2 * coverMm - 2 * stirrupMm;
   final dia = live.map((g) => g.$2).reduce((a, b) => a > b ? a : b);
-  final gap = dia > 25 ? dia : 25.0;
+  final SpacingRequirement? req = spacingRequirementOrNull(
+    barDiaMm: dia,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
+  if (req == null) return null;
+  final double gap = req.requiredMm;
   final perLayer = ((clear + gap) / (dia + gap)).floor();
   if (perLayer <= 0) return 0;
   final total = live.fold<int>(0, (a, g) => a + g.$1);
@@ -317,6 +335,7 @@ BarSchedule scheduleForModel(
       coverMm: d.inputs.coverMm,
       stirrupMm: hisBeamStirrupMm,
       groups: topGroups,
+      nominalMaxAggMm: d.inputs.nominalMaxAggMm,
     );
     final topCount = topGroups.fold<int>(0, (a, g) => a + g.$1);
     final topLabels = extra == null
@@ -329,10 +348,18 @@ BarSchedule scheduleForModel(
     // nothing, and the sheet's own beam schedule is withheld on exactly this
     // check (Bars!A38).
     final topZoneClearMm = () {
-      if (topCount < 2) return null;
+      if (topCount < 2 || topLayers == null) return null;
       final clear = r.widthMm - 2 * 25 - 2 * hisBeamStirrupMm;
       final dia = topGroups.map((g) => g.$2).reduce(math.max);
-      final gap = dia > 25 ? dia : 25.0;
+      // The same gap as layersInWeb, from the same place: this block used to
+      // repeat the 25 mm rule, so a change to one would have left the other
+      // printing a layer count and a spacing that disagreed.
+      final SpacingRequirement? req = spacingRequirementOrNull(
+        barDiaMm: dia,
+        nominalMaxAggMm: d.inputs.nominalMaxAggMm,
+      );
+      if (req == null) return null;
+      final double gap = req.requiredMm;
       final perLayer = ((clear + gap) / (dia + gap)).floor();
       if (perLayer <= 0) return null;
       final layers = (topCount / perLayer).ceil();
@@ -342,11 +369,15 @@ BarSchedule scheduleForModel(
     }();
     final clearNote = topZoneClearMm != null && topZoneClearMm < 30
         ? 'the top zone has ${topZoneClearMm.toStringAsFixed(1)} mm clear '
-              'between bars: the engine checks the larger of the bar and 25 mm, '
-              'the sheet checks 30 mm, and which of the two governs is being '
-              'read from the code; '
+              'between bars: the engine checks the clause gap (the larger of the '
+              'bar and 1.5 x the nominal aggregate), the sheet checks 30 mm, and '
+              'which of the two governs is being read from the code; '
         : '';
-    final topZoneNote = topLayers <= 1
+    final topZoneNote = topLayers == null
+        ? 'the top bars are not counted into layers: the nominal maximum '
+              'aggregate is not entered (cover/aggregateSize), and cl. 7-3-3-1 '
+              'sets the gap between the bars from it; '
+        : topLayers <= 1
         ? ''
         : '$topCount top bars ($topLabels) need $topLayers layers '
               'in a ${r.widthMm.toStringAsFixed(0)} mm web; ';
@@ -450,9 +481,13 @@ BarSchedule scheduleForModel(
             : trf('{0} cont + {1} extra{2}', [
                 continuous.label,
                 extra.label,
-                topLayers > 1 ? trf(', {0} layers', ['$topLayers']) : '',
+                topLayers != null && topLayers > 1
+                    ? trf(', {0} layers', ['$topLayers'])
+                    : '',
               ]),
-        topLayers: topLayers,
+        // Zero is the layers not counted, and the note on the row says why:
+        // the nominal maximum aggregate is not entered. It is not one layer.
+        topLayers: topLayers ?? 0,
         // The spacing at the support first, then the maximum allowed, because a
         // fixer sets the tight one first and the loose one between.
         stirrups:

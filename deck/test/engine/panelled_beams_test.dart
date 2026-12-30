@@ -12,6 +12,7 @@ import 'package:astruct/engine/design/beam/panelled_math.dart';
 /// The lecture's first worked example, 10.5 x 12.0 m, ts = 100 mm, fcu 25,
 /// fy 360, wAverage 13.87 kN/m2, B1 at 4.00 m with t = 700 and b = 250.
 PanelledBeamDesign b1(PanelledShares s) => panelledBeamFor(
+  nominalMaxAggMm: 20,
   wAverageKnm2: 13.87,
   share: s.alpha,
   spacingM: 4.0,
@@ -27,6 +28,7 @@ PanelledBeamDesign b1(PanelledShares s) => panelledBeamFor(
 )!;
 
 PanelledBeamDesign b2(PanelledShares s) => panelledBeamFor(
+  nominalMaxAggMm: 20,
   wAverageKnm2: 13.87,
   share: s.beta,
   spacingM: 3.5,
@@ -63,30 +65,57 @@ void main() {
     expect(d.flangeWidthMm, closeTo(1850, 1));
     // Two layers of phi 22 move the steel's centroid down: d is measured to
     // the centroid, not to the bar's surface, and the lecture's 650 assumes the
-    // surface. The engine starts at 639 for one layer and settles at 616 for
+    // surface. The engine starts at 639 for one layer and settles at 605 for
     // the two layers the bars actually need.
-    // 700 - 50 cover - 8 link - 11 = 631 in one layer; the six phi 22 need
-    // two, so the centroid sits at 700 - 50 - 8 - 22 - 12.5 = 607.5. The link
-    // is subtracted as beam_engine subtracts it: the cover is measured to the
-    // outside of the link and the main steel sits inside it. Before the link
-    // was in the arithmetic this read 615.5, As 2228 and stirrups 179.
-    expect(d.effectiveDepthMm, closeTo(607.5, 0.01));
+    // 700 - 50 cover - 8 link - 22 bar - half the gap between the layers. The
+    // link is subtracted as beam_engine subtracts it: the cover is measured to
+    // the outside of the link and the main steel sits inside it.
+    //
+    // The gap is the one number here that is not the lecture's. Dr Shaker
+    // detailed this beam at 25 mm between layers, which is what this app used
+    // to carry as practice, and 700 - 50 - 8 - 22 - 12.5 = 607.5 was his
+    // number. cl. 7-3-3-1 at a 20 mm nominal aggregate asks for 30 mm - the
+    // larger of the bar's 22 and 1.5 x 20 - so half of it is 15 and
+    // 700 - 50 - 8 - 22 - 15 = 605.0. The 2.5 mm difference is (30 - 25) / 2,
+    // and every number read off d follows it. The load and the moment above do
+    // not: they are the lecture's and they still reproduce.
+    expect(d.effectiveDepthMm, closeTo(605.0, 0.01));
     expect(d.layers, 2);
-    expect(d.asMm2, closeTo(2259, 1));
+    // The steel follows the depth: 2.5 mm less d is a slightly larger As.
+    expect(d.asMm2, closeTo(2268.6, 1));
     expect(d.bars, '6 phi 22 in 2 layers');
     expect(d.refused, isFalse);
+  });
+
+  test('B1: the lecture load and moment still reproduce, unchanged', () {
+    // The lecture is the source of the load and the moment, and it stays one.
+    // The gap between the layers changed from the lecture's 25 mm to the
+    // clause's 30, which moves d and everything read off d - the steel, the
+    // shear, the stirrups. None of that reaches the load or the moment, and
+    // this test is here so the day the depth moves again the difference shows
+    // up in the depth tests and not in the lecture's own numbers.
+    final d = b1(shares);
+    expect(d.lineLoadKNm, closeTo(34.95, 0.06));
+    expect(d.momentKNm, closeTo(481.6, 1.0));
+    expect(d.designMomentKNm, closeTo(417.0, 1.0));
+    expect(d.angleDeg, closeTo(60.0, 0.1));
+    expect(d.flangeWidthMm, closeTo(1850, 1));
   });
 
   test('B1: the shear is the code cracked value, not the lecture 0.24', () {
     final d = b1(shares);
     expect(d.shearKN, closeTo(183.6, 1.0));
-    expect(d.qU, closeTo(1.19, 0.02));
+    // 1.19 was at the 25 mm layer gap; at the clause's 30 the depth is 2.5 mm
+    // less, so the stress on the concrete is a little higher.
+    expect(d.qU, closeTo(1.214, 0.005));
     expect(d.qCuCracked, closeTo(0.49, 0.01));
     expect(d.qCu, closeTo(0.65, 0.01));
-    expect(d.qSu, closeTo(0.70, 0.02));
+    expect(d.qSu, closeTo(0.724, 0.005));
     // 191 mm if d were the lecture's 650; the printed q_cu, the two layers and
     // the link bring it to 175.
-    expect(d.stirrupSpacingMm, closeTo(175.1, 0.5));
+    // 175.1 at the 25 mm gap; the clause's 30 takes d down 2.5 mm and the
+    // spacing with it.
+    expect(d.stirrupSpacingMm, closeTo(173.8, 0.5));
     expect(d.qUmax, closeTo(2.86, 0.02));
   });
 
@@ -104,6 +133,7 @@ void main() {
     ];
     for (final (fcu, expected) in rows) {
       final design = panelledBeamFor(
+        nominalMaxAggMm: 20,
         wAverageKnm2: 13.87,
         share: shares.alpha,
         spacingM: 4.0,
@@ -153,6 +183,7 @@ void main() {
 
   test('a section over the shear ceiling refuses with the page', () {
     final d = panelledBeamFor(
+      nominalMaxAggMm: 20,
       wAverageKnm2: 40,
       share: 0.6,
       spacingM: 4.0,
@@ -171,10 +202,22 @@ void main() {
   });
 
   test('no bar size is invented when the steel is not a number', () {
-    expect(barDiameterFor(double.nan, widthMm: 250, coverMm: 50), isNull);
-    expect(barDiameterFor(-5, widthMm: 250, coverMm: 50), isNull);
+    expect(
+      barDiameterFor(
+        double.nan,
+        widthMm: 250,
+        coverMm: 50,
+      nominalMaxAggMm: 20,
+      ),
+      isNull,
+    );
+    expect(
+      barDiameterFor(-5, widthMm: 250, coverMm: 50, nominalMaxAggMm: 20),
+      isNull,
+    );
     expect(
       panelledBeamFor(
+        nominalMaxAggMm: 20,
         wAverageKnm2: double.nan,
         share: 0.6,
         spacingM: 4,
@@ -196,6 +239,7 @@ void main() {
     expect(panelledShares(longSpanM: 0, shortSpanM: 10), isNull);
     expect(
       panelledBeamFor(
+        nominalMaxAggMm: 20,
         wAverageKnm2: 13.87,
         share: 0.63,
         spacingM: 0,
@@ -231,6 +275,7 @@ void _perimeterAndHangers() {
     // Lecture 2 slide 30: b = 300, t = 700, (o.w.)u = 1.4 * 0.3 * 0.7 * 25 =
     // 7.35 kN/m, and w3 = 7.35 + 2.625 * 13.87 = 43.75 kN/m.
     final b3 = perimeterBeamFor(
+      nominalMaxAggMm: 20,
       wAverageKnm2: 13.87,
       areaFactorM: 2.625,
       spanM: 10.5,
@@ -260,6 +305,7 @@ void _perimeterAndHangers() {
     test('a zero factor is refused rather than guessed', () {
       expect(
         perimeterBeamFor(
+          nominalMaxAggMm: 20,
           wAverageKnm2: 13.87,
           areaFactorM: 0,
           spanM: 10.5,
@@ -309,6 +355,7 @@ void _secondExample() {
     // lecture designs by hand.
     final shares = panelledShares(longSpanM: 12.0, shortSpanM: 10.0)!;
     final b1 = panelledBeamFor(
+      nominalMaxAggMm: 20,
       wAverageKnm2: 13.87,
       share: shares.alpha,
       spacingM: 4.0,
@@ -332,6 +379,16 @@ void _secondExample() {
       expect(b1.momentKNm, closeTo(b1.lineLoadKNm * 10.0 * 10.0 / 8, 1e-6));
     });
 
+    test('the lecture load and moment still reproduce, unchanged', () {
+      // Same statement as on B1: the Grashoff share and the 13.87 kN/m2 are
+      // the lecture's, the moment is w L^2 / 8 off them, and the layer gap does
+      // not touch either. What moved with the gap is the depth, which the depth
+      // test carries.
+      expect(b1.lineLoadKNm, closeTo(37.43, 0.02));
+      expect(b1.momentKNm, closeTo(467.87, 0.5));
+      expect(b1.designMomentKNm, closeTo(416.87, 0.5));
+    });
+
     test('nothing is refused and every number is a number', () {
       expect(b1.refusal, isNull);
       expect(b1.flangeWidthMm, closeTo(1850, 1e-6));
@@ -343,12 +400,15 @@ void _secondExample() {
     });
 
     test('the depth is computed for the bar the sheet names', () {
-      // Two layers of phi 22 through an 8 mm link: 700 - 50 - 8 - 22 - 12.5 =
-      // 607.5 mm. The cover is measured to the link's surface, so the link comes
-      // off before the bar's half - the same reading beam_engine uses. A phi 25 would
-      // move it, which is why the diameter is part of the depth.
+      // Two layers of phi 22 through an 8 mm link: 700 - 50 - 8 - 22 - 15 =
+      // 605.0 mm, where 15 is half of the 30 mm cl. 7-3-3-1 asks for at a 20 mm
+      // aggregate. The lecture detailed it at 25 and read 607.5; the difference
+      // is the gap, not the arithmetic. The cover is measured to the link's
+      // surface, so the link comes off before the bar's half - the same reading
+      // beam_engine uses. A phi 25 would move it, which is why the diameter is
+      // part of the depth.
       expect(b1.barMm, 22);
-      expect(b1.effectiveDepthMm, closeTo(607.5, 0.01));
+      expect(b1.effectiveDepthMm, closeTo(605.0, 0.01));
     });
 
     test('the panelled beam gets the clause minimum, and says which governs', () {
@@ -364,6 +424,7 @@ void _secondExample() {
       // the depth now goes through the link - d = 600 - 25 - 8 - 16/2 = 559
       // where it was 567 without it. The clause floor above is untouched.
       PanelledBeamDesign run(double w) => panelledBeamFor(
+        nominalMaxAggMm: 20,
         wAverageKnm2: w,
         share: 0.5,
         spacingM: 4.0,
@@ -397,12 +458,15 @@ void _secondExample() {
     });
 
     test('the depth is computed for the bar the sheet names', () {
-      // Two layers of phi 22 through an 8 mm link: 700 - 50 - 8 - 22 - 12.5 =
-      // 607.5 mm. The cover is measured to the link's surface, so the link comes
-      // off before the bar's half - the same reading beam_engine uses. A phi 25 would
-      // move it, which is why the diameter is part of the depth.
+      // Two layers of phi 22 through an 8 mm link: 700 - 50 - 8 - 22 - 15 =
+      // 605.0 mm, where 15 is half of the 30 mm cl. 7-3-3-1 asks for at a 20 mm
+      // aggregate. The lecture detailed it at 25 and read 607.5; the difference
+      // is the gap, not the arithmetic. The cover is measured to the link's
+      // surface, so the link comes off before the bar's half - the same reading
+      // beam_engine uses. A phi 25 would move it, which is why the diameter is
+      // part of the depth.
       expect(b1.barMm, 22);
-      expect(b1.effectiveDepthMm, closeTo(607.5, 0.01));
+      expect(b1.effectiveDepthMm, closeTo(605.0, 0.01));
     });
   });
 }
@@ -448,6 +512,7 @@ void _thirdExample() {
     // can be asserted without choosing between them.
     final shares = panelledShares(longSpanM: 9.0, shortSpanM: 9.0)!;
     final b1 = panelledBeamFor(
+      nominalMaxAggMm: 20,
       wAverageKnm2: 14.03,
       share: shares.alpha,
       spacingM: 3.0,
@@ -482,6 +547,14 @@ void _thirdExample() {
       expect(b1.designMomentKNm, closeTo(184.5, 0.3));
     });
 
+    test('the lecture load and moment still reproduce, unchanged', () {
+      // The third worked example: 14.03 kN/m2, r = 1.0, and the reduced moment
+      // the lecture prints. The gap moved the depth; it did not move these.
+      expect(b1.lineLoadKNm, closeTo(21.04, 0.02));
+      expect(b1.momentKNm, closeTo(213.08, 0.2));
+      expect(b1.designMomentKNm, closeTo(184.53, 0.2));
+    });
+
     test('the shear is the unreduced line load over two', () {
       // 21.04 x 9.0 / 2 = 94.7 kN. The lecture prints V = 8.41 t = 82.5 kN
       // because it reduces the load before dividing; the engine keeps the
@@ -496,14 +569,18 @@ void _thirdExample() {
     test('6 phi 16 in two layers, the bars the lecture draws', () {
       expect(b1.bars, '6 phi 16 in 2 layers');
       expect(b1.layers, 2);
-      expect(b1.effectiveDepthMm, closeTo(513.5, 0.01));
+      // 600 - 50 - 8 - 16 - 15 = 511.0, with 15 the half of the clause's 30 mm
+      // gap at a 20 mm aggregate. The lecture's 513.5 was at 25.
+      expect(b1.effectiveDepthMm, closeTo(511.0, 0.01));
     });
 
     test('the shear is under the ceiling and the stirrups are finite', () {
       expect(b1.qU, closeTo(0.74, 0.01));
       expect(b1.qU, lessThan(b1.qUmax));
       expect(b1.stirrupSpacingMm.isFinite, isTrue);
-      expect(b1.stirrupSpacingMm, closeTo(488.4, 1.0));
+      // 488.4 was at the 25 mm layer gap; the 2.5 mm the clause takes off d
+      // takes the spacing down with it.
+      expect(b1.stirrupSpacingMm, closeTo(481.5, 1.0));
     });
   });
 }
