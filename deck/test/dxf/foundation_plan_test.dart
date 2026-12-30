@@ -273,16 +273,17 @@ void main() {
     // reads the drawing against them.
     final big = placed.pads.reduce((a, b) => a.widthM > b.widthM ? a : b);
     final small = placed.pads.reduce((a, b) => a.widthM < b.widthM ? a : b);
-    // 3.05 m and 2.00 m. The pin was 3.00 until the design load became the
-    // governing gravity combination (3f64707fb): the load rose 3.8%, the
-    // required area rose with it, and the pad rounds up in 0.05 m steps, so it
-    // moved one step. The engine's number is 3.05 and the drawing reads it -
-    // the pin moved with the design, not to make a red go away.
-    expect(big.widthM, closeTo(3.05, 0.02),
+    // 3.00 m and 2.00 m, measured on this fixture on this head: the design
+    // load is 12.853 kN/m2, the corner column's service load needs a 2.976 m
+    // square, and the pad rounds up in 0.05 m steps to 3.00. A pin of 3.05 was
+    // carried here from a fixture that states its own loads - 13.3425 kN/m2 -
+    // and this fixture does not, so the pad it designs is one step smaller.
+    // The pin follows the engine's number on the fixture it runs on.
+    expect(big.widthM, closeTo(3.00, 0.02),
         reason: 'the largest pad on this plan is the corner column\'s');
     expect(small.widthM, closeTo(2.00, 0.02),
         reason: 'the smallest pad on this plan is the interior column\'s');
-    expect(big.widthM / small.widthM, closeTo(3050 / 2000, 0.02),
+    expect(big.widthM / small.widthM, closeTo(3000 / 2000, 0.02),
         reason: 'the plan draws the sizes in proportion');
   });
 
