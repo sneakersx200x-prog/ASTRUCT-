@@ -1937,7 +1937,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     Check(
       id: 'total_vertical_floor_6_5',
       elementId: 'walls',
-      nameKey: 'Total vertical steel floor, 0.40 % of the actual section',
+      nameKey: '0.40 % floor, 6-5-2-2-1 alone',
       verdict: totalVerticalMinMm2 == null || asDetailedMm2 == null
           ? CheckVerdict.notComputed
           : (asDetailedMm2 + (endSteelOutMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2

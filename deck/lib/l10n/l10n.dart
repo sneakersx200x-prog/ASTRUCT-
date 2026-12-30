@@ -7460,7 +7460,7 @@ const Map<String, String> _ar = {
   'Vertical bar and spacing, seismic clause': 'قطر وتباعد الأسياخ الرأسية حسب بند الزلازل 6-8-3-3-1',
   'Horizontal distributed steel area': 'مساحة التسليح الأفقي الموزع',
   'Horizontal bar and spacing, seismic clause': 'قطر وتباعد الأسياخ الأفقية حسب بند الزلازل 6-8-3-3-2',
-  'Total vertical steel floor, 0.40 % of the actual section': 'حد التسليح الرأسي الكلي، 0.40٪ من المقطع الفعلي',
+  '0.40 % floor, 6-5-2-2-1 alone': 'أرضية ٠٫٤٠٪ المنصوصة في 6-5-2-2-1 لوحدها، من غير صف جدول ٦-١٤',
   'Elements outside the seismic-resisting system': 'العناصر خارج النظام المقاوم للزلازل',
   'Tie beams between coupled shear walls': 'الكمرات الرابطة بين حوائط القص المزدوجة',
   'concentrated, both ends': 'مركز، على النهايتين',
