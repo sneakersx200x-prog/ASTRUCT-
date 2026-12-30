@@ -386,8 +386,10 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
             tr(
               'Every span is drawn from its own length and its line design. '
               'The pile layout and one cap detail per cap size come from the '
-              'caps the engine designed. Column and slab plates are not wired '
-              'to this page yet.',
+              'caps the engine designed. The stair, the footings and their '
+              'schedule, the columns, the beam sheet and the pile caps are '
+              'exported with this set. The wall and the slab plates are not '
+              'drawn on this page yet.',
             ),
             style: ts(context, size: 12.5, color: t.muted),
           ),
