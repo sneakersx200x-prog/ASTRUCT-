@@ -196,10 +196,14 @@ List<SlabScheduleRow> slabBarSchedule(
   // The top bars are checked against their own Ld, which the panel prints.
   anchorageLengthMm(barMm: b[1].diameter, fcu: grade, top: true);
 
-  // A hooked bar counts 0.75 Ld, his Bars!I46. The hook itself is part of that
-  // credit, so the straight embedment each end is 0.75 Ld and no extra length is
-  // added for the hook on top of it.
-  final embedBottom = 0.75 * ldBottom;
+  // A hooked bar counts 0.75 Ld, his Bars!I46 - and the hook does not buy the
+  // 0.30d that cl 4-2-5-3 item أ (printed 4-54) puts past the critical section.
+  // The clause asks for L_d + 0.30d measured from that section; alpha 0.75
+  // shortens the bond length to 0.75 L_d and leaves the 0.30d where it was. The
+  // beam schedule's anchored() reads the same clause as 0.75 L_d + 0.30d; this
+  // row read it as 0.75 L_d and cut the bottom bar 0.30d short at each end,
+  // 0.60d over the two ends of one bar.
+  final embedBottom = 0.75 * ldBottom + 0.3 * d.dShortMm;
 
   double bottomCut(double spanMm) => spanMm + 2 * embedBottom;
 
