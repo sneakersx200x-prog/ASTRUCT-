@@ -255,6 +255,29 @@ jobs:
           echo "$CODE" > /tmp/suite.code
           exit $CODE
 
+      - name: no test is written after a return and never registered
+        # Nine tests in element_summary_pages_test sat after a return inside a
+        # helper, below main(): never registered, never run, and --plain-name
+        # could not find them because a test that is not registered cannot be
+        # filtered. The analyzer said so as dead_code and the build passed it.
+        # A dead test is a suite that quietly measures less than it claims, and
+        # this project has now had two of those in one evening.
+        run: |
+          set -euo pipefail
+          flutter analyze lib test > /tmp/an.log 2>&1 || true
+          if grep -q 'dead_code' /tmp/an.log; then
+            grep 'dead_code' /tmp/an.log
+            echo '::error::dead code: a test after a return is a test that never runs'
+            exit 1
+          fi
+
+      - name: the pending clause list is what the sources say
+        # gen_pending_clauses was only ever run by hand, so its --check could
+        # never fail a build. A hand check is not a gate.
+        run: |
+          set -euo pipefail
+          python3 tool/gen_pending_clauses.py --check
+
       - name: the reds the gate knows about are the reds the suite printed
         # The list in deck/tool/known_reds.txt existed and nothing read it, so
         # every red run passed and the only thing catching a red was whoever
