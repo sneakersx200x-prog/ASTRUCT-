@@ -44,6 +44,8 @@ void main() {
       occupancy: Occupancy.office,
       finishesKnm2: 1.5,
       plasterKnm2: 0.4,
+      roofFinishesKnm2: 2.0,
+      gConcKnm3: 25,
     );
 
     // The use answers the floor's live load from table (4-1): the office row is
@@ -57,6 +59,8 @@ void main() {
     expect(p.maybeNumber('loads', 'partitions'), isNull,
         reason: 'a dead load he did not enter was written anyway');
     expect(p.maybeNumber('loads', 'extra'), isNull);
+    expect(p.maybeNumber('loads', 'roofFinishes'), 2.0);
+    expect(p.maybeNumber('loads', 'gConc'), 25);
 
     // The building and the materials are complete: no page refuses for them.
     expect(app.modelGaps, isEmpty,
@@ -131,7 +135,11 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey<String>('new-occupancy')), findsOneWidget);
     expect(find.text(tr('What the building is used for')), findsOneWidget);
-    for (final String key in <String>['finishes', 'plaster', 'partitions', 'extra']) {
+    expect(find.byKey(const ValueKey<String>('new-grade-Concrete unit weight')),
+        findsOneWidget);
+    for (final String key in <String>[
+      'finishes', 'plaster', 'partitions', 'extra', 'roofFinishes',
+    ]) {
       expect(find.byKey(ValueKey<String>('new-dead-$key')), findsOneWidget,
           reason: 'the form does not ask for the $key load');
     }

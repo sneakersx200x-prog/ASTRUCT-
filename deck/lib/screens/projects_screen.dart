@@ -86,7 +86,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     'plaster': TextEditingController(),
     'partitions': TextEditingController(),
     'extra': TextEditingController(),
+    'roofFinishes': TextEditingController(),
   };
+  /// The concrete's own weight: a material fact, so it sits with the grades and
+  /// not with the floor's loads. Normal-weight concrete is 25 kN/m3, and the
+  /// field is his to change for a lightweight mix.
+  final TextEditingController _gConc = TextEditingController(text: '25');
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -109,7 +114,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     for (final TextEditingController c in <TextEditingController>[
       _name, _xBays, _xBay, _yBays, _yBay, _floors, _storeyH,
       _columnSide, _beamWidth, _slabT, _fcu, _fy,
-      ..._dead.values,
+      ..._dead.values, _gConc,
     ]) {
       c.dispose();
     }
@@ -192,6 +197,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       plasterKnm2: _num(_dead['plaster']!),
       partitionsKnm2: _num(_dead['partitions']!),
       extraDeadKnm2: _num(_dead['extra']!),
+      roofFinishesKnm2: _num(_dead['roofFinishes']!),
+      gConcKnm3: _num(_gConc),
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -264,7 +271,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 t: tokens,
               ),
               const SizedBox(height: 12),
-              _NewProjectMaterials(fcu: _fcu, fy: _fy, t: tokens),
+              _NewProjectMaterials(fcu: _fcu, fy: _fy, gConc: _gConc, t: tokens),
               const SizedBox(height: 12),
               _NewProjectUse(
                 use: _use,
@@ -787,11 +794,13 @@ class _NewProjectMaterials extends StatelessWidget {
   const _NewProjectMaterials({
     required this.fcu,
     required this.fy,
+    required this.gConc,
     required this.t,
   });
 
   final TextEditingController fcu;
   final TextEditingController fy;
+  final TextEditingController gConc;
   final AppTokens t;
 
   @override
@@ -799,11 +808,30 @@ class _NewProjectMaterials extends StatelessWidget {
     return SectionCard(
       title: tr('The concrete and the steel'),
       subtitle: tr('the two grades every design below is held to'),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(child: _box(context, 'Concrete fcu', 'MPa', fcu)),
-          const SizedBox(width: 8),
-          Expanded(child: _box(context, 'Steel fy', 'MPa', fy)),
+          Row(
+            children: <Widget>[
+              Expanded(child: _box(context, 'Concrete fcu', 'MPa', fcu)),
+              const SizedBox(width: 8),
+              Expanded(child: _box(context, 'Steel fy', 'MPa', fy)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Expanded(
+                child: _box(context, 'Concrete unit weight', 'kN/m3', gConc),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('Loads!${LoadsInputs.cells['gConc']}',
+                    style: TextStyle(fontSize: 9.5, color: t.faint)),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -942,6 +970,7 @@ class _NewProjectUse extends StatelessWidget {
     ('plaster', 'Soffit plaster'),
     ('partitions', 'Partitions'),
     ('extra', 'Other dead load'),
+    ('roofFinishes', 'Roof finishes'),
   ];
 
   /// The eight loads the chain is made of, in the loads page's own order.

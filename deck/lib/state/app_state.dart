@@ -602,6 +602,8 @@ class AppState extends ChangeNotifier {
     double? plasterKnm2,
     double? partitionsKnm2,
     double? extraDeadKnm2,
+    double? roofFinishesKnm2,
+    double? gConcKnm3,
   }) async {
     final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
@@ -647,6 +649,8 @@ class AppState extends ChangeNotifier {
       ('plaster', plasterKnm2),
       ('partitions', partitionsKnm2),
       ('extra', extraDeadKnm2),
+      ('roofFinishes', roofFinishesKnm2),
+      ('gConc', gConcKnm3),
     ]) {
       if (v != null) {
         p.setValue('loads', key, v);
