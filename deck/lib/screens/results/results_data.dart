@@ -99,7 +99,130 @@ enum FamilyKind { quantity, check }
 /// owes the app, "not wired" is the app owing him a number it can already
 /// compute. One word for both sends him looking for an input he already
 /// entered.
-enum FamilyState { none, noInput, unwired, notComputed }
+enum FamilyState {
+  none,
+  noInput,
+  unwired,
+  notComputed,
+
+  /// The figure is there and a member behind it failed its check.
+  ///
+  /// A row that printed its number and said nothing else read as a row that
+  /// passed: the element checks row counted 331 computed checks and said
+  /// nothing about the one that failed. The state is the row's own word for
+  /// that, and the tile prints the figure in the failure colour when it is set.
+  fail,
+}
+
+/// The verdicts on the element checks, counted by what each one says.
+///
+/// `CheckVerdict` has seven states and the row printed two of them. This holds
+/// the count of each, so the row's figure is the decided checks and its note
+/// names the rest instead of folding them into the figure.
+class _CheckCounts {
+  const _CheckCounts({
+    required this.pass,
+    required this.fail,
+    required this.needsInput,
+    required this.notApplicable,
+    required this.review,
+    required this.notComputed,
+    required this.notChecked,
+    required this.silent,
+  });
+
+  factory _CheckCounts.of(List<ElementCheck>? checks) {
+    int pass = 0, fail = 0, needs = 0, na = 0, review = 0, nc = 0, nk = 0, si = 0;
+    for (final ElementCheck c in checks ?? const <ElementCheck>[]) {
+      final Check k = c.check;
+      final String why = k.needsInput.isNotEmpty ? k.needsInput : k.fillInEn;
+      switch (k.verdict) {
+        case CheckVerdict.pass:
+          pass++;
+        case CheckVerdict.fail:
+          fail++;
+        case CheckVerdict.notComputed:
+          if (why.isNotEmpty) {
+            needs++;
+          } else {
+            nc++;
+          }
+        case CheckVerdict.review:
+          review++;
+        case CheckVerdict.notApplicable:
+          na++;
+        case CheckVerdict.notChecked:
+          nk++;
+        case CheckVerdict.silent:
+          si++;
+      }
+    }
+    return _CheckCounts(
+      pass: pass,
+      fail: fail,
+      needsInput: needs,
+      notApplicable: na,
+      review: review,
+      notComputed: nc,
+      notChecked: nk,
+      silent: si,
+    );
+  }
+
+  final int pass;
+  final int fail;
+  final int needsInput;
+  final int notApplicable;
+  final int review;
+  final int notComputed;
+  final int notChecked;
+  final int silent;
+
+  /// The checks the engine made and decided: the ones that passed and the ones
+  /// that failed. This is the figure the row prints.
+  int get decided => pass + fail;
+
+  int get total =>
+      pass +
+      fail +
+      needsInput +
+      notApplicable +
+      review +
+      notComputed +
+      notChecked +
+      silent;
+
+  bool get anyFail => fail > 0;
+
+  /// The line under the figure: the total, then every state that is not a pass,
+  /// by name. A state with nothing in it is left out, except the failure, which
+  /// is never left out when it is there.
+  String note(String Function(String, List<String>) trf) {
+    final List<String> parts = <String>[
+      '${decided.toString()} of ${total.toString()}',
+    ];
+    if (fail > 0) parts.add(trf('{0} failed', <String>[fail.toString()]));
+    if (needsInput > 0) {
+      parts.add(trf('{0} need an input', <String>[needsInput.toString()]));
+    }
+    if (review > 0) {
+      parts.add(trf('{0} to review', <String>[review.toString()]));
+    }
+    if (notApplicable > 0) {
+      parts.add(trf('{0} not applicable', <String>[notApplicable.toString()]));
+    }
+    if (notComputed > 0) {
+      parts.add(trf('{0} not computed', <String>[notComputed.toString()]));
+    }
+    if (notChecked > 0) {
+      parts.add(trf('{0} the engine does not check', <String>[notChecked.toString()]));
+    }
+    if (silent > 0) {
+      parts.add(trf('{0} with a silent clause', <String>[silent.toString()]));
+    }
+    return parts.join(' · ');
+  }
+}
 
 /// One of the ten families below the cards.
 class FamilyRow {
@@ -550,6 +673,10 @@ class ResultsData {
     /// engine refused by name.
     List<String> columnsRefusal = const <String>[],
   }) {
+    // What the engine decided about each check, counted once and read by the
+    // element-checks row below.
+    final _CheckCounts checks = _CheckCounts.of(elementChecks);
+
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
     String? columnNote;
@@ -690,10 +817,19 @@ class ResultsData {
                   tr('the seismic page: no zone, soil or ductility level is entered'))
               : null,
         ),
-        // The element checks, counted: how many of the building's elements
-        // have a check the engine actually made, out of how many there are.
-        // Zero computed is the state this row exists for - the card used to be
-        // silent about it, and silence reads as a pass.
+        // The element checks, counted by what the engine actually decided.
+        //
+        // This row counted every verdict that was not `notComputed` as a check
+        // that ran. On the reference project that was 381 of 412, and 50 of
+        // those 381 were rows the engine never checked: 39 `notApplicable` -
+        // deliberately not this element's - and 11 `review`, which is a question
+        // waiting for the engineer. A number that counts a row nobody decided
+        // as a check that passed is the same defect as a zero standing for "not
+        // measured", one level up.
+        //
+        // The figure is now the checks the engine made and decided: pass plus
+        // fail. The note carries the rest by name, because each one asks the
+        // reader for something different - an input, a review, or nothing.
         FamilyRow(
           id: 'element_checks',
           navId: 'checks',
@@ -701,26 +837,16 @@ class ResultsData {
           label: tr('Element checks'),
           unit: '',
           decimals: 0,
-          state: (elementChecks == null || elementChecks.isEmpty)
-              ? FamilyState.noInput
-              : (elementChecks.any((ElementCheck c) => !c.notComputed)
-                  ? FamilyState.none
-                  : FamilyState.unwired),
-          value: elementChecks == null
-              ? null
-              : elementChecks.where((ElementCheck c) => !c.notComputed).length
-                  .toDouble(),
-          note: elementChecks == null || elementChecks.isEmpty
-              ? null
-              : trf('{0} of {1} elements', <String>[
-                  '${elementChecks.where((ElementCheck c) => !c.notComputed).length}',
-                  '${elementChecks.length}',
-                ]),
-          missing: elementChecks == null || elementChecks.isEmpty
-              ? tr('no element design has run')
-              : (elementChecks.any((ElementCheck c) => !c.notComputed)
-                  ? null
-                  : tr('the element designs do not return their checks yet')),
+          state: checks.total == 0
+              ? (elementChecks == null ? FamilyState.noInput : FamilyState.unwired)
+              : (checks.anyFail ? FamilyState.fail : FamilyState.none),
+          value: checks.total == 0 ? null : checks.decided.toDouble(),
+          note: checks.total == 0 ? null : checks.note(trf),
+          missing: checks.total == 0
+              ? (elementChecks == null
+                  ? tr('no element design has run')
+                  : tr('the element designs do not return their checks yet'))
+              : null,
         ),
         // The joint rows exist and are made on the portal frame page, from the
         // capacities that engine hands out. The board does not run a frame to

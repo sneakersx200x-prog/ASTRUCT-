@@ -750,6 +750,12 @@ class _FamilyTile extends StatelessWidget {
   Widget _body(BuildContext context) {
     final AppTokens t = context.tokens;
 
+    // A row whose members include a failure prints its figure in the failure
+    // colour. Without this the state was a word nobody read: the tile drew the
+    // number and the note, and a row that carried a failed check looked exactly
+    // like a row where everything passed.
+    final bool failed = row.state == FamilyState.fail;
+
     final Widget value = row.computed
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -763,8 +769,10 @@ class _FamilyTile extends StatelessWidget {
               Flexible(
                 child: Text(
                   row.valueText,
-                  style:
-                      ts(context, size: 15, weight: FontWeight.w700, color: t.text),
+                  style: ts(context,
+                      size: 15,
+                      weight: FontWeight.w700,
+                      color: failed ? t.fail : t.text),
                 ),
               ),
               if (row.unit.isNotEmpty) ...<Widget>[
@@ -789,7 +797,8 @@ class _FamilyTile extends StatelessWidget {
       row.computed ? (row.note ?? '') : (row.missing == null ? '' : tr(row.missing!)),
       maxLines: narrow ? 3 : 2,
       overflow: TextOverflow.ellipsis,
-      style: ts(context, size: 10.5, color: t.faint, height: 1.35),
+      style: ts(context,
+          size: 10.5, color: failed ? t.warn : t.faint, height: 1.35),
     );
 
     if (narrow) {
