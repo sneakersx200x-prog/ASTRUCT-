@@ -44,8 +44,44 @@ void main() {
   // list reads as one that was fixed and left behind.
   final clause = RegExp(
     r'[0-9\u0660-\u0669]{1,2}(?:-[0-9\u0660-\u0669]{1,2}){2,4}'
-    r'(?:-[\u0621-\u064A])?',
+    r'(?:-[A-Za-z\u0621-\u064A])?',
   );
+/// The same address with a Latin item letter written as the Arabic one.
+///
+/// The app writes an item both ways: `6-10-1-أ` in one file and `6-10-1-a` in
+/// another, `6-4-7-ب` beside `6-4-7-b`. A scanner that only extends an address
+/// with an Arabic letter sees one spelling and is silent about the other, and
+/// silence is not a pass: fourteen addresses, fifty-seven occurrences, none of
+/// them looked at. Folding the two to one key is what lets the guard see both
+/// without asking the code to be re-spelled first.
+///
+/// The letters are the print's order, not a transliteration scheme: أ ب ج د هـ
+/// و ز ح ط ي. Only the letters the app actually writes are mapped, and an
+/// unmapped letter is left alone rather than guessed at.
+String foldItem(String address) {
+  const Map<String, String> latin = <String, String>{
+    'a': 'أ',
+    'b': 'ب',
+    'c': 'ج',
+    'd': 'د',
+    'e': 'هـ',
+    'w': 'و',
+    'z': 'ز',
+    'h': 'ح',
+    't': 'ط',
+    'y': 'ي',
+    'k': 'ك',
+    'l': 'ل',
+    'm': 'م',
+    'n': 'ن',
+  };
+  final int i = address.lastIndexOf('-');
+  if (i < 0) return address;
+  final String letter = address.substring(i + 1);
+  final String? arabic = latin[letter];
+  return arabic == null ? address : '${address.substring(0, i)}-$arabic';
+}
+
   final files = Directory('lib')
       .listSync(recursive: true)
       .whereType<File>()
@@ -63,7 +99,7 @@ void main() {
           final a = m.start, b = m.end;
           if (a > 0 && ('-0123456789\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.contains(line[a - 1]))) continue;
           if (b < line.length && line[b] == '-') continue;
-          out.add(m.group(0)!);
+          out.add(foldItem(m.group(0)!));
         }
       }
     }

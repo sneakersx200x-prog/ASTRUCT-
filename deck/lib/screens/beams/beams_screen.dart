@@ -7,6 +7,9 @@
 // the reader cannot tell it was ever there.
 import 'package:flutter/material.dart';
 import '../../engine/design/beam/beam_engine.dart';
+import '../../engine/design/beam/beam_checks.dart';
+import '../../engine/design/beam/beam_deflection_for_line.dart';
+import '../../engine/results/check.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/input/tools/bar_schedule.dart';
@@ -28,6 +31,20 @@ import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 import '../../engine/input/project/crack_section.dart';
 import '../../widgets/gap_name.dart';
+/// How many of the rows the verification tab lists for this beam did not pass.
+///
+/// The same list the tab reads, so the page and the list cannot disagree about
+/// the member: a screen that counted its own rows would be a second opinion on
+/// the same beam.
+/// The rows the page and the verification tab both count for one beam: the
+/// member's own checks plus the deflection row the tab adds beside them.
+List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
+  ...beamChecks(design.design.result!),
+  beamDeflectionCheck(spans: design.deflections, elementId: name),
+];
+
+int beamRowsNotPassing(List<Check> rows) =>
+    rows.where((Check c) => c.verdict != CheckVerdict.pass).length;
 
 /// The bars of one beam line as they are actually laid out.
 ///
@@ -158,6 +175,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
     );
     final BeamLineDesign? design = onFrame[line.name] ??
         designBeamLineWithLoads(model, line);
+    // The rows the verification tab lists for this beam, from the same
+    // `beamChecks` the tab calls: the element's verdict is the worst of them,
+    // and the count says how many did not pass. The page and the list cannot
+    // disagree about the member.
+    final List<Check> beamRows = design?.design.result == null
+        ? const <Check>[]
+        : beamRowsFor(design!, line.name);
+    final int rowsNotPassing = beamRowsNotPassing(beamRows);
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
     final String? refusal = refusalKey == null
         ? null
@@ -221,6 +246,25 @@ class _BeamsScreenState extends State<BeamsScreen> {
               scaleDenominator: 10,
             ),
       sections: <Widget>[
+        // The beam's own verdict, from the same rows the verification tab
+        // lists. The page coloured every row and said nothing about the member:
+        // a beam with one red row read like a beam with none, and the reader
+        // had to scan the page to find out whether anything had failed.
+        SectionCard(
+          title: tr('This beam'),
+          subtitle: tr('one verdict for every row it is checked on'),
+          child: CheckRow(
+            name: tr('All checks pass'),
+            value: design == null
+                ? tr('Not computed')
+                : '$rowsNotPassing ${tr('rows not passing')}',
+            verdict: design == null
+                ? tr('Not computed')
+                : (rowsNotPassing == 0
+                      ? tr(CheckVerdict.pass.en)
+                      : tr(CheckVerdict.fail.en)),
+          ),
+        ),
         // The crack width the design already computes, and printed nowhere:
         // the number, the limit it is held to, and where each of the two came
         // from. A computed check with no row is a check the engineer never saw.
