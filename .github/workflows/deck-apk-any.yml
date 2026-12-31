@@ -254,6 +254,7 @@ jobs:
           attempt=0
           until flutter build apk --release \
                   --target-platform android-arm64 \
+                  --dart-define=FRAME_LOG=true \
                   --build-name "$NAME" \
                   --build-number "$NUM"; do
             if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi
