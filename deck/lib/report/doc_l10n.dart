@@ -287,6 +287,29 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+
+  // The beam's bearing and lateral rows: two checks the engine made and no
+  // page printed.
+  'BEARING AND LATERAL STABILITY':
+      'التحمل والاستقرار الجانبي',
+  'Lateral stability':
+      'الاستقرار الجانبي',
+  'Bearing at the support':
+      'التحمل عند الركيزة',
+  'NOT CHECKED':
+      'غير مفحوص',
+  'no section was sized, so nothing governed the depth':
+      'لم يُصمَّم قطاع، فلم يحكم العمق شيء',
+  'cl 6-3-1-7: not checked, the unbraced lateral length is not held':
+      'بند 6-3-1-7: غير مفحوص، الطول الحر جانبيًا غير مُدخل',
+  'cl 6-3-1-7: the unbraced length of the compression zone against the clause limit, {0}':
+      'بند 6-3-1-7: الطول الحر لمنطقة الضغط مقابل حد البند، ⁦{0}⁩',
+  'cl 4-2-4-1: not checked, the support width is not entered':
+      'بند 4-2-4-1: غير مفحوص، عرض الركيزة غير مُدخل',
+  'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity, on {0} mm assumed from the column':
+      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة، على ⁦{0}⁩ مم مفترضة من العمود',
+  'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity':
+      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة',
   'the concrete and steel grades are not entered ({0}), and the section depth and its steel are computed from them. Set the grades in the project and this page designs itself':
       'رتب الخرسانة والحديد غير مدخلة ({0})، وعمق المقطع وحديده يُحسبان منها. أدخل الرتب في المشروع فتُصمَّم هذه الصفحة',
   'the loads are not entered, so the line carries no load and is not designed':

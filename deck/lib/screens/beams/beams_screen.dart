@@ -163,6 +163,13 @@ class _BeamsScreenState extends State<BeamsScreen> {
         ? null
         : tr(refusalKey).replaceAll('{0}', _missingGrades(model)).replaceAll('{1}', '—');
 
+    // cl 6-3-1-7 and cl 4-2-4-1, as the engine's own data: the unbraced length
+    // against its limit, and the reaction against the concrete's bearing. The
+    // engine has computed both since it was written; the page never showed
+    // either, so the only reader of the two checks was a test.
+    final LateralSlenderness? lateral = design?.design.result?.lateral;
+    final BearingAtSupport? bearing = design?.design.result?.bearing;
+
     return DesignScreen(
       titleEn: 'Beams',
       subtitle: '${arCount(lines.length, en: "beam line", enPlural: "beam lines", one: tr('beam line one'), two: tr('two beam lines'), few: tr('beam line few'), many: tr('beam line many'))} · ${tr('from the grid')}',
@@ -331,6 +338,64 @@ class _BeamsScreenState extends State<BeamsScreen> {
                           : t.rose,
                       note: tr('the balanced limit of the section as '
                           'detailed, over the design moment: over-reinforcement'),
+                    ),
+                    // Two checks, not two details: a beam that is not held
+                    // against lateral movement is not a beam with a footnote.
+                    // They sit with the section's own rows, above the crack,
+                    // because they are asked of the section the design landed
+                    // on and they can refuse it.
+                    CheckRow(
+                      name: tr('Lateral stability'),
+                      // No number where no check was made: a blank beside
+                      // REVIEW reads as a check with nothing to say, and a zero
+                      // reads as a pass.
+                      value: lateral == null
+                          ? ''
+                          : '${lateral.unbracedMm.toStringAsFixed(0)}'
+                                ' / ${lateral.limitMm.toStringAsFixed(0)} mm',
+                      verdict: lateral == null
+                          ? tr('REVIEW')
+                          : (lateral.ok ? tr('PASS') : tr('FAIL')),
+                      verdictColor: lateral == null
+                          ? t.warn
+                          : (lateral.ok ? null : t.rose),
+                      note: lateral == null
+                          ? tr('cl 6-3-1-7: not checked, the unbraced lateral '
+                              'length is not held')
+                          : trf('cl 6-3-1-7: the unbraced length of the '
+                              'compression zone against the clause limit, {0}',
+                              <String>[lateral.term]),
+                    ),
+                    CheckRow(
+                      name: tr('Bearing at the support'),
+                      value: bearing == null
+                          ? ''
+                          : '${bearing.reactionKN.toStringAsFixed(1)}'
+                                ' / ${bearing.capacityKN.toStringAsFixed(1)} kN',
+                      verdict: bearing == null || (design.design.result?.supportWidthAssumed ?? false)
+                          ? tr('REVIEW')
+                          : (bearing.ok ? tr('PASS') : tr('FAIL')),
+                      verdictColor: bearing == null
+                          ? t.warn
+                          : (bearing.ok && !(design.design.result?.supportWidthAssumed ?? false)
+                              ? null
+                              : t.warn),
+                      // A row standing on an assumed width is a REVIEW even
+                      // when the comparison inside it holds: the number is the
+                      // app's, not the engineer's, and the note names the field
+                      // that settles it.
+                      note: bearing == null
+                          ? tr('cl 4-2-4-1: not checked, the support width is '
+                              'not entered')
+                          : (design.design.result?.supportWidthAssumed ?? false)
+                              ? trf('cl 4-2-4-1: the reaction at the support '
+                                  'against the concrete bearing capacity, on {0} '
+                                  'mm assumed from the column',
+                                  <String>[
+                                    (design.design.result?.supportWidthMm ?? 0).toStringAsFixed(0),
+                                  ])
+                              : tr('cl 4-2-4-1: the reaction at the support '
+                                  'against the concrete bearing capacity'),
                     ),
                     for (final Check c in crackCardChecksOrRefusal(design.design.crack))
                       CheckRow(

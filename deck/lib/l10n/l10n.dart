@@ -18,6 +18,21 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+
+  // The beam's bearing and lateral rows: two checks the engine made and no
+  // page printed.
+  'Lateral stability':
+      'الاستقرار الجانبي',
+  'cl 6-3-1-7: not checked, the unbraced lateral length is not held':
+      'بند 6-3-1-7: مش متفحص، الطول الحر جانبيًا مش مدخل',
+  'cl 6-3-1-7: the unbraced length of the compression zone against the clause limit, {0}':
+      'بند 6-3-1-7: الطول الحر لمنطقة الضغط مقابل حد البند، ⁦{0}⁩',
+  'cl 4-2-4-1: not checked, the support width is not entered':
+      'بند 4-2-4-1: مش متفحص، عرض الركيزة مش مدخل',
+  'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity, on {0} mm assumed from the column':
+      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة، على ⁦{0}⁩ مم مفترضة من العمود',
+  'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity':
+      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة',
   // The defect report on the tools page: the words he reads before he sends.
   'Defect report': 'تقرير عيب',
   'What happened? (optional)': 'إيه اللي حصل؟ (اختياري)',

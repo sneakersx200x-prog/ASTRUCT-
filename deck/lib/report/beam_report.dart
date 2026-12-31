@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import '../engine/design/beam/beam_design.dart';
+import '../engine/design/beam/beam_engine.dart';
 import '../engine/design/beam/continuous_beam.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
@@ -183,6 +184,10 @@ class BeamSheet {
     int sheetCount = 1,
   }) {
     final double spanM = result.spans.isEmpty ? 0 : result.spans.first.lengthM;
+    // cl 6-3-1-7 and cl 4-2-4-1: the engine's own data, read once here and
+    // printed below. The sheet had no row for either of them.
+    final LateralSlenderness? lat = design.result?.lateral;
+    final BearingAtSupport? be = design.result?.bearing;
     final double moment = result.designMoment;
     final double shear = result.designShearAtFace(inputs.columnWidthM);
     return ReportShell.page(
@@ -416,6 +421,63 @@ class BeamSheet {
             'DESIGN',
           ),
         ]),
+        pw.SizedBox(height: 8),
+        // cl 6-3-1-7 and cl 4-2-4-1: the two checks the design has made since
+        // it was written and this sheet never printed. The sheet is the copy
+        // that leaves the app, so a check missing here is missing from the
+        // document the engineer signs.
+        ReportShell.section(
+          f,
+          lang,
+          docTr(lang, 'BEARING AND LATERAL STABILITY'),
+          <pw.Widget>[
+            ReportShell.row(
+              f,
+              lang,
+              docTr(lang, 'Lateral stability'),
+              lat == null
+                  ? '—'
+                  : '${docNumber(lang, lat.unbracedMm.toStringAsFixed(0))}'
+                        ' / ${docNumber(lang, lat.limitMm.toStringAsFixed(0))}',
+              'mm',
+              lat == null
+                  ? docTr(lang, 'cl 6-3-1-7: not checked, the unbraced lateral '
+                      'length is not held')
+                  : docTrf(lang, 'cl 6-3-1-7: the unbraced length of the '
+                      'compression zone against the clause limit, {0}',
+                      <String>[lat.term]),
+              lat == null
+                  ? docTr(lang, 'NOT CHECKED')
+                  : (lat.ok ? 'PASS' : 'FAIL'),
+            ),
+            ReportShell.row(
+              f,
+              lang,
+              docTr(lang, 'Bearing at the support'),
+              be == null
+                  ? '—'
+                  : '${docNumber(lang, be.reactionKN.toStringAsFixed(1))}'
+                        ' / ${docNumber(lang, be.capacityKN.toStringAsFixed(1))}',
+              'kN',
+              be == null
+                  ? docTr(lang, 'cl 4-2-4-1: not checked, the support width is '
+                      'not entered')
+                  : (design.result?.supportWidthAssumed ?? false)
+                      ? docTrf(lang, 'cl 4-2-4-1: the reaction at the support '
+                          'against the concrete bearing capacity, on {0} mm '
+                          'assumed from the column',
+                          <String>[
+                            docNumber(lang,
+                                (design.result?.supportWidthMm ?? 0).toStringAsFixed(0)),
+                          ])
+                      : docTr(lang, 'cl 4-2-4-1: the reaction at the support '
+                          'against the concrete bearing capacity'),
+              be == null || (design.result?.supportWidthAssumed ?? false)
+                  ? docTr(lang, 'REVIEW')
+                  : (be.ok ? 'PASS' : 'FAIL'),
+            ),
+          ],
+        ),
         pw.SizedBox(height: 8),
         // cl. 4-3-2 and eq [4-83]: the width the section cracks at in service,
         // against the w_kmax of جدول (٤-١٢) p.4-69 for the project's exposure

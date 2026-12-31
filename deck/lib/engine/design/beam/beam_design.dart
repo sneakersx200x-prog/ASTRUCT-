@@ -269,7 +269,6 @@ class BeamDesign {
     required this.dTopMm,
     required this.fireLine,
     required this.assumptions,
-    required this.governing,
     this.governingKey = '',
     this.governingArgs = const [],
     required this.widthMm,
@@ -358,12 +357,13 @@ class BeamDesign {
   /// Everything the design rests on that is not the code: stated, not implied.
   final List<String> assumptions;
 
-  /// Which condition set the depth: flexure, shear, or the buildable stirrup
-  /// spacing. Printed on the card so the choice is not a mystery.
-  final String governing;
-
-  /// [governing] as a template with `{0}` slots, and the numbers that fill it,
-  /// so the sentence can be spoken in Arabic without the numbers baked in.
+  /// Which condition set the depth - flexure, shear, or the buildable stirrup
+  /// spacing - as the dictionary's key and the numbers it takes.
+  ///
+  /// It was a finished sentence beside this record, and the sentence was the
+  /// one the page would have printed: built in one language, in the engine. The
+  /// record is what the caller reads now, and `trf` speaks it in the reader's
+  /// language at print time.
   final String governingKey;
   final List<String> governingArgs;
 
@@ -612,19 +612,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   var bestDepth = 0.0, bestWidth = 0.0;
   var bestLegs = 2.0;
   var bestBar = 8.0;
-  var governing = '';
-  // The same sentence with its numbers left as slots, so the screen can say it
-  // in the other language without the numbers being baked in.
   var governingKey = '';
   var governingArgs = <String>[];
-  String gov(String key, List<String> args) {
+  /// Records which condition set the depth. The key and its slots only: the
+  /// sentence is the page's to build, in the reader's language.
+  void gov(String key, List<String> args) {
     governingKey = key;
     governingArgs = args;
-    var out = key;
-    for (var i = 0; i < args.length; i++) {
-      out = out.replaceAll('{$i}', args[i]);
-    }
-    return out;
   }
 
   var flexureOnly = 0.0;
@@ -885,7 +879,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       dTopMm: 0,
       fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers,
           design: inp.designCover, designMm: inp.coverMm),
-      governing: 'not resolved',
+      // No section was sized, so nothing governed: the key says exactly that
+      // and the page prints it in the reader's language.
+      governingKey: 'no section was sized, so nothing governed the depth',
       widthMm: 0,
       stirrupLegs: 0,
       stirrupBarMm: 0,
@@ -913,22 +909,22 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
       : inp.headroomM;
   if (overran) {
-    governing = gov(
+    gov(
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
     );
   } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
-    governing = gov(
+    gov(
       'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
       [flexureOnly.toStringAsFixed(0)],
     );
   } else if (bestWidth > 250) {
-    governing = gov(
+    gov(
       'shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
       [bestWidth.toStringAsFixed(0)],
     );
   } else if (bestLegs > 2 || bestBar > inp.stirrupMm) {
-    governing = gov(
+    gov(
       'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
       [
         bestLegs.toStringAsFixed(0),
@@ -937,9 +933,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       ],
     );
   } else {
-    governing = chosen.q <= chosen.qcu
-        ? gov('flexure; the concrete alone carries the shear', const [])
-        : gov('flexure, with stirrups carrying the excess shear', const []);
+    gov(
+      chosen.q <= chosen.qcu
+          ? 'flexure; the concrete alone carries the shear'
+          : 'flexure, with stirrups carrying the excess shear',
+      const [],
+    );
   }
 
   // The bars the section actually has: the area the flexure chose, over one
@@ -1027,7 +1026,6 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     dTopMm: chosen.dTop,
     fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers,
           design: inp.designCover, designMm: inp.coverMm),
-    governing: governing,
     governingKey: governingKey,
     governingArgs: governingArgs,
     widthMm: bestWidth,
