@@ -19,7 +19,7 @@ class BottomNav extends StatelessWidget {
   const BottomNav({Key? key}) : super(key: key);
 
   static const List<_BItem> _items = <_BItem>[
-    _BItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'النتائج', <String>['dashboard']),
+    _BItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'الرئيسية', <String>['dashboard']),
     _BItem('inputs', Icons.tune, 'Inputs', 'المدخلات', <String>['inputs', 'layout', 'loads']),
     // The design tab opens the modules list, not the last design screen: a tab
     // that lands on Columns hides every other design module behind a screen the

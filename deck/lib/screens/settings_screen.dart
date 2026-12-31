@@ -1,0 +1,150 @@
+// The settings page: the language, the theme, and the line the app is under.
+//
+// He asked for it on 20 December and there was no page behind the name: the
+// tree carried `ScreenEntry('settings', 'Settings')` in a list of names, and no
+// row, no route and no screen. The language and the theme were two buttons in
+// the top bar - reachable from the drawing page, but nowhere else, and not a
+// place a reader looks for them.
+//
+// Everything here reads and writes the one AppState that owns both, so the two
+// buttons in the bar and the two rows on this page cannot disagree.
+import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
+import '../state/app_state.dart';
+import '../theme/text.dart';
+import '../theme/tokens.dart';
+import '../widgets/pressable.dart';
+import '../widgets/section_card.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final bool ar = context.isAr;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        SectionCard(
+          title: tr('Settings'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              // The language: the two codes the app already prints in the bar,
+              // so a reader who found the letter there finds the same two here.
+              _Row(
+                label: tr('Language'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _Choice(
+                      label: 'ع',
+                      selected: ar,
+                      onTap: () => app.setArabic(true),
+                    ),
+                    const SizedBox(width: 8),
+                    _Choice(
+                      label: 'EN',
+                      selected: !ar,
+                      onTap: () => app.setArabic(false),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              _Row(
+                label: tr('Theme'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _Choice(
+                      label: tr('Light'),
+                      selected: !app.isDark,
+                      onTap: () {
+                        if (app.isDark) app.toggleTheme();
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    _Choice(
+                      label: tr('Dark'),
+                      selected: app.isDark,
+                      onTap: () {
+                        if (!app.isDark) app.toggleTheme();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // The line the app is under, and the one place it is written down. The
+        // year is the app's own, so it does not go stale in a constant.
+        SectionCard(
+          title: tr('About'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text('ASTRUCT · ECP 203 / 2025',
+                  style: ts(context, size: 13, color: t.text)),
+              const SizedBox(height: 4),
+              Text('© ${DateTime.now().year}',
+                  style: ts(context, size: 12, color: t.muted)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.label, required this.trailing});
+
+  final String label;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text(label, style: ts(context, size: 13.5))),
+        trailing,
+      ],
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Pressable(
+      onTap: onTap,
+      radius: 10,
+      color: selected ? t.surfaceAlt : t.surface,
+      border: Border.all(color: selected ? t.blue : t.border),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Text(
+          label,
+          style: ts(context,
+              size: 12.5,
+              weight: selected ? FontWeight.w700 : FontWeight.w400,
+              color: selected ? t.text : t.muted),
+        ),
+      ),
+    );
+  }
+}

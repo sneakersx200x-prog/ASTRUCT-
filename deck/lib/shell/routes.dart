@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../screens/beams/beams_screen.dart';
 import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
+import '../screens/settings_screen.dart';
 import '../screens/modules_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
@@ -54,6 +55,7 @@ bool navIdRouted(String navId) => screenFor(navId) != null;
 
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
+  'settings' => const SettingsScreen(),
   // The assistant: one question over the app's own check rows.
   'assistant' => const AssistantScreen(),
   // The modules page: the phone's way to every row the sidebar carries. A tab

@@ -56,12 +56,42 @@ double _num(Object? v) {
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key});
 
+  /// A throw in a test, so the page's guard is proven to catch and say so.
+  /// A guard nobody has seen fire is a guard nobody has tested.
+  @visibleForTesting
+  static void Function()? debugThrowOnBuild;
+
   @override
   State<PlanEditorScreen> createState() => _PlanEditorScreenState();
 }
 
+/// The first frame of a stack that names a file of this app, as
+/// `file:line`. The whole trace goes to the bar only when nothing matches.
+String planFaultFrame(StackTrace s) {
+  final RegExp where = RegExp(r'([^()\s]+\.dart:\d+(?::\d+)?)');
+  for (final String line in s.toString().split('\n')) {
+    if (line.contains('dart:async') || line.contains('dart:ui')) continue;
+    final RegExpMatch? m = where.firstMatch(line);
+    if (m != null) return m.group(1)!;
+  }
+  return s.toString().split('\n').first;
+}
+
+String planFaultText(String where, Object e, StackTrace s) =>
+    '$where: $e  (${planFaultFrame(s)})';
+
 class _PlanEditorScreenState extends State<PlanEditorScreen> {
   final GlobalKey<PlanCanvasState> _canvas = GlobalKey<PlanCanvasState>();
+
+  /// The last thing that went wrong on this page, in the words of the throw.
+  ///
+  /// The page went silent on his phone: the preview drew, the finger lifted,
+  /// and nothing was said - no wall, no message, no second try. A page that
+  /// fails without a word costs him the drawing and costs us the reason, so a
+  /// throw here lands in a red bar over the sheet with the file and line it
+  /// came from, and stays until he closes it.
+  String? _fault;
+
   final Map<String, TextEditingController> _fields = <String, TextEditingController>{};
   Timer? _debounce;
   bool _sheetOpen = false;
@@ -339,6 +369,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   void _drawWall(Offset a, Offset b) {
+    try {
+      _drawWallNow(a, b);
+    } catch (e, s) {
+      _faulted('drawWall', e, s);
+    }
+  }
+
+  void _drawWallNow(Offset a, Offset b) {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
@@ -926,8 +964,108 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   TextEditingController _controller(String key, String text) =>
       _fields.putIfAbsent(key, () => TextEditingController(text: text));
 
+
+  void _faulted(String where, Object e, StackTrace s) {
+    final String text = planFaultText(where, e, s);
+    // ignore: avoid_print
+    print('PLAN FAULT $text');
+    if (!mounted) return;
+    setState(() => _fault = text);
+  }
+
   @override
   Widget build(BuildContext context) {
+    try {
+      PlanEditorScreen.debugThrowOnBuild?.call();
+      return _build(context);
+    } catch (e, s) {
+      // The build itself threw: the page cannot paint, so it says so where he
+      // is looking instead of leaving the last frame standing.
+      // ignore: avoid_print
+      print('PLAN FAULT build: $e  (${planFaultFrame(s)})');
+      return _faultPage(e, s);
+    }
+  }
+
+  /// The red bar: what failed, where, and a way to close it.
+  Widget _faultBar(AppTokens t) => Container(
+        width: double.infinity,
+        color: t.rose.withValues(alpha: 0.16),
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.error_outline, size: 16, color: t.rose),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _fault!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: ts(context, size: 11, color: t.rose),
+              ),
+            ),
+            SizedBox(
+              width: 26,
+              height: 26,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(26, 26),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: EdgeInsets.zero,
+                ),
+                tooltip: tr('close'),
+                onPressed: () => setState(() => _fault = null),
+                icon: Icon(Icons.close, size: 15, color: t.muted),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _faultPage(Object e, StackTrace s) {
+    final AppTokens t = context.tokens;
+    return Scaffold(
+      backgroundColor: t.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.error_outline, color: t.rose, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tr('the drawing page stopped'),
+                        style: ts(context, size: 14, weight: FontWeight.w700, color: t.rose),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: tr('close'),
+                      onPressed: () => setState(() => _fault = null),
+                      icon: Icon(Icons.close, size: 18, color: t.muted),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(planFaultText('build', e, s),
+                    style: ts(context, size: 11, color: t.muted)),
+                const SizedBox(height: 8),
+                Text(s.toString(),
+                    style: ts(context, size: 10, color: t.muted)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final AppTokens t = context.tokens;
     final Project? p = context.app.project;
     final PlanSource src = planSourceOf(p);
@@ -953,6 +1091,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _header(t, src),
+            // What went wrong, over the drawing, in the words of the throw:
+            // this page has been silent through a failure once, and silence is
+            // the one answer that leaves him with nothing to send back.
+            if (_fault != null) _faultBar(t),
             // The canvas, as big as the page allows. Nothing shares its space.
             Expanded(
               child: PlanCanvas(

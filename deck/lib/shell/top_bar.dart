@@ -44,6 +44,14 @@ class TopBar extends StatelessWidget {
       tooltip: context.tr('Toggle theme', 'تبديل الوضع'),
       onTap: app.toggleTheme,
     );
+    // The door to the settings page, in the bar he was already looking at: the
+    // language and the theme were two buttons here, and the page they belong to
+    // had no way in from any screen.
+    final Widget settingsBtn = _IconBtn(
+      icon: Icons.settings_outlined,
+      tooltip: context.tr('Settings', 'الإعدادات'),
+      onTap: () => app.setNav('settings'),
+    );
     final Widget bellBtn = _IconBtn(
       icon: Icons.notifications_none_rounded,
       tooltip: context.tr('Notifications', 'الإشعارات'),
@@ -98,6 +106,8 @@ class TopBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             themeBtn,
+            const SizedBox(width: 8),
+            settingsBtn,
             const SizedBox(width: 8),
             bellBtn,
           ],

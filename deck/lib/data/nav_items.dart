@@ -18,6 +18,9 @@ class Nav {
   static final List<NavGroup> groups = <NavGroup>[
     NavGroup('Workspace', _ar('Workspace'), <NavItem>[
       NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
+      // The page he asked for on 20 December: the language, the theme and the
+      // line the app is under. It had a name in a list and nothing behind it.
+      NavItem('settings', Icons.settings_outlined, 'Settings', _ar('Settings')),
       NavItem('assistant', Icons.forum_outlined, 'Assistant', _ar('Assistant')),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
       NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
