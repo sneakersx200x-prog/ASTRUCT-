@@ -523,27 +523,52 @@ Check slabCurtailmentCheck({
     note: 'read from PDF 198; recorded in specs/findings.md #33',
   );
 
+  final double fifth = clearSpanMm / 5;
+  final double quarter = (clearSpanMm > adjacentSpanMm ? clearSpanMm : adjacentSpanMm) / 4;
+  final double spanGap = clearSpanMm > 0
+      ? (clearSpanMm - adjacentSpanMm).abs() / clearSpanMm
+      : double.infinity;
+
+  // Nothing is cut today, and that is not the same answer on every panel. The
+  // item permits a cut only while the two spans differ by no more than 20 %, so
+  // a panel outside that limit has a decision on it - "none may be cut" - and a
+  // panel inside it has a different one - "none is cut, and one could be". The
+  // row said NOT APPLICABLE for both, which reads the same whether the clause
+  // forbids the cut or merely allows one nobody drew.
   if (curtailedFraction <= 0) {
+    final bool permitted = spanGap <= 0.2 + 1e-9;
     return Check(
       id: 'curtailment',
       elementId: elementId,
       nameKey: 'Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3',
       verdict: CheckVerdict.notApplicable,
       source: source,
+      // No value and no limit: the row's unit is millimetres and this branch has
+      // no length to report. The 20 % test is a condition on the cut, not a
+      // measurement of one, so it is named in the sentence and not put in the
+      // value column where it would read as a length against a 0.2 mm limit.
       unit: 'mm',
-      noteEn: 'no bar is curtailed: the schedule draws the whole bottom mat '
-          'through, so there is no cut for the clause to permit or refuse',
-      noteAr: 'مفيش كمس: الجدول بيرسم الحديد السفلي كله، فمفيش قطع البند يسمح بيه '
-          'أو يرفضه',
+      noteEn: permitted
+          ? 'no bar is curtailed: the schedule draws the whole bottom mat '
+                'through. The item would permit half of it to be cut at the '
+                'fifth of the clear span - the two spans are '
+                '${(spanGap * 100).toStringAsFixed(1)} % apart, inside the 20 % '
+                'it allows - and nothing is cut today'
+          : 'no bar is curtailed, and none may be on these two spans: they '
+                'differ by ${(spanGap * 100).toStringAsFixed(1)} %, above the '
+                '20 % item 3 allows, so the cut it describes is not permitted '
+                'here at all. The schedule draws the whole bottom mat through',
+      noteAr: permitted
+          ? 'مفيش كمس: الجدول بيرسم الحديد السفلي كله. البند كان يسمح بقطع نصه عند '
+                'خُمس البحر الصافي - البحرين فرقهم \u2066${(spanGap * 100).toStringAsFixed(1)}\u2069٪ '
+                'وهو داخل الـ٢٠٪ اللي البند بيسمح بيها - ومفيش حاجة مقطوعة النهاردة'
+          : 'مفيش كمس، ومينفعش يتعمل على البحرين دول: فرقهم '
+                '\u2066${(spanGap * 100).toStringAsFixed(1)}\u2069٪، أكتر من الـ٢٠٪ اللي البند '
+                'بيسمح بيها، فالقطع اللي البند بيوصفه مش مسموح هنا أصلًا. '
+                'والجدول بيرسم الحديد السفلي كله',
       evidence: CheckEvidence.code,
     );
   }
-
-  final double fifth = clearSpanMm / 5;
-  final double quarter = (clearSpanMm > adjacentSpanMm ? clearSpanMm : adjacentSpanMm) / 4;
-  final double spanGap = clearSpanMm > 0
-      ? (clearSpanMm - adjacentSpanMm).abs() / clearSpanMm
-      : double.infinity;
 
   final List<String> broken = <String>[];
   if (cutFromSupportFaceMm + 1e-6 < fifth) {
