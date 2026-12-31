@@ -10,6 +10,7 @@ import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/seismic/seismic_gates.dart';
 import '../../engine/input/project/climate_project.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/site/site_gate.dart';
 import '../../engine/input/site/place_table.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/footing_seismic.dart';
@@ -28,6 +29,7 @@ import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
 import '../../painters/seismic_elevation_painter.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/site_gate_card.dart';
 import '../../painters/drawing_words.dart';
 
 /// The seismic module, end to end: the questions, the base shear, and every
@@ -269,6 +271,21 @@ class _SeismicScreenState extends State<SeismicScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    // The place first: the zone and the ground acceleration are the place's
+    // readings, and a page that designed without one would be designing on a
+    // number nobody located.
+    final SiteGate gate = siteGateOf(context.app.project);
+    if (!gate.isOpen) {
+      return Material(
+        type: MaterialType.transparency,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            SiteGateCard(gate: gate, page: tr('SEISMIC')),
+          ],
+        ),
+      );
+    }
     final SeismicInput input = _input;
     final SeismicReport report = SeismicActions.run(input);
     final SeismicValues? v = report.values;

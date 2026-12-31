@@ -17,6 +17,7 @@ import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/wind/wind_engine.dart';
+import '../../engine/input/site/site_gate.dart';
 import '../../engine/input/project/climate_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/wind_project.dart';
@@ -30,6 +31,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/site_gate_card.dart';
 
 /// One refusal, in the reader's language.
 ///
@@ -261,6 +263,17 @@ class _WindScreenState extends State<WindScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    // The place first: without it there is no speed to design with, and a page
+    // that designed anyway would answer for a building nobody located.
+    final SiteGate gate = siteGateOf(widget.project ?? context.app.project);
+    if (!gate.isOpen) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          SiteGateCard(gate: gate, page: tr('WIND')),
+        ],
+      );
+    }
     final WindResult result = windFor(_inputs);
     final WindPath? path = result.path;
 
@@ -659,7 +672,7 @@ class _WindScreenState extends State<WindScreen> {
           child: Text(
             _vTyped == null
                 ? tr('the speed the table prints for that site; a location it does not list reads the nearest one it does, 7-4-2')
-                : tr('the speed is typed by you, not the table\'s: the row above is the site it was typed for'),
+                : tr('the speed is typed by you on the site page, not the table\'s: it is kept in the site record, and the site row above is the place it was typed for'),
             style: ts(context, size: 10.5,
                 color: _vTyped == null ? t.faint : t.amber),
           ),

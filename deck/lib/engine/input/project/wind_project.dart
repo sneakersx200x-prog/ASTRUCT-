@@ -88,7 +88,13 @@ String encodeWindPage(WindPage page) {
   return jsonEncode({
     'route': i.route?.name,
     'site': i.site?.name,
-    'vTyped': i.vTyped,
+    // `vTyped` is NOT written here. The speed a man types is the site's, and
+    // it lives in the site record (`climate/vManual`) where the site page
+    // writes it and the report reads it. It was written in both, which is one
+    // number with two homes: the day one of them is edited the app has two
+    // speeds for one building and no way to say which is the design's. The
+    // reader below still reads the key, so a project saved before this change
+    // keeps the number it was designed with.
     'terrain': i.terrain?.name,
     'exposure': i.exposure?.name,
     'height': i.heightM,
@@ -149,6 +155,7 @@ WindPage? decodeWindPage(String? raw) {
     inputs: WindInputs(
       route: _enumOf(WindRoute.values, m['route']),
       site: _enumOf(WindSite.values, m['site']),
+      // Read, never written: see encodeWindPage.
       vTyped: _d(m['vTyped']),
       terrain: _enumOf(WindTerrain.values, m['terrain']),
       exposure: _enumOf(WindExposure.values, m['exposure']),

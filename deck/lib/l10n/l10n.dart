@@ -8097,6 +8097,18 @@ const Map<String, String> _ar = {
       'منسوب المياه مش مدخل، فالتوصية مابتقولش حاجة عن النزح',
   'the area checks (the raft and the combined footing) need the total service load, which this page does not ask for: the recommendation reads the ground alone':
       'فحوصات المساحة (اللبشة والقواعد المشتركة) محتاجة الحمل الكلي في التشغيل، والصفحة دي مابتسألش عنه: التوصية بتقرا الأرض لوحدها',
+  'the load': 'الحمل',
+  // the site gate, and five keys other screens translate
+  'the place comes first': 'المكان الأول',
+  'This page designs nothing until the project has a place.': 'الصفحة دي مش بتصمم حاجة لحد ما المشروع يبقى ليه مكان.',
+  'Open the site page from the sidebar and pick the governorate and the city, or read the place from the device: the wind speed, the exposure and the seismic zone are read from there and from nothing else.': 'افتح صفحة الموقع من القايمة واختار المحافظة والمدينة، أو اقرا المكان من الجهاز: سرعة الرياح وفئة التعرض والمنطقة الزلزالية بتتقرا من هناك ومش من أي حاجة تانية.',
+  'Step: open a design page and enter its inputs': 'الخطوة: افتح صفحة تصميم وأدخل مدخلاتها',
+  'loads screen': 'شاشة الأحمال',
+  'reading the reports folder': 'بيقرا مجلد التقارير',
+  'with a picture': 'بصورة',
+
+  // the wind page says where a typed speed lives
+  'the speed is typed by you on the site page, not the table\'s: it is kept in the site record, and the site row above is the place it was typed for': 'السرعة مكتوبة بإيدك على صفحة الموقع، مش من الجدول: محفوظة في سجل الموقع، وصف الموقع اللي فوق هو المكان اللي اتكتبت له',
 
 };
 
