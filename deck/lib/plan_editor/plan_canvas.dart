@@ -129,6 +129,8 @@ class PlanCanvas extends StatefulWidget {
     required this.label,
     this.onWallEndMoved,
     this.onWallMoved,
+    this.placeMode = false,
+    this.onPlaceTap,
     this.onWallSelected,
     this.selectedId,
     this.onItemSelected,
@@ -241,6 +243,11 @@ class PlanCanvas extends StatefulWidget {
   /// is what AutoCAD does when an object is dragged - and what this sheet did
   /// not do: the finger on a wall moved the sheet under it instead.
   final void Function(String wallId, Offset a, Offset b)? onWallMoved;
+
+  /// A copy is in the hand: the next tap on the sheet says where it goes. The
+  /// drawing takes the tap so the tap neither selects nor draws behind it.
+  final bool placeMode;
+  final void Function(Offset at)? onPlaceTap;
 
   /// The wall he held his finger on. Selecting is a hold and not a tap: a tap on
   /// a wall is where the next wall starts, and taking that gesture away would
@@ -793,6 +800,25 @@ class PlanCanvasState extends State<PlanCanvas> {
         _downScreen != null &&
         (e.localPosition - _downScreen!).distance <= 8;
 
+    if (wasSingle && tap && widget.placeMode) {
+      final Offset at = _view.toModel(e.localPosition);
+      setState(() {
+        _moving = null;
+        _moveTo = null;
+        _movingItem = null;
+        _itemTo = null;
+        _movingWall = null;
+        _wallDelta = Offset.zero;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _hit = null;
+        _dragging = false;
+        _downScreen = null;
+      });
+      widget.onPlaceTap?.call(at);
+      return;
+    }
     if (wasSingle && tap && widget.cutMode) {
       final Offset at = _view.toModel(e.localPosition);
       final String? id = _wallAt(at);

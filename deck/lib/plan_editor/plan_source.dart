@@ -689,6 +689,38 @@ String nextWallId(List<Map<String, dynamic>> rows) {
   return 'W$n';
 }
 
+/// A copy of a wall, placed with its middle on [at].
+///
+/// The copy keeps the source's length, angle, thickness, height and storey -
+/// a copy that changed the thickness would be a different wall, and the point
+/// of the tool is the same wall somewhere else. The name is new, and the row
+/// it produces is the source's own row with new ends, so a wall whose row never
+/// carried a thickness has a copy whose row never carries one either: the copy
+/// must not turn the app's 250 mm into the engineer's.
+Map<String, dynamic>? wallCopyRow(
+  List<Map<String, dynamic>> rows,
+  String sourceId,
+  Offset at,
+) {
+  final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == sourceId);
+  if (i < 0) return null;
+  final Map<String, dynamic> r = rows[i];
+  final double x0 = _num(r['x0']), y0 = _num(r['y0']);
+  final double x1 = _num(r['x1']), y1 = _num(r['y1']);
+  if (!x0.isFinite || !y0.isFinite || !x1.isFinite || !y1.isFinite) return null;
+  final Offset a = Offset(x0, y0), b = Offset(x1, y1);
+  if ((b - a).distance < 1e-9) return null;
+  final Offset shift = at - (a + b) / 2;
+  final Offset na = a + shift, nb = b + shift;
+  final Map<String, dynamic> row = Map<String, dynamic>.from(r);
+  row['id'] = nextWallId(rows);
+  row['x0'] = na.dx;
+  row['y0'] = na.dy;
+  row['x1'] = nb.dx;
+  row['y1'] = nb.dy;
+  return row;
+}
+
 /// One wall row, as the project stores it. Numbers in metres on the plan and in
 /// millimetres on the row, which is the sheet's own unit.
 Map<String, dynamic> wallRow({

@@ -84,6 +84,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The column tool: out, a tap on a crossing says whether a column stands
   /// there. The project keeps the answer, so the plan, the 3D and the engine
   /// all read one list.
+  /// A copy of the selected wall is in the hand, and the next tap on the sheet
+  /// says where it goes. One copy per pick: a mode that stays on after the copy
+  /// is a mode he has to find his way out of.
+  bool _copying = false;
+  String? _copySource;
+
   bool _columnTool = false;
 
   /// The beam tool: out, a tap on a span says whether it carries a beam. The
@@ -478,6 +484,30 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     rows[i] = row;
     context.app.writeValue(kPlanModule, kItemRowsKey, rows);
     setState(() {});
+  }
+
+  /// A tap while a copy is in the hand: the wall is written where the finger
+  /// landed, and the new wall is what the page then holds.
+  void _placeCopy(Offset at) {
+    final String? source = _copySource;
+    final Project? p = context.app.project;
+    if (source == null || p == null) {
+      setState(() => _copying = false);
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final Map<String, dynamic>? copy = wallCopyRow(rows, source, at);
+    if (copy == null) {
+      setState(() => _copying = false);
+      return;
+    }
+    _remember(rows);
+    context.app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, copy));
+    setState(() {
+      _copying = false;
+      _copySource = null;
+      _selected = '${copy['id']}';
+    });
   }
 
   void _deleteItem() {
@@ -908,6 +938,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 // ran: the drawing states them, and computes none of them.
                 sections: memberSectionsOf(model, _memberDesign),
                 columnLoadsNote: _columnLoadsNote,
+                placeMode: _copying,
+                onPlaceTap: _placeCopy,
                 columnMode: _columnTool,
                 beamMode: _beamTool,
                 onBeamTap: _toggleBeam,
@@ -945,7 +977,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           // edge - a hint nobody can finish reading is a hint that tells him
           // nothing. Here it has the width and as many lines as it needs, and
           // it does not take a pixel from the drawing.
-          if (src.walls.isEmpty && !_penArmed)
+          // A copy in the hand says so, on the sheet, where his eyes are: a
+          // mode with no visible state is a mode he discovers by tapping.
+          if (_copying)
+            Positioned(
+              top: 140,
+              left: 12,
+              right: 12,
+              child: IgnorePointer(
+                child: _instruction(t, tr('tap where the copy goes')),
+              ),
+            ),
+          if (src.walls.isEmpty && !_penArmed && !_copying)
             Positioned(
               // 140, not 54: at 54 the chip sat on the column schedule the
               // sheet draws in its top corner, and a hint that covers a number
@@ -989,7 +1032,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The line that tells a man how to draw the first wall: the door that
   /// exists, in the words he reads. It sits under the bar, at the page's full
   /// width, because the bar is 48 px and the sentence is longer than that.
-  Widget _instruction(AppTokens t) => Container(
+  Widget _instruction(AppTokens t, [String? words]) => Container(
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
     decoration: BoxDecoration(
@@ -998,7 +1041,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       border: Border.all(color: t.border),
     ),
     child: Text(
-      tr('to draw a wall: + then Wall, then drag on the sheet'),
+      words ?? tr('to draw a wall: + then Wall, then drag on the sheet'),
       textAlign: TextAlign.start,
       softWrap: true,
       style: ts(context, size: 11.5, color: t.text, height: 1.35),
@@ -1230,6 +1273,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 switch (v) {
                   case 'offset':
                     _offsetSelected();
+                  case 'copy':
+                    setState(() {
+                      _copying = true;
+                      _copySource = _selected;
+                      _penArmed = false;
+                    });
                   case 'trim':
                     setState(() {
                       _trimming = true;
@@ -1250,6 +1299,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       const Icon(Icons.content_copy, size: 18),
                       const SizedBox(width: 8),
                       Flexible(child: Text(tr('Offset the selected wall'))),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'copy',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.content_copy,
+                          size: 18, color: _copying ? t.green : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Copy it, then tap where it goes'))),
                     ],
                   ),
                 ),
