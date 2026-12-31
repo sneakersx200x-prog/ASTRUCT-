@@ -1581,7 +1581,7 @@ BeamResult designBeam({
     (torsionKnm ?? 0) > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
-        : 's عند الركيزة | ⁦s⁩ ⁦at⁩ ⁦support⁩ '
+        : 's عند الركيزة | s ⁦at⁩ ⁦support⁩ '
               '${(sSupport ?? 0).toStringAsFixed(0)} mm, '
               'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
     sSupport,

@@ -1398,7 +1398,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Comfort relation 2R + T', 'علاقة الراحة ⁦2R⁩ + ⁦T⁩', const []),
+        name: tpl('Comfort relation 2R + T', 'علاقة الراحة ⁦2R⁩ + T', const []),
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,

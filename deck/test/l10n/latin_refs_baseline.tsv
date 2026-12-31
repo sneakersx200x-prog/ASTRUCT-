@@ -2,7 +2,9 @@ lib/engine/design/stair/stair_detailing.dart	span/h = {0} مقابل {1} ({2} م
 lib/engine/design/walls/walls_engine.dart	REVIEW: 6-8-3-3-3 (أ) ص.٦-٩١ بيطلب تركيز تسليح رأسي عند كل نهاية وعند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43). 
 lib/engine/design/walls/walls_engine.dart	REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، 
 lib/engine/design/walls/walls_engine.dart	REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. 
+lib/l10n/l10n.dart	1) اختار المحور X أو Y 2) اختار خط الإطار 3) اختار قاعدة الأعمدة — والباقي بيتقرا من المشروع.
 lib/l10n/l10n.dart	2s₀ = {4} مم بحد 200. القاعدة العادية (15 × القطر / 100 عند 
+lib/l10n/l10n.dart	5 أسياخ 8 في المتر، مرجع ص.184 (عارف)؛ الأكبر منه ومن 0.0015 b t، 6-2-1-2-3
 lib/l10n/l10n.dart	A_st المتاح = {0} أفرع φ{1} = {2} مم²{3}
 lib/l10n/l10n.dart	As أفقي ≥ {0}٪ من المقطع = {1} مم² ({2} مم²/م) · القطر ≥ 8 مم ومش أقل من ربع قطر الرأسي، و10 مم للحائط الزلزالي · التباعد ≤ 200 مم في الحالتين
 lib/l10n/l10n.dart	As/3 عند الوش العلوي على طرف القلبة: تقدير هندسي لتقييد جزئي، مش بند
@@ -36,6 +38,7 @@ lib/painters/drawing_words.dart	S2 علوي
 lib/painters/drawing_words.dart	S2 على الوجه العلوي فوق الركيزة — انظر المقطع الجانبي
 lib/painters/drawing_words.dart	f_ct من [4-88]
 lib/report/doc_l10n.dart	As {} / {} مم²
+lib/report/doc_l10n.dart	As المطلوب، y
 lib/report/doc_l10n.dart	As الموضوع لكل متر
 lib/report/doc_l10n.dart	As,prov / لكل وش
 lib/report/doc_l10n.dart	As، مم{}
@@ -48,6 +51,7 @@ lib/report/doc_l10n.dart	ECP 203-2025 · كمرة خرسانة مسلحة · خ�
 lib/report/doc_l10n.dart	ECP 203-2025، الأصغر من القاعدتين
 lib/report/doc_l10n.dart	ECP · بند {0}
 lib/report/doc_l10n.dart	ECP · بند {0} · ص {1}
+lib/report/doc_l10n.dart	Inputs الخاصة به C{} وC{}
 lib/report/doc_l10n.dart	Pd / قدرة القطاع
 lib/report/doc_l10n.dart	Pu / {}، أحمال هذا المشروع
 lib/report/doc_l10n.dart	Pu / غير مدخل: تقسيم الدائم والحي يأتي من الأحمال

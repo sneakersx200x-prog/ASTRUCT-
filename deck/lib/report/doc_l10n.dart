@@ -467,7 +467,7 @@ const Map<String, String> docAr = {
   'Main bar spacing': 'تباعد الأسياخ الرئيسية',
   'Hogging steel provided against required': 'حديد الأعلى المنفذ مقابل المطلوب',
   'Distribution steel': 'حديد التوزيع',
-  'Comfort relation 2R + T': 'علاقة الراحة ⁦2R⁩ + ⁦T⁩',
+  'Comfort relation 2R + T': 'علاقة الراحة ⁦2R⁩ + T',
   'Risers in one flight': 'القوائم في القلبة الواحدة',
   'Riser, minimum': 'القائمة — الحد الأدنى',
   'Riser, maximum': 'القائمة — الحد الأقصى',
@@ -553,7 +553,7 @@ const Map<String, String> docAr = {
   'ECP 203-2025, the smaller of the two rules': 'ECP 203-2025، الأصغر من القاعدتين',
   'the section as detailed, against Mu lim {}': 'القطاع المنفذ، مقابل ⁦Mu⁩ ⁦lim⁩ {}',
   'at the face of the support': 'عند وش الركيزة',
-  'against q cu {} and q u,max {}': 'مقابل ⁦q⁩ ⁦cu⁩ {} و ⁦q⁩ ⁦u,max⁩ {}',
+  'against q cu {} and q u,max {}': 'مقابل q ⁦cu⁩ {} و q ⁦u,max⁩ {}',
   'spacing required, against a maximum of {} mm':
       'التقسيط المطلوب، مقابل حد أقصى {} مم',
   // The stirrups row names the number that set the spacing, because the
@@ -804,11 +804,11 @@ const Map<String, String> docAr = {
   'MOMENT ROUTE, {}{}{} TO {}{}{}': 'مسار العزم، {}{}{} إلى {}{}{}',
   'mm / kN·m': 'مم / ⁦kN·m⁩',
   'λ² t / {}, then Pu δ / {}; zero for a short wall':
-      'λ² ⁦t⁩ / {}، وبعدها ⁦Pu⁩ δ / {}؛ وصفر للحيطة القصيرة',
+      'λ² t / {}، وبعدها ⁦Pu⁩ δ / {}؛ وصفر للحيطة القصيرة',
   'the largest of M{}, Mi + Madd, M{} + Madd/{} and Pu emin':
       'الأكبر من M{}، وMi + Madd، وM{} + Madd/{}، وPu emin',
   'cover + d_cs + d_c/{}, then L − {} d-prime':
-      'الغطاء + ⁦d_cs⁩ + ⁦d_c/⁩{}، وبعدها ⁦L⁩ − {} ⁦d-prime⁩',
+      'الغطاء + ⁦d_cs⁩ + ⁦d_c/⁩{}، وبعدها L − {} ⁦d-prime⁩',
   'As,prov / per face': 'As,prov / لكل وش',
   'ρ % of Ac, split between the two faces': 'ρ % من ⁦Ac⁩، مقسومة على الوشين',
   'Pb {} kN, Mcb {} kN·m, P{} {} kN': 'Pb {} kN، Mcb {} kN·m، P{} {} kN',
@@ -869,7 +869,7 @@ const Map<String, String> docAr = {
       'أصغر التلاتة، بحد {} N/mm²',
   'qup = Qup / (bo d)': 'qup = Qup / (bo d)',
   'qup / qcup': 'qup / qcup',
-  'Capacity = qcup bo d': 'المقاومة = ⁦qcup⁩ ⁦bo⁩ ⁦d⁩',
+  'Capacity = qcup bo d': 'المقاومة = ⁦qcup⁩ ⁦bo⁩ d',
   'MOMENT TRANSFER, SIMPLIFIED, EQ {}{}': 'نقل العزم، مبسط، معادلة {}{}',
   'q = Q beta / (bo d)': 'q = Q beta / (bo d)',
   'Q max = qcup bo d / beta': 'أقصى Q = qcup bo d / beta',
@@ -905,9 +905,9 @@ const Map<String, String> docAr = {
   'THE FOOTINGS OF THIS MODEL, CONTINUED ({}–{} of {})':
       'قواعد هذا النموذج، تكملة — {}–{} من {} —',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m²':
-      '{} · ⁦d⁩ {} · ⁦As⁩ {} / {} مم²/م · حديد {} كجم · ⁦q⁩ {} kN/m²',
+      '{} · d {} · ⁦As⁩ {} / {} مم²/م · حديد {} كجم · q {} kN/m²',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m² · {}':
-      '{} · ⁦d⁩ {} · ⁦As⁩ {} / {} مم²/م · حديد {} كجم · ⁦q⁩ {} kN/m² · {}',
+      '{} · d {} · ⁦As⁩ {} / {} مم²/م · حديد {} كجم · q {} kN/m² · {}',
   'M from the frame, first storey: Mx {} / My {} kNm · ':
       'M من الإطار، الدور الأول: ⁦Mx⁩ {} / ⁦My⁩ {} كيلو نيوتن.متر · ',
   'M not from a frame · ': 'لا إطار وراء هذا العزم · ',
@@ -1158,14 +1158,14 @@ const Map<String, String> docAr = {
   "ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. HIS SHEET means the line is the workbook's own, reproduced. REVIEW would mean a value could not be established and nothing was assumed to fill it.": '«حساب فقط» يعني أن الحساب روجع والبند الذي وراءه لا. و«ورقته» يعني أن السطر من الشيت نفسه، منقول. و«مراجعة» يعني أن قيمة لم تتأسس ولم تفترض قيمة أخرى أنها تملؤها.',
   'As {} / {} mm²': 'As {} / {} مم²',
 
-  'axial utilisation  Pd / P cap': 'استغلال المحوري  ⁦Pd⁩ / ⁦P⁩ ⁦cap⁩',
+  'axial utilisation  Pd / P cap': 'استغلال المحوري  ⁦Pd⁩ / P ⁦cap⁩',
   'steel ratio  As / (b h)': 'نسبة الحديد  As / \u2066(b h)\u2069',
   'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y':
-      'استغلال الانحناء = الأكبر من ⁦Meq⁩ ⁦x⁩ / ⁦M⁩ ⁦cap⁩ ⁦x⁩ و⁦Meq⁩ ⁦y⁩ / ⁦M⁩ ⁦cap⁩ ⁦y⁩',
+      'استغلال الانحناء = الأكبر من ⁦Meq⁩ x / M ⁦cap⁩ x و⁦Meq⁩ y / M ⁦cap⁩ y',
   'axial utilisation: Pd {} over P cap {} gives {}, the design says {}':
-      'الاستغلال المحوري: ⁦Pd⁩ {} على ⁦P⁩ ⁦cap⁩ {} يعطي {}، والتصميم يقول {}',
+      'الاستغلال المحوري: ⁦Pd⁩ {} على P ⁦cap⁩ {} يعطي {}، والتصميم يقول {}',
   'steel ratio: As over b h gives {} %, the design says {} %':
-      'نسبة الحديد: ⁦As⁩ على ⁦b⁩ ⁦h⁩ تعطي {} %، والتصميم يقول {} %',
+      'نسبة الحديد: ⁦As⁩ على b h تعطي {} %، والتصميم يقول {} %',
   'bending utilisation: the two ratios give {}, the design says {}':
       'استغلال الانحناء: النسبتان تعطيان {}، والتصميم يقول {}',
   'ECP {}{} · tied column · group {}':
@@ -1173,7 +1173,7 @@ const Map<String, String> docAr = {
   'LOADS AND MOMENTS': 'الأحمال والعزوم',
   'Axial  Pu': 'المحوري  ⁦Pu⁩',
   "the beam line's reaction at this column": 'رد فعل خط الكمرة عند هذا العمود',
-  'Design moment  Md x / y': 'عزم التصميم  ⁦Md⁩ ⁦x⁩ / ⁦y⁩',
+  'Design moment  Md x / y': 'عزم التصميم  ⁦Md⁩ x / y',
   'checked against these; each already carries his {} factor {}':
       'يتحقق عليها؛ وكل واحد يحمل معامله {} وهو {}',
   'his own slenderness expression': 'تعبير النحافة الخاص به',
@@ -1188,12 +1188,12 @@ const Map<String, String> docAr = {
   '{}, ratio {} %; {} bars on b, {} on h':
       '{}، بنسبة {} %؛ و{} سيخ على b و{} على h',
   'CAPACITIES AND UTILISATIONS': 'المقاومات والاستغلال',
-  'Axial capacity  P cap': 'مقاومة المحوري  ⁦P⁩ ⁦cap⁩',
+  'Axial capacity  P cap': 'مقاومة المحوري  P ⁦cap⁩',
   'Design axial  Pd': 'المحوري المصمم  ⁦Pd⁩',
   'Pu raised for slenderness and the joint moments':
       'Pu مرفوع للنحافة وعزوم الوصلة',
-  'Axial utilisation  Pd / P cap': 'استغلال المحوري  ⁦Pd⁩ / ⁦P⁩ ⁦cap⁩',
-  'Equivalent moment  Meq x / y': 'العزم المكافئ  ⁦Meq⁩ ⁦x⁩ / ⁦y⁩',
+  'Axial utilisation  Pd / P cap': 'استغلال المحوري  ⁦Pd⁩ / P ⁦cap⁩',
+  'Equivalent moment  Meq x / y': 'العزم المكافئ  ⁦Meq⁩ x / y',
   'the joint moments after the biaxial beta':
       'عزوم الوصلة بعد بيتا ثنائي الاتجاه',
   'Moment capacity  Mx / My': 'مقاومة العزم  ⁦Mx⁩ / ⁦My⁩',
@@ -1256,7 +1256,7 @@ const Map<String, String> docAr = {
   'Both bar directions at the bar diameter above, drawn schematically; this design does not state a spacing, so none is printed. Hatched sides are the two continuous (supported) edges; the other two are free.': 'اتجاها الحديد بالقطر نفسه أعلاه، مرسومان تخطيطيا؛ وهذا التصميم لا يحدد تباعدا، فلا تباعد مطبوع. والجوانب المتهشرة هي الحافتان المستمرتان — المسندتان —، والاثنان الآخران حران.',
   'ECP {}{} · two-way solid slab · one panel':
       'الكود المصري {}{} · بلاطة مصمتة باتجاهين · بلاطة واحدة',
-  'minimum steel, cl {}{}{}{}{}; this sheet puts {}/fy on d instead of Ac and reads the steel class from fy instead of the steel type': 'الحد الأدنى للحديد، بند {}{}{}{}{}؛ وهذه الورقة تضع {}⁦/fy⁩ على ⁦d⁩ بدل ⁦Ac⁩ وتقرأ رتبة الحديد من ⁦fy⁩ بدل نوع الحديد',
+  'minimum steel, cl {}{}{}{}{}; this sheet puts {}/fy on d instead of Ac and reads the steel class from fy instead of the steel type': 'الحد الأدنى للحديد، بند {}{}{}{}{}؛ وهذه الورقة تضع {}⁦/fy⁩ على d بدل ⁦Ac⁩ وتقرأ رتبة الحديد من ⁦fy⁩ بدل نوع الحديد',
 
   'Eq {}{} / Eq {}{}': 'معادلة {}{} / معادلة {}{}',
   'Table {}{}, cl {}{}{}{}, Eqs {}{}a/b/c and {}{}':
@@ -1273,8 +1273,8 @@ const Map<String, String> docAr = {
       'Inputs الخاصة به ⁦C⁩{}؛ وكل روتين انحناء في المجموعة',
   'fcu / γc, the design stress': 'fcu / γ⁦c⁩، إجهاد التصميم',
   'k = {} fcu / γc with γc {}, the stress block every section uses':
-      'k = {} ⁦fcu⁩ / γ⁦c⁩ وγ⁦c⁩ {}، وهذا بلوك الإجهاد الذي يستخدمه كل قطاع',
-  'his Inputs C{}, C{}': 'Inputs الخاصة به ⁦C⁩{} و⁦C⁩{}',
+      'k = {} ⁦fcu⁩ / γc وγc {}، وهذا بلوك الإجهاد الذي يستخدمه كل قطاع',
+  'his Inputs C{}, C{}': 'Inputs الخاصة به C{} وC{}',
   'COVERS, AND THE FIRE CHECK EACH ONE CARRIES':
       'الأغطية، وفحص الحريق الذي يحمله كل واحد',
   'Slab cover': 'غطاء البلاطة',
@@ -1315,10 +1315,10 @@ const Map<String, String> docAr = {
   'BAR SIZES, AS EACH FAMILY USES THEM':
       'أقطار الأسياخ، كما تستخدمها كل عائلة',
   'main / secondary, his Inputs C{}, C{}':
-      'رئيسي / ثانوي، ⁦Inputs⁩ الخاصة به ⁦C⁩{} و⁦C⁩{}',
+      'رئيسي / ثانوي، ⁦Inputs⁩ الخاصة به C{} وC{}',
   'bottom / top / stirrup, the ones the beam sheets were designed with':
       'سفلي / علوي / كانة، التي صممت بها ورقات الكمرات',
-  'main / stirrup, his Inputs C{}, C{}': 'رئيسي / كانة، ⁦Inputs⁩ الخاصة به ⁦C⁩{} و⁦C⁩{}',
+  'main / stirrup, his Inputs C{}, C{}': 'رئيسي / كانة، ⁦Inputs⁩ الخاصة به C{} وC{}',
   'main / stirrup, the ones the wall sheets were designed with':
       'رئيسي / كانة، التي صممت بها ورقات الحيوط',
   'footing bar / column bar, which the dowel lengths are multiples of':
@@ -1482,9 +1482,9 @@ const Map<String, String> docAr = {
       'القطاع العرضي الذي يستخدمه التطبيق، محسوب ولم يكن مطبوعا قبل الآن',
   'the limit the strap ratio above divides by, and the stress it is a ratio of; with the resultant at e = {} the beam is not required, so the stress is zero and no verdict is claimed': 'الحد الذي تقسم عليه نسبة كمرة الربط أعلاه، والإجهاد الذي هي نسبة منه؛ وعندما تكون المحصلة عند e = {} فالكمرة غير مطلوبة، فالإجهاد صفر ولا حكم مدعى',
   'clear span {} mm, d {} mm, As {} mm², q/q_cu {}':
-      'بحر صافي {} مم، ⁦d⁩ {} مم، ⁦As⁩ {} مم²، ⁦q/q_cu⁩ {}',
+      'بحر صافي {} مم، d {} مم، ⁦As⁩ {} مم²، ⁦q/q_cu⁩ {}',
 
-  'required: M {} kN·m, V {} kN': 'مطلوبة: ⁦M⁩ {} ⁦kN·m⁩، و⁦V⁩ {} ⁦kN⁩',
+  'required: M {} kN·m, V {} kN': 'مطلوبة: M {} ⁦kN·m⁩، وV {} ⁦kN⁩',
   'The bottom steel is designed from the sagging moment at the column centre and the top steel from the hogging moment at the support; both moments are printed above so the basis of each is on the page. The top steel is the app own design - the sheet this was ported from carries none for the hogging moment. The transverse arm is the cantilever from the column face, half the projection, because a doubled arm gives four times the moment; the transverse steel is the minimum either way. The strap beam is designed in full: with the resultant at the centre there is no eccentricity, so it prints NOT REQUIRED, and with the resultant off centre it designs and says so when a {} x {} section cannot carry the moment it is given. The soil pressure, the elastic modulus and the subgrade modulus are inputs from the geotechnical report; nothing here derives them.': 'الحديد السفلي مصمم من العزم السفلي عند مركز العمود، والعلوي من عزم الركيزة؛ والعزمان مطبوعان أعلاه فأساس كل واحد على الصفحة. والحديد العلوي تصميم التطبيق، والورقة التي رحل منها ليس فيها شيء لعزم الركيزة. والذراع العرضي هو الكتليف من وجه العمود، نصف البروز، لأن ذراعا مضاعفا يعطي أربعة أضعاف العزم؛ والحديد العرضي حد أدنى في الحالتين. وكمرة الربط مصممة بالكامل: عندما تكون المحصلة في المركز لا لامركزية، فتطبع «غير مطلوبة»، وعندما تكون بعيدة عن المركز تصمم وتقول عندما لا يستطيع قطاع {} × {} أن يحمل العزم الذي أعطي لها. وضغط التربة ومعامل المرونة ومعامل التربة تحت الأساس مدخلات من تقرير الجيوتقنية؛ ولا شيء هنا يستنتجها.',
 
   'REVIEW: the strut-and-tie stress limit is not in this print of the code, so the tie is sized and its stress is not checked. Every other check on this sheet is computed and within limit.': 'مراجعة: حد إجهاد الشدة والعضادة ليس في هذه النسخة المطبوعة من الكود، فالشدة محجمة وإجهادها غير متحقق. وكل فحص آخر على هذه الورقة محسوب وداخل الحد.',
@@ -1533,7 +1533,7 @@ const Map<String, String> docAr = {
   'Q_up over b_o d': 'Q_up على b_o d',
   'q_cup adopted': 'q_cup المعتمد',
   'the lesser of the three; λs {} and q_umax {}':
-      'الأقل من التلاتة؛ λ⁦s⁩ {} و⁦q_umax⁩ {}',
+      'الأقل من التلاتة؛ λs {} و⁦q_umax⁩ {}',
   'demand over capacity': 'الطلب على المقاومة',
   'PUNCHING AT THE PILE AND ONE-WAY SHEAR':
       'الثقب عند الخازوق والقص باتجاه واحد',
@@ -1564,12 +1564,12 @@ const Map<String, String> docAr = {
   'Moment at the face, y': 'العزم عند الوش، y',
   'As required, x': 'As المطلوب، ⁦x⁩',
   'k {} N/mm², d {} mm': 'k {} N/mm²، d {} مم',
-  'As required, y': 'As المطلوب، ⁦y⁩',
-  'M over fy {} d': 'M على ⁦fy⁩ {} ⁦d⁩',
-  'Mu,max, x': 'أقصى ⁦Mu⁩، ⁦x⁩',
-  'Rmax {} from Table {}{} at fy {}': 'أقصى ⁦R⁩ {} من جدول {}{} عند ⁦fy⁩ {}',
-  'Mu,max, y': 'أقصى ⁦Mu⁩، ⁦y⁩',
-  'Rmax from Table {}{} at fy': 'أقصى ⁦R⁩ من جدول {}{} عند ⁦fy⁩',
+  'As required, y': 'As المطلوب، y',
+  'M over fy {} d': 'M على ⁦fy⁩ {} d',
+  'Mu,max, x': 'أقصى ⁦Mu⁩، x',
+  'Rmax {} from Table {}{} at fy {}': 'أقصى R {} من جدول {}{} عند ⁦fy⁩ {}',
+  'Mu,max, y': 'أقصى ⁦Mu⁩، y',
+  'Rmax from Table {}{} at fy': 'أقصى R من جدول {}{} عند ⁦fy⁩',
   'at {} mm centres': 'كل {} مم',
   'Minimum steel': 'الحد الأدنى للحديد',
   '{} percent of Ac at fcu {}': '{} في المية من ⁦Ac⁩ عند ⁦fcu⁩ {}',
@@ -1589,11 +1589,11 @@ const Map<String, String> docAr = {
   'measured from the bar centre, cover plus half a bar':
       'مقاس من مركز السيخ، الغطاء زائد نص سيخ',
   'As over A_cef': 'As على A_cef',
-  '{} + {} k{} k{} φ / rho, Eq {}{}': '{} + {} ⁦k⁩{} ⁦k⁩{} φ / ⁦rho⁩، معادلة {}{}',
+  '{} + {} k{} k{} φ / rho, Eq {}{}': '{} + {} k{} k{} φ / ⁦rho⁩، معادلة {}{}',
   'Service moment': 'عزم الخدمة',
   'M over {}; the {} is an assumption, not a code factor':
       'M على {}؛ وال{} افتراض، لا معامل من الكود',
-  'M over As {} d': 'M على ⁦As⁩ {} ⁦d⁩',
+  'M over As {} d': 'M على ⁦As⁩ {} d',
   'beta {}, Eq {}{}': 'beta {}، معادلة {}{}',
   'against Table {}{}, exposure class {} mm':
       'مقابل جدول {}{}، قسم التعرض {} مم',
@@ -1607,9 +1607,9 @@ const Map<String, String> docAr = {
   'from the column face to the governing pile': 'من وش العمود للخازوق الحاكم',
   'd over the arm; θ = {}°': 'd على الذراع؛ θ = {}°',
   'Tie force T': 'قوة الشدة T',
-  'Q max over tan θ': 'أقصى ⁦Q⁩ على ⁦tan⁩ θ',
+  'Q max over tan θ': 'أقصى Q على ⁦tan⁩ θ',
   'Strut force C': 'قوة العضادة C',
-  'Q max over sin θ': 'أقصى ⁦Q⁩ على ⁦sin⁩ θ',
+  'Q max over sin θ': 'أقصى Q على ⁦sin⁩ θ',
   'Strut and node stress': 'إجهاد العضادة والعقدة',
   'this edition prints no strut or node stress limit, and {}{}{}{} permits the model without one. Closing it needs a limit from another print': 'هذه النسخة لا تطبع حد إجهاد للعضادة أو العقدة، والبند {}{}{}{} يسمح بالنموذج من دونه. وإقفالها يحتاج حدا من نسخة أخرى',
   'BEARING AND ANCHORAGE': 'الارتكاز والتثبيت',
@@ -2244,7 +2244,7 @@ const Map<String, String> docAr = {
   'demo': 'تجريبي',
   'Ribs at': 'الأعصاب على',
   'The section is drawn on the screen from the same numbers this sheet prints: one design, two readers.': 'المقطع مرسوم على الشاشة من الأرقام نفسها التي تطبعها هذه الورقة: تصميم واحد وقارئان.',
-  'ECP 203-2025 · one-way ribbed slab · {0} × {1} m · t {2} mm, fcu {3}, fy {4}': 'الكود المصري 203-2025 · بلاطة مفرغة باتجاه واحد · {0} × {1} م · ⁦t⁩ {2} مم، ⁦fcu⁩ {3}، ⁦fy⁩ {4}',
+  'ECP 203-2025 · one-way ribbed slab · {0} × {1} m · t {2} mm, fcu {3}, fy {4}': 'الكود المصري 203-2025 · بلاطة مفرغة باتجاه واحد · {0} × {1} م · t {2} مم، ⁦fcu⁩ {3}، ⁦fy⁩ {4}',
   'Topping': 'الطبة',
   'w l^2/8 on the rib': 'w l²/8 على العصب',
   'Rib bar': 'غطاء سيخ العصب',
