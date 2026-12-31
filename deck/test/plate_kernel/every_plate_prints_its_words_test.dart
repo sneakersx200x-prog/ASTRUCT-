@@ -101,8 +101,21 @@ void main() {
   /// One plate measured on the paper the register holds for it, or a refusal
   /// that names why there is no plate. A plate that does not exist is not a
   /// plate that fails this test.
-  void checkPlate(String sheetNo, List<BridgePlate> plates) {
-    if (plates.isEmpty) return;
+  void checkPlate(String sheetNo, List<BridgePlate> plates,
+      {List<String> why = const <String>[]}) {
+    // A plate that does not exist is not a plate that passes.
+    //
+    // This returned in silence, and S-11 returned here: the sample project
+    // carries no `cover/crackSection`, the wall engine refused the wall by name
+    // ("The walls are not computed: cover is not entered"), and the test that
+    // exists to hold every plate's words to a readable size measured nothing on
+    // the wall plate at all. A check that passes on an empty list is worse than
+    // no check: it reports a plate as read when there is no plate.
+    expect(plates, isNotEmpty,
+        reason: '$sheetNo built no plate, so this test measured nothing. A '
+            'plate the register records as built that cannot be built from '
+            'this project is a refusal to report, not a pass'
+            '${why.isEmpty ? '' : ': ${why.join('; ')}'}');
     final PaperSize paper =
         _paperOf(PlateRegister.byNumber(sheetNo)?.measuredPaper);
     final ExportResult out = const PlateExporter().write(plates, size: paper);
@@ -133,21 +146,23 @@ void main() {
   });
 
   test('the footing plate prints its words', () {
+    final List<String> why = <String>[];
     final BridgeResult built = const PlateBridge().footingSheet(
-      footings: footingInputsForModel(model, project, refusals: <String>[]),
+      footings: footingInputsForModel(model, project, refusals: why),
       sheetNo: 'S-03A',
       project: project.name,
     );
-    checkPlate('S-03A', built.plates);
+    checkPlate('S-03A', built.plates, why: why);
   });
 
   test('the slab plates print their words', () {
+    final List<String> why = <String>[];
     final List<BridgeResult> slabs = <BridgeResult>[
-      for (final SlabRow row in slabRowsFromModel(model))
+      for (final SlabRow row in slabRowsFromModel(model, refusals: why))
         const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B'),
     ];
     for (final BridgeResult b in slabs) {
-      checkPlate('S-09B', b.plates);
+      checkPlate('S-09B', b.plates, why: why);
     }
   });
 
@@ -157,7 +172,7 @@ void main() {
       model: model,
       sheetNo: 'S-11',
     );
-    checkPlate('S-11', built.plates);
+    checkPlate('S-11', built.plates, why: built.refusals);
   });
 
   // The root of the 0.25 mm beam detail: a view drawn at one scale and placed
@@ -311,4 +326,5 @@ PaperSize _paperOf(String? code) {
     if (s.code == code) return s;
   }
   return PaperSize.a1;
+
 }
