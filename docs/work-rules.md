@@ -107,6 +107,23 @@ A guard that is read for more than it measures is worse than no guard.
     known-red line for the wall NaN input names its measurement, not "not read
     yet"._
 
+17. A patch's `index` lines are not evidence of a tree.
+    A patch made with `git diff --cached` carries `index <old>..<new>`, and
+    `<new>` is a blob that was born in the sender's worktree and never pushed.
+    `git apply -3` looks for it, does not find it, and refuses before it looks
+    at the tree at all — so the conflict being solved never happened. Strip the
+    `index` lines and `-3` falls back to a plain apply: it lands when the tree
+    matches, and fails when it does not, which is what was wanted.
+    _31 Dec: `repository lacks the necessary blob` was read as a broken patch;
+    it was a patch that refused itself._
+
+18. "The head" is a command and its output, not a sentence.
+    Every report that names a head carries `git ls-remote` and what it printed,
+    in the same block as the claim.
+    _31 Dec: a commit quoted from a local branch was reported as the remote
+    head; a second agent's clone was stale and could not fetch, and the number
+    read as a lie instead of a stale clone._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
