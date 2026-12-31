@@ -510,7 +510,12 @@ Check slabMainBarCountCheck({
 /// A curtailment that breaks any of them is a FAIL with the number that broke.
 Check slabCurtailmentCheck({
   required double clearSpanMm,
-  required double adjacentSpanMm,
+
+  /// The span of the panel beside this one **in the direction of the cut**.
+  /// Null when there is no panel there: an edge bay has no adjacent span, and
+  /// that is not a difference of zero per cent - it is nothing to compare, and
+  /// the row says so instead of dividing by it.
+  required double? adjacentSpanMm,
   required double cutFromSupportFaceMm,
   required double extensionIntoAdjacentMm,
   required double curtailedFraction,
@@ -523,11 +528,13 @@ Check slabCurtailmentCheck({
     note: 'read from PDF 198; recorded in specs/findings.md #33',
   );
 
+  final double? adjacent = adjacentSpanMm;
   final double fifth = clearSpanMm / 5;
-  final double quarter = (clearSpanMm > adjacentSpanMm ? clearSpanMm : adjacentSpanMm) / 4;
-  final double spanGap = clearSpanMm > 0
-      ? (clearSpanMm - adjacentSpanMm).abs() / clearSpanMm
-      : double.infinity;
+  final double quarter =
+      (clearSpanMm > (adjacent ?? 0) ? clearSpanMm : (adjacent ?? 0)) / 4;
+  final double spanGap = adjacent == null || clearSpanMm <= 0
+      ? double.infinity
+      : (clearSpanMm - adjacent).abs() / clearSpanMm;
 
   // Nothing is cut today, and that is not the same answer on every panel. The
   // item permits a cut only while the two spans differ by no more than 20 %, so
@@ -535,6 +542,27 @@ Check slabCurtailmentCheck({
   // panel inside it has a different one - "none is cut, and one could be". The
   // row said NOT APPLICABLE for both, which reads the same whether the clause
   // forbids the cut or merely allows one nobody drew.
+  if (adjacent == null) {
+    // An edge bay has no panel beside it in the direction of the cut, so the
+    // item's 20 % test has nothing to compare. That is a third state, not a
+    // gap of zero and not a refusal: the row names it and decides nothing.
+    return Check(
+      id: 'curtailment',
+      elementId: elementId,
+      nameKey: 'Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3',
+      verdict: CheckVerdict.notApplicable,
+      source: source,
+      unit: 'mm',
+      noteEn: 'no bar is curtailed, and whether one may be is not decided here: '
+          'there is no panel beside this one in the direction of the cut, so '
+          'item 3\'s 20 % test between two adjacent spans has nothing to '
+          'compare. The schedule draws the whole bottom mat through',
+      noteAr: 'مفيش كمس، وهل يجوز كمس ولا لأ مش محسوم هنا: مفيش لوح جنب اللوح ده '
+          'في اتجاه القطع، فشرط الـ٢٠٪ بين بحرين متجاورين مفيش له حاجة يتقارن بيها. '
+          'والجدول بيرسم الحديد السفلي كله',
+      evidence: CheckEvidence.code,
+    );
+  }
   if (curtailedFraction <= 0) {
     final bool permitted = spanGap <= 0.2 + 1e-9;
     return Check(
@@ -890,6 +918,7 @@ List<Check> slabClauseChecks(
   bool mesh = false,
   bool precast = false,
   double curtailedFraction = 0,
+  double? adjacentSpanMm,
   double? cutFromSupportFaceMm,
   double? extensionIntoAdjacentMm,
   bool ordinaryLoading = true,
@@ -1002,7 +1031,10 @@ List<Check> slabClauseChecks(
   // one exists.
   out.add(slabCurtailmentCheck(
     clearSpanMm: design.shortSpan * 1000,
-    adjacentSpanMm: design.longSpan * 1000,
+    // The panel beside this one in the direction of the cut, not the other
+    // direction of the same panel: item 3 compares two ADJACENT spans, and the
+    // short and long span of one bay are not adjacent to each other.
+    adjacentSpanMm: adjacentSpanMm,
     cutFromSupportFaceMm: cutFromSupportFaceMm ?? 0,
     extensionIntoAdjacentMm: extensionIntoAdjacentMm ?? 0,
     curtailedFraction: curtailedFraction,

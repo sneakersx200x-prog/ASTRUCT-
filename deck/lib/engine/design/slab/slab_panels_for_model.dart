@@ -27,6 +27,7 @@ class SlabPanel {
     required this.shortSpanM,
     required this.longSpanM,
     required this.design,
+    required this.xIsShort,
   });
 
   /// 'S1' and so on: the model's own panel id, which the drawing and the
@@ -35,6 +36,12 @@ class SlabPanel {
   final int i, j;
   final double shortSpanM, longSpanM;
   final TwoWayDesign design;
+
+  /// Whether the short span runs along x. The direction of the main steel, and
+  /// so the direction a bottom bar is curtailed in: item 3 of 6-2-1-2-3 compares
+  /// two spans that are adjacent in that direction, and a caller cannot tell
+  /// which neighbour that is without this.
+  final bool xIsShort;
 
   /// The id and design in the shape the schedule takes.
   ({String id, TwoWayDesign design}) get forSchedule =>
@@ -66,6 +73,30 @@ class SlabPanels {
   final List<({String id, String key, List<String> args})> refusedPanels;
 
   bool get complete => missing.isEmpty && refused.isEmpty;
+}
+
+/// The span of the panel beside [panel] **along the direction of the cut**, mm,
+/// or null when there is no panel there.
+///
+/// Item 3 of 6-2-1-2-3 compares two spans that are ADJACENT, and the two spans
+/// that meet at a shared edge are the two spans along that edge's axis - not a
+/// panel's short span and its own long span, which are two directions of one bay
+/// and are not adjacent to each other. The neighbour is found on the grid the
+/// panels carry, and the number returned is its span along the same axis.
+///
+/// Null is an edge bay: nothing to compare, which is a different answer from a
+/// difference of zero per cent.
+double? adjacentSpanAlongCutMm(List<SlabPanel> panels, SlabPanel panel) {
+  for (final SlabPanel other in panels) {
+    if (identical(other, panel)) continue;
+    final bool neighbour = panel.xIsShort
+        ? (other.j == panel.j && (other.i - panel.i).abs() == 1)
+        : (other.i == panel.i && (other.j - panel.j).abs() == 1);
+    if (neighbour) {
+      return (other.xIsShort ? other.shortSpanM : other.longSpanM) * 1000;
+    }
+  }
+  return null;
 }
 
 /// Designs every panel of [model] that the engine will design.
@@ -246,6 +277,7 @@ SlabPanels slabPanelsForModel(
           shortSpanM: shortSpan,
           longSpanM: longSpan,
           design: atEntered,
+          xIsShort: xIsShort,
         ),
       );
     }

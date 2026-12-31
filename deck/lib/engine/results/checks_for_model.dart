@@ -347,11 +347,18 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
   // so the panel read green with no top mesh placed at all.
   final SlabPanels? slabs = reading.slabs;
   if (slabs != null) {
+    // Item 3 of 6-2-1-2-3 compares two spans that are ADJACENT in the direction
+    // of the cut; the panel beside this one is found on the grid the panels
+    // carry, in slab_panels_for_model. An edge bay has none, and that is passed
+    // as null rather than as the other direction of the same panel - the two are
+    // not adjacent, and comparing them made a 5 x 6 bay read as exactly 20 %
+    // apart by construction and a 5 x 7 bay refuse a cut the clause allows.
     for (final SlabPanel panel in slabs.panels) {
       for (final Check check in slabClauseChecks(
         panel.design,
         elementId: panel.id,
         tensionZoneEndMm: reading.tensionZoneEndMm,
+        adjacentSpanMm: adjacentSpanAlongCutMm(slabs.panels, panel),
       )) {
         out.add(ElementCheck(
           elementId: panel.id,
