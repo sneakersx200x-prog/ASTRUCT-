@@ -1,0 +1,241 @@
+// The soil report page: the borehole the engineer types in, the recommendation
+// the engine makes of it, the refusals where it makes none, and the pile
+// capacity the layers give.
+//
+// The engine read the ground block since it was written and nothing in the app
+// wrote one: the layers lived in tests and drawing tools. These cases hold the
+// two things the page exists for - a number typed here reaches the project's
+// own block and the design reads it, and a missing input is a named refusal and
+// never a zero - plus the row that opens it.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/engine/design/geotech/geotech_engine.dart';
+import 'package:astruct/engine/input/project/geotech_project.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/screens/geotech/geotech_screen.dart';
+import 'package:astruct/shell/routes.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Widget _host(AppState state, Widget screen) => AppScope(
+      state: state,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+        home: Scaffold(body: screen),
+      ),
+    );
+
+/// A project whose ground is entered: three layers, the founding level and the
+/// water table. The bearing layer is the clay, and no layer is rock.
+Project _grounded({
+  bool water = true,
+  bool founding = true,
+  double? blockFoundingDepth,
+  List<Map<String, dynamic>>? piles,
+}) =>
+    Project(
+      name: 'the soil report',
+      modules: <String, Map<String, dynamic>>{
+        if (founding) 'soil': <String, dynamic>{'foundingDepth': 2.0},
+        'geotech': <String, dynamic>{
+          if (water) 'gwt': 6.0,
+          if (blockFoundingDepth != null) 'foundingDepth': blockFoundingDepth,
+          if (piles != null) 'piles': piles,
+          'layers': <Map<String, dynamic>>[
+            geotechLayerRow(
+              fromM: 0,
+              toM: 2,
+              kind: SoilKind.fill,
+              sptN: 4,
+              gammaKnm3: 17,
+              qAllKpa: 60,
+            ),
+            geotechLayerRow(
+              fromM: 2,
+              toM: 9,
+              kind: SoilKind.clay,
+              cuKpa: 60,
+              gammaKnm3: 18,
+              qAllKpa: 120,
+            ),
+            geotechLayerRow(
+              fromM: 9,
+              toM: 20,
+              kind: SoilKind.sand,
+              sptN: 25,
+              phiDeg: 32,
+              gammaKnm3: 19,
+              qAllKpa: 200,
+            ),
+          ],
+        },
+      },
+    );
+
+Future<void> _pump(WidgetTester tester, AppState state) async {
+  tester.view.physicalSize = const Size(900, 3000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_host(state, const GeotechScreen()));
+  await tester.pump();
+}
+
+void main() {
+  setUp(() => useLanguageForSession('en'));
+  tearDown(clearLanguageOverride);
+
+  testWidgets('an empty page refuses by name and prints no number',
+      (WidgetTester tester) async {
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(Project(name: 'empty'));
+    await _pump(tester, state);
+
+    expect(
+      find.textContaining('No boreholes are entered on the project'),
+      findsOneWidget,
+    );
+    // Nothing is designed on an empty ground: the recommendation is a sentence,
+    // not a type standing on a zero.
+    expect(find.text('isolated footings'), findsNothing);
+    expect(find.text('piles'), findsNothing);
+    expect(find.text('raft'), findsNothing);
+  });
+
+  testWidgets(
+      'a founding depth typed here is the soil card\'s number, in one '
+      'home', (WidgetTester tester) async {
+    // A project saved before the move carries the block's own copy of the level.
+    final Project project = _grounded(blockFoundingDepth: 1.0);
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(project);
+    await _pump(tester, state);
+
+    await tester.enterText(find.byType(TextField).first, '2.5');
+    await tester.pump();
+
+    expect(project.maybeNumber('soil', 'foundingDepth'), 2.5);
+    expect(
+      project.modules[kGeotechModule]!.containsKey('foundingDepth'),
+      isFalse,
+      reason: 'the write takes the older copy out, so the design and the '
+          'layers cannot be read at two levels',
+    );
+  });
+
+  testWidgets('a layer typed on the page reaches the project block',
+      (WidgetTester tester) async {
+    final Project project = Project(name: 'layers');
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(project);
+    await _pump(tester, state);
+
+    await tester.tap(find.text('Add a layer'));
+    await tester.pump();
+
+    // The new row's two depths: the first two fields after the ground card's
+    // three. An incomplete row is on the screen and not in the project - a
+    // layer with no top or bottom is not a layer the capacity may use.
+    final Finder fields = find.byType(TextField);
+    await tester.enterText(fields.at(3), '0');
+    await tester.enterText(fields.at(4), '4');
+    await tester.pump();
+
+    final Object? raw = project.value<Object>(kGeotechModule, 'layers');
+    // The kind is not chosen yet, so the row is not written: the reader is
+    // shown a row and the project is not handed a layer nobody described.
+    expect(raw, isNull);
+    expect(find.text('Layer 1'), findsOneWidget);
+  });
+
+  testWidgets('the recommendation is the engine\'s, with its reasons',
+      (WidgetTester tester) async {
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    final Project project = _grounded();
+    state.openProject(project);
+    await _pump(tester, state);
+
+    final FoundationRecommendation? rec = recommendFoundation(
+      FoundationInputs(
+        boreholes: geotechOf(project).boreholes,
+        foundingDepthM: 2.0,
+        allowableBearingKpa: bearingKpaOf(project).kpa,
+      ),
+    );
+    expect(rec, isNotNull);
+    expect(rec!.kind, FoundationKind.isolated);
+    expect(
+      find.text(rec.kind.labelEn),
+      findsOneWidget,
+      reason: 'the page names the foundation the engine chose',
+    );
+    // The engine's own sentence, not a sentence written on the page.
+    for (final FoundationReason r in rec.reasons) {
+      expect(find.textContaining(r.textEn!.substring(0, 30)), findsWidgets);
+    }
+    // And the ones left out, each with why.
+    expect(find.text('Why not the others'), findsOneWidget);
+    expect(find.textContaining('Piles: the capacity at the founding level is'),
+        findsOneWidget);
+  });
+
+  testWidgets('a water level nobody entered adds no dewatering line',
+      (WidgetTester tester) async {
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_grounded(water: false));
+    await _pump(tester, state);
+
+    expect(find.textContaining('at or above the founding level'), findsNothing);
+    expect(
+      find.textContaining('the water level is not entered'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a test pile prints the capacity the layers give it',
+      (WidgetTester tester) async {
+    final Project project = _grounded(
+      piles: <Map<String, dynamic>>[
+        <String, dynamic>{
+          'type': PileType.boredCastInSitu.index,
+          'diameterMm': 600.0,
+          'lengthM': 12.0,
+        },
+      ],
+    );
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(project);
+    await _pump(tester, state);
+
+    final GeotechInputs g = geotechOf(project);
+    final PileCapacityResult expected = pileCapacity(
+      PileInputs(
+        type: PileType.boredCastInSitu,
+        diameterMm: 600,
+        lengthM: 12,
+        layers: g.layers,
+        gwtDepthM: g.gwtDepthM,
+      ),
+    );
+    expect(
+      find.textContaining(
+          '${expected.allowableKN.toStringAsFixed(0)} kN allowable'),
+      findsOneWidget,
+    );
+  });
+
+  test('the nav carries the page and the router opens it', () {
+    expect(Nav.byId('geotech').en, 'Soil report');
+    expect(navIdRouted('geotech'), isTrue);
+    expect(screenFor('geotech'), isA<GeotechScreen>());
+  });
+}

@@ -35,6 +35,11 @@ class Nav {
       // input, so it sits here and not under Design, where a value the engine
       // computed would be expected.
       NavItem('site', Icons.place_outlined, 'The site', _ar('The site')),
+      // The soil report, beside the site: the place is where the wind and the
+      // seismic chapters read, and this is what the ground under it is made of.
+      // The engine read the layers since it was written; until this row there
+      // was no page that could enter them.
+      NavItem('geotech', Icons.terrain_outlined, 'Soil report', _ar('Soil report')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
       NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),

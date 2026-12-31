@@ -8040,6 +8040,55 @@ const Map<String, String> _ar = {
   'a span is missing or not above zero': 'بحر ناقص أو مش أكبر من صفر',
   'the slab thickness is not set or not above zero': 'سماكة البلاطة مش محددة أو مش أكبر من صفر',
   'the topping bar is not entered or not above zero on the slab page': 'سيخ الشريحة مش مدخل أو مش أكبر من صفر على صفحة البلاطة',
+  // The soil report page: the borehole, its layers, the water, the test piles
+  // and the recommendation. The Latin a reader has to keep straight - q_all,
+  // SPT, cu, phi, gamma, the workbook cell - carries its own isolate.
+  'SOIL REPORT': 'تقرير التربة',
+  // The nav row's label, the same page under the name the sidebar gives it.
+  'Soil report': 'تقرير التربة',
+  'the boreholes, their layers, the water, and the foundation the ground supports':
+      'الجسات وطبقاتها ومنسوب المياه، والأساس اللي الأرض شايلاه',
+  'the level the layers are read at, and the level the design reads: Inputs!C91':
+      'المنسوب اللي بتتقرا عنده الطبقات، والمنسوب اللي التصميم بيقراه: \u2066Inputs!C91\u2069',
+  'The water table': 'منسوب المياه الجوفية',
+  'depth below the ground surface, as the soil report gives it':
+      'عمقه تحت سطح الأرض زي ما تقرير الجسات بيقول',
+  'The ground level': 'منسوب سطح الأرض',
+  'the report\'s own levels; left empty, the levels are depths below the surface':
+      'مناسيب التقرير نفسها؛ لو سيبته فاضي، المناسيب تبقى أعماق تحت السطح',
+  'THE BOREHOLE LAYERS': 'طبقات الجسة',
+  'one borehole, from the top down, in the order the report logged it':
+      'جسة واحدة، من فوق لتحت، بالترتيب اللي التقرير سجلها بيه',
+  'no layer is entered: add the first one from the soil report, and the recommendation and the pile capacity start working on your site':
+      'مفيش طبقة مدخلة: ضيف أول طبقة من تقرير الجسات، وساعتها بس التوصية وقدرة الخازوق يشتغلوا على موقعك',
+  'Add a layer': 'ضيف طبقة',
+  'Remove the last layer': 'اشيل آخر طبقة',
+  'THE TEST PILES': 'الخوازيق الاختبارية',
+  'Add a test pile': 'ضيف خازوق اختباري',
+  'Remove the last pile': 'اشيل آخر خازوق',
+  'The soil at the founding level': 'التربة عند منسوب التأسيس',
+  'what the report calls the layer the footing bears on':
+      'الاسم اللي التقرير بيقول بيه على الطبقة اللي القاعدة بتستند عليها',
+  'Layer {0}': 'طبقة {0}',
+  'Pile {0}': 'خازوق {0}',
+  'type': 'النوع',
+  'the layers give {0} kN allowable, {1} kN ultimate, at a safety factor of {2}':
+      'الطبقات بتدي {0} kN مسموح، و{1} kN حد أقصى، بمعامل أمان {2}',
+  'the number is held up by an input the report has and this page does not: read it as incomplete':
+      'الرقم واقف على مدخل التقرير فيه والصفحة دي مابتسألش عنه: اقراه ناقص',
+  'no capacity: the type, the diameter and the length are needed, and the layers above':
+      'مفيش قدرة: محتاج النوع والقطر والطول، والطبقات اللي فوق',
+  'THE RECOMMENDATION': 'التوصية',
+  'the foundation the ground supports, with the reason for it and for each one left out':
+      'الأساس اللي الأرض شايلاه، ومعاه السبب، وسبب استبعاد كل بديل',
+  'the load needs {0} m² of footing at this pressure, {1}% of the footprint':
+      'الحمل محتاج {0} م² قواعد على الضغط ده، {1}٪ من المسقط',
+  'Why not the others': 'ليه مش التانيين',
+  'the water level is not entered, so the recommendation says nothing about dewatering':
+      'منسوب المياه مش مدخل، فالتوصية مابتقولش حاجة عن النزح',
+  'the area checks (the raft and the combined footing) need the total service load, which this page does not ask for: the recommendation reads the ground alone':
+      'فحوصات المساحة (اللبشة والقواعد المشتركة) محتاجة الحمل الكلي في التشغيل، والصفحة دي مابتسألش عنه: التوصية بتقرا الأرض لوحدها',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

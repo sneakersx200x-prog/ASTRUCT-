@@ -28,6 +28,7 @@ import '../screens/stair/stair_screen.dart';
 import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/foundation/combined_footing_screen.dart';
+import '../screens/geotech/geotech_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
 import '../screens/tools/tools_screen.dart';
@@ -112,6 +113,11 @@ Widget? screenFor(String navId) => switch (navId) {
   // was opened, at what resolution, and what the register recorded.
   'tables' => const TablesScreen(),
   'slab' || 'slabs' => const SlabScreen(),
+  // The soil report: the boreholes, their layers, the water and the test piles
+  // the engine has always been able to read and no screen could write. A page
+  // written without a row here is a page nobody opens, and this is the map the
+  // nav and the counter both ask.
+  'geotech' => const GeotechScreen(),
   'footings' => const FootingsScreen(),
   'plan' => const PlanEditorScreen(),
   'model3d' => const Model3DScreen(),
