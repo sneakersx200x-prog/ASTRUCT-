@@ -37,9 +37,6 @@ class PadsFor3D {
     required this.unplaced,
     this.skipped = const <String>[],
     this.refusal,
-    this.refusalKey,
-    this.refusalArgs = const <String>[],
-    this.refusalCount = 0,
     this.notComputed,
   });
 
@@ -57,19 +54,6 @@ class PadsFor3D {
   /// Why the design did not run: a soil or material input the project has not
   /// entered. Null when it ran.
   final String? refusal;
-
-  /// [refusal] as the dictionary key it is, with the values it names.
-  ///
-  /// [refusal] is the sentence with the values already in it, and a page that
-  /// prints it prints the engine's English on an Arabic screen. A page with a
-  /// dictionary prints this key through trf instead; the filled sentence is
-  /// for the places that have none, which are the tests and the diagnostics.
-  final String? refusalKey;
-  final List<String> refusalArgs;
-
-  /// How many reasons the refusal joins. A page prints the first and counts the
-  /// rest: six sentences under a picture is not a reason, it is a wall.
-  final int refusalCount;
 
   /// Why there was nothing to design at all, when that is the case.
   final String? notComputed;
@@ -195,17 +179,12 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     seismic: footingSeismicOf(p),
     lateralCases: lateralCasesOf(p, model: model).cases,
   );
-  // Filled, not the bare key: this string is printed under the picture, where
-  // there is no dictionary to fill its slots.
-  final String? refusal = design.refusalSaid;
+  final String? refusal = design.refusal;
   if (refusal != null) {
     return PadsFor3D(
       pads: const <FootingNode>[],
       unplaced: const <UnplacedFooting>[],
       refusal: refusal,
-      refusalKey: design.refusalKeys.isEmpty ? null : design.refusalKeys.first,
-      refusalArgs: design.refusalArgs,
-      refusalCount: design.refusalKeys.length,
     );
   }
 
@@ -217,18 +196,11 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
       for (final FootingSkipped s in design.skipped)
         s.reasons.map((FootingReason r) => r.en).join('; '),
     ],
-    // The refusal before the skip, always: a skip says what did not happen,
-    // the refusal says why, and the reader needs why. The skip is the fallback
-    // for a design that refused nothing and still made no pad.
-    refusalKey: design.refusalKeys.isEmpty ? null : design.refusalKeys.first,
-    refusalArgs: design.refusalArgs,
-    refusalCount: design.refusalKeys.length,
     notComputed: on.pads.isEmpty
-        ? (design.refusalSaid ??
-            (design.skipped.isEmpty
-                ? 'the design made no pad'
-                : 'no column design: '
-                    '${design.skipped.first.reasons.map((FootingReason r) => r.en).join('; ')}'))
+        ? (design.skipped.isEmpty
+            ? 'the design made no pad'
+            : 'no column design: '
+                '${design.skipped.first.reasons.map((FootingReason r) => r.en).join('; ')}')
         : null,
   );
 }
