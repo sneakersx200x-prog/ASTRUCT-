@@ -25,7 +25,7 @@
 // `FlatSlabInput.supportNote`, and the note the first one carried left the
 // sources with it. The floor follows the sources down; it does not follow a
 // deleted getter up.
-const int kNoteCountFloor = 402;
+const int kNoteCountFloor = 403;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -842,6 +842,8 @@ const Set<String> kClauseNoteHashes = {
   '1cb441b212ef',
   // effective_length.dart: The bracing in {0} and {1} is stated braced, and the five conditi...
   '3b02294435e3',
+  // slab_deflection_check.dart: the deflection of this panel is not calculated: the span/depth ru...
+  '6b1df201d430',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
