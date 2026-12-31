@@ -312,6 +312,13 @@ void main() {
       barDiaMm: 16,
       linkDiaMm: 8,
       bars: 10,
+      // Entered by hand, as the engineer enters it: this test does not cover
+      // any conversion of the number, because there is none on this path. The
+      // circular column's link spacing is a design input the user types, and
+      // the report prints it with .round() for the sheet. What is NOT covered
+      // here is the beam path, where the spacing is read off the schedule row
+      // and used to be filled with 0 when the row was missing; that is
+      // test/engine/drawn_calls_links_say_when_absent_test.dart.
       linkSpacingMm: 200,
       puKn: 1800,
       mxKnm: 90,

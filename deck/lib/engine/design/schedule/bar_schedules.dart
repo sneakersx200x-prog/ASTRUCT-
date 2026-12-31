@@ -2261,7 +2261,22 @@ class DrawnCalls {
 
   final String bottomLabel, topLabel, linkLabel;
   final int bottomCount, topCount;
-  final double bottomDiaMm, topDiaMm, linkDiaMm, linkSpacingMm;
+  final double bottomDiaMm, topDiaMm, linkDiaMm;
+
+  /// The links' spacing, or null when the element has no links row that
+  /// counted.
+  ///
+  /// It was a `double` fed by `links?.spacingMm ?? 0`, and zero is a spacing a
+  /// reader believes: nothing in the drawing said the row was missing rather
+  /// than drawn at nought. A call that carries no links says so, and the only
+  /// way to say it is to keep the absence absent.
+  final double? linkSpacingMm;
+
+  /// What the drawing writes for the links' spacing: the number, or the
+  /// sentence, never a nought standing in for a row that does not exist.
+  String get linkSpacingText => linkSpacingMm == null
+      ? 'NO LINKS IN THE SCHEDULE'
+      : linkSpacingMm!.toStringAsFixed(0);
 }
 
 /// The call for a beam element, from its own rows. A row that carries no number
@@ -2295,7 +2310,7 @@ DrawnCalls drawnBeamCalls(ElementSchedule e) {
     bottomDiaMm: bottom?.diameterMm ?? 0,
     topDiaMm: top?.diameterMm ?? 0,
     linkDiaMm: links?.diameterMm ?? 0,
-    linkSpacingMm: links?.spacingMm ?? 0,
+    linkSpacingMm: links == null || !links.counted ? null : links.spacingMm,
   );
 }
 
@@ -2328,7 +2343,7 @@ DrawnCalls drawnColumnCalls(ElementSchedule e) {
     bottomDiaMm: main?.diameterMm ?? 0,
     topDiaMm: 0,
     linkDiaMm: links?.diameterMm ?? 0,
-    linkSpacingMm: links?.spacingMm ?? 0,
+    linkSpacingMm: links == null || !links.counted ? null : links.spacingMm,
   );
 }
 
