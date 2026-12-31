@@ -55,6 +55,7 @@ class ProjectReading {
     required this.grades,
     this.pileCaps,
     required this.columns,
+    this.columnsMissing = const <String>[],
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.beamRefusals =
         const <({BeamLine line, String key, List<String> args})>[],
@@ -89,6 +90,15 @@ class ProjectReading {
   final PileCapsFromModel? pileCaps;
 
   final ColumnsDesign? columns;
+
+  /// What the column design was refused for, named one field at a time, when
+  /// the grades were there and the design still produced no group. Empty when
+  /// the columns were designed, and empty when there was nothing to refuse.
+  ///
+  /// Without this the results board read "no column has been designed" for a
+  /// column the engine had refused by name: the sheet's index printed the
+  /// reason and the screen did not, so the paper said more than the app.
+  final List<String> columnsMissing;
 
   /// The beams, one design per line the grid draws.
   ///
@@ -183,6 +193,7 @@ class ProjectReading {
     QuantityBoard? board;
     ProjectMaterials? materials;
     ColumnsDesign? columns;
+    List<String> columnsMissing = const <String>[];
     FootingsDesign? footings;
     BarSchedule? schedule;
     PileCapsFromModel? pileCaps;
@@ -236,6 +247,13 @@ class ProjectReading {
         ),
       );
       columnsConfig = columns!.config;
+      // The design is in hand and it refused: the config names what it is
+      // missing, one field at a time, and the board prints that instead of
+      // saying no column exists.
+      if (columns!.groups.every((ColumnGroupResult g) => !g.active) &&
+          columnsConfig.missing.isNotEmpty) {
+        columnsMissing = List<String>.of(columnsConfig.missing);
+      }
       // One design per beam line, from the same loads the beam's own page
       // reads: a second load build here would be a second number for one beam.
       final List<({BeamLine line, BeamLineDesign design})> built =
@@ -466,6 +484,7 @@ class ProjectReading {
       grades: grades,
       pileCaps: pileCaps,
       columns: columns,
+      columnsMissing: columnsMissing,
       beams: beams,
       beamRefusals: beamRefusals,
       slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,

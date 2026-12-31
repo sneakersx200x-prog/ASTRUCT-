@@ -5181,6 +5181,8 @@ const Map<String, String> _ar = {
   'Wall weight': 'وزن الحيطة',
   'the design needs {0} mm and the limit you set is {1} mm: the design stops here':
       'التصميم محتاج {0} مم والسقف اللي انت حددته {1} مم: التصميم بيقف هنا',
+  'the exposure section (the cover is read from Table 4-13 through it, and the app does not choose one)':
+      'فئة التعرض (الغطا بيتقرا من جدول ⁦4-13⁩ عن طريقها، والتطبيق مابيختارش واحدة)',
   'the section you entered is not a number: it was not used, and the row is built at {0} mm instead. Enter the section you want, or clear it': 'المقاس اللي كتبته مش رقم: ماتستعملش، والصف اتبنى على {0} مم بدله. اكتب المقاس اللي انت عايزه، أو امسح الخانة',
   'the section you entered is {0} mm and the limit you set is {1} mm: it is used as typed, every check is made on it, and it is above the architectural maximum':
       'المقطع اللي كتبته {0} مم والسقف اللي انت حددته {1} مم: بيتاخد زي ما هو، وكل الفحوص بتتعمل عليه، وهو فوق الحد المعماري',

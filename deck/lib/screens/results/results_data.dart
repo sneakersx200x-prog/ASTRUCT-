@@ -309,6 +309,7 @@ class ResultsData {
       cards: _cards(board, materials, builtArea: model.planAreaM2 * model.floors, why: noGrades),
       families: _families(
         columns,
+        columnsRefusal: reading.columnsMissing,
         slabPanels: reading.slabPanels,
         ribbed: ribbedPanelsForModel(model),
         materials: reading.materials,
@@ -543,11 +544,19 @@ class ResultsData {
     RibbedPanels? ribbed,
     BeamCrackResult? stairCrack,
     double? slabEnteredMm,
+    /// What the column design was refused for, named field by field, when the
+    /// reading has a design that produced no group. Empty when the columns were
+    /// designed. Without it the row says no column exists for a column the
+    /// engine refused by name.
+    List<String> columnsRefusal = const <String>[],
   }) {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
     String? columnNote;
-    String columnMissing = why ?? tr('no column has been designed');
+    String columnMissing = why ??
+        (columnsRefusal.isEmpty
+            ? tr('no column has been designed')
+            : tr(columnsRefusal.first));
     if (columns != null) {
       final active = columns.groups.where((ColumnGroupResult g) => g.active).toList();
       if (active.isNotEmpty) {

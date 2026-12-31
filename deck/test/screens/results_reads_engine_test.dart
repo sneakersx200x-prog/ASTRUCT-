@@ -19,6 +19,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/results/results_data.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
@@ -77,7 +78,7 @@ const MaterialInputs _materials = MaterialInputs(
 );
 
 /// A project with a grid, the two grades, and the material inputs.
-Project _project({bool grid = true, bool grades = true}) {
+Project _project({bool grid = true, bool grades = true, bool exposure = true}) {
   final Project p = Project(name: 'فيلا ٠٤');
   if (grid) {
     p.setValue('model', 'xSpans', <double>[5, 5, 5]);
@@ -124,6 +125,11 @@ Project _project({bool grid = true, bool grades = true}) {
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  // The exposure section of Table 4-11, which the project's cover module holds
+  // and every element reads. Without it the column config is missing one named
+  // field, the engine refuses the design, and the column row has nothing to
+  // print but a refusal it was never told about.
+  if (exposure) p.setValue('cover', 'crackSection', 'first');
   p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);
   }
@@ -256,6 +262,24 @@ void main() {
     expect(row.computed, isTrue);
     expect(row.value, greaterThan(0));
     expect(row.note, isNotEmpty);
+  });
+
+  test('a refused column row names the field the design is missing', () {
+    // The engine refuses a column by name when a field it needs is absent. The
+    // board used to print "no column has been designed" instead, so the screen
+    // said less than the sheet's own index about the same column.
+    final AppState app = _state(_project(exposure: false));
+    final ResultsData data = ResultsData.read(app);
+    final FamilyRow row =
+        data.families.firstWhere((FamilyRow r) => r.id == 'column_dimensions');
+    expect(row.computed, isFalse);
+    expect(row.missing, isNotNull);
+    expect(
+      row.missing,
+      isNot(tr('no column has been designed')),
+      reason: 'the column was refused for a named field, not absent',
+    );
+    expect(row.missing, contains('4-13'));
   });
 
   test('a family with no engine behind it names the input it waits for', () {
