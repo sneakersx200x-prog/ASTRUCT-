@@ -161,6 +161,14 @@ A guard that is read for more than it measures is worse than no guard.
     error, when `--check` had passed and the real failure was a conflict in a
     file this side owns._
 
+23. A file has one owner, and the queue is not a merge for two fixes of it.
+    Two people fixing the same field on the same day produce two patches that
+    each pass alone and collide on landing. The owner collects; everyone else
+    sends the owner a note, not a patch.
+    _31 Dec: two patches for the same `{0}` refusal arrived on
+    `footing_engine.dart` within the hour, both adding a field to the same
+    class, and one of them had to wait for the owner to unify them._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
