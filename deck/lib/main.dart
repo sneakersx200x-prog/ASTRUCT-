@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'diagnostics/crash_log.dart';
+import 'diagnostics/frame_log.dart';
 import 'state/app_state.dart';
 import 'update/update_gate.dart';
 
@@ -27,6 +28,8 @@ void main() {
           return AppState(computeOffMain: true);
         }).then((AppState state) {
       runApp(AstructApp(state: state));
+      // Off unless the build was made to be measured (`--dart-define=FRAME_LOG=true`).
+      startFrameLog(() => state.navId);
     });
     // The launch half of the update check. It is fired and not awaited: the
     // splash and the home screen are already there when the answer comes back,

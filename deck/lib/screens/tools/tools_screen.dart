@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/analysis/stiffness_kernel.dart';
 import '../../l10n/l10n.dart';
+import '../../diagnostics/frame_log.dart';
+import '../../diagnostics/frame_summary_card.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -161,6 +163,12 @@ class _ToolsScreenState extends State<ToolsScreen> {
         ),
         const SizedBox(height: 12),
         _card(context, t, ar, result),
+        // Only in a build made to be measured: the numbers have to leave the
+        // phone as a picture, and this page is already a list of cards.
+        if (kFrameLogEnabled) ...<Widget>[
+          const SizedBox(height: 12),
+          const FrameSummaryCard(),
+        ],
       ],
     );
   }
