@@ -176,6 +176,27 @@ class Project {
     writeCount++;
   }
 
+  /// Writes a value the engine derived, not a value the engineer entered.
+  ///
+  /// `modified` and `writeCount` both mean "the engineer changed this file":
+  /// the first is what makes the app ask him to save, the second is what every
+  /// cache in the app keys on. A design is computed from his inputs, so storing
+  /// it may claim neither - otherwise the app spends its life telling him he
+  /// has unsaved changes he did not make, and every cache misses on every
+  /// rebuild. The value is still saved with the file when he does save, and it
+  /// is read back the same way any other value is.
+  void setDerivedValue(String module, String key, Object? value) {
+    modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
+  }
+
+  /// Takes a derived value out without marking the project modified.
+  bool clearDerivedValue(String module, String key) {
+    final Map<String, dynamic>? m = modules[module];
+    if (m == null || !m.containsKey(key)) return false;
+    m.remove(key);
+    return true;
+  }
+
   /// How many times this project's values have been written in this session.
   ///
   /// A stamp, not data: it is not saved and it means nothing across sessions.

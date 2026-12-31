@@ -10,6 +10,7 @@ import 'dart:io';
 
 import '../tools/number_input.dart';
 import 'project.dart';
+import 'project_fingerprint.dart';
 import 'storage/project_files.dart';
 
 class StorageFailure implements Exception {
@@ -95,7 +96,7 @@ class ProjectStore {
     final byContent = <String, List<Project>>{};
     for (final p in projects) {
       p.duplicates = <Project>[];
-      byContent.putIfAbsent(_fingerprint(p), () => <Project>[]).add(p);
+      byContent.putIfAbsent(projectFingerprint(p), () => <Project>[]).add(p);
     }
     for (final group in byContent.values) {
       if (group.length < 2) continue;
@@ -103,27 +104,6 @@ class ProjectStore {
         p.duplicates = group.where((q) => !identical(q, p)).toList();
       }
     }
-  }
-
-  /// What the project holds, without its name or its timestamps: two files that
-  /// differ only in the name he typed and in when they were written are one
-  /// project.
-  String _fingerprint(Project p) {
-    final modules = p.modules.keys.toList()..sort();
-    final buffer = StringBuffer();
-    for (final m in modules) {
-      final keys = p.modules[m]!.keys.toList()..sort();
-      buffer.write(m);
-      buffer.write('{');
-      for (final k in keys) {
-        buffer.write(k);
-        buffer.write('=');
-        buffer.write(jsonEncode(p.modules[m]![k]));
-        buffer.write(';');
-      }
-      buffer.write('}');
-    }
-    return buffer.toString();
   }
 
   Future<Project?> _readName(ProjectFiles files, String name) async {
