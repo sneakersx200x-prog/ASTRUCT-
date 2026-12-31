@@ -546,6 +546,14 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       if (u > deflection) deflection = u;
     }
     final v = deflection < 400 ? 400.0 : (deflection / 50).ceil() * 50.0;
+    // No grade, no depth. The moment depth comes off fcd, and with fcu absent
+    // the division below hands back `Infinity` and throws on the next `ceil`.
+    // Returning the deflection depth instead would be a number this function
+    // cannot stand behind - it is not a design depth, and a caller that printed
+    // it would print a beam nobody sized. Zero is this file's "no design": the
+    // caller tests `hisDepth > 0` before it uses it, and the design gate refuses
+    // the line by name before it is asked at all.
+    if (inp.fcu <= 0 || inp.fy <= 0) return 0;
     const bmKstr = 0.8;
     // K_lim from the grade, not frozen at the fy 400 value.
     final kLim = kKlimFor(inp.fy);

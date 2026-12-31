@@ -408,13 +408,21 @@ MaterialsReadiness materialsReadiness(ProjectInputs i) {
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
   final barDia = p.value<num>('slab', 'barDia')?.toDouble();
+  // A grade of zero is a grade that was not entered, and it is handed back as
+  // absent rather than as the number zero. The list below already said so; the
+  // value did not, so every caller that tested `fcu == null` read a zero as a
+  // grade and divided by it - a beam depth of `Infinity`, and a page that threw
+  // while it was being built. One reading of "not entered", or the readers
+  // disagree with the list.
+  final bool hasFcu = fcu != null && fcu > 0;
+  final bool hasFy = fy != null && fy > 0;
   return MaterialsReadiness(
-    fcu: fcu,
-    fy: fy,
+    fcu: hasFcu ? fcu : null,
+    fy: hasFy ? fy : null,
     barDiaMm: barDia != null && barDia > 0 ? barDia : null,
     unset: [
-      if (fcu == null || fcu <= 0) 'f_cu',
-      if (fy == null || fy <= 0) 'f_y',
+      if (!hasFcu) 'f_cu',
+      if (!hasFy) 'f_y',
     ],
     demo: false,
   );

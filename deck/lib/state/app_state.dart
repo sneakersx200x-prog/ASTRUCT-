@@ -309,6 +309,20 @@ class AppState extends ChangeNotifier {
     if (hit != null) return hit;
     if (_columnsInflight.contains(key)) return null;
     if (!computeOffMain) {
+      // A model whose beam lines are not designed has no frame to solve: the
+      // solver throws, and a thrown state is a page that dies in the reader's
+      // hand. The refusal names the lines instead.
+      final List<String> undesigned = <String>[
+        for (final BeamLine l in m.beamLines)
+          if (!m.beamDepthPerLine.containsKey(l.name)) l.name,
+      ];
+      if (undesigned.isNotEmpty) {
+        final ColumnsDesign refused = ColumnsDesign(config, const <ColumnLocation>[])
+          ..refusalOverride = 'the beam lines are not designed yet'
+          ..refusalOverrideArgs = <String>[undesigned.join(' · ')];
+        _columnsCache[key] = refused;
+        return refused;
+      }
       final ColumnsDesign design = modelColumnDesignSettled(
         m,
         lateralCasesOf(p, model: m).cases,

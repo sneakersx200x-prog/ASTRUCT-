@@ -2162,7 +2162,18 @@ class ColumnsDesign {
   /// none. A design that returns an empty list and says nothing is the screen
   /// showing nothing for a reason nobody can read: the engineer sees an empty
   /// page and cannot tell a refusal from a building with no columns.
+  /// A refusal the caller established before the design ran, with the values
+  /// its sentence takes.
+  ///
+  /// The design's own refusals are read off what it computed. This one is for
+  /// the states it never gets to compute: a frame with beam lines that have no
+  /// design is a frame the solver refuses to solve, and the refusal has to
+  /// name the lines rather than take the page down with a thrown state.
+  String? refusalOverride;
+  List<String> refusalOverrideArgs = const <String>[];
+
   String? get refusal {
+    if (refusalOverride != null) return refusalOverride;
     if (groups.isNotEmpty) return null;
     // No groups is not "nothing to say". Every path that ends here has a named
     // reason, and a caller that reads null prints an empty table and calls it
@@ -2197,6 +2208,7 @@ class ColumnsDesign {
   /// The slots [refusal]'s key takes, in the order the key names them. Empty
   /// for the keys that carry none.
   List<String> get refusalArgs {
+    if (refusalOverride != null) return refusalOverrideArgs;
     if (groups.isNotEmpty) return const <String>[];
     if (config.seismicCaseRefusal != null) return const <String>[];
     if (config.missing.isNotEmpty) {
@@ -3328,15 +3340,39 @@ ColumnsDesign modelColumnDesignSettled(
   String? lateralReason,
   Map<String, LineFrameResult>? frameCache,
 }) {
-  final ColumnConvergence conv = convergeColumnDesign(
-    model,
-    lateralCases,
-    config: config,
-    maxPasses: maxPasses,
-    overrides: overrides,
-    lateralReason: lateralReason,
-    frameCache: frameCache,
-  );
+  // A model whose beam lines carry no design has no frame: the solver refuses
+  // to solve a frame made of the columns alone, because its reactions are not
+  // the building's. That refusal used to be a thrown state, which is a page
+  // that dies while it is being built. It is returned here instead, naming the
+  // lines, so the screen prints it the way it prints every other refusal.
+  final List<String> undesigned = <String>[
+    for (final BeamLine l in model.beamLines)
+      if (!model.beamDepthPerLine.containsKey(l.name)) l.name,
+  ];
+  final ColumnConvergence conv;
+  try {
+    conv = convergeColumnDesign(
+      model,
+      lateralCases,
+      config: config,
+      maxPasses: maxPasses,
+      overrides: overrides,
+      lateralReason: lateralReason,
+      frameCache: frameCache,
+    );
+  } on StateError catch (e) {
+    // The frame solver refuses a frame whose beam lines carry no design: the
+    // frame would be the columns alone, and its reactions are not the
+    // building's. It refuses by throwing, and a throw here is a page that dies
+    // while it is being built. The refusal is returned as a refusal instead,
+    // naming the lines, and the screen prints it the way it prints every other
+    // one. Only this one state is caught: any other state error is a defect and
+    // keeps travelling.
+    if (undesigned.isEmpty) rethrow;
+    return ColumnsDesign(config, const <ColumnLocation>[])
+      ..refusalOverride = 'the beam lines are not designed yet'
+      ..refusalOverrideArgs = <String>[undesigned.join(' · ')];
+  }
   conv.design
     ..framePasses = conv.passes
     ..frameSettled = conv.settled;
