@@ -134,6 +134,7 @@ class QuantityLine {
     this.isComparison = false,
     this.isDetail = false,
     this.parentId,
+    this.member,
   });
 
   /// A stable key for the line, so a test or a screen can name it.
@@ -172,6 +173,12 @@ class QuantityLine {
   /// The line this one belongs to, on a detail line: the family it breaks down.
   /// A reader groups by this, not by parsing the id.
   final String? parentId;
+
+  /// The member this line is about, on a detail line: the beam mark, the
+  /// column group, the panel, the pad. A reader that has to put a member's own
+  /// number beside a sheet's row matches on this and not on the label, which
+  /// is a sentence in the page's language.
+  final String? member;
 
   /// True on a line printed beside a quantity and not part of it: the same
   /// design weighed the way the workbook weighs it. A comparison that joined
@@ -586,6 +593,7 @@ class QuantityBoard {
             amount: r.totalKg,
             source: r.section,
             isDetail: true,
+            member: r.member,
           ),
         QuantityLine(
           id: 'steel_waste',

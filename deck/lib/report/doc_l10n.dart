@@ -1065,6 +1065,18 @@ const Map<String, String> docAr = {
   'from its self weight {} kN over {} kN/m³, on the Combined footing pages':
       'من وزنها الذاتي {} ⁦kN⁩ على {} kN/m³، في صفحات القاعدة المشتركة',
   'Concrete, total': 'الخرسانة، الإجمالي',
+  'Concrete, m³': 'الخرسانة، ⁦m³⁩',
+  'Steel, kg': 'الحديد، ⁦kg⁩',
+  'Total': 'الإجمالي',
+  'not measured': 'ناقص',
+  'the concrete total is the reinforced pads; the blinding under them is the bill\'s own line':
+      'إجمالي الخرسانة هو القواعد المسلحة؛ والنظافة تحتها سطر مستقل في الحصر',
+  'the bill has no line for this family: nothing of it was weighed, and the two columns say so rather than printing a zero':
+      'لا يوجد سطر في الحصر لهذه العائلة: لم يُوزن منها شيء، والعمودان يقولان ذلك بدلًا من طباعة صفر',
+  'the bill has no line for one of these two columns: the total says so rather than counting nothing as zero':
+      'لا يوجد سطر في الحصر لأحد هذين العمودين: الإجمالي يقول ذلك بدلًا من حساب لا شيء كصفر',
+  'a member marked "not measured" has no figure of its own in the bill: the family total is the bill\'s line, and it holds what the bill could weigh':
+      'العنصر المعلَّم «ناقص» ليس له رقم خاص به في الحصر: الإجمالي هو سطر الحصر، وفيه ما استطاع الحصر وزنه',
   'Concrete, stair': 'الخرسانة، السلم',
   'the five lines above, added': 'الخمسة سطور أعلاه، مجموعة',
   'REINFORCEMENT, kg': 'التسليح، كجم',

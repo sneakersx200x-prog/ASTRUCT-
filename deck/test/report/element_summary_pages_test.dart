@@ -10,18 +10,22 @@
 //   * the number on the sheet is the design's number, and changing an input
 //     changes it - so a sheet cannot print a design from a project that has
 //     moved on.
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:astruct/data/models.dart' show fmtNum;
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/quantities/family_quantities.dart';
+import 'package:astruct/engine/design/quantities/quantity_board.dart';
 import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/results/project_reading.dart';
@@ -32,6 +36,8 @@ import 'package:astruct/report/set_report.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+
+import '../support/out.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -553,4 +559,249 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
       );
     }
   });
+
+  testWidgets('every family sheet carries the bill\'s two lines and its total', (
+    WidgetTester tester,
+  ) async {
+    // The sheet printed every bar of every member and neither of the two numbers
+    // a client prices from. These are the two rules the columns rest on: the
+    // total is the bill's own line - not a second measure of the same members -
+    // and the members under it add up to it wherever the bill weighs each of
+    // them one by one.
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    final QuantityBoard board = r.board!;
+
+    double? line(String section, String id) {
+      final QuantitySection? sec = board.sectionById(section);
+      if (sec == null) return null;
+      for (final QuantityLine l in sec.parts) {
+        if (l.id == id) return l.amount;
+      }
+      return null;
+    }
+
+    // The bill's line each family's total is, by the id the bill gives it: the
+    // same ids the bill's own page prints.
+    const Map<ElementFamily, String> partOf = <ElementFamily, String>{
+      ElementFamily.slab: 'slabs',
+      ElementFamily.columns: 'columns',
+      ElementFamily.beams: 'beams',
+      ElementFamily.footings: 'footings_rc',
+      ElementFamily.pileCaps: 'pile_cap',
+      ElementFamily.stairs: 'stair',
+      ElementFamily.tieBeams: 'tie_beams',
+    };
+    const Map<ElementFamily, String> steelOf = <ElementFamily, String>{
+      ElementFamily.slab: 'Slabs',
+      ElementFamily.columns: 'Columns',
+      ElementFamily.beams: 'Beams',
+      ElementFamily.footings: 'Footings',
+      ElementFamily.pileCaps: 'Pile cap',
+      ElementFamily.stairs: 'Stair',
+      ElementFamily.tieBeams: 'Tie beams',
+    };
+
+    int familiesWithConcrete = 0;
+    for (final ElementFamily family in ElementFamily.values) {
+      if (!family.presentIn(r)) continue;
+      final FamilySheet sheet = family.sheetOf(r, p, 'en');
+      // A refused family's page is the engine's sentence, and it has no table
+      // and no quantity columns: there is nothing to add up on it.
+      if (sheet.rows.isEmpty) continue;
+      final FamilyQuantities? maybeQ = sheet.quantities;
+      expect(maybeQ, isNotNull, reason: '${family.name} prints no quantities');
+      final FamilyQuantities q = maybeQ!;
+      final String steelId =
+          'steel_${steelOf[family]!.toLowerCase().replaceAll(' ', '_')}';
+      expect(
+        q.concreteM3,
+        line('concrete', partOf[family]!),
+        reason:
+            '${family.name}: the sheet\'s concrete total is not the bill\'s '
+            'line for ${partOf[family]}',
+      );
+      expect(
+        q.steelKg,
+        line('steel', steelId),
+        reason:
+            '${family.name}: the sheet\'s steel total is not the bill\'s line '
+            'for $steelId',
+      );
+      expect(
+        sheet.keys.length,
+        sheet.rows.length,
+        reason:
+            '${family.name}: a row with no member key prints a dash beside a '
+            'total that counted it',
+      );
+
+      final List<double?> concrete = <double?>[
+        for (final String? k in sheet.keys) q.of(k).concreteM3,
+      ];
+      if (concrete.every((double? v) => v != null)) {
+        familiesWithConcrete++;
+        expect(
+          concrete.fold<double>(0.0, (double a, double? v) => a + v!),
+          closeTo(q.concreteM3!, 0.01),
+          reason:
+              '${family.name}: the members do not add up to the family\'s '
+              'concrete',
+        );
+      }
+      final List<double?> steel = <double?>[
+        for (final String? k in sheet.keys) q.of(k).steelKg,
+      ];
+      if (steel.every((double? v) => v != null)) {
+        expect(
+          steel.fold<double>(0.0, (double a, double? v) => a + v!),
+          closeTo(q.steelKg!, 0.01),
+          reason:
+              '${family.name}: the members do not add up to the family\'s '
+              'steel',
+        );
+      }
+    }
+    // A loop that skipped every family would pass without measuring anything,
+    // which is the failure this whole file is about.
+    expect(
+      familiesWithConcrete,
+      greaterThan(2),
+      reason:
+          'no family on this building printed its members\' concrete, so '
+          'nothing above measured a column of numbers',
+    );
+  });
+
+  testWidgets('the family\'s concrete and steel are on the page, not only in '
+      'the sheet object', (WidgetTester tester) async {
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    final ReportFonts f =
+        await tester.runAsync(ReportFonts.load) ??
+        (throw StateError('the fonts did not load'));
+    final SetMember? m = elementSummaryMember(
+      family: ElementFamily.columns,
+      project: p,
+      lang: 'en',
+      reading: r,
+    );
+    expect(m, isNotNull, reason: 'the columns are designed and have no sheet');
+    final Uint8List pdf = await _pdfBytes(m!, f);
+    outputFile('element-summary-columns.pdf').writeAsBytesSync(pdf);
+    final String? text = _textLayer(pdf);
+    if (text == null) {
+      markTestSkipped('pdftotext is not installed here');
+      return;
+    }
+    final FamilyQuantities q =
+        ElementFamily.columns.sheetOf(r, p, 'en').quantities!;
+    expect(text, contains('Total'), reason: 'the sheet has no total row');
+    expect(
+      text,
+      contains(fmtNum(q.concreteM3!, 2)),
+      reason: 'the family\'s concrete is not on the page',
+    );
+    expect(
+      text,
+      contains(fmtNum(q.steelKg!, 1)),
+      reason: 'the family\'s steel is not on the page',
+    );
+    expect(
+      text,
+      contains('Concrete'),
+      reason: 'the concrete column has no heading',
+    );
+    expect(text, contains('Steel'), reason: 'the steel column has no heading');
+  });
+
+  testWidgets('a figure the bill never measured is a word, and a real zero is '
+      'a zero', (WidgetTester tester) async {
+    // The rule the columns are built on, on a page: a member the bill weighs
+    // prints its number, including a measured zero, and a member it never
+    // weighed prints a word. A zero in that cell would read as a member
+    // measured and found empty, which is a different fact about a building.
+    final ReportFonts f =
+        await tester.runAsync(ReportFonts.load) ??
+        (throw StateError('the fonts did not load'));
+    final FamilyQuantities q = FamilyQuantities(
+      byMember: <String, MemberQuantity>{
+        'T1': const MemberQuantity(concreteM3: 0, steelKg: 0),
+      },
+      concreteM3: 12.5,
+      steelKg: 320,
+    );
+    final FamilySheet sheet = FamilySheet(
+      title: 'Tie beams',
+      headers: <String>['Run', 'Bars'],
+      rows: <List<String>>[
+        <String>['T1', '4 Ø12'],
+        <String>['T2', '4 Ø12'],
+      ],
+      keys: <String?>['T1', 'T2'],
+      note: 'the ties between the pads',
+      quantities: q,
+    );
+    final pw.Document doc = pw.Document();
+    doc.addPage(
+      summaryPage(
+        sheet: sheet,
+        project: Project(name: 'Nile building'),
+        lang: 'en',
+        f: f,
+        date: DateTime(2026, 12, 31),
+      ),
+    );
+    final Uint8List pdf = Uint8List.fromList(await doc.save());
+    outputFile('element-summary-quantities.pdf').writeAsBytesSync(pdf);
+    final String? text = _textLayer(pdf);
+    if (text == null) {
+      markTestSkipped('pdftotext is not installed here');
+      return;
+    }
+    expect(
+      text,
+      contains('0.00'),
+      reason: 'a measured zero is a number and prints as one',
+    );
+    expect(
+      text,
+      contains('not measured'),
+      reason: 'a figure that was never measured printed as nothing, or as zero',
+    );
+    expect(text, contains('Total'), reason: 'the total row is not on the page');
+    expect(
+      text,
+      contains('12.50'),
+      reason: 'the family\'s concrete is not in the total row',
+    );
+    expect(
+      text,
+      contains('320.0'),
+      reason: 'the family\'s steel is not in the total row',
+    );
+  });
+}
+
+/// The bytes a member prints, for a test that has to read the page back.
+Future<Uint8List> _pdfBytes(SetMember m, ReportFonts f) async {
+  final pw.Document doc = pw.Document();
+  for (final pw.Page page in m.pages(f, 1, 1)) {
+    doc.addPage(page);
+  }
+  return Uint8List.fromList(await doc.save());
+}
+
+/// The page's own words, read out of the finished file; null when the reader is
+/// not installed, which is a missing tool and not a wrong sheet.
+String? _textLayer(Uint8List pdf) {
+  final File tmp = File('${Directory.systemTemp.path}/element-summary-layer.pdf')
+    ..writeAsBytesSync(pdf);
+  final ProcessResult r = Process.runSync('pdftotext', <String>[tmp.path, '-']);
+  if (r.exitCode != 0) return null;
+  return r.stdout as String;
 }
