@@ -2106,11 +2106,11 @@ const Map<String, String> _ar = {
   'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going': 'للسلم الواحد، \u2068{0}\u2069 قلبة، \u2068{1}\u2069 م من بلاطة لبلاطة، قائمة \u2068{2}\u2069 mm ونائمة \u2068{3}\u2069 mm',
   'REVIEW: {0} - {1}': 'مراجعة: \u2068{0}\u2069 - \u2068{1}\u2069',
   "The stair is the app's own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module's own numbers and not a stair typed from this building.": 'السلم على مدخلات التطبيق نفسه: \u2068{0}\u2069 م من بلاطة لبلاطة، فتحة \u2068{1}\u2069 م، قائمة \u2068{2}\u2069 مم ونائمة \u2068{3}\u2069 مم، \u2068fcu {4}\u2069 و\u2068fy {5}\u2069، φ\u2068{6}\u2069 بغطاء \u2068{7}\u2069 مم. وهو لا يقرأ من ملف المشروع بعد، فهذه أرقام الموديول نفسه وليست سلما مكتوبا من هذا المبنى.',
-  'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم، وهو الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الدوام \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والغطاء يقاس إلى خارج الكانات.',
+  'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم، وهو الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) والغطاء المطلوب من الظروف البيئية \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والغطاء يقاس إلى خارج الكانات.',
   "fcu {0} and fy {1} are the app's own values for every element in this set: no fcu is read from the project file yet, and the stair was carrying the engine's own 25 until it was given the same concrete as the rest.": '\u2068fcu {0}\u2069 و\u2068fy {1}\u2069 هما قيم التطبيق لكل عنصر في هذه المجموعة: لا يقرأ \u2068fcu\u2069 من ملف المشروع بعد، والسلم كان على \u206825\u2069 الخاصة بالمحرك حتى أعطي نفس خرسانة الباقي.',
-  'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم: الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الدوام \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والدوام هي الحاكمة هنا. والغطاء يقاس إلى خارج الكانات.',
-  "The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module's, the same module the columns and footings read, and it is measured to the outside of the links.": 'الغطاء \u2068{0}\u2069 مم، والحريق هو الحاكم: الحريق يطلب \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069). وقيمة الدوام غير مسجلة، فلا يدعى طلب ديمومة ولا ينافس طلب الحريق. والغطاء من موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد، ويقاس إلى خارج الكانات.',
-  "The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module's slab field, the same module the columns and footings read.": 'الغطاء الذي سيبنى عليه هذا السلم \u2068{0}\u2069 مم، حدد بالحريق عند \u2068{1}\u2069 ساعة (\u2068{2}\u2069)؛ وقيمة الدوام غير مسجلة، فالحريق هو الحاكم. وهو حقل البلاطة في موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد.',
+  'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم: الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) والغطاء المطلوب من الظروف البيئية \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والظروف البيئية هي الحاكمة هنا. والغطاء يقاس إلى خارج الكانات.',
+  "The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module's, the same module the columns and footings read, and it is measured to the outside of the links.": 'الغطاء \u2068{0}\u2069 مم، والحريق هو الحاكم: الحريق يطلب \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069). وقيمة الظروف البيئية غير مسجلة، فلا يدعى غطاء من جدولها ولا ينافس طلب الحريق. والغطاء من موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد، ويقاس إلى خارج الكانات.',
+  "The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module's slab field, the same module the columns and footings read.": 'الغطاء الذي سيبنى عليه هذا السلم \u2068{0}\u2069 مم، حدد بالحريق عند \u2068{1}\u2069 ساعة (\u2068{2}\u2069)؛ وقيمة الظروف البيئية غير مسجلة، فالحريق هو الحاكم. وهو حقل البلاطة في موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد.',
   "the stair has no design to count because its space refuses it: {0}. The floor to floor is this building's own {1} m; the opening is the stair module's own {2} m, and no stair opening is read from the project yet, so the missing input is the opening, not the steel": 'السلم ليس له تصميم يحسب لأن فضاؤه يرفضه: \u2068{0}\u2069. ومنسوب الدور هو منسوب هذا المبنى \u2068{1}\u2069 م؛ والفتحة هي فتحة موديول السلم \u2068{2}\u2069 م، ولا تقرأ فتحة سلم من المشروع بعد، فالمدخل الناقص هو الفتحة لا الحديد.',
   "fcu {0} and fy {1} are the app's own values for every element in this set: no fcu is read from the project file yet.": '\u2068fcu {0}\u2069 و\u2068fy {1}\u2069 هما قيم التطبيق لكل عنصر في هذه المجموعة: ولا يقرأ \u2068fcu\u2069 من ملف المشروع بعد.',
   'the waste allowance, as a row of its own': 'سماح الهدر، كسطر مستقل',
@@ -2448,8 +2448,8 @@ const Map<String, String> _ar = {
   'FIRE PERIOD': 'مدة مقاومة الحريق',
   'hours': 'ساعة',
   'Prestressed member': 'عنصر سابق الإجهاد',
-  'DURABILITY': 'الدوام',
-  'Durability cover': 'غطاء الدوام',
+  'DURABILITY': 'الظروف البيئية',
+  'Durability cover': 'غطاء الظروف البيئية (جدول ٢-١)',
   'Slab cover': 'غطاء البلاطة',
   'Beam cover': 'غطاء الكمرة',
   'Column cover': 'غطاء العمود',
@@ -2471,7 +2471,7 @@ const Map<String, String> _ar = {
   'Fire period': 'مدة مقاومة الحريق',
   'Fire period (hours)': 'مدة الحريق بالساعات',
   'clause 2-4-4-3-2, tables 2-25, 2-26 and 2-28': 'بند \u20682-4-4-3-2\u2069، وجداول \u20682-25\u2069 و\u20682-26\u2069 و\u20682-28\u2069',
-  'Durability': 'الدوام',
+  'Durability': 'التحمل مع الزمن',
   'per element': 'لكل عنصر',
   'simply supported': 'بسيطة',
   'carbonation': 'كربنة',
@@ -2695,8 +2695,8 @@ const Map<String, String> _ar = {
       'المحارة تضيف {0} مم مكافئة، فيصبح {1} مم مقابل {2} مم المطلوبة',
   'Below the required {0} mm, and plaster does not close it. {0} mm is what the code asks for; {1} mm is what you entered.': 'أقل من {0} مم المطلوبة، والمحارة لا تسد الفرق. الكود يطلب {0} مم؛ وأنت أدخلت {1} مم.',
   'Below the {0} mm floor for bond and durability.':
-      'أقل من الحد الأدنى {0} مم للتماسك والدوام.',
-  '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تقرأ القيمة من الجدول لا يطالب بحكم ديمومة',
+      'أقل من الحد الأدنى {0} مم للتماسك والظروف البيئية.',
+  '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'التحمل مع الزمن {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تقرأ القيمة من الجدول لا يطالب بحكم ديمومة',
   'computed for this row · the sheet\'s own numbers cover {0} of {1} rows':
       'محسوب للصف ده · أرقام الشيت نفسها بتغطي {0} من {1} صف',
   // The footing's moment, and where it came from: the frame's first-storey
@@ -2751,13 +2751,13 @@ const Map<String, String> _ar = {
   'Your number stays your number. Under each field is the cover the code asks for at {0} hours, from the table named beside it, measured to the outside of the links. A plaster layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. The app never raises a cover for you: a check that would only pass at a higher cover is reported, not repaired.': 'رقمك يبقى رقمك. تحت كل حقل الغطاء الذي يطلبه الكود عند {0} ساعة، من الجدول المسمى بجانبه، مقيسا إلى الخارج من الكانات. وتحسب طبقة المحارة غطاء مكافئا إضافيا بمقدار 0.6 من سمكها لمونة الأسمنت، بحد أقصى 25 مم لطبقة العزل الخفيفة، وهي الملاحظة في ص 2-41 إلى 2-42. والتطبيق لا يرفع غطاء عنك أبدا: الفحص الذي لا ينجح إلا بغطاء أعلى يبلغ عنه ولا يصلح.',
 
   'What the tables also require': 'ما تشترطه الجداول أيضا',
-  'durability': 'الدوام',
+  'durability': 'التحمل مع الزمن',
   'Stair crack width': 'عرض شرخ السلم',
   'no stair is detailed, or the stair holds no cover':
       'مفيش سلم متفصل، أو السلم مامسكش غطا',
   'the waist, on a one-metre strip: the limit {0} mm from the exposure section':
       'الصاري، على شريحة متر: الحد {0} مم من قسم التعرض',
-  'Durability condition': 'شرط الدوامة',
+  'Durability condition': 'شرط الظروف البيئية',
   'the crack needs a depth of {0} mm: the same bars in a deeper section':
       'الشرخ محتاج عمق {0} مم: نفس الحديد في مقطع أعمق',
   'no depth inside the search brings this beam inside its crack limit':
@@ -3017,7 +3017,7 @@ const Map<String, String> _ar = {
   // the print's own condition column, with its brackets opened out: a bracketed
   // group inside an Arabic value is what the bidi guards exist to stop.
   'Durability condition, tables 2-21 to 2-23':
-      'شرط الدوامة، جداول 2-21 إلى 2-23',
+      'شرط الظروف البيئية، جداول 2-21 إلى 2-23',
   'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من 30٪',
   'carbonation_dry_or_permanently_wet':
       'جفاف رطوبة نسبية من 30 إلى 50٪، أو بلل دائم',
@@ -6879,8 +6879,8 @@ const Map<String, String> _ar = {
   'slab.cover.chainNotResolved': 'سلسلة الغطاء مش محلولة',
   'slab.cover.fireRequirement': 'الغطاء \u2066≥\u2069 المطلوب لفترة الحريق',
   'slab.cover.durabilityRequirement': 'الغطاء \u2066≥\u2069 المطلوب للدوام',
-  'slab.cover.bothLegs': 'الغطاء \u2066≥\u2069 الأكبر بين الدوام والحريق',
-  'slab.cover.oneLegUnknown': 'الغطاء \u2066≥\u2069 الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
+  'slab.cover.bothLegs': 'الغطاء \u2066≥\u2069 الأكبر بين الظروف البيئية والحريق',
+  'slab.cover.oneLegUnknown': 'الغطاء \u2066≥\u2069 الأكبر بين الظروف البيئية والحريق، ورجل واحدة مش محددة',
   'columns.missing.floors': 'عدد الأدوار',
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
@@ -6970,7 +6970,7 @@ const Map<String, String> _ar = {
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
-  'Cover to durability': 'الغطاء للدوام',
+  'Cover to durability': 'غطاء الظروف البيئية (مم)',
   // The footing kern: the engine returns the English key, the dictionary holds
   // the Arabic. 6-7-2-1, p.6-69.
   'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة \u2066(6 ex/B + 6 ey/L > 1)\u2069، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
@@ -7283,7 +7283,7 @@ const Map<String, String> _ar = {
   'the mean strength': 'متوسط المقاومة',
   'w/c from the strength': 'مياه/أسمنت من المقاومة',
   'w/c used': 'مياه/أسمنت المستخدمة',
-  'held to the durability ceiling': 'متمسكة بسقف الدوام',
+  'held to the durability ceiling': 'متمسكة بسقف الظروف البيئية',
   'water': 'المياه',
   'cement': 'الأسمنت',
   'admixture': 'الإضافات',
@@ -7295,7 +7295,7 @@ const Map<String, String> _ar = {
   'sand, loose volume': 'الرمل، حجم مفكك',
   'gravel, loose volume': 'الزلط، حجم مفكك',
   'nothing to note': 'مفيش ملاحظة',
-  'w/c held to the durability ceiling': 'نسبة المياه للأسمنت متمسكة بسقف الدوام',
+  'w/c held to the durability ceiling': 'نسبة المياه للأسمنت متمسكة بسقف الظروف البيئية',
   'cement held to the minimum': 'الأسمنت متمسك بالحد الأدنى',
   'cement above 450 kg/m3': 'الأسمنت فوق 450 كجم/م‎³',
   'aggregate volume small': 'حجم الركام صغير',
@@ -7649,7 +7649,7 @@ const Map<String, String> _ar = {
   'the minimum steel governs this rib': 'الحد الأدنى للحديد هو اللي بيحكم النصب ده',
   'Sub-slab steel': 'حديد البلاطة السفلية',
   'Effective span': 'البحر الفعال',
-  'the durability table is not established in this tree yet': 'جدول الدوام لسه مش مقروء في النسخة دي',
+  'the durability table is not established in this tree yet': 'جدول الظروف البيئية لسه مش مقروء في النسخة دي',
   'the centre-to-centre distance': 'المسافة بين المراكز',
   'clear span plus the slab thickness': 'البحر الصافي + سماكة البلاطة',
   '1.05 times the clear span': '1.05 × البحر الصافي',
