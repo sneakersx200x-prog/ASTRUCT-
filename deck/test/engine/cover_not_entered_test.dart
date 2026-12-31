@@ -1,0 +1,83 @@
+// A cover the project does not hold, and the design that refuses instead of
+// designing on the card's placeholder.
+//
+// The cover card keeps 20 / 25 / 25 / 50 in its fields so the card can print
+// something. A column designed on that 25 is a column designed and drawn to a
+// number nobody entered - the table may want 40 for the section - and nothing
+// on the page said so. The design now reads the project, and a cover it does
+// not hold is the same refusal as a missing exposure section: zero, and a gap
+// that names the field.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/data/reference_project.dart';
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/design/loads/beam_loads.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/state/app_state.dart';
+
+Project _project({required bool withCover}) {
+  final Project p = referenceProject();
+  // The exposure section the cover table is read through, so the only thing
+  // under test is the cover itself.
+  p.setValue('cover', 'exposure', 'carbonation');
+  if (withCover) {
+    p.setValue('cover', 'column', 25.0);
+    p.setValue('cover', 'beam', 25.0);
+  } else {
+    // The reference building holds both; this fixture is the one that does not.
+    p.setValue('cover', 'column', null);
+    p.setValue('cover', 'beam', null);
+  }
+  return p;
+}
+
+void main() {
+  test('a column with no cover entered refuses and names the cover', () {
+    final Project p = _project(withCover: false);
+    final AppState app = AppState(webFonts: false)..openProject(p);
+    addTearDown(app.dispose);
+    final ColumnsConfig c = columnsConfigOf(
+      model: app.model,
+      project: p,
+      fcu: 30,
+      fy: 420,
+    );
+
+    expect(c.coverMm, 0,
+        reason: 'the design must not read the card\'s 25 when the project '
+            'holds no cover');
+    expect(c.coverNotEntered, isTrue);
+    expect(c.missing, contains('the concrete cover'),
+        reason: 'the gap has to name the field he has to fill: ${c.missing}');
+  });
+
+  test('a column with a cover entered designs on it', () {
+    final Project p = _project(withCover: true);
+    final AppState app = AppState(webFonts: false)..openProject(p);
+    addTearDown(app.dispose);
+    final ColumnsConfig c = columnsConfigOf(
+      model: app.model,
+      project: p,
+      fcu: 30,
+      fy: 420,
+    );
+
+    expect(c.coverNotEntered, isFalse);
+    expect(c.coverMm, greaterThan(0),
+        reason: 'the cover the project holds, raised to its table entry');
+    expect(c.missing, isNot(contains('the concrete cover')));
+  });
+
+  test('a beam line with no cover entered refuses by key', () {
+    final Project p = _project(withCover: false);
+    final AppState app = AppState(webFonts: false)..openProject(p);
+    addTearDown(app.dispose);
+    final BuildingModel model = app.model!;
+
+    expect(beamLineRefusalKey(model, model.beamLines.first, fcu: 30, fy: 420),
+        'beam.refusal.cover',
+        reason: 'the line must not be designed on a cover nobody entered');
+  });
+}

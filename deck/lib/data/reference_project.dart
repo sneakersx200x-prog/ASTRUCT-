@@ -119,6 +119,12 @@ void writeReferenceValues(Project p) {
 
   // The cover and the grades.
   p.setValue('cover', 'slab', 20);
+  // The columns' and the beams' own covers, typed here as the reference
+  // building's numbers: the design reads the project and refuses a cover it
+  // does not hold, and a model building that holds none is a building whose
+  // columns and beams refuse. The table raises each of these to its section.
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'beam', 25);
   // The exposure section of table 4-11, p.4-69, which is where the crack width
   // limit w_kmax is read from. Section 2 is the unprotected tension face - the
   // roof of this building stands in the open air and is not insulated against

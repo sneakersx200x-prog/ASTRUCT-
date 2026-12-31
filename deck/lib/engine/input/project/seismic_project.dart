@@ -243,3 +243,12 @@ SeismicInput? decodeSeismicInput(String? raw) {
 /// an input file may not import a design engine, and running the chapter is a
 /// design engine's job.
 const String kFramesInDirectionKey = 'framesInDirection';
+
+/// The count per direction.
+///
+/// One number for both directions was a number read twice: a building braced in
+/// X and not in Y said "3 frames" and passed both rows. The two counts are the
+/// engineer's, and the grid they are checked against already differs by
+/// direction.
+const String kFramesInDirectionXKey = 'framesInDirectionX';
+const String kFramesInDirectionYKey = 'framesInDirectionY';

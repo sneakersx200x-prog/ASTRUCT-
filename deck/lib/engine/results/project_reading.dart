@@ -75,7 +75,22 @@ class ProjectReading {
     this.slabs,
     this.tensionZoneEndMm,
     this.tieBeams,
+    this.model,
+    this.project,
   });
+
+  /// The model the reading was built from.
+  ///
+  /// The frame's counts are the building's own grid - how many lines carry a
+  /// frame, and how many columns one frame stands on - and the grid is a
+  /// property of the model, not of any design in this reading. Carried here so
+  /// a row can ask the building instead of being handed a number.
+  final BuildingModel? model;
+
+  /// The project the reading was built from: the engineer's own counts live
+  /// there (how many frames he says resist), and a row that needs one asks the
+  /// project rather than being handed a copy that can drift.
+  final Project? project;
 
   /// The grades the project states, and the ones it does not. Empty [unset]
   /// means the chain ran; a name in it means nothing below was designed.
@@ -514,7 +529,9 @@ class ProjectReading {
       billEmpty: billEmpty,
       assumedFootingInputs: assumedFootingInputs,
       tieBeams: tieBeams,
-    );
+      model: model,
+    project: project,
+  );
   }
 }
 

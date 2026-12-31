@@ -358,6 +358,11 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  // The cover the project does not hold. The cover card keeps a placeholder in
+  // its field so the card can print something, and a beam designed on it is a
+  // beam designed and drawn to a number nobody entered - 25 mm on a section the
+  // table may want 40 for. The line refuses and names the field instead.
+  if (!coverReadiness(model.inputs).beamCoverEntered) return 'beam.refusal.cover';
   if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
     return 'beams.no_panel';
   }

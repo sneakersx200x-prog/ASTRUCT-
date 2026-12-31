@@ -42,8 +42,14 @@ double? designBaseShearKNOf(Project project) =>
 /// a real assumption and it is not this function's to make. A project that has
 /// not said how many frames it has gets no lateral load, and the frame says why
 /// rather than dividing by a one nobody entered.
-int? framesInDirectionOf(Project project) {
-  final Object? v = project.modules[kSeismicModule]?[kFramesInDirectionKey];
+int? framesInDirectionOf(Project project, {required bool alongX}) {
+  final Map<String, dynamic>? m = project.modules[kSeismicModule];
+  Object? v = m?[alongX ? kFramesInDirectionXKey : kFramesInDirectionYKey];
+  // A project saved before the split carries one number for both directions.
+  // It stands for both - the engineer stated one count and the app does not get
+  // to decide which direction he meant - and the row says what each direction
+  // then has against its own grid.
+  v ??= m?[kFramesInDirectionKey];
   final int? n = v is num ? v.toInt() : int.tryParse('$v');
   if (n == null || n < 1) return null;
   return n;
@@ -51,13 +57,14 @@ int? framesInDirectionOf(Project project) {
 
 /// Stores the count. It is a value the engineer enters, so it is written the
 /// way the seismic input is: one key, no default beside it.
-void setFramesInDirection(Project project, int? count) {
+void setFramesInDirection(Project project, int? count, {required bool alongX}) {
   final Map<String, dynamic> m =
       project.modules[kSeismicModule] ?? <String, dynamic>{};
+  final String key = alongX ? kFramesInDirectionXKey : kFramesInDirectionYKey;
   if (count == null || count < 1) {
-    m.remove(kFramesInDirectionKey);
+    m.remove(key);
   } else {
-    m[kFramesInDirectionKey] = count;
+    m[key] = count;
   }
   project.modules[kSeismicModule] = m;
 }
@@ -69,9 +76,9 @@ void setFramesInDirection(Project project, int? count) {
 /// when the frame count is not stated. The division is a stated step and not a
 /// hidden one: [lateralShareStep] writes the sentence the result prints beside
 /// the joint moments, so a reader can see where the number came from.
-double? frameLateralLoadKN(Project project) {
+double? frameLateralLoadKN(Project project, {required bool alongX}) {
   final double? vb = designBaseShearKNOf(project);
-  final int? n = framesInDirectionOf(project);
+  final int? n = framesInDirectionOf(project, alongX: alongX);
   if (vb == null || n == null) return null;
   return vb / n;
 }
@@ -81,9 +88,9 @@ double? frameLateralLoadKN(Project project) {
 ///
 /// Equal distribution among identical frames is the assumption, and it is said
 /// out loud here rather than implied by a bare quotient.
-String? lateralShareStep(Project project) {
+String? lateralShareStep(Project project, {required bool alongX}) {
   final double? vb = designBaseShearKNOf(project);
-  final int? n = framesInDirectionOf(project);
+  final int? n = framesInDirectionOf(project, alongX: alongX);
   if (vb == null || n == null) return null;
   final String share = (vb / n).toStringAsFixed(2);
   final String total = vb.toStringAsFixed(2);
@@ -227,6 +234,34 @@ class LateralPath {
   bool get usable => fitsGrid && sharesSumToBaseShear;
 }
 
+/// The building's grid, in the counts a lateral check divides by.
+///
+/// A frame running in X lies along an X line and stands on the columns of that
+/// line, so the number of such frames is the number of Y lines, and each of
+/// them carries one column per X line. The two directions swap the two counts,
+/// which is why a single number could never stand for both: a building can be
+/// braced in one direction and not the other.
+class LateralGrid {
+  const LateralGrid({
+    required this.framesAlongX,
+    required this.framesAlongY,
+    required this.columnsPerFrameAlongX,
+    required this.columnsPerFrameAlongY,
+  });
+
+  final int framesAlongX, framesAlongY;
+  final int columnsPerFrameAlongX, columnsPerFrameAlongY;
+}
+
+/// The grid the building draws, read from the model's spans: n spans are n + 1
+/// lines, and a line with one column is not a frame.
+LateralGrid lateralGridOf(BuildingModel model) => LateralGrid(
+  framesAlongX: model.ySpans.length + 1,
+  framesAlongY: model.xSpans.length + 1,
+  columnsPerFrameAlongX: model.xSpans.length + 1,
+  columnsPerFrameAlongY: model.ySpans.length + 1,
+);
+
 /// The path for this project, or null when a link is not stated or the counts
 /// do not fit the grid.
 LateralPath? lateralPathOf(
@@ -236,7 +271,7 @@ LateralPath? lateralPathOf(
   required bool alongX,
 }) {
   final double? vb = designBaseShearKNOf(project);
-  final int? frames = framesInDirectionOf(project);
+  final int? frames = framesInDirectionOf(project, alongX: alongX);
   if (vb == null || frames == null || footingsInFrame == null) return null;
   if (grid == null) return null;
   final LateralPath path = LateralPath(

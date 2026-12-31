@@ -903,6 +903,46 @@ Check slabMeshRouteCheck({
 /// `specs/findings.md` #33-#36 and are not silently missing from this list -
 /// they are absent because the design does not compute them yet, and the
 /// register is where that is written.
+
+/// The minimum steel of 6-2-1-2-3, and which of the two governed it.
+///
+/// One row, built once: the verification tab puts it in the panel's list, and
+/// the slab page prints it instead of a row of its own. A page that built its
+/// own would be the second copy of the row, and the two would drift the first
+/// time either changed.
+///
+/// The note is a key with slots, resolved when the row is printed, so the tab
+/// and the sheet print the same sentence from the same entry.
+Check slabMinSteelRow(TwoWayDesign design, {String elementId = ''}) {
+  return Check(
+    id: 'slab_min_steel',
+    elementId: elementId,
+    nameKey: 'Minimum steel',
+    verdict: verdictAgainst(
+      value: design.asPosShort,
+      limit: design.asMinPerMetreMm2,
+      atMost: false,
+    ),
+    source: const SourceRef.code(
+      '6-2-1-2-3',
+      page: '6-6',
+      note: 'the floor on the gross section, 1000 t',
+    ),
+    value: design.asPosShort,
+    limit: design.asMinPerMetreMm2,
+    unit: 'mm²/m',
+    noteKey: design.minGovernsShortPos
+        ? 'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, '
+            'which is less. The steel carried is the minimum itself.'
+        : 'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: '
+            'the steel is above the minimum.',
+    noteArgs: <String>[
+      design.asMinPerMetreMm2.toStringAsFixed(0),
+      design.flexureAsShortPos.toStringAsFixed(0),
+    ],
+  );
+}
+
 List<Check> slabClauseChecks(
   TwoWayDesign design, {
   double topMeshShortMm2PerM = 0,
@@ -939,33 +979,7 @@ List<Check> slabClauseChecks(
   // and the sheet print the same sentence from the same entry. A sentence
   // written here would be a second copy of it, in a language this layer does
   // not hold.
-  out.add(Check(
-    id: 'slab_min_steel',
-    elementId: elementId,
-    nameKey: 'Minimum steel',
-    verdict: verdictAgainst(
-      value: design.asPosShort,
-      limit: design.asMinPerMetreMm2,
-      atMost: false,
-    ),
-    source: const SourceRef.code(
-      '6-2-1-2-3',
-      page: '6-6',
-      note: 'the floor on the gross section, 1000 t',
-    ),
-    value: design.asPosShort,
-    limit: design.asMinPerMetreMm2,
-    unit: 'mm²/m',
-    noteKey: design.minGovernsShortPos
-        ? 'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, '
-            'which is less. The steel carried is the minimum itself.'
-        : 'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: '
-            'the steel is above the minimum.',
-    noteArgs: <String>[
-      design.asMinPerMetreMm2.toStringAsFixed(0),
-      design.flexureAsShortPos.toStringAsFixed(0),
-    ],
-  ));
+  out.add(slabMinSteelRow(design, elementId: elementId));
   // Item 2: the extension past the tension zone against the lap 4-2-5 puts on
   // the bar. The schedule does not compute where a tension zone ends, so the
   // row is under review until a caller holds that number.

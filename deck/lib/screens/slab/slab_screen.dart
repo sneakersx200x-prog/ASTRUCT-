@@ -3,6 +3,8 @@
 // The fields start empty when the project holds nothing. A blank field is not a
 // zero: the engine is not called until all five are held, and the screen says
 // which ones are missing instead of designing on a number nobody typed.
+import '../../engine/design/slab/slab_clause_checks.dart' hide Check;
+import '../../engine/results/check.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -667,8 +669,28 @@ class _SlabScreenState extends State<SlabScreen> {
           governedState(d.mPosShortCode, d.mPosShortTable), ''),
       Computed(tr('A_s long, +'), n(d.asPosLong), 'mm2/m', '',
           governedState(d.mPosLongCode, d.mPosLongTable), ''),
-      Computed(tr('Minimum steel'), n(d.asMinPerMetreMm2), 'mm2/m', '',
-          Verification.codeVerified, ''),
+      // The minimum steel, as the tab prints it: the floor, the steel the
+      // panel carries, and the sentence that says which of the two governed.
+      // The row comes from `slabMinSteelRow`, the same builder the
+      // verification tab calls, so the page and the tab cannot say different
+      // things about the same panel.
+      ...<Computed>[
+        for (final Check c in <Check>[slabMinSteelRow(d)])
+          Computed(
+            c.name(),
+            c.value == null || c.limit == null
+                ? tr('not computed')
+                : '${n(c.limit!)} / ${n(c.value!)}',
+            c.unit,
+            c.note(),
+            switch (c.verdict) {
+              CheckVerdict.pass => Verification.codeVerified,
+              CheckVerdict.fail => Verification.invalid,
+              _ => Verification.review,
+            },
+            '',
+          ),
+      ],
       Computed(tr('Shear q_u'), n(d.qu), 'kN/m2', '',
           Verification.codeVerified, ''),
       Computed(tr('Shear q_cu'), n(d.qcu), 'kN/m2', '',

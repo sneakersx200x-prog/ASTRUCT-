@@ -131,6 +131,10 @@ const Map<String, String> docKeys = <String, String>{
   'beam.refusal.loads':
       'the loads are not entered, so the line carries no load and is not '
           'designed',
+  'beam.refusal.cover':
+      'the concrete cover is not entered, and the section depth and the bar '
+          'positions are read from it. Enter the cover in the project and this '
+          'page designs itself',
   'beams.no_panel':
       'the span on {0} has no slab beside it, so there is no load share to take '
           'from it. This span is designed on its own weight if we give it zero, '
@@ -287,6 +291,10 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.':
+      'الشبكة بترسم {0} خط في X، و{1} منهم مقاومين: {2} مش جزء من النظام المقاوم في الاتجاه ده.',
+  'The grid draws {0} lines in Y and {1} of them resist: {2} are not part of the lateral system in this direction.':
+      'الشبكة بترسم {0} خط في Y، و{1} منهم مقاومين: {2} مش جزء من النظام المقاوم في الاتجاه ده.',
   'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: the steel is above the minimum.':
       'الحد الأدنى للحديد {0} مم²/م، والعزم بيدّي {1} مم²/م — فالحديد زيادة على الحد الأدنى.',
   'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, which is less. The steel carried is the minimum itself.':

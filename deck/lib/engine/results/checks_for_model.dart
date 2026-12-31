@@ -14,6 +14,8 @@
 // elements nobody checked would be a card reassuring the reader about work that
 // has not been done.
 
+import 'seismic_base_shear.dart';
+import '../input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../design/beam/beam_checks.dart';
 import '../design/beam/beam_deflection_for_line.dart';
@@ -324,6 +326,9 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         verdict: CheckVerdict.notComputed,
         source: const SourceRef.method('the seismic run'),
         fillInEn: lateral.reason ?? 'a seismic run for this building',
+        // Both limbs, from the dictionary: a row that fills only the English
+        // one prints its reason in English on an Arabic page.
+        fillInAr: tr(lateral.reason ?? 'a seismic run for this building'),
         noteEn: lateral.reason ?? 'the project has no usable seismic run',
       ),
     ));
@@ -345,7 +350,12 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       check: Check(
         id: 'lateral_equilibrium',
         elementId: 'frame',
-        nameKey: 'The storey forces add up to the base shear',
+        // A consistency row, and it says so in its own name. The two numbers
+        // come from the same run, so this row can only fail when the run stops
+        // adding up: it is not a verdict on the frame's strength, and a reader
+        // who took a green row here for "the frame is fine" would be reading a
+        // guarantee the row never made.
+        nameKey: 'Consistency: the storey forces add up to the base shear',
         verdict: baseKN == null
             ? CheckVerdict.notComputed
             : (closes ? CheckVerdict.pass : CheckVerdict.fail),
@@ -355,12 +365,69 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         unit: 'kN',
         atMost: false,
         fillInEn: baseKN == null ? 'the design base shear' : '',
+        fillInAr: baseKN == null ? tr('the design base shear') : '',
         noteEn: closes
             ? 'the storey forces sum to the base shear: the analysis closes'
             : 'the storey forces do not sum to the base shear: every number '
                 'carried from this run is suspect',
       ),
     ));
+  }
+
+  // The frames the grid draws, against the frames the project says resist.
+  //
+  // One number for both directions was a number read twice: a building braced
+  // in X and not in Y said "3 frames" and passed both rows, and the row that
+  // should have said "Y has four lines and three resisting" said nothing at
+  // all. The two directions are two rows because the grid differs between them
+  // and the engineer's count is now per direction too.
+  final BuildingModel? bm = reading.model;
+  final Project? pr = reading.project;
+  if (bm != null && pr != null) {
+    final LateralGrid grid = lateralGridOf(bm);
+    for (final ({String dir, bool alongX, int lines}) d
+        in <({String dir, bool alongX, int lines})>[
+      (dir: 'X', alongX: true, lines: grid.framesAlongX),
+      (dir: 'Y', alongX: false, lines: grid.framesAlongY),
+    ]) {
+      final int? stated = framesInDirectionOf(pr, alongX: d.alongX);
+      final int missing = stated == null ? 0 : d.lines - stated;
+      out.add(ElementCheck(
+        elementId: 'frame',
+        elementName: 'Frame',
+        elementKey: 'Frame {0}',
+        elementCode: 'frame',
+        check: Check(
+          id: 'frames_resisting_${d.dir.toLowerCase()}',
+          elementId: 'frame',
+          nameKey: d.dir == 'X'
+              ? 'Frames resisting in X, of the lines the grid draws'
+              : 'Frames resisting in Y, of the lines the grid draws',
+          verdict: stated == null
+              ? CheckVerdict.notComputed
+              : (missing <= 0 ? CheckVerdict.pass : CheckVerdict.fail),
+          source: const SourceRef.method('the grid, and the count the engineer states'),
+          value: stated?.toDouble(),
+          limit: d.lines.toDouble(),
+          unit: 'frames',
+          atMost: false,
+          fillInEn: stated == null
+              ? 'the number of frames resisting in this direction'
+              : '',
+          fillInAr: stated == null
+              ? tr('the number of frames resisting in this direction')
+              : '',
+          noteKey: d.dir == 'X'
+              ? 'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.'
+              : 'The grid draws {0} lines in Y and {1} of them resist: {2} are not part of the lateral system in this direction.',
+          noteArgs: <String>[
+            '${d.lines}',
+            '${stated ?? 0}',
+            '${missing < 0 ? 0 : missing}',
+          ],
+        ),
+      ));
+    }
   }
 
   // The beams: seven rows per line, from the result the design was chosen from.

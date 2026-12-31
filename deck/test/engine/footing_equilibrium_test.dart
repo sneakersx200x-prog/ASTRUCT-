@@ -50,17 +50,20 @@ void main() {
         columnsPerFrameAlongY: yLines,
       );
 
-  Project projectWith({int? frames}) {
+  // The count this fixture states is the one for X: every path built here is
+  // `alongX: true`, and a fixture that wrote one number for both directions
+  // would be handing the test a count the app no longer has.
+  Project projectWith({int? framesX}) {
     final Project p = Project(name: 'Path')
       ..modules[kSeismicModule] = <String, dynamic>{
         kSeismicInputKey: encodeSeismicInput(_stated),
       };
-    if (frames != null) setFramesInDirection(p, frames);
+    if (framesX != null) setFramesInDirection(p, framesX, alongX: true);
     return p;
   }
 
   test('the shares over every line add up to the base shear', () {
-    final Project p = projectWith(frames: 3);
+    final Project p = projectWith(framesX: 3);
     final double vb = designBaseShearKNOf(p)!;
     final LateralPath? path =
         lateralPathOf(p, footingsInFrame: 4, grid: grid(), alongX: true);
@@ -96,13 +99,13 @@ void main() {
   });
 
   test('a count larger than the building has is refused, not divided', () {
-    final Project p = projectWith(frames: 5);
+    final Project p = projectWith(framesX: 5);
     // The grid has three lines along Y, so five resisting frames is a
     // contradiction and the path is null rather than a share.
     expect(lateralPathOf(p, footingsInFrame: 2, grid: grid(), alongX: true),
         isNull);
     // And the lines that are not counted as resisting are a printed count.
-    final Project fewer = projectWith(frames: 2);
+    final Project fewer = projectWith(framesX: 2);
     final LateralPath? path =
         lateralPathOf(fewer, footingsInFrame: 2, grid: grid(), alongX: true);
     expect(path, isNotNull);
@@ -119,12 +122,12 @@ void main() {
       reason: 'no frame count stated',
     );
     expect(
-      lateralPathOf(projectWith(frames: 2),
+      lateralPathOf(projectWith(framesX: 2),
           footingsInFrame: null, grid: grid(), alongX: true),
       isNull,
     );
     expect(
-      lateralPathOf(projectWith(frames: 2),
+      lateralPathOf(projectWith(framesX: 2),
           footingsInFrame: 2, grid: null, alongX: true),
       isNull,
       reason: 'no grid: nothing to check the count against',
@@ -333,7 +336,17 @@ qAllow: 250,
     expect(outside.overturning.noteEn, contains('6-7-2-1'));
     // The Arabic side exists too: a sentence in one language is a page that
     // cannot print in the other.
-    expect(outside.overturning.noteAr, contains('kern'));
+    //
+    // Measured by the Arabic being there and being its own sentence, not by a
+    // word inside it. The row carries two strings and no key, so a word is the
+    // only handle it offers - and a word is a handle that breaks every time the
+    // translation is improved. This assertion held 'kern' inside an Arabic
+    // sentence and went red when the Arabic became «قلب القاعدة»: the sentence
+    // got better and the test called it a defect.
+    expect(outside.overturning.noteAr, isNotEmpty);
+    expect(outside.overturning.noteAr, isNot(equals(outside.overturning.noteEn)),
+        reason: 'the Arabic note is its own sentence, not the English one');
+    expect(outside.sliding.noteAr, isNotEmpty);
 
     // Inside the kern there is nothing to explain, and the row says nothing.
     final FootingEquilibrium inside = footingEquilibrium(

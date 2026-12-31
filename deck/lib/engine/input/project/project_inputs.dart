@@ -118,9 +118,23 @@ class CoverReadiness {
     required this.covers,
     required this.unset,
     required this.demo,
+    this.columnCoverEntered = true,
+    this.beamCoverEntered = true,
   });
 
   final CoverInputs covers;
+
+  /// Whether the project holds the cover itself, per member.
+  ///
+  /// The placeholder in [covers] keeps a number in the field; it is not the
+  /// building's number, and a design that reads it is a design on the app's
+  /// default. [unset] names the gap in words for a strip; a design needs the
+  /// answer as a value, and matching on the words is a second reader of a
+  /// sentence written for a reader. These two are that value.
+  ///
+  /// True with no project open: the demo building's numbers are the app's own
+  /// on purpose, and refusing it would leave the app with nothing to show.
+  final bool columnCoverEntered, beamCoverEntered;
 
   /// The values the project has not set, in words, for a strip that names them.
   final List<String> unset;
@@ -333,7 +347,19 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     ),
     beamContinuous: true,
   );
-  return CoverReadiness(covers: covers, unset: unset, demo: p == null && i.supplied);
+  bool enteredIn(String key) {
+    if (!i.supplied || p == null) return true; // the demo building: the app's own
+    final num? v = p.value<num>('cover', key);
+    return v != null && v > 0;
+  }
+
+  return CoverReadiness(
+    covers: covers,
+    unset: unset,
+    demo: p == null && i.supplied,
+    columnCoverEntered: enteredIn('column'),
+    beamCoverEntered: enteredIn('beam'),
+  );
 }
 
 class MaterialsReadiness {

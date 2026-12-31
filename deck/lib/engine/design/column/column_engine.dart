@@ -274,6 +274,7 @@ class ColumnsConfig {
     this.muMax = 0.04,
     this.minDimMm = 250,
     this.maxDimMm = 1000,
+    this.coverNotEntered = false,
     this.k1 = 0.35,
     this.k2 = 0.67,
     // A trial ratio for sizing a first section, not a minimum from a clause.
@@ -370,8 +371,14 @@ class ColumnsConfig {
     if (coverMm <= 0)
       (
         field: ColumnConfigGap.cover,
-        message: 'the exposure section (the cover is read from Table 4-13 '
-            'through it, and the app does not choose one)',
+        // Two reasons for the same zero, and the reader is told the one that is
+        // true: a cover the project does not hold is a field on the project
+        // page, and an exposure section is a choice on the cover card. Naming
+        // the wrong one sends him to the wrong page.
+        message: coverNotEntered
+            ? 'the concrete cover'
+            : 'the exposure section (the cover is read from Table 4-13 '
+                'through it, and the app does not choose one)',
       ),
   ];
 
@@ -584,6 +591,11 @@ class ColumnsConfig {
   final double muMax;
   final double minDimMm;
   final double maxDimMm;
+
+  /// True when the project holds no cover for the columns, so [coverMm] is the
+  /// zero that refuses rather than a number the app chose. The gap's sentence
+  /// reads this to name the field the engineer has to fill.
+  final bool coverNotEntered;
   final double k1;
   final double k2;
   final double rhoTrial;

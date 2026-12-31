@@ -92,31 +92,35 @@ void main() {
         kSeismicInputKey: encodeSeismicInput(_stated),
       };
     final double vb = designBaseShearKNOf(p)!;
-    expect(framesInDirectionOf(p), isNull);
-    expect(frameLateralLoadKN(p), isNull,
+    expect(framesInDirectionOf(p, alongX: true), isNull);
+    expect(frameLateralLoadKN(p, alongX: true), isNull,
         reason: 'one frame carrying the building is an assumption, not a default');
-    expect(lateralShareStep(p), isNull);
+    expect(lateralShareStep(p, alongX: true), isNull);
 
-    setFramesInDirection(p, 3);
-    expect(framesInDirectionOf(p), 3);
-    expect(frameLateralLoadKN(p), closeTo(vb / 3, 1e-9));
-    final String step = lateralShareStep(p)!;
+    setFramesInDirection(p, 3, alongX: true);
+    expect(framesInDirectionOf(p, alongX: true), 3);
+    // The other direction is still unstated: one count for both directions is
+    // the number read twice that the split exists to end.
+    expect(framesInDirectionOf(p, alongX: false), isNull,
+        reason: 'the X count is not the Y count');
+    expect(frameLateralLoadKN(p, alongX: true), closeTo(vb / 3, 1e-9));
+    final String step = lateralShareStep(p, alongX: true)!;
     expect(step, contains(vb.toStringAsFixed(2)));
     expect(step, contains('3 frame'));
     // The assumption is written, not implied by a quotient.
     expect(step, contains('equal shares'));
 
     // A count of zero is not a count: it is a division by nothing.
-    setFramesInDirection(p, 0);
-    expect(framesInDirectionOf(p), isNull);
-    expect(frameLateralLoadKN(p), isNull);
+    setFramesInDirection(p, 0, alongX: true);
+    expect(framesInDirectionOf(p, alongX: true), isNull);
+    expect(frameLateralLoadKN(p, alongX: true), isNull);
   });
 
   test('a project with no seismic input has no share either', () {
     final Project p = Project(name: 'Nothing stated');
-    setFramesInDirection(p, 2);
+    setFramesInDirection(p, 2, alongX: true);
     expect(designBaseShearKNOf(p), isNull);
-    expect(frameLateralLoadKN(p), isNull);
-    expect(lateralShareStep(p), isNull);
+    expect(frameLateralLoadKN(p, alongX: true), isNull);
+    expect(lateralShareStep(p, alongX: true), isNull);
   });
 }

@@ -145,7 +145,11 @@ ColumnsConfig columnsConfigOf({
     // the app's to choose. 0 is the refusal - [ColumnsConfig.missing] names it
     // and the design produces no rows - rather than the typed number standing
     // in as an answer.
-    coverMm: projectExposureSection(project) == null
+    // No cover the project holds is the same refusal as no exposure section:
+    // zero, and the gap names which of the two is missing.
+    coverNotEntered: !coverReadiness(inputs).columnCoverEntered,
+    coverMm: projectExposureSection(project) == null ||
+            !coverReadiness(inputs).columnCoverEntered
         ? 0
         : designCover(
       typedMm: coverInputs(inputs).columnMm,

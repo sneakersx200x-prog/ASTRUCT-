@@ -64,7 +64,16 @@ class _SeismicScreenState extends State<SeismicScreen> {
   /// How many frames resist lateral load in this direction. Required by the
   /// frame, which divides the base shear by it: a count of none is no lateral
   /// load, not one frame carrying the building.
-  final TextEditingController _frames = TextEditingController();
+  final TextEditingController _framesX = TextEditingController();
+
+  /// The building's own grid, for the two frame counts to be read against.
+  /// Null when no project is open, and the field then says '?' rather than a
+  /// number the app made up.
+  LateralGrid? get _grid {
+    final BuildingModel? m = context.app.model;
+    return m == null ? null : lateralGridOf(m);
+  }
+  final TextEditingController _framesY = TextEditingController();
   final TextEditingController _planB = TextEditingController();
   final TextEditingController _analysisPeriod = TextEditingController();
   final TextEditingController _massRatio = TextEditingController();
@@ -159,8 +168,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
         place.labelAr,
       ]);
     }
-    final int? frames = framesInDirectionOf(p);
-    if (frames != null) _frames.text = '$frames';
+    final int? framesX = framesInDirectionOf(p, alongX: true);
+    final int? framesY = framesInDirectionOf(p, alongX: false);
+    if (framesX != null) _framesX.text = '$framesX';
+    if (framesY != null) _framesY.text = '$framesY';
   }
 
   void _apply(SeismicInput i) {
@@ -332,7 +343,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
     setState(() {});
     final AppState app = context.app;
     app.writeValue(_module, kSeismicInputKey, encodeSeismicInput(_input));
-    app.writeValue(_module, kFramesInDirectionKey, _n(_frames)?.round());
+    // Two counts, one per direction: a building braced in X and not in Y says
+    // so, and the two rows on the checks tab read their own direction's count.
+    app.writeValue(_module, kFramesInDirectionXKey, _n(_framesX)?.round());
+    app.writeValue(_module, kFramesInDirectionYKey, _n(_framesY)?.round());
     // A weight that is not the model's is recorded as one, storey by storey,
     // in the project the report is read from.
     for (final int k in _overridden) {
@@ -487,10 +501,21 @@ class _SeismicScreenState extends State<SeismicScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                // One count per direction, each beside the number of lines the
+                // building draws in it: "3" is not a count a reader can judge
+                // until he knows whether the grid has three lines or four.
                 _field(
                   context,
-                  tr('Frames resisting in this direction'),
-                  _frames,
+                  trf('Frames resisting in X, of {0} lines',
+                      <String>['${_grid?.framesAlongX ?? '?'}']),
+                  _framesX,
+                ),
+                const SizedBox(height: 8),
+                _field(
+                  context,
+                  trf('Frames resisting in Y, of {0} lines',
+                      <String>['${_grid?.framesAlongY ?? '?'}']),
+                  _framesY,
                 ),
                 const SizedBox(height: 8),
                 _triState(

@@ -6848,6 +6848,11 @@ const Map<String, String> _ar = {
   'not settled': 'ماستقرتش',
   'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة {0}، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
   'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
+  'beam.refusal.cover': 'الغطا الخرساني مش مدخل، وعمق المقطع ومواضع الحديد بتتحسب منه. أدخل الغطا في المشروع والصفحة دي تتصمم لوحدها.',
+  'Consistency: the storey forces add up to the base shear': 'اتساق: مجموع قوى الأدوار بيساوي قاعدة القص',
+  'Frames resisting in X, of the lines the grid draws': 'إطارات مقاومة في X من خطوط الشبكة',
+  'Frames resisting in Y, of the lines the grid draws': 'إطارات مقاومة في Y من خطوط الشبكة',
+  'the number of frames resisting in this direction': 'عدد الإطارات المقاومة في الاتجاه ده',
   'CODE-VERIFIED': 'متحقق من الكود',
   'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0}، مم',
   '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
@@ -8275,6 +8280,10 @@ const Map<String, String> _en = {
   'beam.refusal.loads':
       'the loads are not entered, so the line carries no load and is not '
           'designed',
+  'beam.refusal.cover':
+      'the concrete cover is not entered, and the section depth and the bar '
+          'positions are read from it. Enter the cover in the project and this '
+          'page designs itself',
   'columns.missing.cover': 'the columns\' concrete cover',
   'columns.missing.fcu': 'the concrete grade f_cu',
   'columns.missing.floors': 'the number of floors',
