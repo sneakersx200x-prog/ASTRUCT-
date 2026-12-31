@@ -70,9 +70,16 @@ class _Model3DScreenState extends State<Model3DScreen> {
       _model = null;
       return;
     }
-    final PadsFor3D pads = footingsFor3D(base, app.project);
+    // The pads come from the state, computed off the UI thread: this call used
+    // to run the whole footing design inside build - 5,952 ms of the frame on
+    // the reference building. Null is "not yet", and the page says so with the
+    // same sentence the assistant prints rather than drawing a building with
+    // no pads under it.
+    final PadsFor3D? pads = app.padsFor3D(base);
     _pads = pads;
-    _model = modelFor3D(app.project, footings: pads.pads) ?? base;
+    _model = pads == null
+        ? base
+        : (modelFor3D(app.project, footings: pads.pads) ?? base);
   }
 
   @override
@@ -114,7 +121,12 @@ class _Model3DScreenState extends State<Model3DScreen> {
     // The pads, from the soil numbers the project holds. A layer chip that
     // reads on over nothing is a claim about the picture, so the chip follows
     // what actually reached the model: no pad, no check mark.
-    final PadsFor3D pads = _pads ?? footingsFor3D(base, context.app.project);
+    // Null while the pads are being computed off the UI thread: the solid is
+    // drawn without them and the page says which half is still coming, in the
+    // same sentence the assistant prints. A bar that showed "no pads" for a
+    // building whose pads had not been designed yet would be the page claiming
+    // a result it does not have.
+    final PadsFor3D? pads = _pads ?? context.app.padsFor3D(base);
     final BuildingModel model = _model ?? base;
 
     // The boxes are the building, not the view: turning the camera does not
@@ -128,7 +140,16 @@ class _Model3DScreenState extends State<Model3DScreen> {
 
     return Column(
       children: <Widget>[
-        _bar(t, pads),
+        if (pads == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Text(
+              tr('computing the design - the answers arrive when it lands'),
+              style: ts(context, size: 12, color: t.muted),
+            ),
+          )
+        else
+          _bar(t, pads),
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {

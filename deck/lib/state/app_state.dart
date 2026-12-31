@@ -292,6 +292,54 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// The pads the 3D page draws, keyed the way [model] is.
+  ///
+  /// The same shape as [footingsFor] and for the same reason: the pads are a
+  /// whole-building design, and the page that wants them was computing them
+  /// inside its own build - 5,952 ms of a frame on the reference building. Null
+  /// means "not yet", never "no pads": a page that drew an empty solid for that
+  /// would be drawing a building it had not designed.
+  final Map<int, PadsFor3D> _padsCache = <int, PadsFor3D>{};
+  final Set<int> _padsInflight = <int>{};
+
+  /// True while the pads are being computed off the main isolate.
+  bool get computingPads => _padsInflight.isNotEmpty;
+
+  PadsFor3D? padsFor3D(BuildingModel base) {
+    final Project? p = _project;
+    if (p == null) return null;
+    // The same key as [model]: the revision pair, which is the building these
+    // pads stand under. A key that missed one of the two would answer a pad
+    // from before an edit to a page that has already drawn the edit.
+    final int key = Object.hash(revision.value, valueRevision.value);
+    final PadsFor3D? hit = _padsCache[key];
+    if (hit != null) return hit;
+    if (_padsInflight.contains(key)) return null;
+    if (!computeOffMain) {
+      final PadsFor3D pads = footingsFor3D(base, p);
+      if (_padsCache.length > 8) _padsCache.clear();
+      _padsCache[key] = pads;
+      return pads;
+    }
+    _padsInflight.add(key);
+    _runPads(key, base, p);
+    return null;
+  }
+
+  Future<void> _runPads(int key, BuildingModel base, Project p) async {
+    try {
+      final PadsFor3D pads = await Isolate.run(() => footingsFor3D(base, p));
+      if (_padsCache.length > 8) _padsCache.clear();
+      _padsCache[key] = pads;
+      lastDesignError = null;
+    } catch (e) {
+      lastDesignError = '$e';
+    } finally {
+      _padsInflight.remove(key);
+      _notifyIfAlive();
+    }
+  }
+
   /// The footings chain off the main isolate, same rule again.
   Future<void> _runFootings(
     int key,
