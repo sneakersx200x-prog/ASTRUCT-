@@ -7936,6 +7936,14 @@ const Map<String, String> _ar = {
   // them back with their numbers kept apart.
   'the seismic page has no input for this project':
       'صفحة الزلازل ملهاش مدخلات للمشروع ده',
+  'the steel waste allowance from the sheet\'s practice value, {0}% of the steel in these rows: {1} kg. It is not a code value and is not folded into any element row above':
+      'بدل الهالك من قيمة الشيت العملية، {0}% من حديد الصفوف دي: {1} كجم. ده مش رقم كود ومش مدموج في أي صف عنصر فوق',
+  'the concrete waste allowance from the sheet\'s practice value, {0}%. It is not a code value. No row in this set carries a concrete volume, so there is nothing here for the percentage to act on':
+      'بدل هالك الخرسانة من قيمة الشيت العملية، {0}%. ده مش رقم كود. مفيش صف في المجموعة دي شايل حجم خرسانة، فمفيش حاجة النسبة تشتغل عليها',
+  'no footing has been designed: the columns it stands on have no design yet':
+      'مفيش قاعدة اتصممت: الأعمدة اللي هي واقفة عليها لسه ملهاش تصميم',
+  'Not entered: {0}. No manual cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.':
+      'مش مدخل: {0}. مفيش حصر لغطاء يدوي: المقاومة \u2066q_cup ~ sqrt(fcu / gamma_c)\u2069 والحديد \u2066As ~ 1/fy\u2069، فغطاء من غير درجاته مالوش أسياخ تتحسب. أدخلهم في شاشة الغطاء.',
   'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take':
       'الأعمدة ملهاش نهايات مذكورة: حالة النهاية عند كل طرف، البند 6-4-5-1، مش مدخلة، والعمود اللي نهاياته مش مذكورة مالوش أرقام أساس القاعدة تاخدها',
 
