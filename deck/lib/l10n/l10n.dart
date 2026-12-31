@@ -266,6 +266,26 @@ const Map<String, String> _ar = {
   // load-bearing - without them 4-74 reads in the wrong order inside a
   // right-to-left line.
   'the sustained part of the live load': 'الجزء الدائم من الأحمال الحية',
+  'the part added after the finishes: {8} mm against {9} mm (L/{10}, Eq {11})':
+      'الجزء اللي بيتضاف بعد التشطيبات: {8} مم مقابل {9} مم، حد \u2066L/{10}\u2069، '
+      'معادلة \u2066{11}\u2069',
+  'the part added after the finishes: {8} mm, and its limit is not chosen: cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63':
+      'الجزء اللي بيتضاف بعد التشطيبات: {8} مم، وحدّه لسه ماتحددش: بند \u20664-3-1-2\u2069 '
+      'بيطبع \u2066L/480\u2069 معادلة \u20664-78\u2069 لما العناصر المجاورة تكون متأثرة بالترخيم، '
+      'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لما ماتكونش، ص.4-63',
+  'whether the adjoining elements are affected by the deflection: L/480 (Eq 4-78) if they are, L/240 (Eq 4-79) if they are not, p.4-63':
+      'هل العناصر المجاورة متأثرة بالترخيم: \u2066L/480\u2069 معادلة \u20664-78\u2069 لو متأثرة، '
+      'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لو مش متأثرة، ص.4-63',
+  'The limit after the finishes, cl 4-3-1-2':
+      'حدّ ما بعد التشطيبات، بند \u20664-3-1-2\u2069',
+  'L/480 (Eq 4-78) if the adjoining elements are affected by the deflection, L/240 (Eq 4-79) if they are not, p.4-63':
+      '\u2066L/480\u2069 لو العناصر المجاورة متأثرة بالترخيم، و\u2066L/240\u2069 لو مش متأثرة، معادلة \u20664-78\u2069 و\u20664-79\u2069، ص.4-63',
+  'are the adjoining elements affected by the deflection?':
+      'هل العناصر المجاورة متأثرة بالترخيم؟',
+  'yes - L/480, Eq 4-78':
+      'نعم - \u2066L/480\u2069، معادلة \u20664-78\u2069',
+  'no - L/240, Eq 4-79':
+      'لا - \u2066L/240\u2069، معادلة \u20664-79\u2069',
   "the panel's own inputs: a span, a thickness, an effective depth, a grade, "
       'the steel it carries, its service moment and its two service loads':
       'مدخلات البلاطة نفسها: البحر والسمك والعمق الفعال والرتبة والحديد اللي '

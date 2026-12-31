@@ -39,6 +39,10 @@ BeamDeflectionInputs _inputs({
   sustainedLiveFraction: 0.5,
   zeta1: 2.0,
   zeta2: 1.0,
+  // cl. 4-3-1-2's limb, answered the way the reference building answers it:
+  // the adjoining elements are affected, so the part after the finishes is held
+  // to L/480 (Eq 4-78).
+  adjoiningAffected: true,
   supportFactor: 5 / 384,
   igMm4: igMm4,
   ytMm: ytMm,
@@ -116,9 +120,9 @@ void main() {
     test('both limits pass on this span', () {
       final r = beamDeflection(_inputs());
       expect(r.totalCheck.allowedMm, closeTo(24.0, 1e-9));
-      expect(r.incrementalCheck.allowedMm, closeTo(6000 / 480, 1e-6));
+      expect(r.incrementalCheck!.allowedMm, closeTo(6000 / 480, 1e-6));
       expect(r.totalCheck.ok, isTrue);
-      expect(r.incrementalCheck.ok, isTrue);
+      expect(r.incrementalCheck!.ok, isTrue);
       expect(r.passes, isTrue);
     });
 

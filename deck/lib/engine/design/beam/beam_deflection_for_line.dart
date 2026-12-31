@@ -22,6 +22,7 @@ import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../slab/slab_deflection.dart'
     show
+        DeflectionCheck,
         kLimitCantilever,
         kLimitLiveInstant,
         kLimitTotal,
@@ -113,6 +114,10 @@ BeamSpanDeflection beamSpanDeflection({
   required double? sustainedLiveFraction,
   required double? zeta1,
   required double? zeta2,
+  /// cl. 4-3-1-2's answer: true where the adjoining elements are affected by
+  /// the deflection (L/480, Eq 4-78), false where they are not (L/240,
+  /// Eq 4-79), null where the project has not said. Null is not a limb.
+  bool? adjoiningAffected,
 }) {
   if (sustainedLiveFraction == null || zeta1 == null || zeta2 == null) {
     return BeamSpanDeflection(
@@ -166,11 +171,30 @@ BeamSpanDeflection beamSpanDeflection({
         sustainedLiveFraction: sustainedLiveFraction,
         zeta1: zeta1,
         zeta2: zeta2,
+        adjoiningAffected: adjoiningAffected,
         supportFactor: supportFactor,
       ),
     ),
   );
 }
+
+/// The field the row waits for when cl. 4-3-1-2's limb has not been answered.
+const String kBeamAdjoiningFillIn =
+    'whether the adjoining elements are affected by the deflection: L/480 '
+    '(Eq 4-78) if they are, L/240 (Eq 4-79) if they are not, p.4-63';
+
+/// The row's last line when the limb has been answered: {8} the part added
+/// after the finishes, {9} its limit, {10} the divisor, {11} the equation.
+const String kBeamAfterFinishesAnswered =
+    'the part added after the finishes: {8} mm against {9} mm (L/{10}, '
+    'Eq {11})';
+
+/// The same line while the project has not said which limb applies: {8} the
+/// part, and the clause that prints both limits.
+const String kBeamAfterFinishesOpen =
+    'the part added after the finishes: {8} mm, and its limit is not chosen: '
+    'cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are '
+    'affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63';
 
 /// The line's row: the span that deflects most, against its own limit.
 ///
@@ -234,12 +258,29 @@ Check beamDeflectionCheck({
     value: liveInstant,
     limit: liveLimitMm,
   );
-  final CheckVerdict verdict = totalVerdict == CheckVerdict.fail ||
-          liveVerdict == CheckVerdict.fail
+  // The part added after the finishes: Eq 4-80's number, and cl. 4-3-1-2's
+  // limit - L/480 (Eq 4-78) where the adjoining elements are affected by the
+  // deflection, L/240 (Eq 4-79) where they are not, p.4-63. Which of the two
+  // applies is the engineer's answer, so an unanswered project is NOT COMPUTED
+  // and names the field; it is not held to the stricter limb in silence.
+  final DeflectionCheck? after = governing.result?.incrementalCheck;
+  final CheckVerdict afterVerdict = after == null
+      ? CheckVerdict.notComputed
+      : verdictAgainst(value: after.deltaMm, limit: after.allowedMm);
+  final List<CheckVerdict> limbs = <CheckVerdict>[
+    totalVerdict,
+    liveVerdict,
+    afterVerdict,
+  ];
+  // A question is worse than a pass: a row cannot read PASS while one of its
+  // three limbs was never answered.
+  final CheckVerdict verdict = limbs.contains(CheckVerdict.fail)
       ? CheckVerdict.fail
-      : (totalVerdict == CheckVerdict.review || liveVerdict == CheckVerdict.review
+      : (limbs.contains(CheckVerdict.review)
           ? CheckVerdict.review
-          : CheckVerdict.pass);
+          : (limbs.contains(CheckVerdict.notComputed)
+              ? CheckVerdict.notComputed
+              : CheckVerdict.pass));
   final String spanNo = '${governing.spanIndex + 1}';
   final String totalTxt = total.toStringAsFixed(1);
   final String limitTxt = limitMm.toStringAsFixed(1);
@@ -249,11 +290,16 @@ Check beamDeflectionCheck({
   final String divisor = governing.cantilever ? '450' : '250';
   // Two lines, one subject each: a single sentence carrying both limits let a
   // reader take the L/250 for the limit on the live part.
-  final String en =
-      'span {0} of {1} governs.\n'
+  // The number is Eq 4-80's whether or not the limb has been answered: an
+  // unanswered limb is a missing limit, not a missing deflection.
+  final String afterTxt = (after?.deltaMm ?? governing.result?.deltaIncrementalMm)
+          ?.toStringAsFixed(1) ??
+      '';
+  final String en = 'span {0} of {1} governs.\n'
       'the total: {2} mm against {3} mm (L/{4}, Eq {5})\n'
       'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
-      'Eq 4-76)';
+      'Eq 4-76)\n'
+      '${after == null ? kBeamAfterFinishesOpen : kBeamAfterFinishesAnswered}';
   final List<String> args = <String>[
     spanNo,
     '${spans.length}',
@@ -263,6 +309,10 @@ Check beamDeflectionCheck({
     eq,
     liveTxt,
     liveLimitTxt,
+    afterTxt,
+    if (after != null) after.allowedMm.toStringAsFixed(1),
+    if (after != null) after.limit.divisor.toStringAsFixed(0),
+    if (after != null) after.limit.eq,
   ];
   return Check(
     id: 'deflection',
@@ -279,6 +329,10 @@ Check beamDeflectionCheck({
     limitText: '${limitMm.toStringAsFixed(1)} mm',
     atMost: true,
     evidence: CheckEvidence.calculation,
+    // The field the row waits for, in the structured slot the screen lists and
+    // not only in the sentence.
+    fillInEn: after == null ? kBeamAdjoiningFillIn : '',
+    fillInAr: after == null ? arOf(kBeamAdjoiningFillIn) : '',
     noteEn: _fill(en, args),
     noteAr: arFill(en, args),
     assumptionsEn: <String>[

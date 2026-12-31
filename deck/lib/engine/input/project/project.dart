@@ -28,6 +28,39 @@ const int kEngineVersion = 2;
 const String kModelStoreyHeightsKey = 'storeyHeights';
 const String kModelSlabThicknessKey = 'slabThicknessM';
 
+/// The three numbers the deflection needs and the print leaves to the designer,
+/// and the mark that says the value in the project is the app's own default
+/// rather than one the engineer entered.
+///
+/// They are here because of what their absence cost: the beam reads the
+/// sustained share out of the project, so a project that never opened the slab
+/// page had no share, and every beam and every panel came out NOT COMPUTED -
+/// thirteen rows on the reference building with the three keys cleared. A check
+/// that never runs is not a check that passes, and the reader was told the
+/// number was missing without being told it had a default.
+///
+/// The defaults are the app's judgement and they say so: cl. 4-3-1-2 prints
+/// Eq [4-80] and gives the sustained share no value (pp.4-63 and 4-64), and the
+/// two duration factors are read off figure (4-31) p.4-62 at ages the designer
+/// chooses. Every write of these keys by anyone but this constructor takes the
+/// mark off, so the row stops calling the number the app's.
+const String kSustainedLiveStoreKey = 'sustainedLiveFraction';
+const String kZetaLongTermStoreKey = 'zeta1';
+const String kZetaFinishesStoreKey = 'zeta2';
+
+/// The key that carries "the app chose this number" for a store key.
+String defaultMarkKey(String storeKey) => '${storeKey}IsDefault';
+
+/// 0.30 of the live load sustained: an ordinary residential floor. A share
+/// higher than the building's own would under-report the deflection, which is
+/// why the row that uses it says it is the app's and not the engineer's.
+const double kSustainedLiveDefault = 0.30;
+
+/// The two duration factors of Eq 4-73 at five years and at three months, the
+/// two ages the slab page opens on (figure 4-31, p.4-62).
+const double kZetaLongTermDefault = 2.00;
+const double kZetaFinishesDefault = 1.20;
+
 class Project {
   Project({
     required this.name,
@@ -41,7 +74,23 @@ class Project {
   }) : modules = modules ?? <String, Map<String, dynamic>>{},
        id = id ?? newProjectId(),
        created = created ?? DateTime.now(),
-       modified = modified ?? DateTime.now();
+       modified = modified ?? DateTime.now() {
+    // A project that has just been made carries the three, marked. A project
+    // loaded from disk keeps whatever it holds: a number it never had is not a
+    // number this constructor can put in it.
+    if (modules == null) {
+      final Map<String, dynamic> slab =
+          this.modules.putIfAbsent('slab', () => <String, dynamic>{});
+      for (final (String key, double value) in <(String, double)>[
+        (kSustainedLiveStoreKey, kSustainedLiveDefault),
+        (kZetaLongTermStoreKey, kZetaLongTermDefault),
+        (kZetaFinishesStoreKey, kZetaFinishesDefault),
+      ]) {
+        slab[key] = value;
+        slab[defaultMarkKey(key)] = 1;
+      }
+    }
+  }
 
   /// The project's own identity, and the name of its file.
   ///
@@ -172,6 +221,15 @@ class Project {
 
   void setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
+    // The mark says "the app chose this number". The first write of the key by
+    // anyone - a page, an import, a test - makes the number theirs, and the mark
+    // goes here rather than in each of the callers.
+    if (module == 'slab' &&
+        (key == kSustainedLiveStoreKey ||
+            key == kZetaLongTermStoreKey ||
+            key == kZetaFinishesStoreKey)) {
+      modules[module]!.remove(defaultMarkKey(key));
+    }
     modified = DateTime.now();
     writeCount++;
   }

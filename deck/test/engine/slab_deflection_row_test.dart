@@ -66,6 +66,11 @@ Future<Project> _projectFromPage(
   double? sustained,
   double zeta1 = 2.00,
   double zeta2 = 1.20,
+  // A project saved before the app opened with the three deflection numbers in
+  // it. A project the app makes now carries them, marked as the app's; one
+  // loaded from disk carries only what it was saved with, and that is the state
+  // the "not entered" case is about.
+  bool savedBeforeTheDefaults = false,
 }) async {
   final AppState state = AppState(isAr: false, webFonts: false);
   addTearDown(state.dispose);
@@ -74,7 +79,14 @@ Future<Project> _projectFromPage(
   tester.view.physicalSize = const Size(720, 4000);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
-  final Project project = Project(name: 'deflection');
+  final Project project = savedBeforeTheDefaults
+      ? Project(
+          name: 'deflection',
+          modules: <String, Map<String, dynamic>>{
+            'slab': <String, dynamic>{},
+          },
+        )
+      : Project(name: 'deflection');
   state.openProject(project);
 
   await tester.pumpWidget(
@@ -89,6 +101,12 @@ Future<Project> _projectFromPage(
       findsOneWidget,
       reason: 'the page draws no field for $key',
     );
+    // Empty first: a field that already shows the number being typed fires no
+    // change, and a page that was never given a new number is not a page the
+    // engineer typed into. Clearing then typing is the write this helper is
+    // about.
+    await tester.enterText(field, '');
+    await tester.pumpAndSettle();
     await tester.enterText(field, text);
     await tester.pumpAndSettle();
   }
@@ -126,10 +144,19 @@ Future<Project> _projectFromPage(
     reason: 'the grade typed on the page did not reach the project',
   );
   expect(project.maybeNumber('cover', 'slab'), 20);
+  // The share the project holds after the page has been drawn and typed into:
+  // the number typed, or - when nothing was typed - the app's own default on a
+  // project it made, and nothing at all on one saved before that default.
   expect(
     project.maybeNumber('slab', 'sustainedLiveFraction'),
-    sustained,
+    sustained ?? (savedBeforeTheDefaults ? null : kSustainedLiveDefault),
     reason: 'the sustained share typed on the page did not reach the project',
+  );
+  expect(
+    project.maybeNumber('slab', defaultMarkKey(kSustainedLiveStoreKey)) != null,
+    sustained == null && !savedBeforeTheDefaults,
+    reason: 'the mark says "the app chose this number": it is there for the '
+        'default and gone the moment a number is typed',
   );
   expect(project.maybeNumber('slab', 'zeta2'), zeta2);
   return project;
@@ -173,7 +200,9 @@ void main() {
   testWidgets('a panel with no sustained live share entered says NOT COMPUTED', (
     WidgetTester tester,
   ) async {
-    final Check row = _deflectionRow(await _projectFromPage(tester));
+    final Check row = _deflectionRow(
+      await _projectFromPage(tester, savedBeforeTheDefaults: true),
+    );
     expect(
       row.verdict,
       CheckVerdict.notComputed,

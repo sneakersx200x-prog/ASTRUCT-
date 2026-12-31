@@ -787,6 +787,8 @@ BeamLineDesign? designBeamLineWithLoads(
         deadKnm: serviceDead,
         liveKnm: serviceLive,
         sustainedLiveFraction: sustained,
+        adjoiningAffected:
+            inputs.project?.maybeBool('slab', 'deflectionAdjoiningAffected'),
         zeta1: zeta1,
         zeta2: zeta2,
       ),

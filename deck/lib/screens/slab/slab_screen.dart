@@ -124,6 +124,13 @@ const List<SlabField> kSlabFields = <SlabField>[
   // it is a field and not a default: blank is not zero, because zero says the
   // whole live load is transient - and no dwelling floor is that. The key is the
   // project key SlabKeys.sustainedLiveFraction, spelled the same way.
+  // A share HIGHER than the building's is the CONSERVATIVE end, not the light
+  // one: the part added after the finishes is
+  // [D_D + D_Ls](a1 - a2) + (D_L - D_Ls), and the coefficient on D_Ls is
+  // (a1 - a2 - 1), which is negative. Measured on the reference building's beam
+  // X1: 11.3 mm at 0.0 and at 0.3, 11.2 mm at 0.5 and at 0.8. A reader who
+  // assumes a bigger sustained share means a bigger deflection will "fix" this
+  // field in the wrong direction.
   SlabField('sustainedLiveFraction', 'Sustained part of the live load', '0-1',
       required: false),
   // The two duration factors of Eq 4-73 that Eq 4-80 compares (شكل ٣١-٤, p.4-62):
@@ -1624,6 +1631,61 @@ class _SlabScreenState extends State<SlabScreen> {
                     ],
                   ),
                 ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        // cl 4-3-1-2's two limits on the part added after the finishes: L/480
+        // (Eq 4-78) where the adjoining elements are affected by the deflection
+        // and L/240 (Eq 4-79) where they are not, printed p.4-63. Which one
+        // applies is the engineer's answer, and the engine applied L/480 to
+        // every member in silence - the stricter limb, on a question the project
+        // was never asked. Three states: "not stated" is not yes.
+        SectionCard(
+          title: tr('The limit after the finishes, cl 4-3-1-2'),
+          subtitle: tr(
+              'L/480 (Eq 4-78) if the adjoining elements are affected by the '
+              'deflection, L/240 (Eq 4-79) if they are not, p.4-63'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                tr('are the adjoining elements affected by the deflection?'),
+                style: ts(context, size: 13),
+              ),
+              const SizedBox(height: 6),
+              // One choice, so one control: three chips wrapped onto two rows
+              // read as two answers against one. 1 yes, 0 no, -1 not stated.
+              DropdownButton<int>(
+                key: const ValueKey<String>('adjoining-affected'),
+                isExpanded: true,
+                value: switch (_waiverValue('deflectionAdjoiningAffected')) {
+                  true => 1,
+                  false => 0,
+                  null => -1,
+                },
+                items: <DropdownMenuItem<int>>[
+                  DropdownMenuItem<int>(
+                    value: 1,
+                    child: Text(tr('yes - L/480, Eq 4-78'),
+                        style: ts(context, size: 13)),
+                  ),
+                  DropdownMenuItem<int>(
+                    value: 0,
+                    child: Text(tr('no - L/240, Eq 4-79'),
+                        style: ts(context, size: 13)),
+                  ),
+                  DropdownMenuItem<int>(
+                    value: -1,
+                    child: Text(tr('not stated'),
+                        style: ts(context, size: 13)),
+                  ),
+                ],
+                onChanged: (int? v) => _writeWaiverDeclaration(
+                  'deflectionAdjoiningAffected',
+                  v == null || v == -1 ? null : v == 1,
+                ),
+              ),
             ],
           ),
         ),

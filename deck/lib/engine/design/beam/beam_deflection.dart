@@ -44,6 +44,7 @@ class BeamDeflectionInputs {
     required this.sustainedLiveFraction,
     required this.zeta1,
     required this.zeta2,
+    this.adjoiningAffected,
     required this.supportFactor,
     this.igMm4,
     this.ytMm,
@@ -76,6 +77,13 @@ class BeamDeflectionInputs {
   /// The share of the live load that is sustained. Not the live share of the
   /// factored load: that is a different quantity.
   final double sustainedLiveFraction;
+
+  /// Whether the elements adjoining this beam are affected by its deflection:
+  /// cl. 4-3-1-2 prints L/480 (Eq 4-78) where they are and L/240 (Eq 4-79)
+  /// where they are not, p.4-63. **Null is "the project has not said"**, and it
+  /// is not either answer: the engine took the stricter limb for every member,
+  /// which is the defect this argument exists to end.
+  final bool? adjoiningAffected;
 
   /// Eq 4-73's duration factor at the two times Eq 4-80 compares. The equation
   /// is written (alpha1 - alpha2), so alpha1 is the later of the two.
@@ -129,10 +137,19 @@ class BeamDeflection {
   /// Eq 4-74's limit on the total deflection under dead plus live.
   final DeflectionCheck totalCheck;
 
-  /// Eq 4-78's limit on the part added after the finishes.
-  final DeflectionCheck incrementalCheck;
+  /// Eq 4-78's or Eq 4-79's limit on the part added after the finishes, or
+  /// null while the project has not said which of the two applies.
+  ///
+  /// cl. 4-3-1-2 prints both (p.4-63): L/480 where the adjoining elements are
+  /// affected by the deflection, L/240 where they are not. L/480 is the stricter
+  /// of the two - 10.4 mm on a 5 m span against L/240's 20.8 - and the engine
+  /// applied it to every member, which refused beams the project's own answer
+  /// would have passed, on a question the project was never asked.
+  final DeflectionCheck? incrementalCheck;
 
-  bool get passes => totalCheck.ok && incrementalCheck.ok;
+  /// True only when every limb was answered and held. An unanswered limb is not
+  /// a pass.
+  bool get passes => totalCheck.ok && (incrementalCheck?.ok ?? false);
 }
 
 /// The deflection of one span, computed from the equations and nothing else.
@@ -229,10 +246,14 @@ BeamDeflection beamDeflection(BeamDeflectionInputs i) {
       spanMm: i.spanMm,
       cantilever: i.cantilever,
     ),
-    incrementalCheck: DeflectionCheck(
-      deltaMm: deltaIncr,
-      limit: kLimitAfterFinishesAffected,
-      spanMm: i.spanMm,
-    ),
+    incrementalCheck: i.adjoiningAffected == null
+        ? null
+        : DeflectionCheck(
+            deltaMm: deltaIncr,
+            limit: i.adjoiningAffected!
+                ? kLimitAfterFinishesAffected
+                : kLimitAfterFinishesFree,
+            spanMm: i.spanMm,
+          ),
   );
 }
