@@ -40,3 +40,8 @@
 8-4-7	8-7-4	unresolved	both in chapter 8 and there is no contents list for chapter 8. Needs a page.
 6-3-1-7	6-7-1-3	distinct	both are printed clauses and the digits coincide: 6-3-1-7 «حد النحافة» on p.6-38 (PDF 229), and 6-7-1-3, item ٣ of 6-7-1, on p.6-69 (PDF 260). The pair appears only because the register now holds 6-7-1-3; before that row existed the guard paired 6-7-1-3 with 6-7-3-1 and called a correct address reversed.
 2-1-3-4	4-2-1-3	different-chapter	chapter 2 against chapter 4: 2-1-3-4 is cited once from source_ref.dart:330 and 4-2-1-3 is a chapter-4 clause read on p.4-11. Same digits, different chapters.
+6-8-2-3	8-6-3-2	different-chapter	chapter 6 against chapter 8: 8-6-3-2 is ECP 201 chapter 8 read on printed p.129, and 6-8-2-3 is an ECP 203 chapter-6 clause. Same digits, different books and chapters.
+6-8-3-2	8-6-3-2	different-chapter	chapter 6 against chapter 8, and different books: 8-6-3-2 is ECP 201 on printed p.129, 6-8-3-2 is ECP 203 chapter 6.
+6-8-3-3	8-6-3-3	different-chapter	chapter 6 against chapter 8: 8-6-3-3 is ECP 201 read on printed p.130, 6-8-3-3 is ECP 203 chapter 6.
+7-3-2-3-8	8-7-3-2-3	different-chapter	chapter 7 against chapter 8: 8-7-3-2-3 is ECP 201 read on printed p.136.
+8-3-2-3-7	8-7-3-2-3	unresolved	both are chapter 8 and the digits are the same in another order. 8-7-3-2-3 is read on printed p.136 of ECP 201; 8-3-2-3-7 is cited once, from lib/engine/results/bidi.dart:3, and no register row carries it. One of the two spellings is wrong and the cited one is the likelier typo, but nothing here settles it - it needs the page and the line that cites it.
