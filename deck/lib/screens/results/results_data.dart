@@ -99,7 +99,7 @@ enum FamilyKind { quantity, check }
 /// owes the app, "not wired" is the app owing him a number it can already
 /// compute. One word for both sends him looking for an input he already
 /// entered.
-enum FamilyState { none, noInput, unwired }
+enum FamilyState { none, noInput, unwired, notComputed }
 
 /// One of the ten families below the cards.
 class FamilyRow {
@@ -142,6 +142,11 @@ class FamilyRow {
   /// The words that stand in for a figure, in this family's own question.
   String get valueText {
     if (computed) return fmtNum(value!, decimals);
+    // Three different nothings, three different words. "not wired" says the app
+    // has the number and does not show it; "not computed" says nothing computed
+    // it at all. Using the first for the second sends the engineer looking for a
+    // number that does not exist, and the fix is in the engine, not the page.
+    if (state == FamilyState.notComputed) return tr('not computed');
     if (kind == FamilyKind.check) return tr('not verified');
     return tr(state == FamilyState.unwired ? 'not wired' : 'no quantity');
   }
@@ -778,12 +783,18 @@ class ResultsData {
         FamilyRow(
           id: 'clear_spacing',
           kind: FamilyKind.check,
-          state: FamilyState.unwired,
+          // Not "not wired": nothing in the engine arranges the bars into rows,
+          // so there is no result to wire. The schedule prints the bars as text
+          // and the clear spacing of 4-2-3-2 asks about rows of bars. The work
+          // is a row-by-row arrangement in the engine, and until it exists the
+          // row says so instead of promising a number the app holds.
+          state: FamilyState.notComputed,
           label: tr('Clear spacing'),
           unit: '',
           missing: tr(
-            'the bars per row in each section: the schedule prints the bars as '
-            'text, not a row-by-row arrangement',
+            'the row-by-row arrangement of the bars is not computed in the '
+            'engine yet: the schedule prints each bar as text, and the clear '
+            'spacing is a distance between rows',
           ),
         ),
         FamilyRow(

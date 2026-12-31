@@ -262,7 +262,9 @@ void main() {
     final AppState app = _state(_project());
     final ResultsData data = ResultsData.read(app);
     for (final String id in <String>[
-      'aggregate',
+      // 'aggregate' left this list when the row began reading the takeoff's own
+      // gravel: a row with an engine behind it does not belong in a list of
+      // rows without one, and this test held the old answer.
       'seismic',
       'frame_joints',
       'stairs',
@@ -282,6 +284,21 @@ void main() {
     }
   });
 
+
+  test('a row nothing computes says "not computed", not "not wired"', () {
+    // Three nothings, three words. "not wired" is the app holding a number and
+    // not showing it; "not computed" is nothing computing it. The clear spacing
+    // is the second: the engine prints bars as text, and a row that said "not
+    // wired" sent the reader looking for a result that does not exist.
+    final AppState app = _state(_project());
+    final FamilyRow row = ResultsData.read(app)
+        .families
+        .firstWhere((FamilyRow r) => r.id == 'clear_spacing');
+    expect(row.state, FamilyState.notComputed);
+    expect(row.valueText, 'مش محسوب');
+    expect(row.missing, contains('row-by-row'));
+    expect(row.valueText, isNot('مش موصول'));
+  });
 
   test('a bill with a part not measured is marked, and names the part', () {
     // The footings refuse without the allowable bearing pressure, so the bill
