@@ -17,6 +17,8 @@ import 'package:astruct/engine/design/frame/frame_joint_checks.dart';
 import 'package:astruct/engine/design/frame/portal_frame_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/screens/frame/portal_frame_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -71,6 +73,18 @@ Widget _app(Widget child) {
     ),
   );
 }
+
+
+/// The page in an app whose project is the caller's, so a test can look at what
+/// the page wrote.
+Widget _appWith(AppState s, Widget child) => AppScope(
+  state: s,
+  child: MaterialApp(
+    theme: AppTheme.build(Brightness.light, isAr: false, webFonts: false),
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(body: child),
+  ),
+);
 
 void main() {
   setUpAll(() async {
@@ -162,5 +176,41 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -2400));
     await tester.pumpAndSettle();
     await shot('frame-joint-rows.png');
+  });
+
+  // The declared grade has one home, and this page is a reader of it.
+  //
+  // The chip used to change a copy in the widget's state: the grade was gone
+  // when the page closed, and the seismic input - the one the base shear reads
+  // - never heard of it. These hold both halves: the pick writes the seismic
+  // input, and a page opened afterwards prints what the project holds.
+  testWidgets('the declared grade is written to the seismic input and read '
+      'back from it', (WidgetTester tester) async {
+    useLanguageForSession('en');
+    await tester.binding.setSurfaceSize(const Size(360, 12000));
+    final AppState s = AppState(webFonts: false);
+    s.openProject(Project(name: 'frame grade'));
+    await tester.pumpWidget(_appWith(s, const PortalFrameScreen()));
+    await tester.pumpAndSettle();
+    // A page that has not been told anything declares nothing.
+    expect(ductilityOf(s.project), isNull);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Limited'));
+    await tester.pumpAndSettle();
+    // Written where the seismic page reads it, and not into this widget.
+    expect(ductilityOf(s.project), DuctilityLevel.limited);
+    expect(
+      '${s.project!.modules[kSeismicModule]?[kSeismicInputKey]}',
+      contains('"ductility":"limited"'),
+    );
+
+    // A fresh page, same project: the grade outlives the widget that set it.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_appWith(s, const PortalFrameScreen()));
+    await tester.pumpAndSettle();
+    final ChoiceChip limited = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Limited'),
+    );
+    expect(limited.selected, isTrue);
   });
 }

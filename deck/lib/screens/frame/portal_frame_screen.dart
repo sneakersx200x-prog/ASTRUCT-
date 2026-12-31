@@ -6,6 +6,8 @@ import '../../engine/design/frame/portal_frame_engine.dart';
 import '../../engine/design/frame/frame_joints_result.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/seismic_project.dart'
+    show kSeismicModule, kSeismicInputKey, ductilityOf, seismicInputWithDuctility;
 import '../../l10n/l10n.dart';
 import '../../painters/frame_section_painter.dart';
 import '../../state/app_state.dart';
@@ -170,13 +172,31 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       topBarMm: _n('topBar') ?? i.topBarMm,
       bottomBarMm: _n('bottomBar') ?? i.bottomBarMm,
       stirrupMm: _n('stirrup') ?? i.stirrupMm,
-      ductility: i.ductility,
+      ductility: ductilityOf(context.app.project),
       columnStirrupSpacingMm: _n('stirrupSpacing'),
       beamAxisOffsetMm: _n('axisOffset'),
     );
   }
 
   void _set(PortalFrameInput next) => setState(() => _input = next);
+
+  /// Writes the declared grade into the seismic input, where it lives.
+  ///
+  /// The chip used to change a copy held in this page's state: the grade the
+  /// engineer declared was gone the moment he left the page, and the seismic
+  /// page's own answer was never read here. The frame is a reader of the
+  /// seismic input, not a second owner of it - and a reader that keeps a copy
+  /// is how the copy outlives the truth.
+  Future<void> _setDuctility(DuctilityLevel? g) async {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    await context.app.writeValue(
+      kSeismicModule,
+      kSeismicInputKey,
+      seismicInputWithDuctility(p, g),
+    );
+    if (mounted) setState(() {});
+  }
 
   /// The revision this page last wrote a joint result for.
   ///
@@ -315,7 +335,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                     DuctilityLevel.limited => tr('Limited'),
                     _ => tr('Not stated'),
                   },
-                  (DuctilityLevel? g) => _set(input.copyWith(ductility: g)),
+                  (DuctilityLevel? g) => _setDuctility(g),
                 ),
               ],
             ),

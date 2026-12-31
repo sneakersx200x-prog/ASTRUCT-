@@ -13,6 +13,7 @@ import 'dart:convert';
 
 import '../../../l10n/l10n.dart';
 
+import 'project.dart';
 import 'seismic_inputs.dart';
 
 /// The module name in the project file.
@@ -252,3 +253,53 @@ const String kFramesInDirectionKey = 'framesInDirection';
 /// direction.
 const String kFramesInDirectionXKey = 'framesInDirectionX';
 const String kFramesInDirectionYKey = 'framesInDirectionY';
+
+/// The ductility the project declares, or null when it declares none.
+///
+/// One home: the seismic input. It is the page the engineer opens to declare
+/// the grade, and it is the input the base shear and the detailing read. The
+/// frame page kept its own copy in the widget's state, so the grade he declared
+/// was gone the moment he left the page - and the seismic input's answer was
+/// never asked for at all. One question with two answers, and the frame read
+/// the one nobody kept.
+DuctilityLevel? ductilityOf(Project? project) {
+  if (project == null) return null;
+  final String? raw = project.value<String>(kSeismicModule, kSeismicInputKey);
+  return decodeSeismicInput(raw)?.ductility;
+}
+
+/// The seismic input as it is stored, with the ductility set to [level].
+///
+/// A returned string rather than a write: the page writes through the app's one
+/// store, and a second writer of the same key is how two copies of an input
+/// start.
+///
+/// The one key is patched in the stored body instead of decoding the whole
+/// input and encoding it again, because re-encoding drops every key this build
+/// does not know: a file written by a later version would lose what it carried
+/// the moment an engineer changed the grade. An empty project gets a body with
+/// the grade in it and nothing else, which decodes to "declared, the rest not
+/// entered" - true, and the seismic page asks the rest.
+String seismicInputWithDuctility(Project? project, DuctilityLevel? level) {
+  final Map<String, dynamic> module =
+      project?.modules[kSeismicModule] ?? <String, dynamic>{};
+  final Object? raw = module[kSeismicInputKey];
+  Map<String, dynamic> body = <String, dynamic>{};
+  if (raw is String && raw.isNotEmpty) {
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is Map) body = decoded.cast<String, dynamic>();
+  }
+  // A body that does not read back is not a body to patch. `decodeSeismicInput`
+  // refuses a body with no period source, so patching a grade into an empty or
+  // half-written one would produce a file that reads as no input at all - the
+  // grade included. The canonical empty input is the honest starting point: it
+  // carries the one default the clause prints, and every question the page has
+  // still to ask stays unanswered.
+  if (decodeSeismicInput(jsonEncode(body)) == null) {
+    final Object? canonical =
+        jsonDecode(encodeSeismicInput(const SeismicInput()));
+    body = (canonical as Map).cast<String, dynamic>();
+  }
+  body['ductility'] = level?.name;
+  return jsonEncode(body);
+}
