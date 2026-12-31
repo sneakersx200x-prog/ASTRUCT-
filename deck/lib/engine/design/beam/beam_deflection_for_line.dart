@@ -363,6 +363,11 @@ Check beamDeflectionCheck({
     // not only in the sentence.
     fillInEn: after == null ? kBeamAdjoiningFillIn : '',
     fillInAr: after == null ? arOf(kBeamAdjoiningFillIn) : '',
+    // The same fact as an id the required-inputs card can count and open. The
+    // sentence above says what is missing and where; this says which input it
+    // is, so the card can hold one row for the seven beam lines that wait on
+    // the one answer on the slab page instead of seven sentences.
+    needsInput: after == null ? 'slab.deflectionAdjoining' : '',
     noteEn: _fill(en, args),
     // The head is a dictionary key and the after-line is a constant, and the
     // two are looked up apart: the entry is written for the three lines that

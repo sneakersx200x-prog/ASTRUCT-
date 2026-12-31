@@ -1084,6 +1084,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final BuildingModel? model = context.app.model;
     _designOf(context.app, model);
 
+    // The section window: the picked element's own drawing, at its own scale.
+    // It is a pane of the page and not a card over the drawing - a card that
+    // floats covers the plan it is describing, and the plan is what he is
+    // reading. Beside it on a wide screen, below it on a phone, and the plan
+    // keeps the scale it was drawn at either way.
+    final bool widePage = MediaQuery.sizeOf(context).width >= 600;
+    final Widget? window =
+        _selectedMember == null ? null : _memberCard(t, context.app);
+    const double windowHeight = 236;
+
     return Scaffold(
       backgroundColor: t.bg,
       body: SafeArea(
@@ -1102,75 +1112,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             if (_fault != null) _faultBar(t),
             // The canvas, as big as the page allows. Nothing shares its space.
             Expanded(
-              child: PlanCanvas(
-                key: _canvas,
-                source: src,
-                onWallDrawn: _drawWall,
-                onWallEndMoved: _moveEnd,
-                onWallMoved: _moveWall,
-                selectedId: _selected,
-                onWallSelected: (String id) => setState(() {
-                  _selected = id;
-                  _selectedItem = null;
-                }),
-                selectedItemId: _selectedItem,
-                onItemSelected: (String id) => setState(() {
-                  _selectedItem = id;
-                  _selected = null;
-                }),
-                onItemMoved: _moveItem,
-                structure: model,
-                columnLoads: _columnLoads,
-                // Each column's section and bars, from the design the engine
-                // ran: the drawing states them, and computes none of them.
-                sections: memberSectionsOf(model, _memberDesign),
-                showSections: _showSections,
-                columnLoadsNote: _columnLoadsNote,
-                placeMode: _copying,
-                onPlaceTap: _placeCopy,
-                eraseMode: _erasing,
-                onWallErased: _eraseWall,
-                onItemErased: _eraseItem,
-                columnMode: _columnTool,
-                beamMode: _beamTool,
-                onBeamTap: _toggleBeam,
-                onColumnTap: _toggleColumn,
-                onMemberTap: (String id) => setState(() {
-                  _selectedMember = id;
-                  _selected = null;
-                  _selectedItem = null;
-                }),
-                penArmed: _penArmed,
-                onPenArmed: (bool v) => setState(() => _penArmed = v),
-                onDrawingChanged: (bool v) {
-                  if (v != _drawing) setState(() => _drawing = v);
-                },
-                // The canvas drew a line and the lift did not make a wall: the
-                // gate that stopped it goes in the bar, in words, so the next
-                // attempt names its own cause instead of going quiet.
-                onDrawDropped: (String why) => setState(() => _fault = why),
-                // A hold on bare sheet: nothing is held any more.
-                onCleared: () => setState(() {
-                  _selected = null;
-                  _selectedItem = null;
-                  _selectedMember = null;
-                }),
-                measuring: _measuring,
-                angleMode: _angleMode,
-                cutMode: _trimming || _extending,
-                onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
-                overlappingItems: _clashing(src),
-                settings: SnapSettings(ortho: _squareSnap),
-                label: ts(context, size: 12),
-                // The sheet floats over the drawing, so a held wall is centred
-                // in the part above it: closed it is the 42 px header, open it
-                // is the header plus the rows.
-                bottomInset: 42 +
-                    (_sheetOpen
-                        ? math.min(MediaQuery.sizeOf(context).height * 0.42, 340)
-                        : 0),
-              ),
+              child: widePage && window != null
+                  ? Row(
+                      children: <Widget>[
+                        Expanded(child: _canvasPane(t, src, model)),
+                        SizedBox(
+                          width: 320,
+                          child: SingleChildScrollView(child: window),
+                        ),
+                      ],
+                    )
+                  : _canvasPane(t, src, model),
             ),
+            // The section window on a phone: below the plan, never over it.
+            if (!widePage && window != null)
+              Padding(
+                // The rows bar floats over the bottom of the page so opening
+                // it does not move the drawing; the window sits above it, not
+                // under it, or the bar covers the last line of the section.
+                padding: const EdgeInsets.only(bottom: 44),
+                child: SizedBox(
+                  key: const Key('section-window'),
+                  height: windowHeight,
+                  child: SingleChildScrollView(child: window),
+                ),
+              ),
           ],
         ),
           // The sheet floats over the drawing instead of taking half of it.
@@ -1185,7 +1151,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                if (_selectedMember != null) _memberCard(t, context.app),
                 _sheet(t, src),
               ],
             ),
@@ -1975,9 +1940,78 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  /// A desk or a chair in the sheet: the same row the drawing reads, with its
-  /// position and its angle typed where they can be typed, and a delete that
-  /// takes it off the drawing because it takes the row away.
+  /// The sheet itself, so the page can put the section window beside it on a
+  /// wide screen without the drawing being built twice.
+  Widget _canvasPane(AppTokens t, PlanSource src, BuildingModel? model) =>
+      PlanCanvas(
+    key: _canvas,
+    source: src,
+    onWallDrawn: _drawWall,
+    onWallEndMoved: _moveEnd,
+    onWallMoved: _moveWall,
+    selectedId: _selected,
+    onWallSelected: (String id) => setState(() {
+      _selected = id;
+      _selectedItem = null;
+    }),
+    selectedItemId: _selectedItem,
+    onItemSelected: (String id) => setState(() {
+      _selectedItem = id;
+      _selected = null;
+    }),
+    onItemMoved: _moveItem,
+    structure: model,
+    columnLoads: _columnLoads,
+    // Each column's section and bars, from the design the engine
+    // ran: the drawing states them, and computes none of them.
+    sections: memberSectionsOf(model, _memberDesign),
+    showSections: _showSections,
+    columnLoadsNote: _columnLoadsNote,
+    placeMode: _copying,
+    onPlaceTap: _placeCopy,
+    eraseMode: _erasing,
+    onWallErased: _eraseWall,
+    onItemErased: _eraseItem,
+    columnMode: _columnTool,
+    beamMode: _beamTool,
+    onBeamTap: _toggleBeam,
+    onColumnTap: _toggleColumn,
+    onMemberTap: (String id) => setState(() {
+      _selectedMember = id;
+      _selected = null;
+      _selectedItem = null;
+    }),
+    penArmed: _penArmed,
+    onPenArmed: (bool v) => setState(() => _penArmed = v),
+    onDrawingChanged: (bool v) {
+      if (v != _drawing) setState(() => _drawing = v);
+    },
+    // The canvas drew a line and the lift did not make a wall: the
+    // gate that stopped it goes in the bar, in words, so the next
+    // attempt names its own cause instead of going quiet.
+    onDrawDropped: (String why) => setState(() => _fault = why),
+    // A hold on bare sheet: nothing is held any more.
+    onCleared: () => setState(() {
+      _selected = null;
+      _selectedItem = null;
+      _selectedMember = null;
+    }),
+    measuring: _measuring,
+    angleMode: _angleMode,
+    cutMode: _trimming || _extending,
+    onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
+    overlappingItems: _clashing(src),
+    settings: SnapSettings(ortho: _squareSnap),
+    label: ts(context, size: 12),
+    // The sheet floats over the drawing, so a held wall is centred
+    // in the part above it: closed it is the 42 px header, open it
+    // is the header plus the rows.
+    bottomInset: 42 +
+        (_sheetOpen
+            ? math.min(MediaQuery.sizeOf(context).height * 0.42, 340)
+            : 0),
+  );
+
   /// The section of the member he held, drawn from the model's own design.
   ///
   /// A section drawn without its bars is a rectangle: it says the column is
@@ -2029,7 +2063,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            height: 120,
+            height: 150,
             child: AspectRatio(
               aspectRatio: group.bMm / group.hMm,
               child: CustomPaint(

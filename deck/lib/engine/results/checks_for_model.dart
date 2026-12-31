@@ -24,6 +24,7 @@ import '../design/beam/beam_checks.dart';
 import '../design/beam/beam_deflection_for_line.dart';
 import '../design/beam/beam_engine.dart';
 import '../design/column/column_checks.dart';
+import '../design/column/column_engine.dart' show ColumnConfigGap;
 import '../../l10n/l10n.dart';
 import '../design/beam/beam_checks.dart';
 import '../design/beam/beam_engine.dart';
@@ -290,8 +291,48 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
             const <String>[],
           ),
           atMost: false,
+          // The answer is two chips on the columns page, one per direction,
+          // and the card sends the reader to that card rather than to the page.
+          needsInput: 'column.bracing',
         ),
       ));
+    }
+    // The bracing is stated and the family still has no group: the config is
+    // missing a value the design cannot run without. The columns used to vanish
+    // from this list right here - bracing answered, the cover not - and a family
+    // that vanishes reads as a family that passed, which is the one thing this
+    // list must not say. One row per gap, carrying the field that closes it.
+    if (lambdaLimit != null && columns.groups.isEmpty) {
+      for (final ({ColumnConfigGap field, String message}) g
+          in columns.config.gaps) {
+        out.add(ElementCheck(
+          elementId: 'columns',
+          elementName: trf('Columns', const <String>[]),
+          elementKey: 'Columns',
+          elementCode: 'columns',
+          check: Check(
+            id: 'columns_${g.field.name}',
+            elementId: 'columns',
+            nameKey: 'The columns',
+            verdict: CheckVerdict.notComputed,
+            source: g.field == ColumnConfigGap.cover
+                ? const SourceRef.code('4-13', page: '4-72')
+                : const SourceRef.method('the materials the design reads'),
+            fillInEn: g.message,
+            fillInAr: tr(g.message),
+            noteEn: enf('no column is designed: {0}', <String>[g.message]),
+            noteAr: arf('no column is designed: {0}', <String>[tr(g.message)]),
+            // The one place each gap is entered: the cover is read from table
+            // 4-13 through the exposure section, and the grades are typed on
+            // the slab page.
+            needsInput: switch (g.field) {
+              ColumnConfigGap.cover => 'cover.section',
+              ColumnConfigGap.fcu => 'model.f_cu',
+              ColumnConfigGap.fy => 'model.f_y',
+            },
+          ),
+        ));
+      }
     }
     if (lambdaLimit != null) {
       for (final group in columns.groups) {
@@ -350,6 +391,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         verdict: CheckVerdict.notComputed,
         source: const SourceRef.method('the seismic run'),
         fillInEn: lateral.reason ?? 'a seismic run for this building',
+        needsInput: 'seismic.cases',
         // Both limbs, from the dictionary: a row that fills only the English
         // one prints its reason in English on an Arabic page.
         fillInAr: tr(lateral.reason ?? 'a seismic run for this building'),
@@ -439,6 +481,13 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           limit: d.lines.toDouble(),
           unit: 'frames',
           atMost: false,
+          // No screen writes these two counts (the keys
+          // `framesInDirectionX/Y` have no writer in lib/), so the card names
+          // them and offers no button: a gap the app cannot close is still a
+          // gap, and it is printed rather than dropped.
+          needsInput: stated == null
+              ? (d.alongX ? 'frame.resistingX' : 'frame.resistingY')
+              : '',
           fillInEn: stated == null
               ? 'the number of frames resisting in this direction'
               : '',

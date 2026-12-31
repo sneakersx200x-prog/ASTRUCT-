@@ -13,6 +13,7 @@
 // made - so a card here and a row there cannot disagree, and an input nobody
 // waits for does not appear.
 import '../../l10n/l10n.dart';
+import 'check_text.dart';
 import 'checks_for_model.dart';
 
 /// Where one input is entered, and what it is called in the engineer's words.
@@ -99,7 +100,66 @@ const Map<String, InputPlace> kInputPlaces = <String, InputPlace>{
       labelKey: 'the service axial load on the cap',
       navId: 'pile_cap',
       fieldKey: 'ps'),
+  // cl 4-3-1-2's limb: one answer, and every beam line waits on it. The field
+  // is the dropdown the slab page prints, keyed by the id its own test uses.
+  'slab.deflectionAdjoining': InputPlace(
+      labelKey: 'whether the adjoining elements are affected by the deflection',
+      navId: 'slab',
+      fieldKey: 'adjoining-affected'),
+  // cl 6-4-2's two chips on the columns page. One answer per direction, asked
+  // together, so the door is the card that holds both.
+  'column.bracing': InputPlace(
+      labelKey: 'the bracing in X and Y',
+      navId: 'columns',
+      fieldKey: 'column-bracing'),
+  // The cover the column is designed at is read from table 4-13 through the
+  // exposure section, and the app does not choose one.
+  'cover.section': InputPlace(
+      labelKey: 'the exposure section',
+      navId: 'inputs',
+      fieldKey: 'cover-section'),
+  // The two grades the design block reads, on the slab page where they are
+  // typed.
+  'model.f_cu': InputPlace(
+      labelKey: 'the concrete grade f_cu', navId: 'slab', fieldKey: 'fcu'),
+  'model.f_y': InputPlace(
+      labelKey: 'the steel grade f_y', navId: 'slab', fieldKey: 'fy'),
+  // The eight numbers the loads chain is made of. One load missing and the
+  // model carries no loads at all, so each one is a row of its own with the
+  // field that holds it - the same label the loads page prints over it.
+  'loads.gConc': InputPlace(
+      labelKey: 'Concrete unit weight', navId: 'loads', fieldKey: 'load-gConc'),
+  'loads.finishes': InputPlace(
+      labelKey: 'Floor finishes', navId: 'loads', fieldKey: 'load-finishes'),
+  'loads.plaster': InputPlace(
+      labelKey: 'Soffit plaster', navId: 'loads', fieldKey: 'load-plaster'),
+  'loads.partitions': InputPlace(
+      labelKey: 'Partitions', navId: 'loads', fieldKey: 'load-partitions'),
+  'loads.extra': InputPlace(
+      labelKey: 'Other dead load', navId: 'loads', fieldKey: 'load-extra'),
+  'loads.roofFinishes': InputPlace(
+      labelKey: 'Roof finishes', navId: 'loads', fieldKey: 'load-roofFinishes'),
+  'loads.live': InputPlace(
+      labelKey: 'Live load, floors', navId: 'loads', fieldKey: 'load-live'),
+  'loads.roofLive': InputPlace(
+      labelKey: 'Live load, roof', navId: 'loads', fieldKey: 'load-roofLive'),
+  // Three gaps the app can name and cannot fix. They carry a label and no
+  // screen, so the card prints them as plain lines: a gap with no door is still
+  // a gap, and hiding it would make the card look complete on a project that is
+  // not.
+  'frame.resistingX': InputPlace(
+      labelKey: 'the number of frames resisting in X', navId: '', fieldKey: ''),
+  'frame.resistingY': InputPlace(
+      labelKey: 'the number of frames resisting in Y', navId: '', fieldKey: ''),
+  'seismic.cases': InputPlace(
+      labelKey: 'a seismic run for this building', navId: '', fieldKey: ''),
 };
+
+/// The one screen and field an input id lives on, or null when no screen holds
+/// it. A row that names an input with no place is a defect, and it is reported
+/// by [requiredInputsWithoutDoor] rather than printed as a row nobody can
+/// press.
+InputPlace? inputPlaceFor(String id) => kInputPlaces[id];
 
 /// One input the open project is waiting for.
 class RequiredInput {
@@ -109,7 +169,9 @@ class RequiredInput {
     required this.opens,
     required this.elements,
     required this.blocksVerdict,
+    this.checks = const <String>[],
     this.blocksBuilding = false,
+    this.blocksDesign = false,
   });
 
   final String id;
@@ -125,6 +187,11 @@ class RequiredInput {
   /// The elements it opens, as the board names them.
   final List<String> elements;
 
+  /// The checks it opens, by the name each row prints on the board: what the
+  /// number beside it is a number of. A count with no names tells the engineer
+  /// that something will happen; the names tell him what he is buying.
+  final List<String> checks;
+
   /// True when the elements it blocks have no verdict at all: not one row of
   /// theirs was computed. A missing number that hides a whole element's state
   /// outranks one that hides a single check on an element the reader can still
@@ -135,6 +202,13 @@ class RequiredInput {
   /// spans, no floors and no sections there is no model, so there is nothing to
   /// count and nothing to open. These come first because nothing else can run.
   final bool blocksBuilding;
+
+  /// True for a number the design cannot start without even though the model
+  /// exists: a load the project does not hold. There is no count to give it -
+  /// no row of any element has been made, so "opens 0 checks" would be a lie in
+  /// the other direction - and the card says what it does not know instead of
+  /// printing a zero.
+  final bool blocksDesign;
 
   String get label => place?.label ?? id;
 
@@ -149,6 +223,7 @@ class RequiredInput {
 List<RequiredInput> requiredInputsFor(
   List<ElementCheck> rows, {
   List<String> modelGaps = const <String>[],
+  List<String> designGaps = const <String>[],
 }) {
   final Set<String> judged = <String>{
     for (final ElementCheck r in rows)
@@ -180,6 +255,20 @@ List<RequiredInput> requiredInputsFor(
         blocksVerdict: true,
         blocksBuilding: true,
       ),
+    // Then the numbers the design cannot start without. They have no rows to
+    // count: the engines refuse before they make one, which is why the board is
+    // silent about a project with no loads in it. Named here so the first thing
+    // a reader sees on a project is the number that stops everything.
+    for (final String gap in designGaps)
+      RequiredInput(
+        id: gap,
+        place: kInputPlaces[gap],
+        opens: 0,
+        elements: const <String>[],
+        checks: const <String>[],
+        blocksVerdict: true,
+        blocksDesign: true,
+      ),
     for (final MapEntry<String, List<ElementCheck>> e in byInput.entries)
       RequiredInput(
         id: e.key,
@@ -187,6 +276,15 @@ List<RequiredInput> requiredInputsFor(
         opens: e.value.length,
         elements: e.value.map((ElementCheck r) => r.elementId).toSet().toList()
           ..sort(),
+        // The names the board prints for the rows this input holds, in the
+        // order the board has them, each said once: seven beam lines waiting on
+        // one answer are one check, not seven.
+        checks: <String>[
+          for (final String name in e.value
+              .map((ElementCheck r) => CheckText.of(r.check).name)
+              .toSet())
+            name,
+        ],
         blocksVerdict:
             e.value.any((ElementCheck r) => !judged.contains(r.elementId)),
       ),
@@ -194,6 +292,9 @@ List<RequiredInput> requiredInputsFor(
   out.sort((RequiredInput a, RequiredInput b) {
     if (a.blocksBuilding != b.blocksBuilding) {
       return a.blocksBuilding ? -1 : 1;
+    }
+    if (a.blocksDesign != b.blocksDesign) {
+      return a.blocksDesign ? -1 : 1;
     }
     final int byCount = b.opens.compareTo(a.opens);
     if (byCount != 0) return byCount;

@@ -461,6 +461,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
   }
 
   Widget _field(String label, String key, {String unit = ''}) => SheetField(
+    // The id the required-inputs card carries: `loads.live` opens this field
+    // and nothing else on the page.
+    key: ValueKey<String>('load-$key'),
     label: tr(label),
     unit: unit,
     hint: tr('not stated'),

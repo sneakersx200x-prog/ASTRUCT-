@@ -189,6 +189,16 @@ class AppState extends ChangeNotifier {
   void openRequiredInput(RequiredInput input) {
     final InputPlace? place = input.place;
     if (place == null) return;
+    openInputPlace(place);
+  }
+
+  /// The same door for a row that carries the input's id and not its card: the
+  /// board's "not computed" rows and the card press the same button.
+  void openInputPlace(InputPlace place) {
+    // A place with no screen is a gap the app can name and not fix: the card
+    // prints it without a button, and this refuses rather than navigating to
+    // the empty id.
+    if (place.navId.isEmpty) return;
     pendingField = place.fieldKey;
     setNav(place.navId);
     notifyListeners();
@@ -844,6 +854,13 @@ class AppState extends ChangeNotifier {
     gaps.addAll(materialsReadiness(ProjectInputs(project: p)).unset);
     return gaps;
   }
+
+  /// The loads the open project does not hold, by the key that holds each.
+  ///
+  /// A load is not geometry: the building exists without it and the design does
+  /// not, so these are named beside the model's own gaps and not inside them -
+  /// a missing load is not a missing building.
+  List<String> get loadGaps => missingLoadsOf(_project);
 
   /// The roof's slope, as tan(alpha), from the project's geometry.
   ///

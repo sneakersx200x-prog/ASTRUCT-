@@ -7130,7 +7130,28 @@ const Map<String, String> _ar = {
   '{0} waiting': 'المطلوب {0}',
   'Hide': 'إخفاء',
   'opens {0} checks · {1}': 'يفتح {0} فحص · {1}',
+  'opens {0} checks': 'يفتح {0} فحص',
+  '{0} · {1} checks': '{0} · {1} فحص',
   'no check can run without it: the building is not built yet': 'من غيرها مفيش فحص: المبنى لسه مش مبني',
+  'no element is designed until it is entered: the beams, the slabs, the '
+      'columns and the footings all wait on it':
+      'من غيرها مفيش تصميم: الكمرات والبلاطات والأعمدة والقواعد كلها مستنية',
+  'whether the adjoining elements are affected by the deflection':
+      'هل العناصر الملاصقة بتتأثر بالترخيم؟',
+  'the bracing in X and Y': 'التقييد في اتجاهي X و Y',
+  'the exposure section': 'قطاع التعرض',
+  'no screen holds this field yet: the app can name it and cannot fix it':
+      'مفيش شاشة فيها المكان ده لسه: التطبيق يعرف إنه ناقص ومش قادر يصلحه',
+  'the number of frames resisting in X': 'عدد الإطارات المقاومة في اتجاه X',
+  'the number of frames resisting in Y': 'عدد الإطارات المقاومة في اتجاه Y',
+  'a seismic run for this building': 'رن زلزالي للمبنى ده',
+  'the walls carry every horizontal force, and the five conditions of '
+      'cl 6-4-2 hold':
+      'الحوائط شايلة كل قوة أفقية، وبنود 6-4-2 الخمسة متحققة',
+  'the cover the column is designed at': 'الغطا اللي العمود بيتصمم بيه',
+  'the cover the beam is designed at': 'الغطا اللي الكمرة بتتصمم بيه',
+  'the cover the slab is designed at': 'الغطا اللي البلاطة بتتصمم بيه',
+  'the cover the footing is designed at': 'الغطا اللي القاعدة بتتصمم بيه',
   'Enter': 'ادخل',
   'the horizontal load the analysis gives': 'الحمل الأفقي من التحليل',
   'the axial load the analysis gives': 'الحمل المحوري من التحليل',

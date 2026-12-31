@@ -18,6 +18,31 @@ import '../../input/project/project.dart';
 /// at all, the design load is null, and each engine refuses by name. The
 /// reference building is never substituted here - that substitution is why
 /// every project used to design on 12.853 kN/m2 whatever its loads said.
+/// The eight numbers the chain is made of, in the order the loads page prints
+/// them. One list, so a reader that names what is missing and the page that
+/// holds the field cannot disagree about what a load is.
+const List<String> kLoadKeys = <String>[
+  'gConc',
+  'finishes',
+  'plaster',
+  'partitions',
+  'extra',
+  'roofFinishes',
+  'live',
+  'roofLive',
+];
+
+/// The loads the project does not hold, by the key that holds each.
+///
+/// A single missing load makes [loadsOfProject] return no loads at all, and
+/// every engine then refuses by name - so the eight are asked one at a time
+/// here. This is the list the card prints; the substitution the model refuses
+/// to make is the reason there is nothing to count until they are in.
+List<String> missingLoadsOf(Project? p) => <String>[
+  for (final String key in kLoadKeys)
+    if (p == null || p.maybeNumber('loads', key) == null) key,
+];
+
 LoadModel loadsOfProject(Project p, {required double slabThicknessM}) {
   final double? gConc = p.maybeNumber('loads', 'gConc');
   final double? finishes = p.maybeNumber('loads', 'finishes');

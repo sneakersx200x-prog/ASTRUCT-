@@ -91,6 +91,11 @@ class DashboardScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         Text(tr('Project dashboard'), style: ts(context, size: 20, weight: FontWeight.w600)),
+        // What the project is waiting for, at the top: the reader opens a
+        // project to find out what to do next, and the pages below are the
+        // answer to what he has already done. It used to sit under the grid of
+        // screens, which is a list of pages and not a list of work.
+        if (p != null) const RequiredInputsCard(),
         const SizedBox(height: 14),
         // Every page in the app, drawn with its own icon, on the first screen a
         // reader opens. He asked for a home that leads to everything and said
@@ -120,11 +125,8 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
         if (p != null) ...<Widget>[
-          // What the project is waiting for, above what it computed: the reader
-          // opens a project to find out what to do next, and the board below is
-          // the answer to what he has already done.
-          const RequiredInputsCard(),
-          const SizedBox(height: 14),
+          // The board: the answer to what he has already done, under the card
+          // that says what is left.
           const ResultsPanel(),
         ],
       ],

@@ -9,6 +9,7 @@ import '../screens/flat_slab_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../widgets/field_door.dart';
 import '../widgets/save_banner.dart';
 import 'bottom_nav.dart';
 import 'sidebar.dart';
@@ -49,9 +50,15 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        child:
-            screenFor(app.navId) ??
-            PlaceholderScreen(item: Nav.byId(app.navId)),
+        // The page's own door: a card that names a field sets
+        // `AppState.pendingField` and the page opens at that field instead of
+        // at its top. Wrapped here, once, so every page the app can open has
+        // it and no page has to know the card exists.
+        child: FieldDoorScope(
+          key: ValueKey<String>('door-${app.navId}'),
+          child: screenFor(app.navId) ??
+              PlaceholderScreen(item: Nav.byId(app.navId)),
+        ),
       ),
     );
 

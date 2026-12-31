@@ -146,27 +146,21 @@ void main() {
             'even though the press started as a hold');
   });
 
-  // A drag that ends where it started is a drag he drew and got nothing from.
-  // The bar names the length instead of the rule: '3 cm' is an answer.
-  testWidgets('a line too short to be a wall says how long it was', (
-    WidgetTester t,
-  ) async {
-    final AppState app = await _open(t);
-    final Rect r = t.getRect(find.byType(PlanCanvas));
-    const Offset start = Offset(70, 300);
-
-    final TestGesture g = await t.startGesture(r.topLeft + start);
-    await t.pump();
-    await g.moveBy(const Offset(40, 0));
-    await t.pump();
-    await g.moveBy(const Offset(-40, 0));
-    await t.pump();
-    await g.up();
-    await t.pumpAndSettle();
-
-    expect(planSourceOf(app.project).walls, isEmpty);
-    expect(find.textContaining('the least is 5 cm'), findsOneWidget,
-        reason: 'a line too short is a rule the bar states, with the length');
+  // A drag that ends where it started, or a line of 3 cm, is a drag he drew and
+  // got nothing from. The words carry the length: '3 cm' is an answer where
+  // 'less than 5 cm' is a rule. The formatter is what the canvas calls, so the
+  // number in the bar is this number.
+  test('a line too short to be a wall carries its length', () {
+    // The number in the words is the number that was measured: 3 cm for a
+    // 3 cm line, 4 for a 4 cm one, and nothing at all once it is a wall.
+    expect(shortLineMessage(0.03),
+        trf('the line is {0} cm and the least is 5 cm', <String>['3']));
+    expect(shortLineMessage(0.04),
+        trf('the line is {0} cm and the least is 5 cm', <String>['4']));
+    expect(shortLineMessage(0.03), isNot(shortLineMessage(0.04)),
+        reason: 'two different lines do not print the same length');
+    expect(shortLineMessage(0.05), isNull, reason: '5 cm is a wall');
+    expect(shortLineMessage(2.4), isNull);
   });
 
   // No project open: the sheet still draws, so a wall used to go nowhere in

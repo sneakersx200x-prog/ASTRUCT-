@@ -12,6 +12,8 @@ import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/sheet_field.dart';
+import '../engine/input/tools/number_input.dart';
 import '../widgets/model_size_field.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
@@ -753,7 +755,17 @@ class _InputsScreenState extends State<InputsScreen> {
         // here once and every beam reads it - not a dropdown on each beam.
         // It is not the carbonation class above, and it is not derived from a
         // cover: the two are different tables of the code.
+        // The cover itself, per member: the tables say what the environment
+        // asks for, and the design reads `cover/<member>`. No screen wrote
+        // those four keys, so a project with the section chosen was still
+        // refused for a cover nobody could enter - the columns first of all.
+        // The table's number is the hint and the project's is the field.
+        const CoverMemberFields(),
+        const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          // The door the card's cover row opens: table 4-13 reads the cover
+          // through the exposure section, and this is the control that sets it.
+          key: const ValueKey<String>('cover-section'),
           focusNode: sectionFocus,
           initialValue: projectExposureSection(context.app.project)?.name ?? '',
           isDense: true,
@@ -1079,4 +1091,92 @@ double _fireCoverMm(CoverInputs c) {
   // fire rows never reached the card, so a project could show a governing cover
   // below what جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨ asks and still read as satisfied.
   return c.governingFireMinimumMm;
+}
+
+/// The cover each member is designed at, as four fields.
+///
+/// The card above prints what the tables ask for; these are what the project
+/// holds, and they are what every design reads (`cover/column`, `cover/beam`,
+/// `cover/slab`, `cover/footing`). Until this existed no screen in the app wrote
+/// any of the four: the tables' number was printed, the design asked for the
+/// project's, and the columns were refused for a cover the engineer had no way
+/// to enter.
+class CoverMemberFields extends StatefulWidget {
+  const CoverMemberFields({super.key});
+
+  /// The four members the designs read, with the sentence each field is
+  /// labelled by. One list, so a member added to the design is added here once.
+  static const List<(String, String)> members = <(String, String)>[
+    ('column', 'the cover the column is designed at'),
+    ('beam', 'the cover the beam is designed at'),
+    ('slab', 'the cover the slab is designed at'),
+    ('footing', 'the cover the footing is designed at'),
+  ];
+
+  @override
+  State<CoverMemberFields> createState() => _CoverMemberFieldsState();
+}
+
+class _CoverMemberFieldsState extends State<CoverMemberFields> {
+  final Map<String, TextEditingController> _c = <String, TextEditingController>{};
+  Project? _loadedFor;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Project? p = context.app.project;
+    if (identical(_loadedFor, p)) return;
+    _loadedFor = p;
+    for (final (String key, String _) in CoverMemberFields.members) {
+      final double? v = p?.maybeNumber('cover', key);
+      _c[key] = TextEditingController(text: v == null ? '' : _plain(v));
+    }
+  }
+
+  /// A number with no trailing zeros: 25, not 25.0. The field is a number the
+  /// engineer typed, and it reads back the way he typed it.
+  static String _plain(double v) =>
+      v == v.roundToDouble() ? v.round().toString() : v.toString();
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _write(String key, String raw) async {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.clear('cover', key);
+    } else {
+      p.setValue('cover', key, v);
+    }
+    context.app.noteValueWritten();
+    await context.app.saveProject(p);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final (String key, String label) in CoverMemberFields.members)
+          SheetField(
+            // The id the required-inputs card carries: `cover.column` opens
+            // this field and not the card's first box.
+            key: ValueKey<String>('cover-$key'),
+            label: tr(label),
+            unit: 'mm',
+            hint: tr('not stated'),
+            controller: _c[key] ?? TextEditingController(),
+            onChanged: (String raw) => _write(key, raw),
+          ),
+      ],
+    );
+  }
 }

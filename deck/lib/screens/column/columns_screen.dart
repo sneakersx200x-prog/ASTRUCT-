@@ -328,7 +328,12 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       // ran. The key it writes is the one `columnsConfigOf` and the footings
       // page already read; what was missing was a door to it.
       body.add(_endCaseCard(context, t));
-      body.add(_braceCard(context, t, engineConfig));
+      // One key for the pair of directions: the card asks cl 6-4-2's question
+      // for X and for Y, and an answer to one of them is not the answer.
+      body.add(KeyedSubtree(
+        key: const ValueKey<String>('column-bracing'),
+        child: _braceCard(context, t, engineConfig),
+      ));
       if (design == null) {
         final Widget? sketch = _sketch(context, t, project);
         if (sketch != null) body.add(sketch);
@@ -824,6 +829,51 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           children: <Widget>[
             row('X', x, 'columnBraceX'),
             row('Y', y, 'columnBraceY'),
+            // The five conditions cl 6-4-2's 'braced' stands on. The card has
+            // always said 'braced is a claim about the walls and five
+            // conditions' and never asked for the claim: the flag was read here
+            // and written by no control on any screen, so a project that
+            // answered both directions was still refused, and the engineer had
+            // nowhere to say he had looked.
+            InkWell(
+              key: const ValueKey<String>('brace-conditions'),
+              onTap: () async {
+                await context.app
+                    .writeValue('model', 'braceConditions', !conditions);
+                if (mounted) setState(() {});
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2, bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: Checkbox(
+                        value: conditions,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (bool? v) async {
+                          await context.app
+                              .writeValue('model', 'braceConditions', v ?? false);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tr('the walls carry every horizontal force, and the '
+                            'five conditions of cl 6-4-2 hold'),
+                        style: ts(context, size: 11.5, height: 1.35),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             // alpha at each end: Eq [6-35]'s joint stiffness, the number the
             // general route of p.6-44 needs for the pairs of ends the printed
             // tables do not carry. It is written on submit rather than on every

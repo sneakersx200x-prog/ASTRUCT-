@@ -16,6 +16,7 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../engine/results/check.dart';
 import '../../engine/results/check_text.dart';
 import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/required_inputs.dart';
 import '../../engine/results/source_ref.dart';
 import '../../engine/results/project_reading.dart';
 import '../../state/app_state.dart';
@@ -456,6 +457,28 @@ class _CheckTileState extends State<CheckTile> {
           if (text.fillIn.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
             Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
+          ],
+          // The same door the required-inputs card prints. A row that says
+          // "not computed: the horizontal load" and stops has told the reader
+          // what is wrong and left him to find the page; this is the page.
+          if (inputPlaceFor(check.needsInput) != null) ...<Widget>[
+            const SizedBox(height: 2),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.app
+                    .openInputPlace(inputPlaceFor(check.needsInput)!),
+                style: TextButton.styleFrom(
+                  foregroundColor: t.blue,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: const Size(0, 30),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(tr('Enter'),
+                    style: ts(context,
+                        size: 12, weight: FontWeight.w700, color: t.blue)),
+              ),
+            ),
           ],
           if (text.note.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),

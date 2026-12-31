@@ -113,6 +113,23 @@ class PlanView {
 
 /// The canvas widget. Its state is reachable so the page's own DONE button can
 /// end a chain: the drawing and the bar above it are one tool, not two.
+/// The shortest wall a drag can make, in metres: under this a drag is a slip
+/// of the finger, not a wall.
+const double kLeastWallM = 0.05;
+
+/// What the bar says when a drag was too short to be a wall, or null when the
+/// drag is long enough. Not a failed drag: a drag that ended where it started,
+/// or a line of 3 cm. He drew a line and got nothing, so the words carry the
+/// length - 'less than 5 cm' is a rule, '3 cm' is an answer.
+String? shortLineMessage(double lengthM) {
+  if (lengthM >= kLeastWallM) return null;
+  final String cm = (lengthM * 100).toStringAsFixed(0);
+  return trf(
+    'the line is {0} cm and the least is 5 cm',
+    <String>[cm],
+  );
+}
+
 /// The name a piece of furniture carries on the drawing: the word for what it
 /// is, in the language the plan is being read in - never the row's id.
 ///
@@ -691,14 +708,9 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   void _commit(Offset a, Offset b) {
     final double len = (b - a).distance;
-    if (len < 0.05) {
-      // Not a failed drag: a drag that ended where it started, or too short to
-      // be a wall. He drew a line and got nothing, so the bar says how short
-      // it was - 'less than 5 cm' is a rule, '3 cm' is an answer.
-      widget.onDrawDropped?.call(trf(
-        'the line is {0} cm and the least is 5 cm',
-        <String>[(len * 100).toStringAsFixed(0)],
-      ));
+    final String? short = shortLineMessage(len);
+    if (short != null) {
+      widget.onDrawDropped?.call(short);
       return;
     }
     widget.onWallDrawn?.call(a, b);

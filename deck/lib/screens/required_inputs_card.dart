@@ -26,9 +26,14 @@ class RequiredInputsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
+    // Three sources, one list: the building's own gaps, the loads the design
+    // cannot start without, and the inputs the rows themselves say they wait
+    // on. The last one is the engine's own answer and the only one that can
+    // name a count.
     final List<RequiredInput> inputs = requiredInputsFor(
       app.checkRows(),
       modelGaps: app.modelGaps,
+      designGaps: <String>[for (final String key in app.loadGaps) 'loads.$key'],
     );
     // Nothing missing: no card at all. A card that says "all good" is a card
     // that says nothing, and it takes the room the reader's building needs.
@@ -106,12 +111,28 @@ class _Row extends StatelessWidget {
     final String opens;
     if (input.blocksBuilding) {
       opens = tr('no check can run without it: the building is not built yet');
+    } else if (input.blocksDesign) {
+      // A gap that stops the design before it makes a row: there is no count to
+      // give it, and the line says so rather than printing a zero.
+      opens = tr('no element is designed until it is entered: the beams, the '
+          'slabs, the columns and the footings all wait on it');
+    } else if (!input.hasDoor) {
+      // Named, and no button: the app knows this is missing and knows it has no
+      // screen to enter it on. A line that hid that would be a card claiming a
+      // project is complete while the design is still refused.
+      opens = tr('no screen holds this field yet: the app can name it and '
+          'cannot fix it');
+    } else if (input.checks.isEmpty) {
+      opens = trf('opens {0} checks', <String>['${input.opens}']);
     } else {
-      final String elements = input.elements.length <= 3
-          ? input.elements.join('، ')
-          : '${input.elements.take(3).join('، ')} +${input.elements.length - 3}';
-      opens = trf('opens {0} checks · {1}',
-          <String>['${input.opens}', elements]);
+      // Which check, and how many. The names are the board's own names for the
+      // rows this input holds, so the line reads «Deflection · 7 checks» and
+      // the reader knows what he is buying before he types the number.
+      final String names = input.checks.length <= 2
+          ? input.checks.join(' · ')
+          : '${input.checks.take(2).join(' · ')} '
+              '+${input.checks.length - 2}';
+      opens = trf('{0} · {1} checks', <String>[names, '${input.opens}']);
     }
 
     return Row(
