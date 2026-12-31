@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/beam/beam_engine.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/input/tools/bar_schedule.dart';
 import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/design/misc/frame_beam_pass.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -28,6 +29,45 @@ import '../../widgets/section_card.dart';
 import '../../engine/input/project/crack_section.dart';
 import '../../widgets/gap_name.dart';
 
+/// The bars of one beam line as they are actually laid out.
+///
+/// Top-level and taking numbers rather than a design, so the escalated case can
+/// be tested with the numbers that produce it: a 250 x 500 beam whose sheet
+/// diameter does not stand in two rows is the case the page used to draw wrong.
+///
+/// The aggregate is the project's own and stays null when the project holds
+/// none: the clause's 1.5 D limb then drops out and the row says so, exactly as
+/// the schedule does. A default here would check the bars against another
+/// building's aggregate.
+({BeamBarLayout bottom, BeamBarLayout top}) beamLayoutsFor({
+  required double widthMm,
+  required double coverMm,
+  required double stirrupMm,
+  required double? aggregateMm,
+  required double bottomBarMm,
+  required double topBarMm,
+  required double asPosMm2,
+  required double asNegMm2,
+  required double asMinMm2,
+}) => (
+  bottom: beamBarLayout(
+    requiredMm2: asPosMm2,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    stirrupMm: stirrupMm,
+    nominalMaxAggMm: aggregateMm,
+    sheetMm: <double>[bottomBarMm],
+  ),
+  top: beamBarLayout(
+    requiredMm2: asNegMm2 > asMinMm2 ? asNegMm2 : asMinMm2,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    stirrupMm: stirrupMm,
+    nominalMaxAggMm: aggregateMm,
+    sheetMm: <double>[topBarMm],
+  ),
+);
+
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
 
@@ -44,14 +84,25 @@ class BeamsScreen extends StatefulWidget {
 class _BeamsScreenState extends State<BeamsScreen> {
   int _selected = 0;
 
-  /// The bars a steel area needs, from the same area the design prints: the
-  /// screen reads the number, it does not keep one of its own.
-  int _barCount(double areaMm2, double barMm) {
-    final double one = 3.141592653589793 * barMm * barMm / 4;
-    if (one <= 0) return 1;
-    final int n = (areaMm2 / one).round();
-    return n < 1 ? 1 : n;
-  }
+  /// The bars as they are laid out, from the one function that lays them out.
+  ///
+  /// The page used to divide the steel area by one bar's area and print the
+  /// input's diameter, so a beam whose sheet diameter could not be laid out was
+  /// drawn at the diameter it could not use, at a count the layout never
+  /// produced: the schedule said Ø20 and the page said Ø16. Same inputs the
+  /// schedule passes, same function, one answer.
+  ({BeamBarLayout bottom, BeamBarLayout top}) _layouts(BeamLineDesign d) =>
+      beamLayoutsFor(
+        widthMm: d.design.widthMm,
+        coverMm: d.inputs.coverMm,
+        stirrupMm: d.design.stirrupBarMm,
+        aggregateMm: context.app.project?.maybeNumber('cover', 'aggregateSize'),
+        bottomBarMm: d.inputs.bottomBarMm,
+        topBarMm: d.inputs.topBarMm,
+        asPosMm2: d.design.asPosMm2,
+        asNegMm2: d.design.asNegMm2,
+        asMinMm2: d.design.asMinMm2,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -131,16 +182,22 @@ class _BeamsScreenState extends State<BeamsScreen> {
               widthMm: design.design.widthMm,
               depthMm: design.design.depthMm,
               coverMm: design.inputs.coverMm,
-              barDiaMm: design.inputs.bottomBarMm,
-              barCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
-              topBarCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+              barDiaMm: _layouts(design).bottom.diameterMm,
+              barCount: _layouts(design).bottom.count,
+              topBarCount: _layouts(design).top.count,
               stirrupDiaMm: design.design.stirrupBarMm,
               stirrupLegs: design.design.stirrupLegs.toInt(),
               stirrupSpacingMm: design.design.stirrupSpacingMm,
               // The section is the engine's and the cover is the project's:
               // the drawing says which is which.
-              sourceNote: 'the section chosen by the engine · the cover from '
-                  'the project, table 4-13',
+              sourceNote: <String>[
+                'the section chosen by the engine · the cover from the '
+                    'project, table 4-13',
+                if (_layouts(design).bottom.escalated != null)
+                  _layouts(design).bottom.escalated!,
+                if (_layouts(design).top.escalated != null)
+                  _layouts(design).top.escalated!,
+              ].join(' · '),
             ),
       drawingCaption: design == null
           ? null
@@ -148,9 +205,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
               widthMm: design.design.widthMm,
               depthMm: design.design.depthMm,
               coverMm: design.inputs.coverMm,
-              barDiaMm: design.inputs.bottomBarMm,
-              barCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
-              topBarCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+              barDiaMm: _layouts(design).bottom.diameterMm,
+              barCount: _layouts(design).bottom.count,
+              topBarCount: _layouts(design).top.count,
               stirrupDiaMm: design.design.stirrupBarMm,
               stirrupLegs: design.design.stirrupLegs.toInt(),
               stirrupSpacingMm: design.design.stirrupSpacingMm,
