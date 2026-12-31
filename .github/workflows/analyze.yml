@@ -241,7 +241,41 @@ jobs:
           set -euo pipefail
           dart run tool/clause_promise_inventory.dart --check
 
+      # A test that is not run is not green, it is invisible. A file that stops
+      # in the middle reports the tests it reached and says nothing about the
+      # ones after them, so the summary reads as a whole suite and the twelve
+      # tests nobody created are counted as passed by the absence of a red line.
+      # `element_summary_pages_test.dart` declares fifteen and the runner
+      # reported three: twelve tests sat inside a green-looking number, and the
+      # file that would have measured them was never asked to.
+      #
+      # The census runs the suite once more, with the machine-readable reporter,
+      # and compares what each file declares with what the runner executed. It
+      # is its own step and it runs before the gate, so a lost test is named
+      # before anyone reads a pass/fail count. Its exit code is the gate: a file
+      # that declares more than it ran fails here, by name and by number.
+      #
+      # The suite runs twice in this job, and that is the cost of measuring it:
+      # a count read out of a run that hides its own holes is the defect, not
+      # the check. `|| true` keeps the census's own answer (which files lost
+      # tests) from being buried under the gate's red, which the next step
+      # still reports.
+      - name: every declared test reached the runner
+        working-directory: deck
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          flutter test --exclude-tags golden --reporter json > build/test-report.jsonl || true
+          python3 tool/test_census.py --report build/test-report.jsonl
+
       - name: the deck's own tests
+        # `if: always()`, because the census above it is expected to be red: it
+        # names files that hold tests nobody runs, and a red census that stops
+        # the suite turns the guard into the reason a number nobody measured is
+        # also a number nobody printed. A guard that hides the thing it guards
+        # is the defect one level up. The census's red is about coverage; this
+        # step's red is about the tests themselves, and the job reports both.
+        if: always()
         # The goldens are excluded: a golden carries the fonts of the machine
         # that drew it, and an unmodified tree fails the render comparison on a
         # different machine (0.35 to 0.44 per cent, glyph edges only). A gate
