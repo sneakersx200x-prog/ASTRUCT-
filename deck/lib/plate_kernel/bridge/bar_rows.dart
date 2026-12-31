@@ -11,6 +11,7 @@
 /// the building's, which is why this walks the model rather than a fixture.
 library;
 
+import '../../engine/design/walls/walls_for_model.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/column/columns_config_of.dart';
