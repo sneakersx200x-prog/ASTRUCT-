@@ -69,13 +69,14 @@ const Set<String> kPrintedOther = {
 /// scan put in this bucket but that the app never cites as its own are named in
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real.
-const int kCitedNotPrintedSize = 4;
+const int kCitedNotPrintedSize = 5;
 
 const List<String> kCitedNotPrinted = <String>[
   '3-2-1-1-3',
   '3-3-4-3|ب',
   '3-5-3',
   '3-5-3-10',
+  '6-1-7',
 ];
 
 /// The address as a sheet or a screen writes it, from a list key.

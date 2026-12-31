@@ -460,7 +460,11 @@ const List<String> kCitedNotRegistered = <String>[
   '6-4-4',
   '6-4-5-2',
   '6-4-6',
-  '6-4-7',
+  // 6-4-7 is cited as 6-4-7-أ and 6-4-7-ب (column_checks.dart:194 and :283); the
+  // bare address is no longer written anywhere in lib, so the entry is the two
+  // lettered ones and not the number alone.
+  '6-4-7-أ',
+  '6-4-7-ب',
   '6-5-1-1',
   '6-5-2-1-1',
   '6-5-2-1-1-أ',
@@ -474,7 +478,6 @@ const List<String> kCitedNotRegistered = <String>[
   '6-5-3-7',
   '6-6-2',
   '6-7-2-2-5',
-  '6-7-2-4',
   '6-7-3-2-أ',
   '6-7-3-2-ب',
   '6-7-3-3',

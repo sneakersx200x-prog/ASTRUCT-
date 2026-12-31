@@ -44,6 +44,7 @@
 4-3-4	unread	—	—	—	—	cited in lib; no page opened yet
 6-1-4-5	unread	—	—	—	—	cited in lib; no page opened yet
 6-1	confirmed	ص.6-1 و 6-2	—	ي	ص.٦-١ (PDF 191) · ص.٦-٢	**The address was 6-1-7: the item letter ي was written as the digit 7.** p.6-80 prints the reference as (٦-١-ي) - item ي of clause 6-1 - and label-fixes-needed.tsv line 11 records it defect-confirmed on 27 Dec; lib already cites it as 6-1 item ي at column_seismic_detail.dart:201. 6-7-1 is a different clause, printed on p.6-69, and it is not this row. The old state was not-printed, which was true of the address 6-1-7 and false of this one: the item is printed and read, the register carries its text, so the state is confirmed and the page cell is the register's spelling of that page.
+6-1-7	not-printed	—	—	—	ص.٦-١ (PDF 191) · ص.٦-٢	The address 6-1-7 is not printed: p.6-1 prints clause 6-1 with lettered items أ to ي and no numbered children, so the seventh item is «6-1 item ي» and the row above carries it. This row exists because lib still writes the string «6-1-7» inside the quoted source of column_seismic_detail.dart:201 - a sentence that says the address is not printed - and a citation the code writes has to have an answer here. It is not a second reading of the item: it is the record that the address itself is absent.
 6-10-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-10-6	unread	—	—	—	—	cited in lib; no page opened yet
 4-2-1-2	unread	—	—	ج	—	cited in lib; no page opened yet — الحد الأدنى للتسليح الطولي في الكمرات، والبند 6-8-3-7 فرع و بيحيل عليه هو و4-2-1-2-ح
