@@ -280,17 +280,34 @@ class PlateBridge {
       revision: revision,
       language: language,
     );
+    // Two plates, not one, and not three.
+    //
+    // One plate carried the schedule, the elevations and the sections, and a
+    // plate is built at one scale: `viewsAt(d)` hands every view the same
+    // denominator. The elevations of a building whose beams run 41 stirrups
+    // need 1:50 to fit a sheet at all - at 1:20 one elevation is 815 mm tall
+    // and no paper up to A1 holds it - and the sections may not print coarser
+    // than 1:20 without drawing their bars as lines 2 mm apart. One scale
+    // cannot serve both, so the plate composed at no scale and the whole set
+    // was refused.
+    //
+    // This is not the composer's split. A SHEET splits when the geometry is
+    // wider than the paper: the same drawings, more paper, one scale. A PLATE
+    // splits when the drawings themselves need different scales, because the
+    // scale belongs to the plate and a sheet cannot change it.
+    //
+    // The schedule stays with the elevations: the table lists every beam on
+    // every sheet, and a reader holding an elevation wants the marks beside it.
     return BridgeResult(
       plates: <BridgePlate>[
         BridgePlate(
           viewsAt: (double d) => <PlateView>[
             ...schedulePlate.at(d).views,
             ...elevationsPlate.at(d).views,
-            ...detailsPlate.at(d).views,
           ],
           block: TitleBlock(
             project: '',
-            title: 'BEAMS - DETAILS',
+            title: 'BEAMS - ELEVATIONS',
             sheetNo: sheetNo,
             revision: revision,
             language: language,
@@ -298,8 +315,18 @@ class PlateBridge {
           notes: <String>[
             ...schedulePlate.notes,
             ...elevationsPlate.notes,
-            ...detailsPlate.notes,
           ],
+        ),
+        BridgePlate(
+          viewsAt: (double d) => detailsPlate.at(d).views,
+          block: TitleBlock(
+            project: '',
+            title: 'BEAMS - SECTIONS',
+            sheetNo: '${sheetNo}B',
+            revision: revision,
+            language: language,
+          ),
+          notes: detailsPlate.notes,
         ),
       ],
     );

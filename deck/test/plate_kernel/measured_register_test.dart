@@ -252,16 +252,18 @@ void main() {
     final BridgeResult built =
         const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
-    // One plate: the schedule, the elevation and the two sections describe one
-    // beam, and a reader who wants the steel wants all three on the sheet in
-    // front of him. A sheet per section was eight sheets for the same steel;
-    // three sheets, one per kind of drawing, still sent him looking for the
-    // schedule to read the elevation he was holding.
-    expect(built.plates.length, 1);
+    // Two plates, and the reason is a scale: S-08 carries the schedule and the
+    // elevations, S-08B the sections. They were one plate until the sections
+    // declared that they may not print coarser than 1:20 while an elevation of
+    // a building this size needs 1:50 to fit a sheet at all - and a plate is
+    // built at one scale, so one plate composed at no scale and the whole set
+    // was refused. Three plates was the older shape and it sent the reader
+    // looking for the schedule to read the elevation in his hand.
+    expect(built.plates.length, 2);
     final List<String> numbers = <String>[
       for (final BridgePlate p in built.plates) p.block.sheetNo,
     ];
-    expect(numbers, <String>['S-08']);
+    expect(numbers, <String>['S-08', 'S-08B']);
 
     // Held to what the app actually produces, not to a recomposition with a
     // different title block: the register records the sheets the exporter

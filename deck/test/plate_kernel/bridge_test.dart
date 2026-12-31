@@ -78,11 +78,13 @@ void main() {
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
-    // One sheet: the schedule, the elevation and the two sections are one
-    // plate, S-08, because they describe one beam and a reader who wants the
-    // steel wants all three. The exporter writes one PDF per composed sheet.
+    // Two plates: S-08 carries the schedule and the elevations, S-08B the
+    // sections. They were one plate until the sections declared that they may
+    // not print coarser than 1:20 and the elevation turned out to need 1:50 -
+    // a plate is built at one scale, so one plate could not hold both. The
+    // exporter writes one PDF per composed sheet.
     expect(out.pdfs.length, r.plates.length);
-    expect(out.pdfs.length, 1);
+    expect(out.pdfs.length, 2);
     for (final Uint8List pdf in out.pdfs) {
       expect(pdf.length, greaterThan(2000));
     }

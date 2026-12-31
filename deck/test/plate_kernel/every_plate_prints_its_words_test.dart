@@ -346,12 +346,22 @@ void main() {
     // it may never do is come back empty with "no single sheet size holds every
     // plate of the set": that sentence was printed for a plate whose sheets had
     // already been composed and then thrown away.
-    expect(
-      out.sheets,
-      isNotEmpty,
-      reason: 'A4 must give the engineer sheets, or a reason naming what did '
-          'not fit; an empty set is a plate he cannot print at all',
-    );
+    // Two answers are honest on A4 and one is not. The set may come back with
+    // sheets; or it may refuse by name, because the elevations of this building
+    // need more paper than A4 has and a plate may not shrink below the scale it
+    // declared. What it may never do is come back empty with the sentence this
+    // test was written for - "no single sheet size holds every plate of the
+    // set" - which named neither the drawing nor the paper nor the millimetres.
+    if (out.sheets.isEmpty) {
+      final String why = out.refusals.join(' ');
+      expect(why, isNotEmpty,
+          reason: 'an empty set with no reason is a plate he cannot print');
+      expect(why, contains('S-08'));
+      expect(why, matches(RegExp(r'\d+ mm')),
+          reason: 'a refusal that does not say how many millimetres it needed '
+              'cannot be acted on');
+      return;
+    }
     // Every sheet that came out prints its own scale, and none of them is the
     // 1:100 a greedy split reached for to fit two views on one page.
     for (final SheetLayout sh in out.sheets) {

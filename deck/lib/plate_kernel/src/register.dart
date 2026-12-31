@@ -233,7 +233,7 @@ class PlateRegister {
       // the composer's, recorded - not a target. Squeezing the plate further
       // would print its words under 2.5 mm, which is the one thing a plate may
       // not do.
-      measuredPaper: 'A2',
+      measuredPaper: 'A1',
       // Every scale the plate prints, not the first sheet's. A five-sheet
       // plate carries 1:5 sections, 1:10 elevations and 1:20 details, and a
       // single number here would be a claim about four sheets it does not
@@ -246,8 +246,15 @@ class PlateRegister {
       // gets a sheet of its own instead of sharing one with a drawing. Five
       // sheets still, and one of them is the schedule at NOT TO SCALE - a scale
       // the record has to hold, because the sheet prints it.
-      measuredScale: '1:5, 1:10, 1:20, NOT TO SCALE',
-      measuredSheets: 5,
+      // Re-measured 31 Dec 2026, after the plate became two: S-08 carries the
+      // schedule and the elevations, S-08B the sections, because one plate is
+      // built at one scale and the sections may not print coarser than 1:20
+      // while the elevations need 1:50. On A1 the set is two sheets - the
+      // elevations at 1:20 and the sections at 1:5 - and every word prints at
+      // 2.50 mm. A2 splits the same set over four sheets and A4 refuses the
+      // elevations by name, so A1 is the paper the building measures on.
+      measuredScale: '1:5, 1:20',
+      measuredSheets: 2,
     ),
     // The beam plates are split by the kind of drawing, not by the section: a
     // building's four beam sections are four rows of one schedule, four
