@@ -221,10 +221,6 @@ Future<int> _edgePixels(WidgetTester tester, GlobalKey key) async {
 /// stops the build, and a screen that passes while it is still listed fails
 /// until the line is deleted.
 const Map<String, String> kThinBaseline = <String, String>{
-  'tables':
-      'the register file parses to no row: docs/references/table-page-map.tsv '
-          'carries five columns and the parser reads eight, so the page prints '
-          'its cannot-be-read card. A defect at the file, reported upstream.',
   'assistant':
       'one intro paragraph and the question box, 5 strings, 7,094 edges: the '
           'fixture has no conversation for it to print. The page is the '
