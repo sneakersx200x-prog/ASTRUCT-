@@ -140,7 +140,14 @@ ColumnsConfig columnsConfigOf({
     // at f_cu > 25 and for nothing else, so a section-3 building was designed
     // and drawn 5 mm shallow.
     coverBarMm: largestBarMm,
-    coverMm: designCover(
+    // The exposure section is the engineer's answer and the cover table is read
+    // through it: with no section there is no table entry, and the cover is not
+    // the app's to choose. 0 is the refusal - [ColumnsConfig.missing] names it
+    // and the design produces no rows - rather than the typed number standing
+    // in as an answer.
+    coverMm: projectExposureSection(project) == null
+        ? 0
+        : designCover(
       typedMm: coverInputs(inputs).columnMm,
       section: projectExposureSection(project),
       column: CoverColumn.general,

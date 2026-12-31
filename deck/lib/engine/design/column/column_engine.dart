@@ -336,6 +336,12 @@ class ColumnsConfig {
   List<String> get missing => [
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
+    // No exposure section, no table entry: the cover is read from جدول (٤-١٣)
+    // ص.٤-٧٢ through the section, and a cover the app picked itself is a column
+    // designed and drawn shallower than the table allows. Named, not defaulted.
+    if (coverMm <= 0)
+      'the exposure section (the cover is read from Table 4-13 through it, and '
+          'the app does not choose one)',
   ];
 
   /// The sentence a seismic project with no seismic case is refused with, or
