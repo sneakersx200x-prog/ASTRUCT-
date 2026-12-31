@@ -6,6 +6,8 @@
 // how a screen with no drawing passed for a screen with one.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,15 +31,35 @@ import 'package:astruct/theme/app_theme.dart';
 
 /// Every class in this repository that extends CustomPainter, read off the
 /// tree: the drawings are ours, and anything else is the framework's.
-const Set<String> kOurPainters = <String>{'AggregateIsoPainter', 'BeamForcePainter', 'BeamSectionPainter', 'Building3DPainter', 'BuildingPlanPainter', 'ColumnSectionPainter', 'ColumnSketchPainter', 'CombinedFootingSketchPainter', 'DonutPainter', 'ElevationPainter', 'FlatSlabSectionPainter', 'FootingPlanPainter', 'FrameSectionPainter', 'InfluenceLinePainter', 'InfluenceSheetPainter', 'JointDetailPainter', 'MemberInfluencePainter', 'ModuleMarkPainter', 'PileCapPlanPainter', 'PlanCanvasPainter', 'PlatePlanPainter', 'PlateSheetPainter', 'RibbedSectionPainter', 'SeismicElevationPainter', 'SlabPanel3DPainter', 'SlabSectionPainter', 'SlabSketchPainter', 'StairSheetPainter', 'StairViewPainter', 'TrussForcePainter', 'WallSectionPainter', 'WaterSectionPainter', '_WindElevationPainter', '_Wireframe'};
+///
+/// The list is a snapshot, and it fails loud when it is stale: a painter that
+/// lands without being added here counts as zero, so its screen reads as a
+/// screen with no drawing and the gate stops. A stale list cannot pass a
+/// drawing off as missing quietly, which is the direction that matters.
+/// Every class in this repository that extends CustomPainter, read off the
+/// tree when the test runs. It used to be a list typed into this file, and a
+/// list goes stale the day a painter lands: the new painter then counts as
+/// zero and its screen reads as a screen with no drawing. The tree cannot go
+/// stale.
+Set<String> _ourPainters() {
+  final RegExp decl = RegExp(r'class\s+(\w+)\s+extends\s+CustomPainter');
+  final Set<String> names = <String>{};
+  for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+    if (e is! File || !e.path.endsWith('.dart')) continue;
+    for (final RegExpMatch m in decl.allMatches(e.readAsStringSync())) {
+      names.add(m.group(1)!);
+    }
+  }
+  return names;
+}
 
-Future<Set<String>> _painters(WidgetTester tester) async {
+Future<Set<String>> _painters(WidgetTester tester, Set<String> painters) async {
   final Set<String> found = <String>{};
   for (final CustomPaint cp in tester.widgetList<CustomPaint>(find.byType(CustomPaint))) {
     final CustomPainter? pt = cp.painter;
     if (pt == null) continue;
     final String n = pt.runtimeType.toString();
-    if (kOurPainters.contains(n)) found.add(n);
+    if (painters.contains(n)) found.add(n);
   }
   return found;
 }
@@ -56,7 +78,7 @@ Future<Set<String>> _measure(WidgetTester tester, String name, Widget screen) as
     ),
   ));
   await tester.pumpAndSettle();
-  final Set<String> found = await _painters(tester);
+  final Set<String> found = await _painters(tester, _ourPainters());
   final Iterable<ScrollableState> scs =
       tester.stateList<ScrollableState>(find.byType(Scrollable));
   if (scs.isNotEmpty) {
@@ -65,7 +87,7 @@ Future<Set<String>> _measure(WidgetTester tester, String name, Widget screen) as
     for (double y = 0; y <= max + 400; y += 400) {
       sc.position.jumpTo(y.clamp(0.0, max));
       await tester.pumpAndSettle();
-      found.addAll(await _painters(tester));
+      found.addAll(await _painters(tester, _ourPainters()));
     }
   }
   // ignore: avoid_print
@@ -105,11 +127,11 @@ void main() {
     'portal_frame': 1,
     'slab': 1,
     'tank': 1,
-    // Zero on the head this test ships on: their cards are written and are
-    // waiting in patches that have not been merged. They go to one with those
-    // patches, and this line is what notices if they never arrive.
-    'tie_beams': 0,
-    'panelled': 0,
+    // Zero on the head this test ships on, and each zero names the patch that
+    // raises it: a floor of zero can never fall, so a zero with no name is a
+    // screen this gate will never look at again.
+    'tie_beams': 1,
+    'panelled': 1,
     'walls': 0,
   };
 
