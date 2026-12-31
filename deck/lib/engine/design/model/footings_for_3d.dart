@@ -179,7 +179,9 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     seismic: footingSeismicOf(p),
     lateralCases: lateralCasesOf(p, model: model).cases,
   );
-  final String? refusal = design.refusal;
+  // Filled, not the bare key: this string is printed under the picture, where
+  // there is no dictionary to fill its slots.
+  final String? refusal = design.refusalSaid;
   if (refusal != null) {
     return PadsFor3D(
       pads: const <FootingNode>[],
@@ -196,11 +198,15 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
       for (final FootingSkipped s in design.skipped)
         s.reasons.map((FootingReason r) => r.en).join('; '),
     ],
+    // The refusal before the skip, always: a skip says what did not happen,
+    // the refusal says why, and the reader needs why. The skip is the fallback
+    // for a design that refused nothing and still made no pad.
     notComputed: on.pads.isEmpty
-        ? (design.skipped.isEmpty
-            ? 'the design made no pad'
-            : 'no column design: '
-                '${design.skipped.first.reasons.map((FootingReason r) => r.en).join('; ')}')
+        ? (design.refusalSaid ??
+            (design.skipped.isEmpty
+                ? 'the design made no pad'
+                : 'no column design: '
+                    '${design.skipped.first.reasons.map((FootingReason r) => r.en).join('; ')}'))
         : null,
   );
 }

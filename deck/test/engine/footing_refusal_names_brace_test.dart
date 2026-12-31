@@ -9,6 +9,9 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/input/project/crack_section.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart'
+    show ExposureSection;
 
 // A footing set that comes back empty says why. It used to say "the column has
 // no design rows: its design was refused or never ran" for every column - a
@@ -29,6 +32,11 @@ void main() {
     final project = Project(name: 'footing refusal');
     project.setValue('slab', 'fcu', 30);
     project.setValue('slab', 'fy', 400);
+    // The exposure section is a required input now: the cover is read through
+    // Table 4-13 and the design refuses without it. This is a fixture that
+    // describes a project, so it states one - the design refusing on a project
+    // that never answered is the design working, not this test.
+    project.setValue('cover', kCrackSectionKey, ExposureSection.first.name);
     if (brace) {
       project.setValue('model', 'columnBraceX', 1);
       project.setValue('model', 'columnBraceY', 1);
