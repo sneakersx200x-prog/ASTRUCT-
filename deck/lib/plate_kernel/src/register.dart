@@ -94,6 +94,33 @@ class PlateRegister {
   static const String footingSchedule = 'S-03A-C';
   static const String pileCapDetail = 'S-03B';
 
+  /// The number each builder in this app draws, kept here so a builder never
+  /// types its own: a builder that types its number keeps printing the old one
+  /// after this list is renumbered, and the cover lists a number no plate
+  /// carries.
+  static const String cover = 'S-00';
+  static const String generalNotes = 'S-01';
+  static const String foundationPlan = 'S-02';
+  static const String pileLayout = 'S-04';
+  static const String columnPlan = 'S-05';
+  static const String columnSchedule = 'S-06';
+  static const String generalPlan = 'S-07';
+  static const String beamSchedule = 'S-08';
+  static const String slabPlan = 'S-09';
+  static const String stairPlan = 'S-10';
+  static const String wallSchedule = 'S-11';
+  static const String barSchedule = 'S-12';
+
+  /// The title the register prints for [number]. A plate that needs a title
+  /// reads it here, so the sheet and the index never carry two spellings of one
+  /// plate. A number that is not in the list comes back as itself.
+  static String titleOf(String number) {
+    for (final PlateEntry e in plates) {
+      if (e.number == number) return e.title;
+    }
+    return number;
+  }
+
   static const List<PlateEntry> plates = <PlateEntry>[
     PlateEntry(
       number: 'S-00',

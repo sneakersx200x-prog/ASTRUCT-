@@ -45,6 +45,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
   bool _busy = false;
   ExportResult? _last;
   List<String> _refusals = const <String>[];
+  /// What this run drew, counted from the plates it handed to the exporter.
+  List<String> _tally = const <String>[];
   int _spans = 0;
   int _lines = 0;
 
@@ -179,13 +181,17 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       _busy = true;
       _last = null;
       _refusals = <String>[];
+      _tally = const <String>[];
     });
     final AppState app = context.app;
     final List<String> refusals = <String>[];
     final List<BeamRow> rows = _rows(app, refusals);
     BridgeResult built = const BridgeResult();
     if (rows.isNotEmpty) {
-      built = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+      built = const PlateBridge().beamSheet(
+        rows: rows,
+        sheetNo: PlateRegister.beamSchedule,
+      );
     }
     // The pile plates come from the caps the engine designed, not from rows
     // typed on this page: the layout names the caps and the detail draws one of
@@ -208,7 +214,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       );
       schedule = const PlateBridge().generalScheduleSheet(
         rows: bars,
-        sheetNo: 'S-12',
+        sheetNo: PlateRegister.barSchedule,
       );
     }
 
@@ -235,7 +241,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           fy: fy,
           // S-10 is the stair in the register; the bridge's default S-01 is
           // the general notes, so the stair and the notes shared a number.
-          sheetNo: 'S-10',
+          sheetNo: PlateRegister.stairPlan,
         );
       }
       footings = const PlateBridge().footingSheet(
@@ -246,16 +252,89 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       columns = const PlateBridge().columnSheet(
         rows: columnRowsForModel(openModel, openProject, refusals: refusals),
         // S-06 is the columns in the register. S-05 is the column plan.
-        sheetNo: 'S-06',
+        sheetNo: PlateRegister.columnSchedule,
       );
     }
+    // The plans the bridge could draw and no page asked for: the general plan,
+    // the column plan, the slab plan and the walls. Written and never called, so
+    // the set held no plan of the building it was drawn from.
+    BridgeResult plans = const BridgeResult();
+    if (openModel != null && openProject != null) {
+      final List<String> planRefused = <String>[];
+      final GeneralPlanInput? plan = generalPlanFromModel(
+        openModel,
+        title: PlateRegister.titleOf(PlateRegister.generalPlan),
+        refusals: planRefused,
+      );
+      if (plan == null) {
+        plans = BridgeResult(refusals: planRefused);
+      } else {
+        final List<BridgePlate> planPlates = <BridgePlate>[];
+        final List<BridgeResult> drawnPlans = <BridgeResult>[
+          const PlateBridge().generalPlanSheet(
+            plan: plan,
+            sheetNo: PlateRegister.generalPlan,
+            title: PlateRegister.titleOf(PlateRegister.generalPlan),
+          ),
+          const PlateBridge().columnPlanSheet(
+            plan: plan,
+            rows: columnRowsForModel(
+              openModel,
+              openProject,
+              refusals: planRefused,
+            ),
+            sheetNo: PlateRegister.columnPlan,
+          ),
+          const PlateBridge().slabPlanSheet(
+            plan: plan,
+            rows: slabRowsFromModel(openModel, refusals: planRefused),
+            sheetNo: PlateRegister.slabPlan,
+          ),
+          // The walls read the model's own wall nodes and the project's inputs,
+          // never a list this page typed. A model with no wall comes back empty
+          // and the plate refuses by name.
+          const PlateBridge().wallSheet(
+            walls: wallPlateInputsFor(
+              walls: openModel.walls ?? const <WallNode>[],
+              inputs: wallsInputsOf(openProject, openModel),
+              refusals: planRefused,
+              project: openProject,
+            ),
+            sheetNo: PlateRegister.wallSchedule,
+          ),
+        ];
+        for (final BridgeResult r in drawnPlans) {
+          planPlates.addAll(r.plates);
+          planRefused.addAll(r.refusals);
+        }
+        plans = BridgeResult(plates: planPlates, refusals: planRefused);
+      }
+    }
 
+    // One set, in the order a reader opens it: the stair, the footings and their
+    // schedule, the columns, the beam sheet, the pile layout, a cap detail per
+    // size, the plans and the schedule. The cover is added below, after the
+    // sheets it counts exist.
+    final List<BridgePlate> body = <BridgePlate>[
+      ...stair.plates,
+      ...footings.plates,
+      ...columns.plates,
+      ...built.plates,
+      ...pilePlates,
+      ...plans.plates,
+      ...schedule.plates,
+    ];
+    // What this run drew, taken from the plates it is about to hand to the
+    // exporter. The cover is built from this same set, so the count on the cover
+    // and the count on the sheets are one variable, not two equal numbers.
+    final Set<String> drawnNumbers = <String>{
+      for (final BridgePlate p in body) p.block.sheetNo,
+    };
     // The cover leads the set: a pack that arrives with its first sheet a beam
-    // detail is a pack whose reader has to work out what he is holding. The
-    // index is built from the register, and a plate this issue could not draw is
-    // named in it with the bridge's own reason.
+    // detail is a pack whose reader has to work out what he is holding. A plate
+    // this issue could not draw is named in it with the bridge's own reason.
     final BridgeResult cover = const PlateBridge().coverSheet(
-      sheetNo: 'S-00',
+      sheetNo: PlateRegister.cover,
       refused: <String, String>{
         for (final String r in <String>[
           ...refusals,
@@ -263,6 +342,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           ...footings.refusals,
           ...columns.refusals,
           ...built.refusals,
+          ...plans.refusals,
           ...schedule.refusals,
         ])
           if (r.contains(':')) r.split(':').first: r,
@@ -274,21 +354,30 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...footings.refusals,
       ...columns.refusals,
       ...built.refusals,
+      ...plans.refusals,
       ...schedule.refusals,
       ...cover.refusals,
     ];
-    // One set, in the order a reader opens it: the stair, the footings and their
-    // schedule, the columns, the beam sheet, the pile layout, then a cap detail
-    // per size. Every sheet carries its own place in the set, and the exporter
-    // numbers them from the order they arrive in.
     final List<BridgePlate> plates = <BridgePlate>[
       ...cover.plates,
-      ...stair.plates,
-      ...footings.plates,
-      ...columns.plates,
-      ...built.plates,
-      ...pilePlates,
-      ...schedule.plates,
+      ...body,
+    ];
+    // The count this page prints, from the same set the cover was given: the
+    // plates the register lists that nothing drew are named one by one, and the
+    // sheet count is kept apart from the plate count because a plate that split
+    // over three pages is one number and three sheets.
+    final List<String> missingNumbers = <String>[
+      for (final PlateEntry e in PlateRegister.plates)
+        if (!drawnNumbers.contains(e.number)) e.number,
+    ];
+    final List<String> tally = <String>[
+      '${drawnNumbers.length} ${tr('Drawn')}',
+      missingNumbers.isEmpty
+          ? '0 ${tr('Not drawn')}'
+          : '${missingNumbers.length} ${tr('Not drawn')}: '
+                '${missingNumbers.join(', ')}',
+      '${plates.length} ${tr('sheets')} · ${drawnNumbers.length} '
+          '${tr('numbers')}',
     ];
     // The set's title block carries the project's own name, which is Arabic,
     // and the writer's standard face has no glyph for it: the Arabic face goes
@@ -309,6 +398,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       _busy = false;
       _last = out;
       _refusals = allRefusals;
+      _tally = tally;
     });
     // A refusal on one sheet does not stop the set: the sheets that were drawn
     // are saved, and the ones that were not are on the page under "Not drawn".
@@ -428,6 +518,14 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
               label: Text(_busy ? tr('Drawing...') : tr('Draw the sheets')),
             ),
           ),
+          if (_tally.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 16),
+            for (final String line in _tally)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(line, style: ts(context, size: 12.5)),
+              ),
+          ],
           if (_refusals.isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
             Text(tr('Not drawn'), style: ts(context, size: 13, color: t.amber)),

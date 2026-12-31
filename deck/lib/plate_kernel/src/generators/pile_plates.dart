@@ -98,7 +98,7 @@ String _axisLetter(int i) {
 class PileLayoutPlate {
   /// The number this plate is. A register entry that says built names the code
   /// that draws it, and this is that name.
-  static const String plateNumber = 'S-04';
+  static const String plateNumber = PlateRegister.pileLayout;
 
   const PileLayoutPlate({
     required this.xAtMm,
