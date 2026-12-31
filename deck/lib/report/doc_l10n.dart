@@ -491,9 +491,9 @@ const Map<String, String> docAr = {
   // the dictionary never sees, and the guard counts it as a translation nobody
   // made.
   'the section chosen by the engine · the cover from the project, table 4-13':
-      'القطاع من اختيار المحرك؛ الغطا من المشروع، جدول 4-13',
+      'مقطع العمود: من المحرك؛ الغطاء: جدول 4-13',
   'the section stated on this page · the cover from the project, table 4-13':
-      'القطاع مكتوب على هذه الصفحة؛ الغطا من المشروع، جدول 4-13',
+      'مقطع العمود: مكتوب على هذه الصفحة؛ الغطاء: جدول 4-13',
   'not stated': 'غير معلن',
   'not verified yet': 'لم يتحقق منه بعد',
   'none': 'لا يوجد',
