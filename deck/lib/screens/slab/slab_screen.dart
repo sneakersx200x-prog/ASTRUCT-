@@ -1103,11 +1103,37 @@ class _SlabScreenState extends State<SlabScreen> {
     return _value(i);
   }
 
+  /// What the model says, when it says something other than the field.
+  ///
+  /// The field is his number; the model is the answer to it. Printing the
+  /// model's number in the field hid an edit - he changed the span and the page
+  /// showed the old one until the design re-ran - and printing nothing about a
+  /// difference leaves two numbers on one page with no word about which is
+  /// which. So the field keeps what he typed and the row says what the model
+  /// made of it.
+  String? _modelDiffers(int i) {
+    final double? typed = _typed(i);
+    final double? model = switch (i) {
+      5 => _selectedPanel?.inputs.shortSpanM,
+      6 => _selectedPanel?.inputs.longSpanM,
+      7 => _modelWu,
+      11 => _modelLive,
+      _ => null,
+    };
+    if (typed == null || model == null) return null;
+    if ((typed - model).abs() < 1e-6) return null;
+    return trf('the model computes {0}, and the field holds {1}',
+        <String>['$model', '$typed']);
+  }
+
   double? _value(int i) {
-    if (i == 5) return _selectedPanel?.inputs.shortSpanM ?? _typed(i);
-    if (i == 6) return _selectedPanel?.inputs.longSpanM ?? _typed(i);
-    if (i == 7) return _modelWu;
-    if (i == 11) return _modelLive;
+    // What he typed is the value. The model is the answer to it, not the source
+    // of it: reading the panel's span back into the field showed him the old
+    // number until the design re-ran, so a field he had just changed appeared
+    // to change itself back - and a field the model could not build appeared
+    // empty although the project holds the number. The model is compared with
+    // the field, and where the two differ the row says so; it does not stand in
+    // for what he wrote.
     return _typed(i);
   }
 
@@ -1330,6 +1356,8 @@ class _SlabScreenState extends State<SlabScreen> {
                 // weight the read-outs use for "Not entered".
                 hintStyle: ts(context, size: 14, color: t.muted)
                     .copyWith(fontWeight: FontWeight.w400),
+                helperText: _modelDiffers(i),
+                helperMaxLines: 2,
               ),
               onChanged: (String v) => _write(i, v),
             ),
