@@ -14,7 +14,6 @@
 /// an item marker inside the clause, not the last group of its number.
 const Set<String> kPendingClauses = {
   '4-2-1-2|ج',
-  '4-2-2-1-4',
   '4-2-2-1-5',
   '4-2-3-1',
   '4-2-5-2',
@@ -84,7 +83,7 @@ const List<String> kCitedNotPrinted = <String>[
   '3-3-4-3|ب',
   '3-5-3',
   '3-5-3-10',
-  '6-1-7',
+  '6-1|ي',
 ];
 
 /// The address as a sheet or a screen writes it, from a list key.

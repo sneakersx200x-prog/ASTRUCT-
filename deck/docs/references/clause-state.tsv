@@ -29,7 +29,7 @@
 3-3-4-3	not-printed	—	—	ب	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
 3-5-3	not-printed	—	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
 3-5-3-10	not-printed	—	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
-4-2-2-1-4	unread	—	—	—	—	cited in lib; no page opened yet
+4-2-1-2-4	confirmed	ص.4-21	٤-٢-١-٢-٤	—	ص.4-21 (PDF 101)	heading «٤-٢-١-٢-٤ مقاومة صلب التسليح الجذعي الاعتبارية للقص في الكمرات» read at 600 dpi, footer «٢١-٤»; item ٥-٢-١-٢-٤ = 4-2-1-2-5 follows it. The row was keyed 4-2-2-1-4, the groups reversed, and contents-ch4.tsv carried the same reversed key with the same title, so two files agreed on the error and neither was ever checked against the other. lib cited 4-2-1-2-4 thirty times all along.
 4-2-2-1-5	unread	—	—	—	—	cited in lib; no page opened yet
 4-2-2-1-6	confirmed	ص.4-23	٦-١-٢-٢-٤	—	ص.٤-٢٣ و ٤-٢٤	«متطلبات عامة في اختيار وترتيب التسليح الجذعي» — مقروء ٢٩-١٢ على ٩٠٠ dpi. ص.٤-٢٣ (الفوتر «٢٣-٤») البنود أ–و: أ μmin = 0.4/f_y وEq[4-40] وحدود ٠٫١٥٪/٠٫١٠٪ وكانات ٨ مم كل ٨٥ مم؛ **ب** «في الكمرات التي يساوي أو يزيد عرض جذعها على ٤٠٠ مم والكمرات التي يزيد عرضها على ارتفاعها، يجب وضع كانات ذات أربعة فروع على الأقل بحيث لا تزيد المسافة بين الفروع على ٢٥٠ مم»؛ ج Eq[4-41]؛ د على Eq[4-29]؛ هـ 420 ن/مم²؛ و ٢٠٠ مم. ص.٤-٢٤ (الفوتر «٢٤-٤») البنود ز ط ي ك. **الفرع ب هو اللي تعليق في beam_design كان بيقول عليه «no such rule»** (PDF 102)
 4-2-3-1	unread	—	—	—	—	cited in lib; no page opened yet
@@ -43,7 +43,7 @@
 4-3-2-3	unread	—	—	—	—	cited in lib; no page opened yet
 4-3-4	unread	—	—	—	—	cited in lib; no page opened yet
 6-1-4-5	unread	—	—	—	—	cited in lib; no page opened yet
-6-1-7	not-printed	—	—	—	ص.٦-١ (PDF 191) · ص.٦-٢	read on both pages 29 Dec: 6-1 «اعتبارات عامة» prints lettered items أ to ي and no numbered children. The rule the code wants is item ي (effective moments of inertia: columns 0.7/0.5, shear walls 0.7/0.35, beams 0.5, flat slabs 0.25) (PDF 192)
+6-1	not-printed	—	—	ي	ص.٦-١ (PDF 191) · ص.٦-٢	read on both pages 29 Dec: 6-1 «اعتبارات عامة» prints lettered items أ to ي and no numbered children. The rule the code wants is item ي (effective moments of inertia: columns 0.7/0.5, shear walls 0.7/0.35, beams 0.5, flat slabs 0.25) (PDF 192) **The address was 6-1-7: the item letter ي was written as the digit 7. p.6-80 prints the reference as (٦-١-ي) - item ي of clause 6-1 (label-fixes-needed.tsv line 11, defect-confirmed on 27 Dec), and lib already cites it as 6-1 item ي at column_seismic_detail.dart:201. 6-7-1 is a different clause, printed on p.6-69, and it is not this row.**
 6-10-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-10-6	unread	—	—	—	—	cited in lib; no page opened yet
 4-2-1-2	unread	—	—	ج	—	cited in lib; no page opened yet — الحد الأدنى للتسليح الطولي في الكمرات، والبند 6-8-3-7 فرع و بيحيل عليه هو و4-2-1-2-ح
