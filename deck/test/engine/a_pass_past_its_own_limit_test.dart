@@ -20,7 +20,6 @@ const double _tolerance = 1e-9;
 void main() {
   test('no row is a pass with a ratio above one', () {
     final AppState app = AppState();
-    addTearDown(app.dispose);
     app.openProject(referenceProject());
     final List<ElementCheck> rows = checksForModel(app.reading()!);
     expect(rows, isNotEmpty, reason: 'the reference building made no rows');
