@@ -1045,13 +1045,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: _instruction(t, tr('tap where the copy goes')),
               ),
             ),
-          // The instruction used to disappear the moment the pen was armed -
-          // which is the moment he needs it. A man who has just picked the pen
-          // up is looking at a blank sheet and wondering what to do with it;
-          // hiding the one line that says "drag on the sheet" there leaves the
-          // badge saying "drawing is on" and nothing else. It stays until the
-          // first wall exists.
-          if (src.walls.isEmpty && !_copying)
+          // With the pen up this line is the whole instruction; with the pen
+          // down the badge says how to draw, and one copy of an instruction on
+          // a 360 px phone is the only readable copy. The line therefore keeps
+          // its condition, and the badge took on the words instead.
+          if (src.walls.isEmpty && !_penArmed && !_copying)
             Positioned(
               // 140, not 54: at 54 the chip sat on the column schedule the
               // sheet draws in its top corner, and a hint that covers a number
