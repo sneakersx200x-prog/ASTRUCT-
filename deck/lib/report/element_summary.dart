@@ -14,11 +14,13 @@
 // already made, so the sheet and the screen print one run's numbers.
 import 'package:pdf/widgets.dart' as pw;
 
+import '../data/models.dart' show fmtNum;
 import '../engine/design/column/column_engine.dart';
 import '../engine/design/foundation/footing_engine.dart';
 import '../engine/design/foundation/tie_beam_engine.dart';
 import '../engine/design/loads/beam_loads.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/quantities/family_quantities.dart';
 import '../engine/design/slab/slab_panels_for_model.dart';
 import '../engine/design/foundation/pile_cap_from_model.dart';
 import '../engine/design/stair/stair_detailing.dart';
@@ -51,6 +53,8 @@ class FamilySheet {
     required this.headers,
     required this.rows,
     required this.note,
+    this.keys = const <String?>[],
+    this.quantities,
     this.verdicts = const <String>[],
     this.widths = const <double>[],
     this.refusal,
@@ -67,6 +71,17 @@ class FamilySheet {
   /// One row per element: the element's name, then its numbers, one per
   /// column after the first.
   final List<List<String>> rows;
+
+  /// The bill's key for each row, in the same order as [rows]: the member whose
+  /// concrete and steel the sheet prints beside the design's own numbers. Null
+  /// on a row that is not a member - a refused panel, a skipped pad - which
+  /// prints the "not measured" word in both quantity columns.
+  final List<String?> keys;
+
+  /// The family's concrete and steel: the bill's lines for the family, and the
+  /// figures it holds member by member. The two columns and the total row come
+  /// from here, so a sheet cannot print a total the bill does not have.
+  final FamilyQuantities? quantities;
 
   /// The line under the table: what the sheet is, and what it is not.
   final String note;
@@ -111,6 +126,8 @@ class FamilySheet {
         throw StateError(
           'the $title sheet has ${headers.length} headings and row $i has '
           '${rows[i].length} cells: a cell with no heading of its own is read '
+          // sheet: deliberately English - a guard's own message to the developer,
+          // never printed on a sheet: the page cannot reach this throw.
           'as the heading to its left',
         );
       }
@@ -118,7 +135,21 @@ class FamilySheet {
     if (verdicts.isNotEmpty && verdicts.length != rows.length) {
       throw StateError(
         'the $title sheet has ${rows.length} rows and ${verdicts.length} '
+        // sheet: deliberately English - a guard's own message, never printed.
         'verdicts: the cover counts the rows by the verdicts',
+      );
+    }
+    // A row with no key is a row whose concrete and steel columns print the
+    // "not measured" word, and a row that lost its key while the family kept
+    // its quantity map is a column of dashes over a total that has the numbers
+    // in it. The two lists are one list written twice, so they are compared
+    // once, here.
+    if (rows.isNotEmpty && keys.isNotEmpty && keys.length != rows.length) {
+      throw StateError(
+        'the $title sheet has ${rows.length} rows and ${keys.length} member '
+        // sheet: deliberately English - a guard's own message, never printed.
+        'keys: a row with no key of its own prints a dash beside a total that '
+        'counted it',
       );
     }
   }
@@ -258,8 +289,26 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'Design'),
           ],
           // The last column carries a sentence when a panel is refused, so it
-          // is wider than a word like "computed" needs.
-          widths: const <double>[60, 72, 72, 76, 150],
+          // is wider than a word like "computed" needs. The two quantity
+          // columns are the bill's, added on the page rather than here, and
+          // the five above leave them their room: a table wider than the page
+          // is a table that paints its last column past the margin.
+          widths: const <double>[50, 58, 58, 58, 116],
+          keys: <String?>[
+            for (final SlabPanelRow s in panels) s.id,
+            for (final ({String id, String key, List<String> args}) _ in refused)
+              null,
+          ],
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'slabs',
+            steelElement: 'Slabs',
+            concreteByMember: <String, double?>{
+              for (final SlabPanelRow s in panels)
+                s.id: concreteOfMember(r.rows, 'slabs', 'slab_${s.id}'),
+            },
+            steelByMember: steelByMember(r.board, 'Slabs'),
+          ),
           rows: <List<String>>[
             for (final SlabPanelRow s in panels)
               <String>[
@@ -313,6 +362,20 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'M_dy, kNm'),
             docTr(lang, 'Design'),
           ],
+          // Seven columns and the bill's two in a page's width: the headings
+          // wrap rather than run into the column beside them.
+          widths: const <double>[54, 52, 44, 46, 46, 46, 50],
+          keys: <String?>[for (final ColumnGroupResult g in groups) g.code],
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'columns',
+            steelElement: 'Columns',
+            concreteByMember: <String, double?>{
+              for (final ColumnGroupResult g in groups)
+                g.code: concreteOfMember(r.rows, 'columns', 'column_${g.code}'),
+            },
+            steelByMember: steelByMember(r.board, 'Columns'),
+          ),
           rows: <List<String>>[
             for (final ColumnGroupResult g in groups)
               <String>[
@@ -364,7 +427,24 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'Stirrups, mm'),
             docTr(lang, 'Design'),
           ],
-          widths: const <double>[80, 78, 78, 78, 78, 70],
+          widths: const <double>[66, 62, 62, 62, 60, 56],
+          keys: <String?>[
+            for (final ({BeamLine line, BeamLineDesign design}) b in r.beams)
+              b.line.name,
+          ],
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'beams',
+            steelElement: 'Beams',
+            // A line's concrete is one bill row per span, and its steel is the
+            // mark the bar schedule cut: the two are looked up the way the bill
+            // wrote them, not re-measured from the model here.
+            concreteByMember: <String, double?>{
+              for (final ({BeamLine line, BeamLineDesign design}) b in r.beams)
+                b.line.name: concreteOfBeamLine(r.rows, b.line.name),
+            },
+            steelByMember: steelByMember(r.board, 'Beams'),
+          ),
           rows: <List<String>>[
             for (final ({BeamLine line, BeamLineDesign design}) b in r.beams)
               <String>[
@@ -417,6 +497,30 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'A_s B, mm²'),
             docTr(lang, 'A_s L, mm²'),
           ],
+          widths: const <double>[50, 58, 52, 58, 50, 50],
+          keys: <String?>[
+            for (final FootingResult f in results) f.code,
+            for (final FootingSkipped _
+                in r.footings?.skipped ?? const <FootingSkipped>[])
+              null,
+          ],
+          // The pad's own reinforced concrete, which is the bill's line for it:
+          // the blinding under it is the bill's separate line and is not folded
+          // into a pad's figure, because the two are different concrete.
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'footings_rc',
+            steelElement: 'Footings',
+            concreteByMember: <String, double?>{
+              for (final FootingResult f in results)
+                f.code: concreteOfMember(
+                  r.rows,
+                  'footings_rc',
+                  'footing_${f.code}',
+                ),
+            },
+            steelByMember: steelByMember(r.board, 'Footings'),
+          ),
           rows: <List<String>>[
             for (final FootingResult f in results)
               <String>[
@@ -444,14 +548,25 @@ extension ElementFamilySheet on ElementFamily {
                 in r.footings?.skipped ?? const <FootingSkipped>[])
               '${s.column}: ${[for (final FootingReason reason in s.reasons) docTrf(lang, reason.key, reason.args)].join(' ')}',
           ],
-          note: docTr(
-            lang,
-            (r.footings?.skipped.isEmpty ?? true)
-                ? 'one row per column pad, sized on the bearing pressure the '
-                      'soil report states'
-                : 'one row per column pad the design sized; a pad it refused is '
-                      'named under the table with the reason it gave',
-          ),
+          note:
+              docTr(
+                lang,
+                (r.footings?.skipped.isEmpty ?? true)
+                    ? 'one row per column pad, sized on the bearing pressure the '
+                          'soil report states'
+                    : 'one row per column pad the design sized; a pad it refused '
+                          'is named under the table with the reason it gave',
+              ) +
+              ' ' +
+              // The bill keeps the blinding under the pads on a line of its own,
+              // because it is a different concrete. The sheet's total is the
+              // reinforced pads, and a reader who adds the two bill lines and
+              // gets a bigger number is owed the reason on the page.
+              docTr(
+                lang,
+                'the concrete total is the reinforced pads; the blinding under '
+                    'them is the bill\'s own line',
+              ),
         );
 
       case ElementFamily.pileCaps:
@@ -466,6 +581,23 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'Piles'),
             docTr(lang, 'Design'),
           ],
+          widths: const <double>[52, 56, 56, 44, 50],
+          keys: <String?>[for (final PileCapAtColumn c in caps) c.column],
+          // The bill weighs the cap as one line, and today it has no line at
+          // all: the cap the model designs is not the cap the bill is handed.
+          // Both columns print the word rather than a zero, and the total says
+          // the same thing the rows do.
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'pile_cap',
+            // sheet: deliberately English - the bill's own id for the family,
+            // not a label: it is looked up, never printed.
+            steelElement: 'Pile cap',
+            concreteByMember: <String, double?>{
+              for (final PileCapAtColumn c in caps) c.column: null,
+            },
+            steelByMember: const <String, double?>{},
+          ),
           rows: <List<String>>[
             for (final PileCapAtColumn c in caps)
               <String>[
@@ -533,6 +665,21 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'Marks'),
             docTr(lang, 'Mass, kg'),
           ],
+          widths: const <double>[50, 46, 44, 42, 52],
+          // One row, and it is the whole stair: its figures are the family's,
+          // which is why the key is the family's own and not a member's.
+          keys: const <String?>['*'],
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'stair',
+            steelElement: 'Stair',
+            concreteByMember: <String, double?>{
+              '*': concreteOfPart(r.rows, 'stair'),
+            },
+            steelByMember: <String, double?>{
+              '*': steelOfFamily(steelByMember(r.board, 'Stair')),
+            },
+          ),
           rows: <List<String>>[
             if (d.flights.isEmpty)
               <String>[docTr(lang, 'refused'), '—', '—', '—', '—']
@@ -565,6 +712,23 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'A_s, mm²'),
             docTr(lang, 'Bars'),
           ],
+          widths: const <double>[50, 50, 50, 58, 50, 40],
+          keys: <String?>[for (final TieBeamRun t in runs) t.id],
+          // The bill measures the ties one run at a time in concrete and as one
+          // line in steel: the steel column says so rather than splitting a
+          // number the engine never split.
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'tie_beams',
+            // sheet: deliberately English - the bill's own id for the family,
+            // not a label: it is looked up, never printed.
+            steelElement: 'Tie beams',
+            concreteByMember: <String, double?>{
+              for (final TieBeamRun t in runs)
+                t.id: concreteOfMember(r.rows, 'tie_beams', 'tie_${t.id}'),
+            },
+            steelByMember: const <String, double?>{},
+          ),
           rows: <List<String>>[
             for (final TieBeamRun t in runs)
               <String>[
@@ -751,9 +915,44 @@ pw.Page summaryPage({
     );
   }
 
-  final List<double> widths = sheet.widths.isEmpty
-      ? <double>[92, ...List<double>.filled(sheet.headers.length - 1, 62)]
-      : sheet.widths;
+  // The family's own columns, and then the bill's two: how much concrete the
+  // family is and how much steel it carries. The sheet printed every bar of
+  // every member and neither of the two numbers a client prices from, and the
+  // bill held both the whole time.
+  final FamilyQuantities? q = sheet.quantities;
+  final String notMeasured = docTr(lang, 'not measured');
+  MemberQuantity memberAt(int i) => q == null
+      ? const MemberQuantity()
+      : q.of(sheet.keys.isEmpty ? null : sheet.keys[i]);
+  String cell(double? value, int decimals) =>
+      value == null ? notMeasured : fmtNum(value, decimals);
+
+  final List<String> headers = <String>[
+    ...sheet.headers,
+    docTr(lang, 'Concrete, m³'),
+    docTr(lang, 'Steel, kg'),
+  ];
+  final List<List<String>> table = <List<String>>[
+    for (int i = 0; i < sheet.rows.length; i++)
+      <String>[
+        ...sheet.rows[i],
+        cell(memberAt(i).concreteM3, 2),
+        cell(memberAt(i).steelKg, 1),
+      ],
+  ];
+  // The total is the bill's own line for the family, printed once under the
+  // members it is made of. The family's own columns have no total - a sum of
+  // bar diameters is not a quantity - so they carry a dash.
+  final List<String> total = <String>[
+    docTr(lang, 'Total'),
+    for (int c = 1; c < sheet.headers.length; c++) '—',
+    cell(q?.concreteM3, 2),
+    cell(q?.steelKg, 1),
+  ];
+  final List<double> ownWidths = sheet.widths.length == sheet.headers.length
+      ? sheet.widths
+      : <double>[92, ...List<double>.filled(sheet.headers.length - 1, 62)];
+  final List<double> widths = <double>[...ownWidths, 62, 58];
 
   // A column whose every row says the same word is not information: on a
   // column sheet twenty-four rows reading "computed" is a column of noise
@@ -762,8 +961,10 @@ pw.Page summaryPage({
   // A number that is the same on every row is a fact about the family - every
   // beam detailed at 200 mm - and it stays. A word that is the same on every
   // row is a column of one status, and that is the column that goes.
+  // The two quantity columns are never dropped: a column of "not measured" is
+  // the sheet's most important sentence when the bill has nothing to weigh.
   bool informative(int c) {
-    final Set<String> values = sheet.rows.map((List<String> r) => r[c]).toSet();
+    final Set<String> values = table.map((List<String> r) => r[c]).toSet();
     if (values.length > 1) return true;
     final String only = values.first;
     return !RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(only);
@@ -773,15 +974,49 @@ pw.Page summaryPage({
     0,
     for (int c = 1; c < sheet.headers.length; c++)
       if (informative(c)) c,
+    sheet.headers.length,
+    sheet.headers.length + 1,
   ];
-  final List<String> headers = <String>[
-    for (final int c in keep) sheet.headers[c],
+  final List<String> keptHeaders = <String>[
+    for (final int c in keep) headers[c],
   ];
   final List<List<String>> rows = <List<String>>[
-    for (final List<String> row in sheet.rows)
+    for (final List<String> row in table)
       <String>[for (final int c in keep) row[c]],
   ];
   final List<double> columns = <double>[for (final int c in keep) widths[c]];
+
+  // One sentence, and only when there is something to say: what a dash in a
+  // quantity column means, and why a total can be a dash itself. A sheet that
+  // printed a dash and no words is a sheet that decided something and will not
+  // say what.
+  bool anyMemberUnmeasured = false;
+  for (int i = 0; i < sheet.rows.length; i++) {
+    if (memberAt(i).concreteM3 == null || memberAt(i).steelKg == null) {
+      anyMemberUnmeasured = true;
+      break;
+    }
+  }
+  final String? quantityNote = q == null
+      ? docTr(
+          lang,
+          'the bill has no line for this family: nothing of it was weighed, '
+              'and the two columns say so rather than printing a zero',
+        )
+      : (q.concreteM3 == null || q.steelKg == null)
+      ? docTr(
+          lang,
+          'the bill has no line for one of these two columns: the total says '
+              'so rather than counting nothing as zero',
+        )
+      : anyMemberUnmeasured
+      ? docTr(
+          lang,
+          'a member marked "not measured" has no figure of its own in the '
+              'bill: the family total is the bill\'s line, and it holds what '
+              'the bill could weigh',
+        )
+      : null;
 
   final List<pw.Widget> flow = <pw.Widget>[
     if (sheet.preamble != null) ...<pw.Widget>[
@@ -790,9 +1025,21 @@ pw.Page summaryPage({
     ],
     pw.Row(
       children: <pw.Widget>[
-        ReportShell.cell(f, lang, headers.first, columns.first, bold: true),
-        for (int c = 1; c < headers.length; c++)
-          ReportShell.cell(f, lang, headers[c], columns[c], bold: true),
+        ReportShell.cell(
+          f,
+          lang,
+          keptHeaders.first,
+          columns.first,
+          bold: true,
+        ),
+        for (int c = 1; c < keptHeaders.length; c++)
+          ReportShell.cell(
+            f,
+            lang,
+            keptHeaders[c],
+            columns[c],
+            bold: true,
+          ),
       ],
     ),
     pw.Container(height: 0.6, color: ReportShell.rule),
@@ -806,6 +1053,20 @@ pw.Page summaryPage({
       ),
     // The table closes with the rule it opens with: with one under the header
     // and none under the last row the block stopped mid-air.
+    pw.Container(height: 0.6, color: ReportShell.rule),
+    // The family's total, in the bill's own numbers, under the members it is
+    // the sum of: a sheet of rows with no total is a sheet the reader has to
+    // add up himself, and the number he arrives at is his own.
+    pw.Row(
+      children: <pw.Widget>[
+        for (int c = 0; c < keep.length; c++)
+          ReportShell.cell(f, lang, total[keep[c]], columns[c], bold: true),
+      ],
+    ),
+    if (quantityNote != null) ...<pw.Widget>[
+      pw.SizedBox(height: 4),
+      ReportShell.cell(f, lang, quantityNote, 470),
+    ],
     pw.Container(height: 0.6, color: ReportShell.rule),
   ];
   return ReportShell.page(
