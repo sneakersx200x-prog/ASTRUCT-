@@ -147,12 +147,14 @@ void main() {
       reason: 'the model designs on the engine\'s own answer, not on a number '
           'of its own',
     );
-    // And the row that prints the number carries the equation, and says the
-    // clause is not established instead of naming a page nobody read.
+    // And the row that prints the number carries the equation and the clause
+    // and the page: p.3-2 (PDF 76) prints 3-2-1-1 and both of its gravity
+    // equations, so the page is the same whichever one governs.
     final String source = s.model!.designLoadSource!;
     expect(source, contains('(3-1)'));
     expect(source, contains('1.40 D + 1.60 L'));
     expect(source, contains('12.853'));
-    expect(source, contains('not established'));
+    expect(source, contains('3-2-1-1 p.3-2'));
+    expect(source, isNot(contains('not established')));
   });
 }

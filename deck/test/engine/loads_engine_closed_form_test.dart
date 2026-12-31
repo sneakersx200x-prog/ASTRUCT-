@@ -173,9 +173,10 @@ void main() {
       expect(i.live, referenceInputs['live']);
       // The factors are the combinations table's now, not two constants in
       // loads_inputs.dart. On these inputs the live is under 75 % of the dead,
-      // so (3-2) is the larger equation - and it is not in force, because its
-      // citation named a page that holds table 2-1-20. So the pair below is
-      // (3-1)'s, asked of the engine.
+      // so (3-2) is the larger equation - and it is not in force, because his
+      // sheet's C32 is 1.4 * 6.895 + 1.6 * 2 = 12.853 while (3-2) gives
+      // 1.5 * 8.895 = 13.3425. So the pair below is (3-1)'s, asked of the
+      // engine: the sheet's own factors, not a constant written here.
       final GravityCombination g = governingGravityCombination(
         deadKnm2: i.gConc * i.tSlab / 1000 + i.finishes! + i.plaster! +
             i.partitions! + i.extra!,

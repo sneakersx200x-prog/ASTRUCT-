@@ -1,12 +1,23 @@
 // The load combinations - equations (3-1) to (3-14).
 //
-// The citation that stood here said "ECP 203/2025, clause 3-2-1-1 branch (b),
-// pp.3-2 to 3-4". That page was read on the printed copy and it is table 2-1-20,
-// durability requirements, under a chapter heading that reads "materials and
-// concrete mixes" - the load combinations are not there. A citation that points
-// at a page the clause is not on is worse than no citation: the next reader
-// takes it as checked. The equations are the ones the sheet carries, and where
-// they stand in the code is not established yet.
+// ECP 203/2025, clause 3-2-1-1 branch (b), pp.3-2 to 3-4 - the citation this
+// file carried before it was taken out, back as it was written.
+//
+// The clause is printed on p.3-2 (PDF 76): item أ «أحمال
+// وأفعال التشغيل», item ب «قيم الأحمال والأفعال القصوى لحالات حد المقاومة
+// القصوى», and its numbered items ١ to ٨ with Eq (3-1) to (3-14). The equations
+// run over pp.3-2 to 3-4: Eq (3-1) 1.40 D.L + 1.60 L.L and Eq (3-2)
+// 1.50 (D.L + L.L) where the live is at most 75 % of the dead on p.3-2,
+// Eq (3-3) to (3-6) on p.3-3, Eq (3-7) to (3-14-b) on p.3-4. Read on the page
+// on 30 Dec 2026 at 400 dpi; the chapter's own index (PDF 10) prints the same
+// clause on ص.٣-٢, and docs/references/clause-state.tsv carries it confirmed.
+//
+// The removal this replaces had read the wrong page: it said p.3-2 is table
+// 2-1-20, durability. That table is in chapter 2. docs/references/
+// pdf-offsets.tsv gave chapter 3 an offset of +77, and the printed footer on
+// PDF 76 reads ص.٣-٢ - the offset is +74, which is what the file now says. The
+// five footers of PDF 75 to 79 read ١-٣, ٢-٣, ٣-٣, ٤-٣, ٥-٣: page first,
+// chapter last, and PDF 75 is the chapter's opening page.
 //
 // The module takes cases, not elements. A case is a name, a type, a map of
 // effect values and a completeness flag; its shape is case_contract.dart, which
@@ -72,8 +83,9 @@ class DesignCombination {
   /// (3-2) applies only where the live load is at most 75% of the dead load.
   final bool needsLiveBelowThreeQuartersOfDead;
 
-  /// Whether the equation may be applied at all. An equation whose place in
-  /// the code has not been read is computed and shown, and not designed on: a
+  /// Whether the equation may be applied at all. An equation that is printed
+  /// and whose clause has not been read, or whose answer disagrees with the
+  /// sheet the app reproduces, is computed and shown and not designed on: a
   /// combination that governs a building on a citation nobody checked is how
   /// (3-2) got into this app once already.
   final bool inForce;
@@ -186,15 +198,15 @@ class CombinationReport {
 class LoadCombinations {
   const LoadCombinations._();
 
-  /// The clause number the equations are believed to be under. Not verified:
-  /// the page this used to name was read and the clause is not on it, so the
-  /// number is carried as a lead and not as a citation.
+  /// The clause the equations stand under, read on p.3-2 (PDF 76).
   static const String clause = '3-2-1-1';
 
-  /// Empty on purpose. The page this used to print - pp.3-2 to 3-4 - is table
-  /// 2-1-20 in the printed copy, and a wrong page under an equation is a
-  /// citation the reader cannot check and will not doubt.
-  static const String page = '';
+  /// The clause's first page. Eq (3-1) and Eq (3-2) are printed on it, and
+  /// they are the two a gravity design load can take.
+  static const String page = '3-2';
+
+  /// Where the equations run: Eq (3-1) on p.3-2 to Eq (3-14) on p.3-4.
+  static const String pageRange = 'pp.3-2 to 3-4';
 
   /// (3-1) to (3-12), ultimate limit state. alpha is the live-load factor of
   /// (3-5); null means the building use was not answered, and the seismic and
@@ -213,11 +225,15 @@ class LoadCombinations {
       factors: {LoadCaseType.dead: 1.50, LoadCaseType.live: 1.50},
       ultimate: true,
       needsLiveBelowThreeQuartersOfDead: true,
-      // Not in force. 1.50 (D + L) while L <= 0.75 D is BS 8110's combination,
-      // and the clause it was cited under (3-2-1-1) does not stand on the page
-      // it named - p.3-2 of the printed code is table 2-1-20, durability. The
-      // equation stays here so the reader can see it and its number, and it
-      // does not design anything until somebody reads where it is written.
+      // Not in force - and the reason is no longer the page. Eq (3-2) is
+      // printed on p.3-2 (PDF 76), item ٢ of item ب of clause 3-2-1-1, and the
+      // condition below is the print's own. It is out because applying it moves
+      // the design load on every building whose live is under 75 % of its dead,
+      // and the reference workbook designs on 1.40 D + 1.60 L: on his own
+      // reference project (dead 6.895, live 2.000) (3-1) gives 12.853, his cell
+      // C32, and (3-2) gives 13.3425. Which of the two the app designs on is
+      // his decision, so the equation stays computed and printed until he
+      // takes it.
       inForce: false,
     ),
     const DesignCombination(
@@ -440,8 +456,8 @@ CombinationReport runCombinations({
   if (use == null && byType.containsKey(LoadCaseType.seismic)) {
     gates.add(
       const CombinationGate(
-        clause: '3-2-1-1',
-        page: 'pp.3-2 to 3-4',
+        clause: LoadCombinations.clause,
+        page: LoadCombinations.pageRange,
         message:
             'في حالة زلزالية بس نوع المنشأ مش مدخل، فـα مش معروف. '
             'α = 0٫25 سكني · 0٫50 عام · 1٫00 أحمال طويلة (ص.⁦3⁩-3)، '

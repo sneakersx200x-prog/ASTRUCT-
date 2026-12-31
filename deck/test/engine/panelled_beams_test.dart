@@ -643,9 +643,9 @@ void _averageLoad() {
       // 11.25 and 11.25 + 243/81 = 14.25.
       //
       // This app is on (3-1): (3-2) is in the table and not in force, because
-      // its citation named a page of the printed code that holds table 2-1-20,
-      // durability. So 1.40 x 4.50 + 1.60 x 3.0 = 11.10, and 11.10 + 3.0 =
-      // 14.10. The two numbers moved when the hand-written 1.50 in this file
+      // applying it moves the design load away from the reference workbook,
+      // which designs on 1.40 D + 1.60 L. So 1.40 x 4.50 + 1.60 x 3.0 = 11.10,
+      // and 11.10 + 3.0 = 14.10. The two numbers moved when the hand-written 1.50 in this file
       // became the table's, and nothing in the bill moved: neither of these two
       // helpers has a caller in lib.
       expect(l.slabKnm2, closeTo(11.10, 1e-9));

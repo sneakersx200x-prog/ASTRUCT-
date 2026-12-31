@@ -50,12 +50,13 @@ class GravityCombination {
 }
 
 /// Where the combination that governed stands in the printed code, for a row
-/// that prints a load. The clause is not established - the page the equations
-/// were once cited to is table 2-1-20, durability - so this says so instead of
-/// naming a page nobody read.
-String combinationSource(GravityCombination g) => LoadCombinations.page.isEmpty
-    ? '${g.id}, and where the clause is written is not established'
-    : '${g.id} p.${LoadCombinations.page}';
+/// that prints a load: clause 3-2-1-1 on p.3-2, and the equation it took.
+///
+/// Both equations a gravity load can take are printed on that one page - (3-1)
+/// 1.40 D + 1.60 L and (3-2) 1.50 (D + L) - so the page is the same either way
+/// and the equation number is what moves.
+String combinationSource(GravityCombination g) =>
+    '${LoadCombinations.clause} p.${LoadCombinations.page}, eq (${g.id})';
 
 /// The governing gravity combination for [deadKnm2] and [liveKnm2]: the largest
 /// of the ultimate combinations whose factors touch only dead and live, with

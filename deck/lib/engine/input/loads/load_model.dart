@@ -129,11 +129,10 @@ class LoadModel {
   /// combination_engine.dart and the choice lives in gravity_combination.dart;
   /// neither is repeated here.
   ///
-  /// Where the equation stands in the printed code is not established - the
-  /// citation this used to carry named a page that holds table 2-1-20,
-  /// durability, and not the combinations. That is why
-  /// [BuildingModel.designLoadSource] prints "not established" beside the
-  /// number instead of a clause.
+  /// Where the equation stands: clause 3-2-1-1 on p.3-2 (PDF 76), which prints
+  /// Eq (3-1) 1.40 D.L + 1.60 L.L and Eq (3-2) 1.50 (D.L + L.L) for a live at
+  /// most 75 % of the dead. [BuildingModel.designLoadSource] prints the clause
+  /// and the page beside the number.
   ///
   /// Null while one of the two it needs is missing. A design load built on an
   /// unknown would be inherited by every element in the building, which is the
