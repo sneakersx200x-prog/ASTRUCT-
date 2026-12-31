@@ -132,3 +132,12 @@ three names left and three different names arrived. Print the names that
 appeared and the names that disappeared; if both lists are non-empty the change
 is a swap until proven otherwise, and "the count went down" is not a sentence a
 report may contain without its names beside it.
+
+## A red-list entry travels as a line, not as a hunk
+
+`known_reds.txt` is edited by every patch that closes or opens a red, so a
+patch that carries it as context plus a line collides with the next patch that
+does the same, and with the integrator's own edit an hour earlier. The entry is
+sent as the one line to append, with the test's name as the reporter prints it,
+and the integrator places it. A file every change touches cannot be merged by
+whoever got there first.
