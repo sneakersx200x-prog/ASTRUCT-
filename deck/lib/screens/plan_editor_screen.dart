@@ -1092,7 +1092,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final bool widePage = MediaQuery.sizeOf(context).width >= 600;
     final Widget? window =
         _selectedMember == null ? null : _memberCard(t, context.app);
-    const double windowHeight = 236;
+    // Tall enough for a beam: its drawing is a 250x500 section and the four
+    // lines of numbers above it. The plan re-fits into what is left, so the
+    // window can take the room it needs without hiding anything.
+    const double windowHeight = 300;
 
     return Scaffold(
       backgroundColor: t.bg,
@@ -1114,9 +1117,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             Expanded(
               child: widePage && window != null
                   ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Expanded(child: _canvasPane(t, src, model)),
                         SizedBox(
+                          key: const Key('section-window'),
                           width: 320,
                           child: SingleChildScrollView(child: window),
                         ),

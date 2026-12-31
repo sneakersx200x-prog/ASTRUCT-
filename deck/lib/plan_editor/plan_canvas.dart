@@ -379,7 +379,14 @@ class PlanCanvasState extends State<PlanCanvas> {
   DateTime? _lastTapAt;
   Offset? _lastTapPoint;
   PlanView _view = const PlanView();
-  bool _fitted = false;
+  /// The size the drawing was last fitted into. The drawing is fitted once per
+  /// viewport, not once per widget: a pane opening under the sheet takes room
+  /// from the canvas, and a plan that keeps its old scale in a smaller box has
+  /// its bottom edge cut off - a drawing tool that hides part of the drawing
+  /// when the engineer inspects it. A new viewport is a new fit; the same
+  /// viewport is never re-fitted, so drawing a wall still does not move the
+  /// sheet under his finger.
+  Size? _fitSize;
   Size _size = Size.zero;
 
   /// The point the next wall starts from: the end of the last wall drawn in this
@@ -1246,8 +1253,8 @@ class PlanCanvasState extends State<PlanCanvas> {
       builder: (BuildContext context, BoxConstraints c) {
         final Size size = Size(c.maxWidth, c.maxHeight);
         _size = size;
-        if (!_fitted && size.width > 0 && size.height > 0) {
-          _fitted = true;
+        if (size.width > 0 && size.height > 0 && size != _fitSize) {
+          _fitSize = size;
           final BuildingModel? m = widget.structure;
           _view = m == null
               ? PlanView.fit(widget.source, size)

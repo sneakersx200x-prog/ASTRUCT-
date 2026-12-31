@@ -72,7 +72,16 @@ Project _project() => Project(
       'roofLive': 1.0,
     },
     'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
-    'cover': <String, dynamic>{'aggregateSize': 20},
+    // The cover the design is read with: the exposure section and the two
+    // covers the engineer enters. Without them the engine refuses the column
+    // design and this page draws no section - which is what these two tests
+    // were measuring while they looked like they were measuring a section.
+    'cover': <String, dynamic>{
+      'aggregateSize': 20,
+      'crackSection': 'first',
+      'column': 40,
+      'beam': 40,
+    },
     // No wall on this shot: a wall laid on an axis prints the same length the
     // axis chain already prints, and two equal dimensions on one plan read as
     // one dimension drawn twice.

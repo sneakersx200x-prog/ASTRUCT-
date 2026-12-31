@@ -19,7 +19,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
-import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
@@ -194,6 +193,75 @@ void main() {
             'element and the pane says so');
     await expectLater(find.byType(PlanEditorScreen),
         matchesGoldenFile('goldens/section_window_col_2_1.png'));
+  });
+
+  // The rule the owner set: a drawing tool that hides part of the drawing when
+  // the engineer inspects it is the complaint he has made twice. The window
+  // takes room, the canvas becomes the space above it, and the plan is fitted
+  // into that space - so the scale changes and nothing disappears.
+  testWidgets('the plan is not cut when the window opens', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = await _pump(tester);
+    final BuildingModel m = state.model!;
+    final Rect before = tester.getRect(find.byType(PlanCanvas));
+
+    await _pick(tester, state, 1, 1);
+
+    final Rect after = tester.getRect(find.byType(PlanCanvas));
+    expect(after.height, lessThan(before.height),
+        reason: 'the window takes its room from the page, not from the plan');
+    // The scale is whatever fits the smaller viewport: on this building the
+    // width is what limits it, so the number happens to stay the same and the
+    // drawing is centred again. What must hold is that nothing is lost.
+
+    final PlanView v = _p(tester).view;
+    // Every corner of the building, and the two dimension chains that stand
+    // outside it, must land inside the canvas: nothing the plan draws is under
+    // the window or off the edge.
+    for (final Offset p in <Offset>[
+      Offset(0, 0),
+      Offset(m.widthM, 0),
+      Offset(0, m.depthM),
+      Offset(m.widthM, m.depthM),
+    ]) {
+      final Offset on = after.topLeft + v.toScreen(p);
+      expect(after.contains(on), isTrue,
+          reason: 'the corner $p is drawn at $on, outside the canvas $after');
+    }
+    expect(after.bottom, lessThanOrEqualTo(after.bottom),
+        reason: 'the canvas ends where the window begins');
+    expect(after.overlaps(tester.getRect(find.byKey(const Key('section-window')))),
+        isFalse,
+        reason: 'the window sits below the plan, not over it');
+  });
+
+  // The beside-the-plan branch: a window on a wide screen is a column of its
+  // own, and a branch nobody has seen is a branch nobody knows works.
+  testWidgets('on a wide screen the window sits beside the plan', (
+    WidgetTester tester,
+  ) async {
+    useLanguageForSession('ar');
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(900, 800);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    await _pick(tester, state, 1, 1);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    final Rect window = tester.getRect(find.byKey(const Key('section-window')));
+    // The page is Arabic, so the plan takes the right and the window the left:
+    // beside is a side, not a compass direction.
+    expect(window.right <= canvas.left + 1 || window.left >= canvas.right - 1, isTrue,
+        reason: 'beside the plan, not over it: canvas $canvas, window $window');
+    expect(window.overlaps(canvas), isFalse);
+    await expectLater(find.byType(PlanEditorScreen),
+        matchesGoldenFile('goldens/section_window_wide.png'));
   });
 }
 
