@@ -19,6 +19,7 @@ import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/tools/number_input.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 Project _fixture() {
   final Project p = Project(name: 'حائط');

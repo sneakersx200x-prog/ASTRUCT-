@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',

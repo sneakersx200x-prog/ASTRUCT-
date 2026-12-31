@@ -30,6 +30,7 @@ import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 /// The golden's wall, with every input the engine asks for: a card that is
 /// complete, so the only variable between the two runs is cl 6-8-1.

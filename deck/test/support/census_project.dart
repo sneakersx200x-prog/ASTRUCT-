@@ -25,6 +25,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 /// The numbers the slab and the loads have carried since the first census, so
 /// the building with a wall is the building the older images were drawn on.

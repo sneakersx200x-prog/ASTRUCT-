@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/walls/lateral_share.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 const double _fcu = 35;
 

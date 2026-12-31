@@ -30,6 +30,7 @@ import 'package:astruct/engine/input/tools/bar_schedule.dart'
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 import 'package:astruct/plate_kernel/src/generators/wall_plate.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 /// The project as the card leaves it: one 4.0 x 3.0 m wall, 200 mm thick, every
 /// input the engine asks for entered, and a second wall dying into it so the

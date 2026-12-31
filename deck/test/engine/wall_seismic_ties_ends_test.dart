@@ -7,6 +7,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 import 'package:astruct/engine/results/check.dart' show Check, CheckVerdict;
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 // 6-8-3-3-2 (ج) and 6-8-3-3-3, both printed p.6-91.
 //

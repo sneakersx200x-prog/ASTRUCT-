@@ -23,6 +23,7 @@ import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 import 'package:astruct/screens/walls/walls_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/design/walls/walls_for_model.dart';
 
 Project _fixture({bool withLoads = true, bool withDesign = true}) {
   final Project p = Project(name: 'حائط');
