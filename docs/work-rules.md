@@ -143,6 +143,15 @@ A guard that is read for more than it measures is worse than no guard.
     and `astruct-site-gate` — and each one cost a round trip to find out that
     the first patch of the series was never sent._
 
+21. A golden that flips between two machines is not evidence; the numbers are.
+    The same commit rendered the same page and passed on one machine and
+    failed by 0.08% on another. That measures the renderer, not the code. Keep
+    the numbers the path produces - steps, counts, bytes, pages - and let the
+    picture go, with its reference removed from the tree rather than left
+    orphaned.
+    _31 Dec: a journey golden passed on its author's machine and failed on the
+    integrator's, on the same commit; the six steps and the PDF were identical._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
