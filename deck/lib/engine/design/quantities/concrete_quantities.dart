@@ -161,9 +161,13 @@ class ConcreteQuantities {
                         trf(r.key, r.args),
                   ].join(' · '),
                 ),
+                // `gapIf` takes a String, so its argument is evaluated before
+                // the test is: `footings.refusal!` threw on every project with
+                // no refusal at all, and the whole reading died there. The
+                // expression carries its own null guard now.
                 gapIf(
                   footings.skipped.isEmpty && footings.refusal != null,
-                  footings.refusal!.split('; ').map(tr).join(' · '),
+                  footings.refusal?.split('; ').map(tr).join(' · ') ?? '',
                 ),
                 gapIf(
                   footings.skipped.isEmpty && footings.refusal == null,

@@ -26,6 +26,7 @@ import '../design/foundation/footing_engine.dart';
 import '../design/loads/beam_loads.dart';
 import '../design/model/building_model.dart';
 import 'check_source.dart';
+import 'lateral_cases.dart';
 import '../design/foundation/pile_cap_checks.dart';
 import '../design/foundation/pile_cap_engine.dart';
 import '../design/foundation/pile_cap_from_model.dart';
@@ -304,6 +305,62 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         }
       }
     }
+  }
+
+  // The frame: the lateral analysis every number above sits on. It ran, and
+  // none of it reached this list - a building whose storey forces do not add up
+  // to its base shear read as a building with nothing to check.
+  final LateralCases lateral = reading.lateralCases;
+  if (lateral.isEmpty) {
+    out.add(ElementCheck(
+      elementId: 'frame',
+      elementName: 'Frame',
+      elementKey: 'Frame {0}',
+      elementCode: 'frame',
+      check: Check(
+        id: 'lateral_cases',
+        elementId: 'frame',
+        nameKey: 'The lateral cases',
+        verdict: CheckVerdict.notComputed,
+        source: const SourceRef.method('the seismic run'),
+        fillInEn: lateral.reason ?? 'a seismic run for this building',
+        noteEn: lateral.reason ?? 'the project has no usable seismic run',
+      ),
+    ));
+  } else {
+    final double sumKN = lateral.cases.first.storeyForcesKN
+        .fold<double>(0, (double a, double b) => a + b);
+    final double? baseKN = lateral.baseShearKN;
+    // 1e-6 kN is a floating-point tolerance, not an engineering one: the sum
+    // and the base shear are the same arithmetic in a different order, so a gap
+    // here is the last bits of a double and nothing else. It is not a margin to
+    // widen when a building "nearly" closes - a real gap is a failure, and the
+    // number printed beside it is what says how big.
+    final bool closes = baseKN != null && (sumKN - baseKN).abs() < 1e-6;
+    out.add(ElementCheck(
+      elementId: 'frame',
+      elementName: 'Frame',
+      elementKey: 'Frame {0}',
+      elementCode: 'frame',
+      check: Check(
+        id: 'lateral_equilibrium',
+        elementId: 'frame',
+        nameKey: 'The storey forces add up to the base shear',
+        verdict: baseKN == null
+            ? CheckVerdict.notComputed
+            : (closes ? CheckVerdict.pass : CheckVerdict.fail),
+        source: const SourceRef.method('the storey forces the run delivers'),
+        value: sumKN,
+        limit: baseKN,
+        unit: 'kN',
+        atMost: false,
+        fillInEn: baseKN == null ? 'the design base shear' : '',
+        noteEn: closes
+            ? 'the storey forces sum to the base shear: the analysis closes'
+            : 'the storey forces do not sum to the base shear: every number '
+                'carried from this run is suspect',
+      ),
+    ));
   }
 
   // The beams: seven rows per line, from the result the design was chosen from.
