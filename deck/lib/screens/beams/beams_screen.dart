@@ -206,6 +206,58 @@ class _BeamsScreenState extends State<BeamsScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    // The two questions the flexure check used to answer with
+                    // one name, and neither of them was on this screen: the
+                    // report printed both and the page printed the crack only.
+                    // «Does this section carry the moment it was designed for»
+                    // and «is it inside the balanced limit» are different
+                    // questions, and a reader who sees one PASS beside a
+                    // capacity under its demand is reading a verdict on a
+                    // question nobody asked.
+                    CheckRow(
+                      name: tr('Moment capacity'),
+                      value: '${design.design.muCarriedKNm.toStringAsFixed(1)}'
+                          ' / ${design.design.muKNm.toStringAsFixed(1)} kNm',
+                      verdict: design.design.momentCapacityAdequate
+                          ? tr('PASS')
+                          : tr('FAIL'),
+                      verdictColor: design.design.momentCapacityAdequate
+                          ? null
+                          : t.rose,
+                      note: design.design.muKNm <= 0
+                          ? tr('the moment the section carries, over the '
+                              'moment it was designed for')
+                          // A section carrying 82.9 against 82.6 is a number,
+                          // and the engineer should not have to divide it: at
+                          // or under 105 per cent the row says the utilisation
+                          // out loud, because a beam on its limit is a decision
+                          // the reader has to see.
+                          : design.design.muCarriedKNm <
+                                  1.05 * design.design.muKNm
+                              ? trf('the moment the section carries, over the '
+                                  'moment it was designed for · utilisation {0}%',
+                                  <String>[
+                                    (100 *
+                                            design.design.muKNm /
+                                            design.design.muCarriedKNm)
+                                        .toStringAsFixed(0),
+                                  ])
+                              : tr('the moment the section carries, over the '
+                                  'moment it was designed for'),
+                    ),
+                    CheckRow(
+                      name: tr('Balanced limit'),
+                      value: '${design.design.muLimKNm.toStringAsFixed(1)}'
+                          ' / ${design.design.muKNm.toStringAsFixed(1)} kNm',
+                      verdict: design.design.insideBalancedLimit
+                          ? tr('PASS')
+                          : tr('FAIL'),
+                      verdictColor: design.design.insideBalancedLimit
+                          ? null
+                          : t.rose,
+                      note: tr('the balanced limit of the section as '
+                          'detailed, over the design moment: over-reinforcement'),
+                    ),
                     for (final Check c in crackCardChecksOrRefusal(design.design.crack))
                       CheckRow(
                         name: tr(c.nameKey),

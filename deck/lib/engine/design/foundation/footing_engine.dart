@@ -2409,15 +2409,14 @@ FootingsDesign footingsForModel(
               : 'the column design is refused: {0}'),
     );
   }
-  final design = modelColumnDesign(
+  // The settled design, not one pass: a footing takes its load from the column
+  // standing on it, and a column sized on a frame that was never re-solved is
+  // not the column that will stand there. On the reference building this moves
+  // 10 of 12 footings.
+  final design = modelColumnDesignSettled(
     model,
     lateralCases,
     columnConfig,
-    const {},
-    null,
-    null,
-    const {},
-    null,
   );
   final inputs = <FootingInput>[];
   final pending = <_PendingFooting>[];

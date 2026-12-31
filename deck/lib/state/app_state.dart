@@ -306,13 +306,12 @@ class AppState extends ChangeNotifier {
     if (hit != null) return hit;
     if (_columnsInflight.contains(key)) return null;
     if (!computeOffMain) {
-      final ColumnsDesign design = modelColumnDesign(
+      final ColumnsDesign design = modelColumnDesignSettled(
         m,
         lateralCasesOf(p, model: m).cases,
         config,
-        overrides,
-        null,
-        frameCache,
+        overrides: overrides,
+        frameCache: frameCache,
       );
       if (_columnsCache.length > 8) _columnsCache.clear();
       _columnsCache[key] = design;
@@ -335,13 +334,12 @@ class AppState extends ChangeNotifier {
   ) async {
     try {
       final ColumnsDesign design = await Isolate.run(
-        () => modelColumnDesign(
+        () => modelColumnDesignSettled(
           m,
           lateralCasesOf(p, model: m).cases,
           config,
-          overrides,
-          null,
-          const <String, LineFrameResult>{},
+          overrides: overrides,
+          frameCache: const <String, LineFrameResult>{},
         ),
       );
       if (_columnsCache.length > 8) _columnsCache.clear();

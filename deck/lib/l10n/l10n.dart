@@ -814,6 +814,27 @@ const Map<String, String> _ar = {
       'خطوة الرسم لازم تكون أكبر من صفر، والخطوة دي مش كده',
   'the end of a drawing run is not a number':
       'نهاية خط الرسم مش رقم',
+  // The columns page, when the frame was solved more than once. A section is a
+  // fixed point or it is not, and the page says which.
+  'Settled': 'مستقر',
+  'Not settled': 'لم يستقر',
+  'the frame was solved {0} time(s) and the sections stopped moving: these are '
+          'a fixed point':
+      'حُلّل الإطار {0} مرة وتوقفت القطاعات عن التحرك: هذه نقطة ثبات',
+  'the frame was solved {0} time(s) and the sections were still moving: the '
+          'last pass is not a fixed point':
+      'حُلّل الإطار {0} مرة وكانت القطاعات لا تزال تتحرك: الدورة الأخيرة ليست نقطة ثبات',
+  'the moment the section carries, over the moment it was designed for · '
+          'utilisation {0}%':
+      'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه · نسبة الاستغلال {0}٪',
+  // The beam card, the two flexure questions.
+  'Moment capacity': 'مقاومة العزم',
+  'Balanced limit': 'حد التوازن',
+  'the moment the section carries, over the moment it was designed for':
+      'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه',
+  'the balanced limit of the section as detailed, over the design moment: '
+          'over-reinforcement':
+      'حد التوازن للمقطع كما هو مسلَّح، مقابل عزم التصميم: فرط التسليح',
   // The columns page, when the design has no rows. The engine hands a key and
   // its values; the page says it here.
   'the column design has no rows because the project has not entered {0}':

@@ -937,10 +937,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // The bars the section actually has: the area the flexure chose, over one
   // bar's area. A count read off the drawing would be the same number, and this
   // one cannot drift from the area the design printed.
-  final int crackBarCount = math.max(
-    1,
-    (chosen.asPos / (math.pi * inp.bottomBarMm * inp.bottomBarMm / 4)).round(),
-  );
+  // The same count the drawing and the report print, from the same function:
+  // this read `max(1, round(area / one))` while the bar call read
+  // `max(2, ceil(area / one))`, so a beam could be checked with two bars and
+  // drawn with three.
+  final int crackBarCount = barCountFor(chosen.asPos, inp.bottomBarMm);
   final BeamCrackResult crackResult = beamCrack(
     bMm: bestWidth,
     hMm: bestDepth,
@@ -995,8 +996,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     // The moment is sagging: it is carried on the bottom steel, so the limit it
     // is read against is the one at dB. `muLimTop` here made flexureOk true for
     // a section whose bottom face was short.
+    // The bars the section will have, not the area the flexure solved for:
+    // the count rounds up to whole bars, and the check is on what is built.
     muCarriedKNm: momentCarriedKNm(
-      asMm2: chosen.asPos,
+      asMm2: printedBarAreaMm2(chosen.asPos, inp.bottomBarMm),
       dMm: chosen.dBottom,
       bMm: inp.flangeWidthMm > bestWidth ? inp.flangeWidthMm : bestWidth,
       fcu: inp.fcu,

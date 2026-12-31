@@ -18,6 +18,7 @@
 import 'dart:math' as math;
 import '../../input/tools/column_bars.dart';
 import '../../results/check.dart';
+import '../../input/tools/column_sections.dart';
 import 'column_checks.dart';
 
 import '../../input/tools/outcome.dart';
@@ -1960,6 +1961,16 @@ class ColumnsDesign {
     _run();
   }
 
+  /// How many times the frame was solved to settle these sections, counting
+  /// the first. One is a design nobody iterated: the page prints the count, so
+  /// a number on the screen always says whether it is a settled one.
+  int framePasses = 1;
+
+  /// Whether the frame stopped moving. False is a design that hit the pass cap
+  /// with a section still changing: the last pass is then not a fixed point,
+  /// and the page says so instead of printing it as the answer.
+  bool frameSettled = true;
+
   /// Columns the frame analysis did not reach, by column code, and which are
   /// therefore not designed at all.
   ///
@@ -3129,6 +3140,13 @@ Map<String, (double, double)> columnSectionsOf(
       out['$column#$storey'] = (g.bMm, g.hMm);
     }
     out[column] = (g.bMm, g.hMm);
+    // The band key as well: `columnSectionKey` is what the plane frame looks a
+    // section up by and what the design reads its held section by, and it says
+    // `C3-G2` where this map used to say only `C3#4`. Two formats for one
+    // section is how a lookup misses in silence: the plane frame solved every
+    // column on the model's single side, and the design's held-section read
+    // never found a section at all.
+    out[columnSectionKey(column, first, floorsPerGroup)] = (g.bMm, g.hMm);
   }
   return out;
 }
@@ -3201,8 +3219,65 @@ class ColumnConvergence {
   }
 }
 
+/// The column design, run until the frame stops moving.
+///
+/// This is the door the app uses. [modelColumnDesign] runs one pass and returns
+/// the sections that pass reached, which are the sections of a building the
+/// frame was never solved on: on the reference building that is 11 of 24 groups
+/// at a different size, and 10 of 12 footings sized on them. The settled design
+/// carries its own count and verdict, so a page can say whether the number it
+/// shows is a fixed point.
+ColumnsDesign modelColumnDesignSettled(
+  BuildingModel model,
+  List<LateralCase> lateralCases,
+  ColumnsConfig config, {
+  int maxPasses = kSizeMaxPasses,
+  Map<String, double> overrides = const <String, double>{},
+  String? lateralReason,
+  Map<String, LineFrameResult>? frameCache,
+}) {
+  final ColumnConvergence conv = convergeColumnDesign(
+    model,
+    lateralCases,
+    config: config,
+    maxPasses: maxPasses,
+    overrides: overrides,
+    lateralReason: lateralReason,
+    frameCache: frameCache,
+  );
+  conv.design
+    ..framePasses = conv.passes
+    ..frameSettled = conv.settled;
+  return conv.design;
+}
+
 /// [model] designed on its own sections until they stop moving.
-const int kSizeMaxPasses = 6;
+///
+/// Eight, not six, and the number is measured: on a ten-storey building the
+/// sections stop changing at pass 6, and a loop that stops at six never runs
+/// the pass that would have seen it - so the design was reported as still
+/// moving. Nothing oscillated: of 48 groups over twelve passes, none went up
+/// and then down and up again, two made a single bounce, and the rest only
+/// moved one way.
+const int kSizeMaxPasses = 8;
+
+/// The sections, keyed the way the plane frame looks them up: `C3-G2` to the
+/// column's side in millimetres.
+///
+/// The plane frame reads `columnSideMmByCode` and falls back to the model's one
+/// uniform side when the map is absent or the key misses. Passing null here -
+/// which is what this loop did - solved every column of every pass on that one
+/// side, so the frame the design settled against was a frame that never saw a
+/// settled section.
+Map<String, int> _sideMmOf(Map<String, (double, double)> sections) {
+  final out = <String, int>{};
+  for (final MapEntry<String, (double, double)> e in sections.entries) {
+    if (!e.key.contains('-G')) continue;
+    final int mm = e.value.$1.round();
+    if (mm > 0) out[e.key] = mm;
+  }
+  return out;
+}
 
 ColumnConvergence convergeColumnDesign(
   BuildingModel model,
@@ -3211,17 +3286,29 @@ ColumnConvergence convergeColumnDesign(
   int maxPasses = kSizeMaxPasses,
   Map<String, double> overrides = const {},
   String? lateralReason,
+  Map<String, LineFrameResult>? frameCache,
 }) {
   var current = model;
   var sections = model.columnSectionsMm;
+  // One cache for every pass of this one call. The key carries the section map,
+  // the floors-per-group, the stiffness and the line's loads, so a line that
+  // did not move between two passes is not solved again - and a line that did
+  // move cannot hit it. It is never handed out of this function.
+  final cache = frameCache ?? <String, LineFrameResult>{};
+  // The first pass has no settled sections to solve on: the model carries none
+  // yet, and a map with a gap in it is refused by the space frame rather than
+  // guessed. From the second pass on, the frame is solved on the sections the
+  // pass before it produced.
   var design = modelColumnDesign(
     current,
     lateralCases,
     config,
     overrides,
+    null,
+    cache,
   );
   for (var pass = 1; pass < maxPasses; pass++) {
-    final next = columnSectionsOf(design);
+    final next = columnSectionsOf(design, floorsPerGroup: config.floorsPerGroup);
     if (next.isEmpty) {
       // A design with no groups has no sections to hand back: the pass count
       // is the answer and the refusal is on the design.
@@ -3256,9 +3343,11 @@ ColumnConvergence convergeColumnDesign(
       lateralCases,
       config,
       overrides,
+      _sideMmOf(sections),
+      cache,
     );
   }
-  final next = columnSectionsOf(design);
+  final next = columnSectionsOf(design, floorsPerGroup: config.floorsPerGroup);
   final changed = next.keys.any((String k) => sections[k] != next[k]);
   return ColumnConvergence(
     design: design,

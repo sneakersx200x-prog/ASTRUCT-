@@ -1,0 +1,103 @@
+# Design functions a test calls and lib never does.
+#
+# Measured on this tree. The list may only shrink: a name that leaves it is
+# progress, and a name that is not on it fails the test with its name.
+#
+# Two kinds, and they are not the same debt:
+#
+#   A. 43 of them live in a file no screen, report or widget imports: the
+#      module has no page. A canopy and a chimney are here. That is work not
+#      started, not a defect - and the list is what keeps it visible.
+#   C. 23 live in a module the app does run, and nothing calls the function.
+#      Those are dead code inside a live module.
+#
+# The rule counts the declaring file: a function its own file calls is reached
+# through whatever reaches that file, and is not on this list. So every name
+# here is called by nothing in lib at all - not "not called by the UI".
+#
+# C splits again, and the difference is the difference between cleaning and
+# work: `rowsSum`, `quantityReasonById`, `percentageWallRow`,
+# `workbookReferenceDesign`, `torsionInputLine`, `kFromCOverD`,
+# `continuousInertiaMm4` are helpers nothing calls; `designCorbel`,
+# `designDeepBeam`, `designStrutAndTie`, `columnSeismicDetail`, `jointLambda`,
+# `combinedFootingRigidityChecks`, `fencePadChecks`, `slabAnchorage` and
+# `columnMinSteelMm2` are finished designs with no page - the same shape as the
+# canopy, parked inside a module that does run.
+#
+# The split was measured with a direct-import check on the file that declares
+# each name, so a name in A may still be reached through another file; the count
+# is a reading, not a proof.
+axialForReference
+axialFromReference
+bendingOnlyStiffnessKnPerM
+blockDepthAtLimitMm
+buildEnvelope
+buildShape
+canopyDesign
+caseOfSolution
+checkOfColumnRow
+chimneyDesign
+circularColumnDesign
+closedFormCheck
+columnDimensionCheck
+columnMinSteelMm2
+columnPlacementProblem
+columnSeismicDetail
+combinedFootingElementSchedule
+combinedFootingRigidityChecks
+continuousInertiaMm4
+designBeamLineOnCombinations
+designBeamsOnFrame
+designCorbel
+designDeepBeam
+designStrutAndTie
+elasticJointShear
+fenceDesign
+fencePadChecks
+foundationsTied
+frameDesign
+grainBed
+grainBedSideMm
+grainShapeOf
+hangerSteelFor
+jointLambda
+kFromCOverD
+lBoundary
+lSectionProperties
+memberGraph
+modelWalls
+panelWithinClause
+panelledBeamDepthSuggestionMm
+panelledContinuousMoments
+panelledMethodFor
+panelledSharesTable
+panelledSlabAsMm2PerM
+percentageWallRow
+perimeterBeamFor
+pileCapElementSchedule
+plainConcreteLayer
+quantityReasonById
+rectangleBoundary
+requireInDomain
+rowsSum
+scheduleWithPanels
+shrinkageNotApplicable
+slabAnchorage
+slabSelfWeight
+spacingAudit
+splitLineLoads
+stairTakeoffForProject
+strainCompatCheck
+suggestColumnLayout
+tSectionProperties
+tankWallMinRatioPercent
+torsionInputLine
+towerDesign
+triangleBoundary
+twoWayThicknessRequiredMm
+wallFireRow
+waterSectionCard
+workbookReferenceDesign
+worstAmplification
+writeBeamTorsion
+yieldLineConditions

@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../engine/input/tools/bar_schedule.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
 
 import '../engine/design/beam/beam_design.dart';
@@ -134,10 +136,8 @@ class BeamSectionPainter extends CustomPainter {
 
   /// How many bars of [diaMm] carry [asMm2], never fewer than two: a section
   /// with one bar in it is a section nobody can build.
-  static int barCount(double asMm2, double diaMm) {
-    if (diaMm <= 0) return 2;
-    return math.max(2, (asMm2 / barArea(diaMm)).ceil());
-  }
+  static int barCount(double asMm2, double diaMm) =>
+      barCountFor(asMm2, diaMm);
 
   int get bottomBars => screen
       ? screenBottomBars

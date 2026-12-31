@@ -454,6 +454,22 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   List<Widget> _engineBody(BuildContext context, AppTokens t, ColumnsDesign d) {
     final ColumnsConfig c = d.config;
     return <Widget>[
+      // Whether the frame was solved until the sections stopped moving. A
+      // section from a frame that was never re-solved is a number, not a
+      // design: the page says which of the two it is showing, and how many
+      // times it solved the frame to get there.
+      _card(
+        context,
+        t,
+        d.frameSettled ? tr('Settled') : tr('Not settled'),
+        d.frameSettled
+            ? trf('the frame was solved {0} time(s) and the sections stopped '
+                'moving: these are a fixed point', <String>['${d.framePasses}'])
+            : trf('the frame was solved {0} time(s) and the sections were '
+                'still moving: the last pass is not a fixed point',
+                <String>['${d.framePasses}']),
+      ),
+      const SizedBox(height: 14),
       if (c.keMarkTemplate != null) ...<Widget>[
         _card(
           context,

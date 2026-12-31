@@ -221,7 +221,7 @@ class ProjectReading {
       // project and a screen.
       columns = designWithCoverForItsBar(
         designAt: (ColumnsConfig c) =>
-            modelColumnDesign(model, lateralCases.cases, c),
+            modelColumnDesignSettled(model, lateralCases.cases, c),
         configFor: (double largestBarMm) => columnsConfigOf(
           model: model,
           project: project,

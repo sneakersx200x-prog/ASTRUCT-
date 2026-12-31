@@ -102,7 +102,11 @@ void main() {
     final Refused<ColumnGroupResult>? refusal = design.sizeRefusal;
     expect(refusal, isNotNull);
     expect(refusal!.numbers[RefusalKeys.limit], kSizeMaxPasses.toDouble());
-    expect(kSizeMaxPasses, 6);
+    // Eight, and the number is measured rather than chosen: a ten-storey
+    // building's sections stop changing at pass 6, so a cap of six never ran
+    // the pass that would have seen it and reported a settled design as still
+    // moving. Nothing oscillated in twelve passes.
+    expect(kSizeMaxPasses, 8);
     expect(refusal.numbers[RefusalKeys.passes], greaterThan(0));
     expect(refusal.numbers[RefusalKeys.shortfall], greaterThan(0));
   });

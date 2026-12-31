@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // Reinforcement as real bars: a mark, a diameter, a shape, a cut length, a
 // count and a weight, chosen from the area the design requires. The area comes
 // from the element's own engine; nothing here re-derives it.
@@ -494,6 +495,32 @@ class ElementSchedule {
 /// A count without its rows is a count that may not be buildable. Ten 12 mm
 /// bars in a 250 mm web is 184 mm of clear width and one row holds five, so the
 /// call is two rows or another diameter, and the sheet has to say which.
+/// The number of bars a required area needs, at one diameter.
+///
+/// One function, because there were two: the bar call on the drawing and in the
+/// report read `max(2, ceil(area / one))`, and the crack check read
+/// `max(1, round(area / one))` off the same area. Two rules for one quantity is
+/// how a beam comes to be checked with two bars and drawn with three.
+int barCountFor(double requiredMm2, double diaMm) {
+  if (diaMm <= 0) return 2;
+  final double one = 3.141592653589793 * diaMm * diaMm / 4;
+  if (one <= 0) return 2;
+  return math.max(2, (requiredMm2 / one).ceil());
+}
+
+/// The area the bars actually provide, at one diameter: the count that will be
+/// drawn, times one bar.
+///
+/// The capacity check read `chosen.asPos` - the area the flexure solved for -
+/// rather than the area the section will have. The two differ by the rounding
+/// the bar count does, and the check that matters is the one on the steel that
+/// is built.
+double printedBarAreaMm2(double requiredMm2, double diaMm) {
+  if (diaMm <= 0) return 0;
+  return barCountFor(requiredMm2, diaMm) *
+      3.141592653589793 * diaMm * diaMm / 4;
+}
+
 class BeamBarLayout {
   const BeamBarLayout({
     required this.count,

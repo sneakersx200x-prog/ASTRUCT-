@@ -686,10 +686,14 @@ BeamLineDesign? designBeamLineWithLoads(
       // building carry a different moment once a wind case is in the solve.
       // The two are not added - a beam sized on gravity plus the frame would
       // be sized on the same load twice - the larger of the two is the demand.
-      momentOverrideKNm: _larger(
-        envelope.designAbsMomentKNm,
-        frameBeamMomentKNm,
-      ),
+      // The positive moment sizes the bottom steel, and the positive moment is
+      // not the largest moment: on a continuous beam the largest is the
+      // support's, so feeding `designAbsMomentKNm` here sized every bottom bar
+      // in the building against a hogging moment. The frame's own number is an
+      // absolute maximum for the same reason and stays with the hogging
+      // override until the envelope keeps its sign; the sagging comes from the
+      // gravity envelope, which is where a sagging moment is computed.
+      momentOverrideKNm: envelope.designSaggingKNm,
       hoggingOverrideKNm: _larger(
         envelope.designHoggingKNm,
         frameBeamMomentKNm,

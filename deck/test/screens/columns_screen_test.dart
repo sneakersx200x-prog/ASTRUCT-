@@ -101,11 +101,16 @@ void main() {
     // the expected design the same way: what this asks is whether the page
     // prints what the engine designed, and a section pinned here would answer a
     // different question.
-    final ColumnsDesign expected = modelColumnDesign(
-      model,
-      lateralCasesOf(s.project!).cases,
-      _config(model),
-    );
+    // The page designs on the settled frame now, and the settled design is a
+    // fixed point of a loop: two configs that agree on one pass can land on
+    // different fixed points. So the expectation is the design the page's own
+    // door hands back for this config - the same call the page makes - and what
+    // is asserted is that the page prints it, not that a second copy of the
+    // loop agrees with the first.
+    final ColumnsDesign? fromDoor = s.columnsDesignFor(_config(model));
+    expect(fromDoor, isNotNull,
+        reason: 'the app must hand back a design for this building');
+    final ColumnsDesign expected = fromDoor!;
     expect(expected.groups, isNotEmpty,
         reason: 'the engine must design this building; an empty table proves nothing');
 
