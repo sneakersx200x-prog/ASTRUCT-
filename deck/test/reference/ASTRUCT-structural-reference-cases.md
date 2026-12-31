@@ -2,7 +2,7 @@
 
 **Verified theoretical solutions for the structural-analysis engine (Direct Stiffness Method).**
 
-> ملف مراجع مستقل لمحرك التحليل الإنشائي: حلول نظرية للحالات المرجعية الأربعتاشر، بالمعادلات وبالأرقام، وكل حالة مُتحقَّق منها بطريقتين مستقلتين. الحالات التي لا يمكن حلها بدقة لم تُدرَج.
+> ملف مراجع مستقل لمحرك التحليل الإنشائي: حلول نظرية للحالات المرجعية التسعتاشر، بالمعادلات وبالأرقام، وكل حالة مُتحقَّق منها بطريقتين مستقلتين. الحالات التي لا يمكن حلها بدقة لم تُدرَج.
 
 **Units:** kN, m, kN·m, kN/m, kN/m², m², m⁴  ·  **E** = 30 GPa = 3.0×10⁷ kN/m² (concrete)
 
@@ -47,7 +47,7 @@ Consequences of the moment rule: for a **horizontal** member drawn left→right,
 | 15 | Two spans of unequal length (6 + 9 m) | Three-moment theorem + stiffness cross-check | M_B -78.7500 kN·m · R_B 96.8750 kN |
 | 16 | Two-storey single-bay frame | Direct stiffness (12 free DOF) | drift 1st 3.900 mm · drift 2nd 3.745 mm |
 | 17 | Moving loads: influence lines, two-span continuous beam | three-moment closed form + direct stiffness at 41 positions | IL M_B,min -0.5774 m at z 3.464 · M(x=3) 121.875 kN·m under P=100 · IL areas reproduce Case 6 |
-| 18 | Propped cantilever - six load types (five + the mirror triangle) | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · tri (apex B) 16.5000 · tri (apex A) 6.0000 · partial 6.3889 · couple -8.8889 |
+| 18 | Propped cantilever, six load types (five + the mirror triangle) | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · tri (apex B) 16.5000 · tri (apex A) 6.0000 · partial 6.3889 · couple -8.8889 |
 | 19 | Three-node truss, one load | method of joints + direct stiffness | N_diag -21.213 kN (compression) · N_bottom +15.000 kN (tension) · delta_C 2.871 mm down |
 
 ## How these numbers were produced and checked
@@ -1076,7 +1076,7 @@ An engine that returns **0.500** for IL(R_A) at z = 3.000 m on the two-span beam
 
 ---
 
-## Case 18 — Propped cantilever - six load types (five + the mirror triangle)
+## Case 18 — Propped cantilever, six load types (five + the mirror triangle)
 
 **Model** - propped cantilever, fixed at A (x = 0), roller at B (x = L = 6.000 m), EI = 3.0x10^4 kN.m2. **All six load types the engine must handle.**
 
@@ -1187,6 +1187,37 @@ All four agree with the exact value to 1e-12 or better. The two triangular loads
 
 ---
 
+## Rules the model builders must obey
+
+These two came out of writing the phase-1 cases, and they are rules about the
+code that reads this file, not about the numbers in it. Each one cost a wrong
+answer that looked right.
+
+### A builder refuses a non-monotonic node path, by name
+
+A member path whose stations are not monotonic along the member axis (nodes at
+0, 3, 1.5, 6) makes one member run backwards. The assembly still solves, and the
+answer is a plausible number on a structure that does not exist: a first attempt
+at the combination case (C24) gave 78 against a true 54 that way, and nothing in
+the output said so.
+
+The builder must **refuse, naming the node ids that break the order**. It must
+not sort the path and carry on: a silent sort hides that the caller's input was
+wrong, and the caller is the one who has to know.
+
+### Every diagram row is a named quantity with its side or its face
+
+`M` on its own is not a quantity. The same physical moment read as a member's
+local end force and as the internal moment differs in sign: the same fixed end
+came out `+25` and `-25` in one afternoon's work, and a right-support shear once
+read `0` where the answer was `-30` because the station was taken on the wrong
+member.
+
+So every row states its side or its face: `M_left_of_x_2` and `M_right_of_x_2`,
+not `M_at_x_2`; `M_A_internal` and `M_A_reaction`, not `M_A`; `V_left_of_load`
+and `V_right_of_load`, not `V_at_load`. A bare symbol in this file is a defect,
+not a shorthand.
+
 ## Appendix A - inputs the engine must reject (the case that breaks it)
 
 A correct number is only half the job: the engine must also refuse the input that has no valid answer. Each row is a degenerate form of the case with the same number.
@@ -1214,7 +1245,7 @@ A correct number is only half the job: the engine must also refuse the input tha
 | 17 | a moving load placed beyond the end of the beam | **reject** (outside the influence-line domain). |
 | all | negative EI or negative area | **reject**: negative stiffness gives a non-positive-definite matrix and meaningless numbers. |
 
-**The 12 reject cases the JSON carries** - the engine must refuse each one, and the harness names the ones it did not refuse:
+**The 13 reject cases the JSON carries** - the engine must refuse each one, and the harness names the ones it did not refuse:
 
 | id | case | the input | why it must be refused |
 |---|---|---|---|
@@ -1230,6 +1261,7 @@ A correct number is only half the job: the engine must also refuse the input tha
 | R10 | any | negative EI or negative area | negative stiffness gives a non-positive-definite matrix |
 | R11 | C17 | a moving load placed beyond the end of the beam (z > 2L) | the influence line is defined only inside the beam; extrapolating it gives a plausible number with no meaning |
 | R12 | C14 | EI = 0 or EA = 0 | the compatibility integral divides by EI, and a zero axial stiffness turns the arch into a mechanism |
+| R13 | C08, C19 | a transverse load on a truss member (hinged at both ends) | a truss member carries axial force only; with no rotational stiffness a transverse load has nowhere to go and the engine would report a bending moment it cannot resist |
 
 Every row of the table above is one of these, except the rows marked **accept**, **warn** or **flag**: a point load on a support node, a section queried at a load, a fixed base faked as a pin, two collinear members, and a load at the crown hinge must all **return a value and a warning**, not an error.
 
@@ -1297,7 +1329,7 @@ Recorded because they show what the two-method rule is for, not because they wer
 | 1, 7, 13, 14 | five published values could not meet their own declared tolerance: the rotation at A in case 1 had the wrong sign for the y-up convention (0.00375 instead of -0.00375), the deflection in case 7 had the opposite sign to its own stiffness twin, and in cases 13/14 the crown moment and the crown and springing thrusts were evaluated 1e-9 away from the crown, so they carried ~1e-9 of noise against a 1e-9 tolerance (M_crown = -5.0e-08 where the hinge makes it exactly 0) | the new audit: every `stiff_` / `_closed_form` / `integral_` twin must agree **and** carry the same sign, and hinge moments, crown thrusts and the IL areas are checked against their exact value |
 ### Automated tests
 
-The same 185 quantities are exported to `test/reference/structural-cases.json` with a comparison script:
+The same 222 quantities are exported to `test/reference/structural-cases.json` with a comparison script:
 
 ```
 test/reference/structural-cases.json   inputs, quantities (name, value, unit, tolerance), method, source
@@ -1305,6 +1337,6 @@ test/reference/verify.py               compares an engine's results: --selftest 
 test/reference/README.md               how to run it and what to do when a quantity fails
 ```
 
-`verify.py --selftest` reports 185 quantities, 185 passed, 0 failed, plus 12 independent cross-checks (closed form vs stiffness, and the case-18 closed forms vs the force-method integral). A failure prints the case and the quantity (C10.lateral_sway), never just the word failed.
+`verify.py --selftest` reports 222 quantities, 222 passed, 0 failed, plus 13 independent cross-checks (closed form vs stiffness, and the case-18 closed forms vs the force-method integral). A failure prints the case and the quantity (C10.lateral_sway), never just the word failed.
 
 *Generated from a single computation script; every number in this file is printed by that script, not transcribed by hand.*
