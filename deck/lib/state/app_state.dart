@@ -88,6 +88,14 @@ class AppState extends ChangeNotifier {
       webFonts: webFonts,
       store: store,
       settings: s,
+      // The design runs off the UI thread on the phone. It did not: this
+      // constructor left the flag at its default false, and the only callers
+      // that passed true were the two fallbacks in main.dart and the web path
+      // in app.dart - so every ordinary launch designed on the thread that
+      // draws, and the app opened on a 7.5-second frame. Measured at 360x780
+      // on the reference building: cold start 7,502 ms with it false, 83 ms
+      // with it true; the columns page 9,469 ms against 1,033.
+      computeOffMain: true,
     );
   }
 

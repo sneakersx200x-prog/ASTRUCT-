@@ -201,8 +201,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
     super.dispose();
   }
 
-  AssistantIndex _indexFor(AppState app) =>
-      widget.index ?? (_index ??= AssistantIndex.of(app));
+  AssistantIndex _indexFor(AppState app) {
+    if (widget.index != null) return widget.index!;
+    final AssistantIndex? kept = _index;
+    if (kept != null && !kept.computing) return kept;
+    final AssistantIndex built = AssistantIndex.of(app);
+    if (!built.computing) _index = built;
+    return built;
+  }
 
   void _send(AppState app) => _sendText(_input.text);
 
@@ -368,6 +374,10 @@ class _Opening extends StatelessWidget {
         children: <Widget>[
           Text(tr('Assistant'), style: ts(context, size: 18, weight: FontWeight.w700, color: t.text)),
           const SizedBox(height: 6),
+          if (index.computing)
+            Text(tr('computing the design - the answers arrive when it lands'),
+                style: ts(context, size: 12, color: t.muted))
+          else
           Text(
             index.hasProject
                 ? trf('{0} checks on this project · {1} bar rows · {2} clauses', <String>[

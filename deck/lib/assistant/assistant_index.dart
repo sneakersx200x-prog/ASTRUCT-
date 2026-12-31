@@ -96,10 +96,17 @@ class AssistantIndex {
     required this.labels,
     required this.gaps,
     this.project,
+    this.computing = false,
   });
 
   /// False when no project is open at all.
   final bool hasProject;
+
+  /// True when the design is still being computed: the index is empty because
+  /// the answer is not in yet, not because the answer is nothing. A page that
+  /// printed "0 checks" for that would be printing a design result it does not
+  /// have, and the reader would take the zero for the answer.
+  final bool computing;
 
   /// The app's own check rows.
   final List<ElementCheck> checks;
@@ -149,6 +156,9 @@ class AssistantIndex {
     final AssistantIndex? hit = _cache[key];
     if (hit != null) return hit;
     final AssistantIndex built = build(app);
+    // A computing index is not an answer: caching it would keep the page
+    // empty for the rest of the session once the design landed.
+    if (built.computing) return built;
     // One entry is enough for the conversation in front of him; the map is
     // cleared rather than grown, so a long session does not hold every design
     // it ever built.
@@ -188,7 +198,24 @@ class AssistantIndex {
       );
     }
 
-    final ProjectReading reading = ProjectReading.read(project: p, model: m);
+    // The reading the app already runs off the UI thread, not a second one on
+    // it: this call was the assistant page's whole open cost, 6.9 s of a
+    // blocked frame. A reading that has not landed yet says so - the index is
+    // computing, not empty - and the page draws the dash until it does.
+    final ProjectReading? reading = app.reading();
+    if (reading == null) {
+      return AssistantIndex(
+        hasProject: true,
+        computing: true,
+        checks: const <ElementCheck>[],
+        steel: const <SteelRow>[],
+        missing: const <MissingRow>[],
+        clauses: const <ClauseEntry>[],
+        labels: const <String, String>{},
+        gaps: const <String>[],
+        project: p,
+      );
+    }
     final List<ElementCheck> checks = checksForModel(reading);
 
     final Map<String, String> labels = <String, String>{};
