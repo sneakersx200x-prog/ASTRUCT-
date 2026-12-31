@@ -2257,6 +2257,7 @@ class DrawnCalls {
     required this.topDiaMm,
     required this.linkDiaMm,
     required this.linkSpacingMm,
+    required this.linkRowScheduled,
   });
 
   final String bottomLabel, topLabel, linkLabel;
@@ -2272,11 +2273,23 @@ class DrawnCalls {
   /// way to say it is to keep the absence absent.
   final double? linkSpacingMm;
 
+  /// Whether the schedule has a links row for this element at all, whether or
+  /// not that row could be counted.
+  ///
+  /// Two different things arrive here as an absent number, and a reader who is
+  /// told only "not counted" cannot tell whether to look for a missing row or
+  /// for a missing input on a row that exists. They get a sentence each.
+  final bool linkRowScheduled;
+
   /// What the drawing writes for the links' spacing: the number, or the
-  /// sentence, never a nought standing in for a row that does not exist.
-  String get linkSpacingText => linkSpacingMm == null
-      ? 'NO LINKS IN THE SCHEDULE'
-      : linkSpacingMm!.toStringAsFixed(0);
+  /// sentence that says which of the two absences this is. Never a nought
+  /// standing in for a row that does not exist.
+  String get linkSpacingText {
+    if (linkSpacingMm != null) return linkSpacingMm!.toStringAsFixed(0);
+    return linkRowScheduled
+        ? 'LINKS IN THE SCHEDULE, NOT COUNTED'
+        : 'NO LINKS IN THE SCHEDULE';
+  }
 }
 
 /// The call for a beam element, from its own rows. A row that carries no number
@@ -2311,6 +2324,7 @@ DrawnCalls drawnBeamCalls(ElementSchedule e) {
     topDiaMm: top?.diameterMm ?? 0,
     linkDiaMm: links?.diameterMm ?? 0,
     linkSpacingMm: links == null || !links.counted ? null : links.spacingMm,
+    linkRowScheduled: links != null,
   );
 }
 
@@ -2344,6 +2358,7 @@ DrawnCalls drawnColumnCalls(ElementSchedule e) {
     topDiaMm: 0,
     linkDiaMm: links?.diameterMm ?? 0,
     linkSpacingMm: links == null || !links.counted ? null : links.spacingMm,
+    linkRowScheduled: links != null,
   );
 }
 
