@@ -193,11 +193,11 @@ class SetReport {
       // a regular expression: the expression missed a page on the real
       // documents - four pages read as three - and a number taken with a tool
       // known to miscount is a number nobody should trust.
-      int n = 0;
-      for (final pw.Page page in m.pages(f, 1, 1)) {
-        n++;
-      }
-      printed.add(n);
+      // `pages(...)` builds the sheets when it is called, so its length is the
+      // count: the loop that used to wrap it counted the same list and threw
+      // the page away, which is a warning that says the reader cannot tell what
+      // the loop was for.
+      printed.add(m.pages(f, 1, 1).length);
     }
     _printed = printed;
     final int total = sheetCount;
@@ -245,7 +245,11 @@ class SetReport {
               ),
               pw.Expanded(
                 child: pw.Text(
-                  m.absent
+                  // The reason prints whether the member is absent or refused:
+                  // both are members the file cannot print in full, and a row
+                  // that names a member with no word about it sends the reader
+                  // to a page that says something the index did not.
+                  m.absent || m.reason.isNotEmpty
                       ? '${m.title} — ${m.reason.isEmpty ? docTr(lang, 'not computed') : m.reason}'
                       : m.title,
                   style: _coverStyle(

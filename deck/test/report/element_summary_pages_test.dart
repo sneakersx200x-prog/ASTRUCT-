@@ -525,4 +525,31 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
       f.sheetOf(r, p, 'en').verifyShape();
     }
   });
+
+  test('a refused family carries its reason on the index', () {
+    // The index named a refused member with a page number and nothing else, so
+    // the cover promised a table and the page delivered a sentence. The row now
+    // says what the page says, in the engine's own words.
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    for (final ElementFamily f in ElementFamily.values) {
+      if (!f.presentIn(r)) continue;
+      final FamilySheet sheet = f.sheetOf(r, p, 'en');
+      final SetMember? m = elementSummaryMember(
+        family: f,
+        project: p,
+        lang: 'en',
+        reading: r,
+      );
+      if (sheet.refusal == null && sheet.rows.isNotEmpty) continue;
+      expect(m, isNotNull);
+      expect(
+        m!.reason,
+        isNotEmpty,
+        reason: '${f.name} has no table and the index must say why',
+      );
+    }
+  });
 }

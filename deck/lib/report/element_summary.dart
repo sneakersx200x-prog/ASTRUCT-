@@ -626,6 +626,18 @@ SetMember? elementSummaryMember({
   }
   return SetMember(
     title: sheet.title,
+    // A refused family prints a page, and the page is the refusal. Without this
+    // the index listed it as an ordinary member with a page number, so the
+    // cover promised a table and the page delivered a sentence: the index is
+    // the one place a reader looks to see what the file holds.
+    // A family whose every element was refused has no table either: its page
+    // is the reasons, and the index row that named it without one promised a
+    // table the page does not hold. The first reason is the engine's own
+    // sentence, and the rest are on the sheet.
+    reason: sheet.refusal ??
+        (sheet.rows.isEmpty && sheet.reasons.isNotEmpty
+            ? sheet.reasons.first
+            : ''),
     // The member's subtitle is the element it is about - the index prints it in
     // its own column beside the page number. It carried the project's name,
     // which is the same on every row and already stands at the top of the
