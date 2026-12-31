@@ -104,6 +104,11 @@ void main() {
         reason: 'the layout page has no PlanCanvas in its tree at all');
     expect(drawn, isNotEmpty, reason: 'the layout page paints nothing');
 
+    // What this golden settles, and what it does not: every icon in it is
+    // drawn as an empty square, because no icon font is loaded in this test.
+    // So a green run here means the icons are the same number in the same
+    // places - it does not mean their shapes are right. A guard that is read
+    // for more than it measures is worse than no guard.
     await expectLater(find.byType(PlanCanvas),
         matchesGoldenFile('goldens/layout_canvas.png'));
   });
