@@ -115,9 +115,17 @@ class FeedbackEntry {
       ..writeln('subtitle: $subtitle')
       ..writeln('app: v$version (build $build) · $commit')
       ..writeln('language: $language · theme: $theme')
+      // Two lines, because a report is read to find where the defect was, not
+      // to follow his route: the page he is on is the one he walked to in order
+      // to report, and the page before it is the one that failed. The whole
+      // path follows underneath for the times it is the path that matters.
+      ..writeln(trail.length >= 2
+          ? 'where he was: ${trail[trail.length - 2]}'
+          : 'where he was: (not recorded)')
+      ..writeln('went to: $screen')
       ..writeln(trail.isEmpty
-          ? 'where he was: (not recorded)'
-          : 'where he was: ${trail.join(' -> ')}');
+          ? 'the way there: (not recorded)'
+          : 'the way there: ${trail.join(' -> ')}');
     if (note != null && note!.trim().isNotEmpty) {
       b
         ..writeln()
