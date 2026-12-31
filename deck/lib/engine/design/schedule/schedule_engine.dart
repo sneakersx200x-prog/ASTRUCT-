@@ -245,6 +245,80 @@ BarSchedule scheduleWithPanels(
   ],
 );
 
+/// The three bar groups of one beam line, chosen once and read twice.
+///
+/// The plate and the bar-bending schedule are two documents about one beam, and
+/// they were built from two sources: the schedule from the design's own demand,
+/// the plate from a simplified section. They disagreed. The sheet printed NONE
+/// at the span while the schedule cut three T12 through it, and it printed six
+/// T12 at the support while the schedule cut three T12 plus two T16 - the extra
+/// support bar was not on the sheet at all. The choice lives here now, so a
+/// plate that reads it and a schedule that reads it cannot print different bars
+/// for the same line.
+class BeamBarGroups {
+  const BeamBarGroups({
+    required this.spanM,
+    required this.bottom,
+    required this.continuous,
+    this.extra,
+  });
+
+  /// The longest span of the line: the length the bars are chosen at.
+  final double spanM;
+  final BarChoice bottom;
+  final BarChoice continuous;
+
+  /// The extra top steel over the support, or null when the continuous group
+  /// already carries the negative moment.
+  final BarChoice? extra;
+}
+
+BeamBarGroups beamBarGroupsFor(BeamLine line, BeamLineDesign d) {
+  final r = d.design;
+  final double spanM = line.beams.isEmpty
+      ? 0.0
+      : line.beams.map((b) => b.spanM).reduce((a, b) => a > b ? a : b);
+  final BarChoice bottom = chooseBars(
+    requiredMm2: r.asPosMm2,
+    lengthM: spanM,
+    mark: '${line.name}-B',
+    position: 'bottom',
+    allowedMm: hisBeamBottomMm,
+    maxBars: 12,
+  );
+  // His sheet splits the top steel in two: a continuous 12 (Inputs C41) that
+  // runs the span and carries the minimum, and an extra 16 (C42) over the
+  // support that carries the rest of the negative moment. Feeding the whole top
+  // demand into the 12 is what stacked three layers into a 250 web.
+  final BarChoice continuous = chooseBars(
+    requiredMm2: r.asMinMm2,
+    lengthM: spanM,
+    mark: '${line.name}-T',
+    position: 'top continuous',
+    allowedMm: hisBeamTopMm,
+    maxBars: 8,
+  );
+  final double extraRequired = r.asNegMm2 - continuous.areaMm2;
+  final BarChoice? extra = extraRequired > 0
+      ? chooseBars(
+          requiredMm2: extraRequired,
+          // His extra top bars stop short of the span: taken as 0.30 L each
+          // side of the support, and the row says so.
+          lengthM: 0.6 * spanM,
+          mark: '${line.name}-TE',
+          position: 'extra top over the support',
+          allowedMm: hisBeamExtraTopMm,
+          maxBars: 8,
+        )
+      : null;
+  return BeamBarGroups(
+    spanM: spanM,
+    bottom: bottom,
+    continuous: continuous,
+    extra: extra,
+  );
+}
+
 /// The schedule for the beams of the project. Slabs, columns and footings join
 /// this list as their modules carry bar choices; nothing is invented for a member
 /// the app has not designed.
@@ -290,45 +364,13 @@ BarSchedule scheduleForModel(
     // C40, C41, C43). When the required steel does not fit with his bar inside
     // the count the section allows, the count rises; when it still cannot, the
     // row says so rather than substituting a diameter he never listed.
-    final bottom = chooseBars(
-      requiredMm2: r.asPosMm2,
-      lengthM: spanM,
-      mark: '${line.name}-B',
-      position: 'bottom',
-      allowedMm: hisBeamBottomMm,
-      maxBars: 12,
-    );
-    // His sheet splits the top steel in two: a continuous 12 (Inputs C41) that
-    // runs the span and carries the minimum, and an extra 16 (C42) over the
-    // support that carries the rest of the negative moment. Feeding the whole
-    // top demand into the 12 is what stacked three layers into a 250 web.
-    final continuous = chooseBars(
-      requiredMm2: r.asMinMm2,
-      lengthM: spanM,
-      mark: '${line.name}-T',
-      position: 'top continuous',
-      allowedMm: hisBeamTopMm,
-      // Eight, the same cap the bottom and the extra groups take. It was six,
-      // the count that fits one layer in a 250 web, and a 250x700 line needs
-      // seven T12 for its minimum of 731.5 mm2: 6 T12 is 678.6, so nothing fit,
-      // chooseBars said so with a zero, and the schedule printed "0 T0 cont +
-      // 7 T16 extra" for Y2 and Y3. The row already prints its layer count, so
-      // the extra bar is said out loud rather than hidden.
-      maxBars: 8,
-    );
-    final extraRequired = r.asNegMm2 - continuous.areaMm2;
-    final extra = extraRequired > 0
-        ? chooseBars(
-            requiredMm2: extraRequired,
-            // His extra top bars stop short of the span: taken as 0.30 L each
-            // side of the support, and the row says so.
-            lengthM: 0.6 * spanM,
-            mark: '${line.name}-TE',
-            position: 'extra top over the support',
-            allowedMm: hisBeamExtraTopMm,
-            maxBars: 8,
-          )
-        : null;
+    // The bars are chosen in one place, [beamBarGroupsFor], because the plate
+    // prints the same groups: a schedule and a sheet that each chose their own
+    // bars disagreed about the same beam.
+    final BeamBarGroups groups = beamBarGroupsFor(line, d);
+    final bottom = groups.bottom;
+    final continuous = groups.continuous;
+    final extra = groups.extra;
     // The top arrangement, counted across both groups together. The layer note
     // below tests one group at a time, which is right for a group on its own
     // and wrong for the support, where the continuous bars and the extra bars

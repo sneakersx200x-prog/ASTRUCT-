@@ -11,6 +11,7 @@
 library;
 
 import '../../engine/design/beam/beam_design.dart';
+import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../../engine/design/model/building_model.dart';
@@ -63,6 +64,12 @@ List<BeamRow> beamRowsFromModel(
   required BeamSection? Function(BeamLine line) section,
   List<String>? refusals,
 
+  /// The bars the bar-bending schedule chose for the line, when the caller has
+  /// them. A row built without them falls back to the section's own counts,
+  /// which is what the plate printed before: six T12 at a support where the
+  /// schedule cuts three T12 and two T16, and nothing at all at the span.
+  BeamBarGroups? Function(BeamLine line)? bars,
+
   /// Why a line had no section, in the words the screen already shows. The
   /// engine's own reason is better than a generic one, so the caller that has
   /// it passes it; without one the row says the design gave no section.
@@ -90,6 +97,7 @@ List<BeamRow> beamRowsFromModel(
       refusals?.add('${line.name}: the line carries no span');
       continue;
     }
+    final BeamBarGroups? g = bars?.call(line);
     for (int i = 0; i < line.beams.length; i++) {
       final BeamNode span = line.beams[i];
       final double spanMm = span.spanM * 1000;
@@ -106,23 +114,74 @@ List<BeamRow> beamRowsFromModel(
         stirrupDiameterMm: s.stirrupMm,
         stirrupSpacingMm: s.stirrupSpacingMm,
         stirrupLegs: s.stirrupLegs,
+        // The bars are the schedule's own groups when the caller has them:
+        // bottom, top continuous, and the extra top over the support. The plate
+        // is then a copy of the bar-bending sheet rather than a second opinion
+        // about the same beam - which is what it was while it read the section:
+        // NONE at the span where the schedule cuts three T12, and six T12 at the
+        // support where the schedule cuts three T12 and two T16.
         bottomBars: <BeamBarSet>[
-          BeamBarSet(
-            mark: '1',
-            diameterMm: s.bottomBarMm,
-            count: s.bottomCount,
-            role: 'bottom',
-            minimum: s.bottomMinimum,
-          ),
+          if (g != null)
+            BeamBarSet(
+              mark: '1',
+              diameterMm: g.bottom.diameterMm,
+              count: g.bottom.count,
+              role: 'bottom',
+            )
+          else
+            BeamBarSet(
+              mark: '1',
+              diameterMm: s.bottomBarMm,
+              count: s.bottomCount,
+              role: 'bottom',
+              minimum: s.bottomMinimum,
+            ),
         ],
         topBarsSupport: <BeamBarSet>[
-          if (s.topCount > 0)
+          if (g != null) ...<BeamBarSet>[
+            BeamBarSet(
+              mark: '2',
+              diameterMm: g.continuous.diameterMm,
+              count: g.continuous.count,
+              role: 'top',
+              lengthMm: spanMm * s.curtailFraction,
+              minimum: s.topMinimum,
+            ),
+            if (g.extra != null && g.extra!.count > 0)
+              BeamBarSet(
+                mark: '2E',
+                diameterMm: g.extra!.diameterMm,
+                count: g.extra!.count,
+                role: 'top',
+                lengthMm: 0.6 * spanMm,
+              ),
+          ] else if (s.topCount > 0)
             BeamBarSet(
               mark: '2',
               diameterMm: s.topBarMm,
               count: s.topCount,
               role: 'top',
               lengthMm: spanMm * s.curtailFraction,
+              minimum: s.topMinimum,
+            ),
+        ],
+        topBarsMidspan: <BeamBarSet>[
+          if (g != null)
+            BeamBarSet(
+              mark: '2',
+              diameterMm: g.continuous.diameterMm,
+              count: g.continuous.count,
+              role: 'top',
+              lengthMm: spanMm,
+              minimum: s.topMinimum,
+            )
+          else if (s.topCount > 0)
+            BeamBarSet(
+              mark: '2',
+              diameterMm: s.topBarMm,
+              count: s.topCount,
+              role: 'top',
+              lengthMm: spanMm,
               minimum: s.topMinimum,
             ),
         ],
@@ -439,6 +498,16 @@ List<BeamRow> beamRowsForModel(
   String Function(String key)? tr,
 }) {
   final String Function(String key) say = tr ?? (String key) => key;
+  // One design per line, computed once: the section and the bars come from the
+  // same call, and the call is the one the bar-bending schedule makes - with the
+  // column width the model holds, because a design taken without it is a
+  // different design and the two documents would disagree again.
+  final Map<String, BeamLineDesign?> designs = <String, BeamLineDesign?>{};
+  BeamLineDesign? designOf(BeamLine line) => designs.putIfAbsent(
+        line.name,
+        () => designBeamLineWithLoads(model, line,
+            columnWidthM: model.columnSideM),
+      );
   return beamRowsFromModel(
     model,
     refusals: refusals,
@@ -446,8 +515,12 @@ List<BeamRow> beamRowsForModel(
       final String? key = beamLineRefusalKey(model, line);
       return key == null ? say('Not computed') : say(key);
     },
+    bars: (BeamLine line) {
+      final BeamLineDesign? design = designOf(line);
+      return design == null ? null : beamBarGroupsFor(line, design);
+    },
     section: (BeamLine line) {
-      final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+      final BeamLineDesign? design = designOf(line);
       if (design == null) return null;
       final BeamDesign d = design.design;
       // The area the section needs is the flexural area or the code minimum,
