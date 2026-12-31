@@ -171,3 +171,11 @@ patch message names the patches it must follow, and says "independent" when it
 needs none: an absent line does not mean independent, it means nobody wrote it.
 The difference matters in a queue - independent lands in any order, unstated
 lands nowhere.
+
+## The head is read before the diagnosis, not after the work
+
+An agent spent an hour diagnosing a defect on `c53a791` that was already fixed
+on `65465d53b`, same number and same comment. The first command of any round is
+`git log -1`, not `ls`: a diagnosis on a base nobody named is an hour that may
+already have been spent. When a report says a defect is present, it says the
+commit it was seen on.
