@@ -12,6 +12,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -151,6 +152,28 @@ void main() {
     expect(r.uplift.noteEn, contains('120.0'));
   });
 
+  test('a pad is fed the 0.90 D of its own column, and its size does not move',
+      () {
+    final AppState state = AppState(webFonts: false);
+    state.openProject(_project());
+    addTearDown(state.dispose);
+    final ProjectReading r =
+        ProjectReading.read(project: state.project!, model: state.model!);
+    final List<FootingResult> pads = r.footings!.results;
+    final List<ColumnLocation> columns = r.columns!.locations;
+    expect(pads, isNotEmpty);
+    for (int i = 0; i < pads.length; i++) {
+      final double baseDead = columns[i].baseDeadKN!;
+      // 0.90 D, the uplift case of the code's own table (3-6), on the dead this
+      // column brings at its base.
+      expect(pads[i].puMinKN, closeTo(0.9 * baseDead, 1e-9),
+          reason: 'pad ${pads[i].code} is not fed its column\'s 0.90 D');
+      // And the design is still on the column's own load, not the minimum: a
+      // pad sized on the uplift case would be a pad sized for nothing.
+      expect(pads[i].puKN, greaterThan(pads[i].puMinKN!));
+    }
+  });
+
   testWidgets('the footings screen prints the state under the pad',
       (WidgetTester tester) async {
     useLanguageForSession('ar');
@@ -180,10 +203,13 @@ void main() {
     // tree: not the model, not the dictionary.
     // The screen prints the state and stops there: the why is nine lines of
     // paragraph under nine pads, and it lives in the report.
-    const String stateKey = 'uplift is not verified';
-    final String expected = tr(stateKey);
-    expect(expected, isNot(stateKey),
-        reason: 'the Arabic page has an Arabic sentence for this row');
+    // The row, in whatever state this project gives it. Since the 0.90 D was
+    // fed, the reference building's pads are compressed, so the line is the
+    // compression sentence and not the "not verified" one; the row itself is
+    // what this test is about.
+    final String expected = tr('uplift');
+    expect(expected, isNot('uplift'),
+        reason: 'the Arabic page has an Arabic word for this row');
     final Iterable<Text> texts = tester.widgetList<Text>(find.byType(Text));
     final List<String> printed = <String>[
       for (final Text w in texts) w.data ?? w.textSpan?.toPlainText() ?? '',
@@ -230,9 +256,23 @@ void main() {
     // One per pad and one per live column group: the row is on both families.
     expect(uplift.where((c) => c.elementKey == 'Footing {0}'), isNotEmpty);
     expect(uplift.where((c) => c.elementKey == 'Column {0}'), isNotEmpty);
-    for (final ElementCheck c in uplift) {
-      expect(c.check.verdict, CheckVerdict.notComputed);
-    }
+    // The pads are fed their 0.90 D and come out compressed; the columns have
+    // no minimum axial to compare, so they stay not computed. Both are the row,
+    // and neither is silence.
+    expect(
+      uplift.where((ElementCheck c) =>
+          c.elementKey == 'Footing {0}' &&
+          c.check.verdict == CheckVerdict.pass),
+      isNotEmpty,
+      reason: 'the pads are fed 0.90 D and pass as compressed',
+    );
+    expect(
+      uplift.where((ElementCheck c) =>
+          c.elementKey == 'Column {0}' &&
+          c.check.verdict == CheckVerdict.notComputed),
+      isNotEmpty,
+      reason: 'a column has no minimum axial to compare',
+    );
 
     // The counter the reader actually sees, against the rows the model holds:
     // the two numbers are read from the same list, so a counter that skipped

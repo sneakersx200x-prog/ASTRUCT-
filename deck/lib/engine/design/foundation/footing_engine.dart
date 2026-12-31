@@ -1,3 +1,4 @@
+import '../loads/combination_engine.dart';
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
 import '../column/effective_length.dart';
@@ -2809,6 +2810,15 @@ FootingsDesign footingsForModel(
         code: 'C${r.loc.id}-G1',
         type: FootingType.of(r.loc.type.code),
         puKN: r.group.puKN,
+        // The other end of the same load, from the same engine: the stabilising
+        // combination 0.90 D + S where a seismic case reaches this column, and
+        // 0.90 D where none does. This is where a pad lifts off, and until now
+        // nothing asked.
+        //
+        // Null when the column's dead is not recorded - "not verified", never a
+        // zero. The design does not read it: [puKN] is still what the pad is
+        // sized on, so no steel moves.
+        puMinKN: axial ?? (dead == null ? null : upliftDeadFactor * dead),
         deadKN: dead,
         seismicAxialKN: axial,
         // The horizontal force and the overturning moment at this footing, from

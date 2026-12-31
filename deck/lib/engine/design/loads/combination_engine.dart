@@ -194,6 +194,17 @@ class CombinationReport {
   bool get complete => gates.isEmpty;
 }
 
+/// The dead factor of the uplift case, 0.90, read from the code's own
+/// combination table (3-6) rather than written a second time.
+///
+/// A footing lifts off on 0.90 D, and the number belongs to the table. A copy
+/// of it here would be a second answer to one question, and the day the table
+/// moves the copy does not.
+double get upliftDeadFactor =>
+    LoadCombinations.ultimate(alpha: null)
+        .firstWhere((DesignCombination c) => c.id == '3-6')
+        .factors[LoadCaseType.dead]!;
+
 /// The clause's equations and the run that applies them.
 class LoadCombinations {
   const LoadCombinations._();
