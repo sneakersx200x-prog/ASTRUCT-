@@ -186,6 +186,14 @@ A guard that is read for more than it measures is worse than no guard.
     page showed "X الطول في اتجاه" with the Latin letter leading the sentence
     instead of trailing it._
 
+26. "The head moved" is not a reason to refuse a patch.
+    A patch lands or fails on the files and lines it touches. The head moves
+    every half hour; if that were the test, every patch would come back and the
+    queue would be slower than the work. When a patch is returned, the reason
+    names the file and the line.
+    _31 Dec: `beam-bearing-lateral` was built eleven commits back and landed
+    first time, because none of the files it touches had moved._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
