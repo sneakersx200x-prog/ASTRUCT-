@@ -20,6 +20,7 @@ import '../painters/building_3d.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../widgets/bidi_text.dart';
 
 class Model3DScreen extends StatefulWidget {
   const Model3DScreen({super.key});
@@ -127,7 +128,7 @@ class _Model3DScreenState extends State<Model3DScreen> {
 
     return Column(
       children: <Widget>[
-        _bar(t, pads.draws),
+        _bar(t, pads),
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {
@@ -176,7 +177,30 @@ class _Model3DScreenState extends State<Model3DScreen> {
     );
   }
 
-  Widget _bar(AppTokens t, bool hasFootings) {
+  /// The reason the footings layer has nothing to draw, in the page's language.
+  ///
+  /// The chip said `Footings · not computed` and stopped there: a closed control
+  /// with no reason sends the reader to the code, and a picture with no pads
+  /// looked like a building with no footings. The key and its values travel
+  /// with the refusal, so this translates instead of printing the engine's
+  /// English on an Arabic page.
+  String _whyNoFootings(PadsFor3D pads) {
+    final String? key = pads.refusalKey;
+    if (key != null) {
+      final String first =
+          pads.refusalArgs.isEmpty ? tr(key) : trf(key, pads.refusalArgs);
+      final int more = pads.refusalCount - 1;
+      return more > 0 ? '$first · +$more' : first;
+    }
+    final String? said = pads.whyNot;
+    if (said == null) return tr('the footings are not computed');
+    // A sentence the engine built itself: it has no key to translate, and
+    // printing it is better than printing nothing at all.
+    return said;
+  }
+
+  Widget _bar(AppTokens t, PadsFor3D pads) {
+    final bool hasFootings = pads.draws;
     Widget layer(String key, bool on, B3Layers next, {bool present = true}) =>
         Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -234,6 +258,18 @@ class _Model3DScreenState extends State<Model3DScreen> {
               ],
             ),
           ),
+          // Why the footings layer is off, in the page's own words. A chip
+          // that says "not computed" and stops is a control that tells the
+          // reader something is missing and not what, which is the same defect
+          // as a refusal printed with its slots in it.
+          if (!hasFootings)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+              child: BidiText(
+                _whyNoFootings(pads),
+                style: ts(context, size: 11, color: t.amber),
+              ),
+            ),
         ],
       ),
     );
