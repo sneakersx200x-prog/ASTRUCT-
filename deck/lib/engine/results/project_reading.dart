@@ -17,6 +17,7 @@ import '../design/column/effective_length.dart';
 import '../design/foundation/footing_engine.dart';
 import '../design/foundation/pile_cap_from_model.dart';
 import '../design/loads/beam_loads.dart';
+import '../design/misc/frame_beam_pass.dart';
 import '../input/project/crack_section.dart';
 import '../design/misc/frame3_for_model.dart';
 import '../design/model/building_model.dart';
@@ -239,8 +240,17 @@ class ProjectReading {
       // reads: a second load build here would be a second number for one beam.
       final List<({BeamLine line, BeamLineDesign design})> built =
           <({BeamLine line, BeamLineDesign design})>[];
+      // The frame's envelope, solved once for the building: a beam standing
+      // under a wind or seismic case is not sized as if the case were absent.
+      final Map<String, BeamLineDesign> onFrame = beamDesignsFor(
+        model,
+        fcu: grades.fcu,
+        fy: grades.fy,
+        lateralCases: lateralCases.cases,
+      );
       for (final BeamLine line in model.beamLines) {
-        final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+        final BeamLineDesign? design =
+            onFrame[line.name] ?? designBeamLineWithLoads(model, line);
         if (design != null) {
           built.add((line: line, design: design));
         } else {
@@ -302,6 +312,9 @@ class ProjectReading {
           ];
       schedule = scheduleForModel(
         model,
+        fcu: grades.fcu,
+        fy: grades.fy,
+        lateralCases: lateralCases.cases,
         panels: panelList,
         // The ribbed panels are the slabs this project has when its type is
         // ribbed: a schedule that leaves them out prints a bill with no steel

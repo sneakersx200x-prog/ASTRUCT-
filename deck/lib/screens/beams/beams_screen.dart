@@ -9,6 +9,9 @@ import 'package:flutter/material.dart';
 import '../../engine/design/beam/beam_engine.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/design/misc/frame_beam_pass.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
@@ -89,7 +92,21 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final List<BeamLine> lines = model.beamLines;
     if (_selected >= lines.length) _selected = 0;
     final BeamLine line = lines[_selected];
-    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    // The frame's envelope, not gravity alone: `designBeamLineWithLoads` has no
+    // frame, so a beam under wind or seismic was sized as if the case were not
+    // there. One solve for the building, looked up per line - the frame is
+    // solved once, not once per line.
+    final MaterialsReadiness grades = materialsReadiness(model.inputs);
+    final Map<String, BeamLineDesign> onFrame = beamDesignsFor(
+      model,
+      fcu: grades.fcu,
+      fy: grades.fy,
+      lateralCases: app.project == null
+          ? const <LateralCase>[]
+          : lateralCasesOf(app.project!, model: model).cases,
+    );
+    final BeamLineDesign? design = onFrame[line.name] ??
+        designBeamLineWithLoads(model, line);
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
     final String? refusal = refusalKey == null
         ? null

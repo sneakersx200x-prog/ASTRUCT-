@@ -47,7 +47,6 @@ combinedFootingElementSchedule
 combinedFootingRigidityChecks
 continuousInertiaMm4
 designBeamLineOnCombinations
-designBeamsOnFrame
 designCorbel
 designDeepBeam
 designStrutAndTie

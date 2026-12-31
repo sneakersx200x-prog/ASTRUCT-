@@ -90,6 +90,41 @@ class FrameBeamPass {
 /// [widthOf] exists so a test can drive the loop with a width that never
 /// settles and see it stop at the cap; a caller leaves it null, and the width
 /// is the one the design reached.
+/// Every beam line designed on the frame envelope, or on gravity alone when the
+/// project has not entered the grades.
+///
+/// This is the door a page uses. `designBeamLineWithLoads(model, line)` on its
+/// own designs on the gravity envelope and nothing else: it has no frame, so a
+/// beam standing in a building under wind or seismic was sized as if it were not
+/// there. `designBeamsOnFrame` does the whole model at once, which is also why
+/// this returns a map: the frame is solved once for the building, not once per
+/// line.
+///
+/// A model with no grade gets the gravity design and the page says which of the
+/// two it is showing - `frameBeamMomentKNm` is null there, and the row prints
+/// the gravity envelope's moment alone.
+Map<String, BeamLineDesign> beamDesignsFor(
+  BuildingModel model, {
+  required double? fcu,
+  double? fy,
+  List<LateralCase> lateralCases = const <LateralCase>[],
+}) {
+  if (fcu == null || fcu <= 0) {
+    final out = <String, BeamLineDesign>{};
+    for (final BeamLine l in model.beamLines) {
+      final BeamLineDesign? d = designBeamLineWithLoads(model, l);
+      if (d != null) out[l.name] = d;
+    }
+    return out;
+  }
+  return designBeamsOnFrame(
+    model,
+    fcuMpa: fcu,
+    fy: fy,
+    lateralCases: lateralCases,
+  ).designs;
+}
+
 FrameBeamPass designBeamsOnFrame(
   BuildingModel model, {
   required double fcuMpa,

@@ -17,6 +17,8 @@ import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
 import '../../input/tools/spacing_requirement.dart';
 import '../loads/beam_loads.dart';
+import '../misc/frame3_for_model.dart';
+import '../misc/frame_beam_pass.dart';
 import '../model/building_model.dart';
 import 'package:astruct/l10n/l10n.dart';
 
@@ -248,6 +250,14 @@ BarSchedule scheduleWithPanels(
 /// the app has not designed.
 BarSchedule scheduleForModel(
   BuildingModel model, {
+  /// The project's grades and lateral cases, when the caller holds them: with
+  /// them every line is designed on the frame's envelope, and without them the
+  /// schedule is the gravity design it always was. Required in practice - a
+  /// bill of quantities built on gravity alone is a bill for a building that is
+  /// not standing under its own wind case.
+  double? fcu,
+  double? fy,
+  List<LateralCase> lateralCases = const <LateralCase>[],
   List<({String id, TwoWayDesign design})> panels = const [],
   /// The ribbed panels, when the project's slabs are ribbed. Their rows are the
   /// same rows the general schedule prints and the screen sums: one list, so
@@ -261,12 +271,15 @@ BarSchedule scheduleForModel(
     for (final p in ribbed)
       for (final r in ribbedSlabBarSchedule(p)) SlabMark(panel: p.id, row: r),
   ];
+  final Map<String, BeamLineDesign> onFrame = beamDesignsFor(
+    model,
+    fcu: fcu,
+    fy: fy,
+    lateralCases: lateralCases,
+  );
   for (final line in model.beamLines) {
-    final d = designBeamLineWithLoads(
-      model,
-      line,
-      columnWidthM: model.columnSideM
-    );
+    final d = onFrame[line.name] ??
+        designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
     if (d == null) continue;
     final r = d.design;
     final spanCount = line.beams.length;
