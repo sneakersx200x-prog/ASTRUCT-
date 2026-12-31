@@ -8037,6 +8037,9 @@ const Map<String, String> _ar = {
       'مقطع الكمرة الرباطة زي ما الحقول شايلاه: ⁦b⁩ و⁦h⁩، ومفيش حاجة المحرك ماحسبهاش',
   'One panel and the two beams crossing it: the two spans and the width, and nothing the engine has not computed':
       'لوحة واحدة والكمرتين اللي بتتقاطعوا فيها: البحرين والعرض، ومفيش حاجة المحرك ماحسبهاش',
+  'a span is missing or not above zero': 'بحر ناقص أو مش أكبر من صفر',
+  'the slab thickness is not set or not above zero': 'سماكة البلاطة مش محددة أو مش أكبر من صفر',
+  'the topping bar is not entered or not above zero on the slab page': 'سيخ الشريحة مش مدخل أو مش أكبر من صفر على صفحة البلاطة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

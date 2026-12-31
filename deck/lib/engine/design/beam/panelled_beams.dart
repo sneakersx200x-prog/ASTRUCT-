@@ -931,7 +931,8 @@ double? barDiameterFor(
   required double shortSpanM,
 }) {
   if (longSpanM <= 0 || shortSpanM <= 0) {
-    return (shares: null, refusal: 'a span is missing');
+    // The guard is `<= 0`, so the refusal names both states it covers.
+    return (shares: null, refusal: 'a span is missing or not above zero');
   }
   final r = longSpanM / shortSpanM;
   const rows = [(1.05, 0.35, 0.35), (1.20, 0.45, 0.25), (1.37, 0.54, 0.19)];

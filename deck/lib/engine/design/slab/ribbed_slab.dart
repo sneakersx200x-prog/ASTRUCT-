@@ -1850,7 +1850,8 @@ class RibbedPanelDesign {
     if (ribFit != null && ribFit!.aggregateMm <= 0)
       'the clear gap between the rib\'s bars is checked against the bar\'s own '
           'diameter with 25 mm as the floor: the mix\'s nominal maximum '
-          'aggregate is not entered for this panel, and 7-3-3-1 item ب p.7-6 '
+          'aggregate is not entered or not above zero for this panel, and '
+          '7-3-3-1 item ب p.7-6 '
           'asks the greater of the bar and one and a half times the aggregate. '
           'A 20 mm aggregate asks 30 mm and a 25 mm one asks 37.5 mm, so a '
           'coarser mix can refuse a rib this check passes.',

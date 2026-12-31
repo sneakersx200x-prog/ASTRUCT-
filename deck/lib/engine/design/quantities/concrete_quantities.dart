@@ -374,7 +374,7 @@ ConcretePart slabPart(BuildingModel model) {
       volumeM3: null,
       source: 'the floor area at the slab thickness, over every floor',
       missing: t <= 0
-          ? 'the slab thickness is not set'
+          ? 'the slab thickness is not set or not above zero'
           : 'the plan has no area yet',
       missingId: t <= 0 ? 'slab.no_thickness' : 'slab.no_area',
     );

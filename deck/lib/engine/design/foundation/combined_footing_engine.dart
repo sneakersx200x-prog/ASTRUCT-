@@ -220,7 +220,7 @@ class CombinedFootingDesign {
           : 'not computed: the dead of the second column is not entered';
     } else if (total == null || total <= 0) {
       reason =
-          'not computed: D_total, the dead over every column, is not entered';
+          'not computed: D_total, the dead over every column, is not entered or not above zero';
     } else {
       double? combination(double dead) => SeismicElements.combination(
         deadKN: dead,

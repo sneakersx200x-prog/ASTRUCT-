@@ -296,7 +296,7 @@ ToppingMesh toppingMeshFor({
 }) {
   if (toppingBarMm == null || toppingBarMm <= 0) {
     return const ToppingMesh(
-      refusal: 'the topping bar is not entered on the slab page',
+      refusal: 'the topping bar is not entered or not above zero on the slab page',
     );
   }
   if (areaPerM <= 0) {
