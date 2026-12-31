@@ -1,0 +1,90 @@
+// The guard for the shape: a note that says a field is empty, behind a test
+// that only proved it was not a positive number.
+//
+// It has three jobs, and a guard that misses any of them is not a guard:
+//   1. it sees a planted case - the scan is not blind;
+//   2. it does not see the engineering guides, which are full of "not" and are
+//      not notes about inputs - the scan is not a tripwire on every sentence;
+//   3. the tree's own list only shrinks: the entries below are the ones still
+//      standing, each named, and a new one fails here.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'entered_zero_scan.dart';
+
+/// The places the scan still finds, as `file<TAB>message`. Each one is a note
+/// to be reworded or a guard to be made to print the number it tested. The list
+/// only shrinks.
+const List<String> _standing = <String>[
+  'engine/design/beam/panelled_beams.dart	a span is missing',
+  'engine/design/column/circular_column.dart	the concrete grade, the steel grade or the diameter is missing, so the section has no capacity to compare',
+  'engine/design/foundation/combined_footing_engine.dart	not computed: D_total, the dead over every column, is not entered',
+  'engine/design/frame/joint_shear.dart	الذراع المستخدم في صيغة ⁦Qju⁩ مش محدد: نص الصيغة مش عندي، ',
+  'engine/design/layout/layout_engine.dart	Concrete grade fcu is missing.',
+  'engine/design/layout/layout_engine.dart	Live load is missing.',
+  'engine/design/layout/layout_engine.dart	Slab thickness is missing.',
+  'engine/design/layout/layout_engine.dart	Steel grade fy is missing.',
+  'engine/design/quantities/concrete_quantities.dart	the slab thickness is not set',
+  'engine/design/slab/ribbed_slab.dart	aggregate is not entered for this panel, and 7-3-3-1 item ب p.7-6 ',
+  'engine/design/slab/slab_ribbed_for_model.dart	the topping bar is not entered on the slab page',
+];
+
+void main() {
+  test('the scan sees a planted case', () {
+    const String source = '''
+void f(double x) {
+  if (x <= 0) {
+    note = 'the cover is not entered';
+  }
+}
+''';
+    final List<EnteredZeroHit> hits = scanSource('planted.dart', source);
+    expect(hits, hasLength(1));
+    expect(hits.single.message, contains('not entered'));
+  });
+
+  test('a note that prints the number it tested is not a hit', () {
+    const String source = '''
+void f(double x) {
+  if (x <= 0) {
+    note = 'the cover is entered as \${x.toStringAsFixed(0)} mm: it has to be above zero';
+  }
+}
+''';
+    expect(scanSource('fixed.dart', source), isEmpty);
+  });
+
+  test('the engineering guides are not notes about inputs', () {
+    final List<EnteredZeroHit> hits = scanEnteredZero('lib');
+    expect(
+      hits.where((EnteredZeroHit h) => h.file.endsWith('wall_guide.dart')),
+      isEmpty,
+      reason: 'the guide prints clauses, not verdicts about a field',
+    );
+  });
+
+  test('the list of notes still standing only shrinks', () {
+    final List<EnteredZeroHit> hits = scanEnteredZero('lib');
+    final List<String> found = <String>[
+      for (final EnteredZeroHit h in hits)
+        '${h.file.split('lib/').last}\t${h.message}',
+    ];
+    final List<String> fresh = <String>[
+      for (final String f in found)
+        if (!_standing.contains(f)) f,
+    ];
+    expect(
+      fresh,
+      isEmpty,
+      reason: 'these notes name a cause their guard did not test, and are not '
+          'on the list:\n${fresh.join('\n')}',
+    );
+    expect(
+      found.length,
+      lessThanOrEqualTo(_standing.length),
+      reason: 'the list only shrinks: ${found.length} found, '
+          '${_standing.length} listed',
+    );
+  });
+}
