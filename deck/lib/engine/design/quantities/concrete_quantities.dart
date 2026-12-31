@@ -26,6 +26,7 @@
 // An element the project has not designed is named with the reason, and it
 // adds nothing: a total short of a member he was not told about is worse than a
 // number he knows is partial.
+import '../../input/project/gaps.dart';
 import 'dart:math' as math;
 
 import '../layout/layout_engine.dart' show polygonArea;
@@ -144,21 +145,32 @@ class ConcreteQuantities {
         source:
             'the ${footings.results.length} footings on the Footings pages, '
             'summed from their own designs',
-        // The design's own refusal when it has one: the sentence here named the
+        // The design's own reasons, every one of them, and the generic sentence
+        // only when the design carries none: the sentence here used to name the
         // bearing pressure for every refusal, so a project missing the soil
-        // density was told to look at a number it had already entered.
+        // density was told to look at a number it had already entered. The test
+        // and the sentence are one expression now (`gapIf`), so a row cannot
+        // print a reason nothing checked.
         missing: footings.results.isEmpty
-            ? (footings.skipped.isEmpty
-                  ? tr('no footing has been designed: the columns it stands on '
-                      'have no design yet, or the bearing pressure is not entered')
-                  // One translated key per reason, joined here: the engine's
-                  // joined sentence was a key the dictionary never held, and the
-                  // row printed English on an Arabic page.
-                  : <String>[
-                      for (final FootingSkipped s in footings.skipped)
-                        for (final FootingReason r in s.reasons)
-                          trf(r.key, r.args),
-                    ].join(' · '))
+            ? joinGaps(<Gap?>[
+                gapIf(
+                  footings.skipped.isNotEmpty,
+                  <String>[
+                    for (final FootingSkipped s in footings.skipped)
+                      for (final FootingReason r in s.reasons)
+                        trf(r.key, r.args),
+                  ].join(' · '),
+                ),
+                gapIf(
+                  footings.skipped.isEmpty && footings.refusal != null,
+                  footings.refusal!.split('; ').map(tr).join(' · '),
+                ),
+                gapIf(
+                  footings.skipped.isEmpty && footings.refusal == null,
+                  tr('no footing has been designed: the columns it stands on '
+                      'have no design yet'),
+                ),
+              ])
             : null,
         missingId: footings.results.isEmpty
             ? (footings.refusal == null
