@@ -379,7 +379,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _drawWallNow(Offset a, Offset b) {
     final AppState app = context.app;
     final Project? p = app.project;
-    if (p == null) return;
+    if (p == null) {
+      // A wall with no project to put it in: the sheet still draws, so this
+      // used to return without a word and look like a page that cannot draw.
+      setState(() => _fault = tr('No project open'));
+      return;
+    }
     final List<Map<String, dynamic>> rows = wallRows(p);
     _remember(rows);
     app.writeValue(

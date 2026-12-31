@@ -690,7 +690,17 @@ class PlanCanvasState extends State<PlanCanvas> {
   }
 
   void _commit(Offset a, Offset b) {
-    if ((b - a).distance < 0.05) return;
+    final double len = (b - a).distance;
+    if (len < 0.05) {
+      // Not a failed drag: a drag that ended where it started, or too short to
+      // be a wall. He drew a line and got nothing, so the bar says how short
+      // it was - 'less than 5 cm' is a rule, '3 cm' is an answer.
+      widget.onDrawDropped?.call(trf(
+        'the line is {0} cm and the least is 5 cm',
+        <String>[(len * 100).toStringAsFixed(0)],
+      ));
+      return;
+    }
     widget.onWallDrawn?.call(a, b);
   }
 

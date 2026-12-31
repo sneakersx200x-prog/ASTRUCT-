@@ -145,4 +145,55 @@ void main() {
         reason: 'the pen was down and the line was drawn: it is a wall, '
             'even though the press started as a hold');
   });
+
+  // A drag that ends where it started is a drag he drew and got nothing from.
+  // The bar names the length instead of the rule: '3 cm' is an answer.
+  testWidgets('a line too short to be a wall says how long it was', (
+    WidgetTester t,
+  ) async {
+    final AppState app = await _open(t);
+    final Rect r = t.getRect(find.byType(PlanCanvas));
+    const Offset start = Offset(70, 300);
+
+    final TestGesture g = await t.startGesture(r.topLeft + start);
+    await t.pump();
+    await g.moveBy(const Offset(40, 0));
+    await t.pump();
+    await g.moveBy(const Offset(-40, 0));
+    await t.pump();
+    await g.up();
+    await t.pumpAndSettle();
+
+    expect(planSourceOf(app.project).walls, isEmpty);
+    expect(find.textContaining('the least is 5 cm'), findsOneWidget,
+        reason: 'a line too short is a rule the bar states, with the length');
+  });
+
+  // No project open: the sheet still draws, so a wall used to go nowhere in
+  // silence. It says so now.
+  testWidgets('a wall with no project open says so', (WidgetTester t) async {
+    useLanguageForSession('ar');
+    final AppState app = AppState(webFonts: false)..isAr = true;
+    addTearDown(app.dispose);
+    t.view.devicePixelRatio = 1.0;
+    t.view.physicalSize = const Size(360, 780);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_app(app));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(tr('Pick the pen up: drag on the sheet to draw a wall')));
+    await t.pumpAndSettle();
+
+    final Rect r = t.getRect(find.byType(PlanCanvas));
+    final TestGesture g = await t.startGesture(r.topLeft + const Offset(70, 300));
+    await t.pump();
+    await g.moveBy(const Offset(60, 20));
+    await t.pump();
+    await g.moveBy(const Offset(40, 20));
+    await t.pump();
+    await g.up();
+    await t.pumpAndSettle();
+
+    expect(find.text(tr('No project open')), findsOneWidget,
+        reason: 'a wall with nowhere to go is said out loud');
+  });
 }
