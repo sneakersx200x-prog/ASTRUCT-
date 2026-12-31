@@ -103,6 +103,10 @@ class TwoWayDesign {
     required this.asPosLong,
     required this.asNegLong,
     required this.asMinPerMetreMm2,
+    required this.flexureAsShortPos,
+    required this.flexureAsShortNeg,
+    required this.flexureAsLongPos,
+    required this.flexureAsLongNeg,
     required this.muLim,
     required this.muLimLong,
     required this.qu,
@@ -164,6 +168,28 @@ class TwoWayDesign {
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
+
+  /// What the moment route asked for, before the 6-2-1-2-3 floor is applied,
+  /// one per direction and sign.
+  ///
+  /// The steel the panel carries is `max(moment, floor)`, and a `max` keeps the
+  /// number and loses the loser. A page that printed both and left the reader
+  /// to compare them by eye was the same silent substitution one step later: a
+  /// panel whose steel is the floor prints a steel that is the floor and says
+  /// nothing. Keeping the moment route's own area makes "which of the two
+  /// governed" a fact the design carries.
+  final double flexureAsShortPos, flexureAsShortNeg, flexureAsLongPos, flexureAsLongNeg;
+
+  /// Which of the two governed, decided here and nowhere else.
+  ///
+  /// A comparison written on a page is a comparison repeated on the next page
+  /// that needs it, and two copies of one comparison drift. These four are the
+  /// only definition in the app: a page reads the answer, it does not work it
+  /// out.
+  bool get minGovernsShortPos => asMinPerMetreMm2 >= flexureAsShortPos;
+  bool get minGovernsShortNeg => asMinPerMetreMm2 >= flexureAsShortNeg;
+  bool get minGovernsLongPos => asMinPerMetreMm2 >= flexureAsLongPos;
+  bool get minGovernsLongNeg => asMinPerMetreMm2 >= flexureAsLongNeg;
 
   /// بند ٩ ص.6-٧: the top mesh each direction needs above 160 mm thickness.
   /// Null where the clause does not reach the slab.
@@ -665,19 +691,28 @@ TwoWayDesign? designTwoWaySolid({
     fcu: fcu,
     steelClass: slabSteelClassForFy(fy),
   )!;
-  double steel(double m, double d) =>
-      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
+  // The moment route's own area, kept, and the floor applied on top of it.
+  // One line per direction, and the two are separate so the design can say
+  // which of them it ended up using.
+  double momentSteel(double m, double d) =>
+      m <= 0 ? 0.0 : flexureAs(m, d, fcd, fyd);
+  double withFloor(double as) => math.max(as, asMinPerMetreMm2);
 
-  final asPosShort = steel(mPosShort, dShort);
+  final flexureAsShortPos = momentSteel(mPosShort, dShort);
   // Eq 6-5's minimum is a hogging moment over the middle of the span, and it
   // lands on the same top bar line the support's moment does: the schedule
   // carries one area per direction, so it has to cover the larger of the two.
   // The value was computed and stored since the clause was written and nothing
   // read it, so a panel with a live load above twice the dead carried the
   // support's top steel over the middle of its span and no more.
-  final asNegShort = steel(math.max(mNegShort, mMinTop.abs()), dShort);
-  final asPosLong = steel(mPosLong, dLong);
-  final asNegLong = steel(mNegLong, dLong);
+  final flexureAsShortNeg = momentSteel(math.max(mNegShort, mMinTop.abs()), dShort);
+  final flexureAsLongPos = momentSteel(mPosLong, dLong);
+  final flexureAsLongNeg = momentSteel(mNegLong, dLong);
+
+  final asPosShort = withFloor(flexureAsShortPos);
+  final asNegShort = withFloor(flexureAsShortNeg);
+  final asPosLong = withFloor(flexureAsLongPos);
+  final asNegLong = withFloor(flexureAsLongNeg);
 
   // بند ٩ ص.6-٧: a top mesh above 160 mm. The clause asks 20 % of the main
   // steel in each direction and at least 5 φ8/m, and the greater governs.
@@ -789,6 +824,10 @@ TwoWayDesign? designTwoWaySolid({
     asPosLong: asPosLong,
     asNegLong: asNegLong,
     asMinPerMetreMm2: asMinPerMetreMm2,
+    flexureAsShortPos: flexureAsShortPos,
+    flexureAsShortNeg: flexureAsShortNeg,
+    flexureAsLongPos: flexureAsLongPos,
+    flexureAsLongNeg: flexureAsLongNeg,
     fcu: fcu,
     fy: fy,
     barMm: barMm,

@@ -11,6 +11,7 @@
 // computed because an input is missing is not a failure, and a clause the engine
 // never applies is the app's gap rather than the code's silence.
 import '../../l10n/l10n.dart';
+import '../../report/doc_l10n.dart' show docTrf;
 import '../input/text/language.dart';
 import 'source_ref.dart';
 
@@ -160,6 +161,8 @@ class Check {
     this.limit,
     this.noteEn = '',
     this.noteAr = '',
+    this.noteKey = '',
+    this.noteArgs = const <String>[],
     this.evidence = CheckEvidence.calculation,
     this.atMost = false,
     this.qualitative = false,
@@ -265,6 +268,17 @@ class Check {
 
   final String noteEn, noteAr;
 
+  /// The note as a dictionary key with slots, resolved when it is printed.
+  ///
+  /// `noteEn` and `noteAr` are two sentences the engine wrote, which is two
+  /// chances to say the same thing differently - and the Arabic one is a
+  /// sentence the engine had to hold in a language it does not have. A key is
+  /// one sentence: the English text is the key, the slots carry the numbers,
+  /// and the sheet and the screen resolve the same key, so they cannot
+  /// disagree.
+  final String noteKey;
+  final List<String> noteArgs;
+
   /// The assumptions the number rests on, one per line, behind a disclosure:
   /// a row that printed seven of them opened on a paragraph instead of on its
   /// number, and the line that says what is missing sat under all of it.
@@ -336,8 +350,13 @@ class Check {
   /// fallback is left alone - it is a whole Latin sentence, and isolating it
   /// word by word draws the marks the report used to show.
   String note() {
+    // A key is resolved here, at the moment the row is read out, so the screen
+    // and the sheet print the same sentence from the same entry. A row that
+    // carries a key never falls back to `noteEn` on an Arabic page: a missing
+    // entry is a missing entry, and printing English over it hides the gap.
+    if (noteKey.isNotEmpty) return docTrf(currentLanguage, noteKey, noteArgs);
     if (currentLanguage != 'ar') return noteEn;
-    return noteAr.isNotEmpty ? ltrRefs(noteAr) : arOf(noteEn);
+    return noteAr.isNotEmpty ? ltrRefs(noteAr) : noteEn;
   }
 
   /// How much of the allowance the value uses, in one direction of reading:

@@ -287,6 +287,10 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: the steel is above the minimum.':
+      'الحد الأدنى للحديد {0} مم²/م، والعزم بيدّي {1} مم²/م — فالحديد زيادة على الحد الأدنى.',
+  'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, which is less. The steel carried is the minimum itself.':
+      'الحد الأدنى للحديد {0} مم²/م هو الحاكم — العزم بيدّي {1} مم²/م، وهو أقل. الحديد المسلّح هو الحد الأدنى نفسه.',
   'Governing': 'الحاكم',
 
   // The beam's bearing and lateral rows: two checks the engine made and no

@@ -925,6 +925,47 @@ List<Check> slabClauseChecks(
   String elementId = '',
 }) {
   final List<Check> out = <Check>[];
+
+  // The minimum steel of 6-2-1-2-3, and which of the two governed it.
+  //
+  // The steel the panel carries is max(moment, floor), and a max keeps the
+  // number and loses the loser: a page that printed the floor beside the steel
+  // left the reader to compare them, and a panel whose steel IS the floor
+  // printed a steel that happened to equal it and said nothing about why. The
+  // design keeps the moment route's own area, so the row can say which of the
+  // two it used and give both numbers.
+  //
+  // The note is a key with slots, resolved when the row is printed, so the tab
+  // and the sheet print the same sentence from the same entry. A sentence
+  // written here would be a second copy of it, in a language this layer does
+  // not hold.
+  out.add(Check(
+    id: 'slab_min_steel',
+    elementId: elementId,
+    nameKey: 'Minimum steel',
+    verdict: verdictAgainst(
+      value: design.asPosShort,
+      limit: design.asMinPerMetreMm2,
+      atMost: false,
+    ),
+    source: const SourceRef.code(
+      '6-2-1-2-3',
+      page: '6-6',
+      note: 'the floor on the gross section, 1000 t',
+    ),
+    value: design.asPosShort,
+    limit: design.asMinPerMetreMm2,
+    unit: 'mm²/m',
+    noteKey: design.minGovernsShortPos
+        ? 'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, '
+            'which is less. The steel carried is the minimum itself.'
+        : 'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: '
+            'the steel is above the minimum.',
+    noteArgs: <String>[
+      design.asMinPerMetreMm2.toStringAsFixed(0),
+      design.flexureAsShortPos.toStringAsFixed(0),
+    ],
+  ));
   // Item 2: the extension past the tension zone against the lap 4-2-5 puts on
   // the bar. The schedule does not compute where a tension zone ends, so the
   // row is under review until a caller holds that number.
