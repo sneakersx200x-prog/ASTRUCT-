@@ -1401,6 +1401,24 @@ class _SlabScreenState extends State<SlabScreen> {
             children: <Widget>[
               for (int i = 0; i < kSlabFields.length; i++)
                 if (!_hiddenFields.contains(i)) _fieldCell(context, t, i),
+              // The load that is missing, named here rather than in the results
+              // card: that card is not built when the design cannot run, which
+              // is the one state the sentence exists for. A field that reads
+              // "not entered" with no reason sends the reader looking through
+              // the page for a number the page does not hold.
+              if (_missingLoad != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    trf(
+                      'this project has no design load: {0} is not entered. The '
+                      'loads screen takes it, and this row fills itself from the '
+                      'load that results',
+                      <String>[tr(_missingLoad!)],
+                    ),
+                    style: ts(context, size: 11.5, color: t.amber),
+                  ),
+                ),
             ],
           ),
         ),
