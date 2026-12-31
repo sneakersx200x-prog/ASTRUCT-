@@ -43,7 +43,7 @@
 4-3-2-3	unread	—	—	—	—	cited in lib; no page opened yet
 4-3-4	unread	—	—	—	—	cited in lib; no page opened yet
 6-1-4-5	unread	—	—	—	—	cited in lib; no page opened yet
-6-1	not-printed	—	—	ي	ص.٦-١ (PDF 191) · ص.٦-٢	read on both pages 29 Dec: 6-1 «اعتبارات عامة» prints lettered items أ to ي and no numbered children. The rule the code wants is item ي (effective moments of inertia: columns 0.7/0.5, shear walls 0.7/0.35, beams 0.5, flat slabs 0.25) (PDF 192) **The address was 6-1-7: the item letter ي was written as the digit 7. p.6-80 prints the reference as (٦-١-ي) - item ي of clause 6-1 (label-fixes-needed.tsv line 11, defect-confirmed on 27 Dec), and lib already cites it as 6-1 item ي at column_seismic_detail.dart:201. 6-7-1 is a different clause, printed on p.6-69, and it is not this row.**
+6-1	confirmed	ص.6-1 و 6-2	—	ي	ص.٦-١ (PDF 191) · ص.٦-٢	**The address was 6-1-7: the item letter ي was written as the digit 7.** p.6-80 prints the reference as (٦-١-ي) - item ي of clause 6-1 - and label-fixes-needed.tsv line 11 records it defect-confirmed on 27 Dec; lib already cites it as 6-1 item ي at column_seismic_detail.dart:201. 6-7-1 is a different clause, printed on p.6-69, and it is not this row. The old state was not-printed, which was true of the address 6-1-7 and false of this one: the item is printed and read, the register carries its text, so the state is confirmed and the page cell is the register's spelling of that page.
 6-10-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-10-6	unread	—	—	—	—	cited in lib; no page opened yet
 4-2-1-2	unread	—	—	ج	—	cited in lib; no page opened yet — الحد الأدنى للتسليح الطولي في الكمرات، والبند 6-8-3-7 فرع و بيحيل عليه هو و4-2-1-2-ح
@@ -53,28 +53,28 @@
 6-2-1-3-4	confirmed	ص.6-9	٤-٣-١-٢-٦	أ	ص.٦-٩	الفرع أ من 6-2-1-3-4: «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسي في مناطق العزوم على ٢٠٠ مم…» — مقروء على الصفحة ٢٩-١٢. الحرف علامة فرع مش جزء من الرقم، والكود بيكتبه `6-2-1-3-4-أ` بالحرف العربي في سبعة مواضع. (PDF 200)
 6-2-1-3-4	confirmed	ص.6-9	٤-٣-١-٢-٦	ب	ص.٦-٩	الفرع ب من 6-2-1-3-4: «يمكن تخفيض التسليح الموجب الذي يجاور الأحرف المستمرة… بمقدار الربع، وفي عرض البلاطة لا يزيد على ربع أقصر بعد في الباكية» — مقروء ٢٩-١٢ على ٨٠٠ dpi (PDF 200). الرخصة مش شرط: المحرك مبيخدهاش، فالحديد الموجب هو بتاع العزم كامل.
 6-2-1-3-6	unread	—	—	—	—	cited in lib; no page opened yet
-6-2-3	unread	—	—	—	—	cited in lib; no page opened yet
-6-2-5	unread	—	—	—	—	cited in lib; no page opened yet
+6-2-3	confirmed	ص.6-15	—	—	ص.6-15 (PDF 206)	«البلاطات ذات الأعصاب والفراغات» (Waffle Slabs) on p.6-15 = PDF 206, footer «صفحة رقم: ١٥-٦» verified. The chapter-6 register has carried this read since; this row said no page was opened.
+6-2-5	confirmed	ص.6-16	—	—	ص.6-16 (PDF 207)	«البلاطات المسطحة (البلاطات اللاكمرية)» (Flat Slabs) on p.6-16 = PDF 207, footer «صفحة رقم: ١٦-٦» verified. The chapter-6 register has carried this read since; this row said no page was opened.
 6-2-8-6	unread	—	—	—	—	cited in lib; no page opened yet
-6-4-1	unread	—	—	—	—	cited in lib; no page opened yet
+6-4-1	confirmed	ص.6-41	١-٤-٦	—	ص.6-41 (PDF 232)	«١-٤-٦ عام» (3 groups) = 6-4-1, under «٤-٦ الأعمدة Columns» on p.6-41 = PDF 232, footer «صفحة رقم: ٤١-٦» verified at 600 dpi. Item أ defines a column. The chapter-6 register has carried this read since; this row said no page was opened.
 6-4-6-4	unread	—	—	—	—	cited in lib; no page opened yet
 6-5-2-6	unread	—	—	—	—	cited in lib; no page opened yet
 6-5-3-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-6-2-4	unread	—	—	—	—	cited in lib; no page opened yet
-6-7-2-2-2	unread	—	—	—	—	cited in lib; no page opened yet
+6-7-2-2-2	confirmed	ص.6-70	٢-٢-٢-٧-٦	—	ص.6-70 (PDF 261)	«٢-٢-٢-٧-٦ تؤخذ القطاعات الحرجة لعزوم الانحناء...» (5 groups) = 6-7-2-2-2 on p.6-70 = PDF 261, footer «صفحة رقم: ٧٠-٦» verified at 600 dpi. The chapter-6 register has carried this read since; this row said no page was opened.
 6-7-2-3-2	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-2-3-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-2-3-4	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-2-4-1	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-2-4-2	unread	—	—	—	—	cited in lib; no page opened yet
-6-7-3-1	unread	—	—	—	—	cited in lib; no page opened yet
-6-7-3-2	confirmed	ص.٦-٧٤ (PDF ٢٦٥)	٢-٣-٧-٦	—	ص.٦-٧٤ (PDF ٢٦٥)	read on p.6-74 (PDF 265), footer «صفحة رقم: ٧٤-٦»: the heading prints «٢-٣-٧-٦» and carries both conditions - K_r أكبر من أو تساوي ٠٫٥٠ with Eq [6-60a], and the spacing below 1.75/β with Eq [6-60b]. Re-read 31 Dec 2026 and compared with combined_footing_rigidity.dart, which uses 0.50 and 1.75/β: they match the page. The chapter-6 register (contents-ch6.tsv row 195) has carried this read at 1200 dpi since; this row said unread.
+6-7-3-1	confirmed	ص.6-73	١-٣-٧-٦	—	ص.6-73 (PDF 264)	read at 600 dpi on p.6-73 = PDF 264, footer «صفحة رقم: ٧٣-٦»: under «٣-٧-٦ القواعد المشتركة وأساسات اللبشة» the page prints «١-٣-٧-٦», and the sentence forbids analysing a combined footing or a raft as a slab of floors (بند ٢-٦), as a flat slab (بند ٥-٢-٦) or as beams (بند ٣-٦). combined_footing_rigidity.dart:3 cites 6-7-3-1 and ص.6-73 and says the same thing: the citation is right.
+6-7-3-2	confirmed	ص.6-74	٢-٣-٧-٦	—	ص.6-74 (PDF 265)	read on p.6-74 (PDF 265), footer «صفحة رقم: ٧٤-٦»: the heading prints «٢-٣-٧-٦» and carries both conditions - K_r أكبر من أو تساوي ٠٫٥٠ with Eq [6-60a], and the spacing below 1.75/β with Eq [6-60b]. Re-read 31 Dec 2026 and compared with combined_footing_rigidity.dart, which uses 0.50 and 1.75/β: they match the page. The chapter-6 register (contents-ch6.tsv row 195) has carried this read at 1200 dpi since; this row said unread.
 6-7-5-1-3	unread	—	—	—	—	cited in lib; no page opened yet
-6-8-1-3	unread	—	—	—	—	cited in lib; no page opened yet
+6-8-1-3	confirmed	ص.6-79	٣-١-٨-٦	—	ص.6-79 (PDF 270)	«٣-١-٨-٦ مفاهيم التصميم» (4 groups) = 6-8-1-3 on p.6-79 = PDF 270, footer «صفحة رقم: ٧٩-٦» verified at 600 dpi. Read again on 31 Dec 2026 at 120 dpi: the heading and its items أ..و are there, and the body prints it as 6-8-1-3 even though the contents list assigns «مفاهيم التصميم» to 6-8-1-2. Its item أ sends the requirements to (٦-٨-٢) and (٦-٨-٣), which is what p.6-81 opens.
 6-8-1-3-1	unread	—	—	—	—	cited in lib; no page opened yet
 8-1-1	unread	—	—	—	—	cited in lib; no page opened yet
 8-3-4	unread	—	—	—	—	cited in lib; no page opened yet
-8-4-1-4	unread	—	—	—	—	cited in lib; no page opened yet
+8-4-1-4	confirmed	ص.117	١-٤-٨ / بند ٤	—	ص.117 (PDF 142)	item 4 on printed p.117 = PDF 142, footer «١١٧» verified at 600 dpi: «يجب تصميم المباني على القيمة القصوى للعجلة الأرضية التصميمية بالنسبة لكل منطقة.» It is ECP 201 chapter 8, not ECP 203. The three comments in lib that cite «8-4-1-4 p.117» are right; the 201 register row said 120, and p.120 carries 8-4-2.
 8-4-7	unread	—	—	—	—	cited in lib; no page opened yet
 8-4-8	unread	—	—	—	—	cited in lib; no page opened yet
 8-6-2-2-2	unread	—	—	—	—	cited in lib; no page opened yet

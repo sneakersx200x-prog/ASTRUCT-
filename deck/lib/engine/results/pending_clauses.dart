@@ -25,27 +25,20 @@ const Set<String> kPendingClauses = {
   '6-10-3',
   '6-10-6',
   '6-2-1-3-6',
-  '6-2-3',
-  '6-2-5',
   '6-2-8-6',
-  '6-4-1',
   '6-4-6-4',
   '6-5-2-6',
   '6-5-3-3',
   '6-6-2-4',
-  '6-7-2-2-2',
   '6-7-2-3-2',
   '6-7-2-3-3',
   '6-7-2-3-4',
   '6-7-2-4-1',
   '6-7-2-4-2',
-  '6-7-3-1',
   '6-7-5-1-3',
-  '6-8-1-3',
   '6-8-1-3-1',
   '8-1-1',
   '8-3-4',
-  '8-4-1-4',
   '8-4-7',
   '8-4-8',
   '8-6-2-2-2',
@@ -76,14 +69,13 @@ const Set<String> kPrintedOther = {
 /// scan put in this bucket but that the app never cites as its own are named in
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real.
-const int kCitedNotPrintedSize = 5;
+const int kCitedNotPrintedSize = 4;
 
 const List<String> kCitedNotPrinted = <String>[
   '3-2-1-1-3',
   '3-3-4-3|ب',
   '3-5-3',
   '3-5-3-10',
-  '6-1|ي',
 ];
 
 /// The address as a sheet or a screen writes it, from a list key.
