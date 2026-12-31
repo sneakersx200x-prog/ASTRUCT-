@@ -137,8 +137,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     t,
                     title: tr(_familyName(family)),
                     present: has(family),
+                    // A refused family is in the set - it prints a page - but
+                    // the row said the family's usual sentence over it, so the
+                    // page read as a green row while the file had no stair in
+                    // it. The reason is the engine's own, from the same builder
+                    // the sheet uses, so the screen and the paper cannot say
+                    // two different things.
                     reason: has(family)
-                        ? tr(_familyReason(family))
+                        ? (_familyRefusal(reading, p, family) ??
+                              tr(_familyReason(family)))
                         : tr(_familyMissing(family)),
                     step: has(family) ? null : tr(_familyStep(family)),
                   ),
@@ -227,6 +234,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   /// The member's name on the page, in English for the translator to render.
+  /// Why a family that is in the set has nothing to print, in the engine's own
+  /// words, or null when it designed what the project holds.
+  ///
+  /// The stair the space refused is the case this exists for: the family is in
+  /// the set because it has a sheet, and the sheet is the refusal, so a row
+  /// that says "in the set" and nothing else leaves the engineer with a file
+  /// that has no stair in it and no reason on the page he is looking at.
+  static String? _familyRefusal(
+    ProjectReading? reading,
+    Project? p,
+    ElementFamily family,
+  ) {
+    if (reading == null || p == null) return null;
+    final FamilySheet sheet = family.sheetOf(reading, p, currentLanguage);
+    return sheet.refusal;
+  }
+
   static String _familyName(ElementFamily f) => switch (f) {
     ElementFamily.slab => 'Slab sheet',
     ElementFamily.columns => 'Columns',
