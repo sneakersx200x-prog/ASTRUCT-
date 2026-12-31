@@ -152,3 +152,12 @@ change in the drawing and the report says so; the pictures are regenerated one
 at a time, each one looked at before it is kept, and a golden that arrives from
 another box is checked against the test that compares it before it enters the
 tree.
+
+## Absence stays absence
+
+A measurement that found nothing came back as `infinity`, and the sheet's reader
+turned it into `0`, so a sheet with no views reported its smallest printed word
+as 0.00 mm and was refused a second time with no name. The rule: `infinity` is
+not converted to `0` to keep a `double`, and a reader of a number tells "zero"
+apart from "nothing". A zero that stands where nothing was measured is the same
+defect as a guard that passes by measuring nothing.

@@ -319,11 +319,15 @@ List<ColumnCheck> columnChecks(
         id: 'alpha_joint',
         nameEn: 'Effective length from the joint',
         value: g.alphaTop,
-        // Reverted while the slowness is measured: with no limit this row is
-        // out of the utilisation, which is right, but the tree went from ten
-        // seconds to over a hundred on `checksForModel` after the change and
-        // nothing has ruled it out yet. Put back when the two timings are in.
-        limit: kAlphaBaseNotDesignedForMoment,
+        // No limit, on purpose. alpha is not a ratio measured against a number:
+        // 10 is the point past which the base is not designed for the joint's
+        // moment, and the verdict comes from whether the cap governs, which is a
+        // decision about the length, not a comparison of one number with
+        // another. Carrying 10 as a limit made every card print a utilisation of
+        // value over limit - 1.2346 against 10 read as 8.0995 - and the results
+        // panel reported a highest utilisation beside "0 failures" for
+        // twenty-four rows that are one row. A row with no limit is left out of
+        // the utilisation, which is what a decision should be.
         verdict: g.alphaCapGoverns ? CheckVerdict.review : CheckVerdict.pass,
         source: const SourceRef.code('Eq 6-35 on p.6-44, then 6-33 / 6-34'),
         noteKey: 'The effective length is read at the joint: alpha {0} at the top and {1} at the bottom, from Eq [6-35] on the columns and the beams that meet it, and this group runs on H0/H = {2}. {3}{4}',
