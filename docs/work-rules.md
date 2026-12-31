@@ -179,6 +179,13 @@ A guard that is read for more than it measures is worse than no guard.
     `stash pop` that took another agent's `stash@{0}` and put three files in
     conflict in a tree that did not own them._
 
+25. A red test about Arabic is usually a direction bug, not a translation bug.
+    Translation shows up in English too; direction does not. When the test
+    names Arabic, read the screen in Arabic before reading the strings.
+    _31 Dec: two verification-screen tests failed on Arabic isolation, and the
+    page showed "X الطول في اتجاه" with the Latin letter leading the sentence
+    instead of trailing it._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
