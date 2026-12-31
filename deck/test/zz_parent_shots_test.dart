@@ -16,6 +16,8 @@ import 'package:astruct/screens/dashboard_screen.dart';
 import 'package:astruct/screens/frame/portal_frame_screen.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/screens/tables/tables_screen.dart';
+import 'package:astruct/data/code_register.dart';
+import 'package:astruct/data/code_tables.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -127,7 +129,22 @@ void main() {
   });
 
   testWidgets('the code tables', (WidgetTester tester) async {
-    await _pump(tester, const TablesScreen(), size: const Size(390, 1400));
+    // The same two files the app reads from its bundle, read here from disk so
+    // the picture is of the shipped data and not of an empty default.
+    Future<CodeRegister> reg() async => parseCodeRegister(
+      tablesTsv: File('docs/references/table-page-map.tsv').readAsStringSync(),
+      clauseMarkdown: File('docs/clause-readings.md').readAsStringSync(),
+      chapterFourTsv: File('docs/references/ch4-page-reads.tsv').readAsStringSync(),
+    );
+    Future<Map<String, CodeTable>> cells() async =>
+        parseCodeTables(File('docs/references/code-tables.json').readAsStringSync());
+    await _pump(
+      tester,
+      TablesScreen(loader: reg, tablesLoader: cells),
+      size: const Size(390, 1400),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
     await _shoot(tester, 'code-tables');
   });
 }

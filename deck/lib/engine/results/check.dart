@@ -311,7 +311,11 @@ class Check {
   /// still the step, and a blank line is worse than a red mark.
   String fillIn() {
     if (currentLanguage == 'ar') {
-      return fillInAr.isNotEmpty ? ltrRefs(fillInAr) : fillInEn;
+      // The English fallback is looked up before it is printed. It used to be
+      // printed raw, so every row built without an Arabic line showed English
+      // inside an Arabic page - and the dictionary could hold the sentence all
+      // along without any row reaching it.
+      return fillInAr.isNotEmpty ? ltrRefs(fillInAr) : arOf(fillInEn);
     }
     return fillInEn.isNotEmpty ? fillInEn : fillInAr;
   }
@@ -333,7 +337,7 @@ class Check {
   /// word by word draws the marks the report used to show.
   String note() {
     if (currentLanguage != 'ar') return noteEn;
-    return noteAr.isNotEmpty ? ltrRefs(noteAr) : noteEn;
+    return noteAr.isNotEmpty ? ltrRefs(noteAr) : arOf(noteEn);
   }
 
   /// How much of the allowance the value uses, in one direction of reading:

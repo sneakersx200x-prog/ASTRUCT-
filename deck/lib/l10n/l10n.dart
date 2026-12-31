@@ -19,6 +19,13 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // The dashboard's own words, and the frame's row: three of them were
+  // printed in English inside an Arabic page because they were never keys.
+  'The lateral cases': 'حالات القوى الجانبية',
+  'SPAN X': 'البحر X',
+  'SPAN Y': 'البحر Y',
+  'Frame {0}': 'إطار {0}',
+
   // The hand tool on the plan: three sentences it says while it is on.
   'Hand: tap to move the sheet by dragging': 'إيد: دوس عشان تحرك اللوحة بالسحب',
   'Hand is on: tap to go back to the pen': 'الإيد شغالة: دوس عشان ترجع للقلم',

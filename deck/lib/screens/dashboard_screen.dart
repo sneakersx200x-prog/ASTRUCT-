@@ -240,9 +240,9 @@ class _ProjectDataState extends State<_ProjectData> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Row(children: <Widget>[
-          span('SPAN X', xs),
+          span(tr('SPAN X'), xs),
           const SizedBox(width: 16),
-          span('SPAN Y', ys),
+          span(tr('SPAN Y'), ys),
         ]),
         const SizedBox(height: 10),
         if (hasPlan)

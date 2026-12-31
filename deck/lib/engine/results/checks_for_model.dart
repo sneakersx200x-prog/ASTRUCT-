@@ -316,7 +316,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       elementId: 'frame',
       elementName: 'Frame',
       elementKey: 'Frame {0}',
-      elementCode: 'frame',
+      elementCode: '1',
       check: Check(
         id: 'lateral_cases',
         elementId: 'frame',
@@ -341,7 +341,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       elementId: 'frame',
       elementName: 'Frame',
       elementKey: 'Frame {0}',
-      elementCode: 'frame',
+      elementCode: '1',
       check: Check(
         id: 'lateral_equilibrium',
         elementId: 'frame',
