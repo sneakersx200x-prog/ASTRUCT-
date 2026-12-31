@@ -721,12 +721,12 @@ Check slabBarExtensionCheck({
       unit: 'mm',
       fillInEn: drawnWhy ??
           'Why it is under review: the bar\'s drawn length is on the schedule, '
-              'and what is missing is where its tension zone ends - '
-              '`slab.tensionZoneEnd`, the distance from the support face',
+              'and what is missing is where its tension zone ends, the distance '
+              'from the support face on the slab page',
       fillInAr: drawnWhy != null
           ? 'ليه تحت المراجعة: مفيش صف في جدول الحديد يتقرا منه طول مرسوم'
           : 'ليه تحت المراجعة: الطول المرسوم موجود في الجدول، والناقص هو فين '
-              'بتنتهي منطقة الشد — \u2066slab.tensionZoneEnd\u2069، المسافة من وش الركيزة',
+              'بتنتهي منطقة الشد، والمسافة من وش الركيزة',
       // The row is under review for one reason, and the note says that reason
       // and stops: the schedule does not compute where a tension zone ends, so
       // the run past it is not held. The rest - the 0.75 being a check
@@ -735,13 +735,13 @@ Check slabBarExtensionCheck({
       // be read on a phone.
       noteEn: 'The clause holds the bar\'s run past its tension zone to the lap '
           '4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The drawn length '
-          'is on the schedule; what is not entered is where the zone ends '
-          '(\u2066slab.tensionZoneEnd\u2069, from the support face), so the run '
-          'past it is not measured yet.',
+          'is on the schedule; what is not entered is where the zone ends, '
+          'measured from the support face on the slab page, so the run past it '
+          'is not measured yet.',
       noteAr: 'البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5 '
           '(\u2066L_b\u2069 = ${_mm(lap)} مم). الطول المرسوم موجود في الجدول، '
-          'واللي مش مدخل هو نهاية منطقة الشد (\u2066slab.tensionZoneEnd\u2069 من '
-          'وش الركيزة)، فالامتداد مش مقيس لسه.',
+          'واللي مش مدخل هو نهاية منطقة الشد، مقاسة من وش الركيزة على صفحة '
+          'البلاطة، فالامتداد مش مقيس لسه.',
       evidence: CheckEvidence.code,
     );
   }

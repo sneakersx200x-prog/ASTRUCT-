@@ -275,16 +275,20 @@ void main() {
     // row - so the row now reads the run past the zone off it.
     //
     // What it still waits on is the other end of the measurement: where the
-    // tension zone stops, which is `slab.tensionZoneEnd`, the one project input
-    // that had no consumer.
+    // tension zone stops, the one project input that had no consumer. The row
+    // names it in words and not by the field's own name: the assertion used to
+    // read `contains('slab.tensionZoneEnd')`, which held the storage key inside
+    // the sentence the engineer reads.
     final TwoWayDesign d = _panel(thicknessMm: 180);
     final Check waiting = slabClauseChecks(d)
         .firstWhere((Check c) => c.id == 'bar_extension');
     expect(waiting.verdict, CheckVerdict.review);
     expect(waiting.value, isNull);
     expect(waiting.hasFillIn, isTrue);
-    expect(waiting.fillInEn, contains('slab.tensionZoneEnd'),
+    expect(waiting.fillInEn, contains('where its tension zone ends'),
         reason: 'the row names the input it is waiting for, not the one it has');
+    expect(waiting.fillInEn, isNot(contains('slab.tensionZoneEnd')),
+        reason: 'the input is named for the engineer, not by the field key');
 
     // A zone that ends 40 mm from the support face: every drawn bar runs far
     // past it, and the row is a number.
