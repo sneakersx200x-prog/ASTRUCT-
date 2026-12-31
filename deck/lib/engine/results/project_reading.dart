@@ -306,7 +306,13 @@ class ProjectReading {
         model,
         config: footingsInputs.config,
         seismic: footingSeismic,
-        columnsConfig: columnsConfig,
+        // The config the design settled on, not the one this file built before
+        // the cover loop: the loop re-runs the design at the cover the bar it
+        // settled on asks for, and that is the design the screen shows. Handing
+        // the footings the earlier config gave them a column design the engine
+        // itself had already rejected - a 20 mm bar in a 16 mm cover - and the
+        // two agreed only while the bar landed on the default 16.
+        columnsConfig: columns.config,
         lateralCases: lateralCases.cases,
       );
       // One design of the panels, and everything downstream reads it: the

@@ -3458,6 +3458,14 @@ class ColumnConvergence {
 /// at a different size, and 10 of 12 footings sized on them. The settled design
 /// carries its own count and verdict, so a page can say whether the number it
 /// shows is a fixed point.
+/// How many times the whole column design has been run in this process.
+///
+/// A reading runs it more than once - the cover loop runs it again for the bar
+/// it settled on, and the footing set used to run it a third time on the same
+/// model - and a count is the only guard for that which cannot pass on a fast
+/// machine. Reset by a test, never by the app.
+int columnDesignRuns = 0;
+
 ColumnsDesign modelColumnDesignSettled(
   BuildingModel model,
   List<LateralCase> lateralCases,
@@ -3467,6 +3475,7 @@ ColumnsDesign modelColumnDesignSettled(
   String? lateralReason,
   Map<String, LineFrameResult>? frameCache,
 }) {
+  columnDesignRuns++;
   // A model whose beam lines carry no design has no frame: the solver refuses
   // to solve a frame made of the columns alone, because its reactions are not
   // the building's. That refusal used to be a thrown state, which is a page
