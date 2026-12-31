@@ -626,15 +626,11 @@ class BuildingModel {
     // the equations - not a number flattened here.
     //
     // The history this line carries: (3-2) entered once (3f64707fb) with a
-    // citation that a page of the printed code does not carry - p.3-2 is table
-    // 2-1-20, durability, and 1.50 (D + L) while L <= 0.75 D is BS 8110's
-    // combination - so it was taken back out and this line went back to
-    // 1.40 D + 1.60 L. That left the app on two answers: the beam quantities
-    // in panelled_beams.dart had already been writing 1.50 (D + L) by hand, so
-    // the design was on the smaller equation while the bill beside it was on
-    // the larger one. The number is now the engine's on both sides, and where
-    // the equation stands in the code is printed as not established by
-    // [designLoadSource] until somebody reads it.
+    // citation, was taken back out on a page read that reported p.3-2 as table
+    // 2-1-20, durability, and is in force again now that the page itself has
+    // been read: p.3-2 (PDF 76) carries clause 3-2-1-1 and prints Eq (3-2)
+    // 1.50 (D.L + L.L) for a live load at most 75 % of the dead. Table 2-1-20
+    // is in chapter 2, which is where that page read had landed.
     return loads.factoredKnm2;
   }
 
@@ -642,17 +638,13 @@ class BuildingModel {
   /// that prints the number, so a number never appears without the combination
   /// that produced it.
   ///
-  /// The clause is not established. LoadCombinations.page is empty on purpose -
-  /// the page it used to name holds table 2-1-20, durability - and this string
-  /// says so rather than leaving the reader to assume it was checked.
+  /// The clause is printed on p.3-2 (PDF 76), and so are the two equations a
+  /// gravity load can take, (3-1) and (3-2); the row names both.
   String? get designLoadSource {
     final GravityCombination? g = loads.gravity;
     if (g == null) return null;
-    final String clause = LoadCombinations.page.isEmpty
-        ? 'the clause is not established'
-        : 'p.${LoadCombinations.page}';
     return '(${g.id}) ${g.equation} = ${g.knm2.toStringAsFixed(3)} kN/m2 - '
-        '$clause';
+        '${LoadCombinations.clause} p.${LoadCombinations.page}';
   }
 
   /// Why there is no design load, in one sentence, or null when there is one.

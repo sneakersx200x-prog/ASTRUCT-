@@ -142,6 +142,30 @@ class TorsionQuantity {
       : '$name = $valueText $unit  ·  ${source.labelWithNote}  ·  $note';
 }
 
+/// What the project says about a beam's torsion, in one place.
+///
+/// Three surfaces answered this question separately and disagreed: the value
+/// list printed `not computed`, the input line said the whole torque was
+/// carried, and the beam page printed nothing at all - silence, for a torque
+/// that was never a number. One reader now, and the three read it.
+enum TorsionState {
+  /// No entry, or an entry that is not a finite number. A torque of `NaN` is
+  /// not a torque, and it is not a zero either: the field is open.
+  notEntered,
+
+  /// A stated zero: his statement, not an absence, and no torsion steel.
+  statedZero,
+
+  /// A stated, finite torque.
+  stated,
+}
+
+TorsionState torsionStateOf({required double? torsionKnm}) {
+  if (torsionKnm == null || !torsionKnm.isFinite) return TorsionState.notEntered;
+  if (torsionKnm == 0) return TorsionState.statedZero;
+  return TorsionState.stated;
+}
+
 /// Which member the section belongs to. The code's torsion clauses are written
 /// for beams; a slab or a wall is the same section arithmetic applied to a
 /// different element, and that is stated rather than hidden.

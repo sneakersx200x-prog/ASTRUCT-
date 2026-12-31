@@ -491,15 +491,19 @@ String? torsionReviewLine({
 /// "stated zero" together, so a beam carrying a cantilever's real torsion read
 /// exactly like a beam without any.
 String torsionStateLine({required double? torsionKnm}) {
-  if (torsionKnm == null) {
-    return 'NOT ENTERED | torsion: no torque is entered for this beam, so the '
-        'design carries no torsion steel and claims none (cl 4-2-3, p.4-43)';
+  switch (torsionStateOf(torsionKnm: torsionKnm)) {
+    case TorsionState.notEntered:
+      // A torque of `NaN` read here as a torque somebody stated, and this
+      // function answered it with the empty string: the page said nothing at
+      // all about torsion, which is the one outcome a reader cannot see.
+      return 'NOT ENTERED | torsion: no torque is entered for this beam, so the '
+          'design carries no torsion steel and claims none (cl 4-2-3, p.4-43)';
+    case TorsionState.statedZero:
+      return 'STATED | torsion: 0.0 kNm, stated for this beam. No torsion steel '
+          'is designed, and the zero is his statement, not an absence';
+    case TorsionState.stated:
+      return '';
   }
-  if (torsionKnm == 0) {
-    return 'STATED | torsion: 0.0 kNm, stated for this beam. No torsion steel '
-        'is designed, and the zero is his statement, not an absence';
-  }
-  return '';
 }
 
 String? _firstUnmet(List<FlangeCondition> c, {bool skipThinFlange = false}) {

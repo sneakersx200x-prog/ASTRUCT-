@@ -50,6 +50,10 @@ class BeamTorsionInput {
     if (j is! Map) return null;
     final t = j['t'];
     if (t is! num) return null;
+    // A stored `NaN` or `Infinity` is a number the engine cannot read: it is not
+    // a torque, and it is not a zero. It reads as no entry, and the line says
+    // NOT ENTERED rather than carrying it into the design.
+    if (!t.toDouble().isFinite) return null;
     TorsionType? type;
     for (final v in TorsionType.values) {
       if (v.name == j['type']) type = v;
@@ -82,7 +86,9 @@ void writeBeamTorsion(Project p, String lineName, BeamTorsionInput v) {
 /// one is a REVIEW line, because the engine refuses to pick a type and a screen
 /// that prints a number instead would be answering a question nobody asked.
 String torsionInputLine(BeamTorsionInput? v) {
-  if (v == null) {
+  // One reader for the state: this line and the beam page used to disagree, and
+  // this one said the whole torque was carried when the torque was a `NaN`.
+  if (v == null || torsionStateOf(torsionKnm: v.tKNm) == TorsionState.notEntered) {
     return 'no torsion entered for this line: the design runs on the shear '
         'alone. This is an empty input, not a design for T = 0, and the two are '
         'printed differently on purpose.';

@@ -4,8 +4,11 @@
 // passed null, the design ran on zero, and a beam carrying a slab's torque read
 // exactly like a beam carrying none. The three states are now read from the
 // project, and an absent entry stays absent - null, not zero.
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/beam/beam_engine.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/torsion/torsion_engine.dart';
@@ -93,5 +96,66 @@ void main() {
         designBeamLineWithLoads(m, line, fcu: 30, fy: 400);
     expect(loaded!.inputs.torsionKNm, 25);
     expect(loaded.inputs.torsionType, TorsionType.equilibrium);
+  });
+
+  // A stored torque that is not a number is not a torque: it is an open field.
+  // Before this, `fromJson` accepted it, `torsionInputLine` said the whole
+  // torque was carried, and `torsionStateLine` returned the empty string - the
+  // beam page said nothing at all about torsion and the design carried the NaN.
+  test('a torque that is not a number is not entered, not carried', () {
+    expect(torsionStateOf(torsionKnm: null), TorsionState.notEntered);
+    expect(torsionStateOf(torsionKnm: double.nan), TorsionState.notEntered);
+    expect(torsionStateOf(torsionKnm: double.infinity), TorsionState.notEntered);
+    expect(torsionStateOf(torsionKnm: 0), TorsionState.statedZero);
+    expect(torsionStateOf(torsionKnm: 25), TorsionState.stated);
+
+    final Project p = _project();
+    p.modules[kTorsionModule] = <String, dynamic>{
+      'B1': <String, dynamic>{'t': double.nan, 'source': 'manual'},
+    };
+    expect(
+      readBeamTorsion(p, 'B1'),
+      isNull,
+      reason: 'a stored NaN is read as no entry, not as a torque',
+    );
+    // The page's line for a NaN can no longer be the empty string.
+    expect(
+      torsionStateLine(torsionKnm: double.nan),
+      isNotEmpty,
+      reason: 'the page said nothing about torsion, which a reader cannot see',
+    );
+    expect(
+      torsionStateLine(torsionKnm: double.nan),
+      contains('NOT ENTERED'),
+    );
+    // And the input line does not claim a NaN is carried.
+    final String line =
+        torsionInputLine(const BeamTorsionInput(tKNm: double.nan));
+    expect(line, contains('no torsion entered'));
+    expect(line, isNot(contains('the whole torque is carried')));
+  });
+
+  test('the design never receives a torque that is not a number', () {
+    final Project p = _project();
+    final BuildingModel m = _model(p);
+    final BeamLine line = m.beamLines.first;
+    p.modules[kTorsionModule] = <String, dynamic>{
+      line.name: <String, dynamic>{'t': double.nan, 'source': 'manual'},
+    };
+    final BeamLineDesign? d = designBeamLineWithLoads(m, line, fcu: 30, fy: 400);
+    expect(d, isNotNull);
+    expect(d!.inputs.torsionKNm, isNull);
+  });
+
+  // The guard on the guard: three surfaces answered the torsion question
+  // separately once, and the one on the page was the poorest. Both read the one
+  // state now, and this fails if either goes back to deciding for itself.
+  test('one reader of the torsion state, and both surfaces read it', () {
+    final String input =
+        File('lib/engine/design/torsion/torsion_input.dart').readAsStringSync();
+    final String beam =
+        File('lib/engine/design/beam/beam_engine.dart').readAsStringSync();
+    expect(input.contains('torsionStateOf('), isTrue);
+    expect(beam.contains('torsionStateOf('), isTrue);
   });
 }
