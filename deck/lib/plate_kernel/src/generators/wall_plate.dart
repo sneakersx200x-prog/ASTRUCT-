@@ -203,11 +203,17 @@ class WallPlate {
         pattern: HatchPattern.concrete45,
         spacingMm: 1.2,
       ));
+      // Left of the height dimension, not on it. The label was at -small*7 and
+      // the dimension line stands at +small*8 from the face; measured at 1:20
+      // the words ran from paper x 44.2 to 59.6 across the line at x 50, and
+      // the sheet refused it with `1 words crossed by a line, first: "FLOOR
+      // LEVEL"`. The label moves out by five steps of the same unit, so its
+      // right edge sits clear of the line rather than beside it.
       ents.add(Txt(
         id: Ids.next('wall'),
         layer: LayerCatalog.text,
         text: 'FLOOR LEVEL',
-        at: Pt(-small * 7, small * 2),
+        at: Pt(-small * 12, small * 2),
         heightMm: t,
         align: HAlign.right,
       ));
