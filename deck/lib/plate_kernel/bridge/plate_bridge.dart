@@ -352,17 +352,10 @@ class PlateBridge {
             scaleDenominator: d,
             // A starred call is the section's minimum, not its moment. The
             // sentence is the one the reader needs, in the table's own corner.
-            // The hanger sentence is not a clause and does not claim one: the
-            // code prints no minimum continuous top steel between supports, and
-            // a sheet that says nothing about the two bars it draws leaves the
-            // reader to assume they were designed.
-            note: <String>[
-              if (table.any((List<String> row) =>
-                  row.any((String cell) => cell.contains('*'))))
-                '* code minimum - not the moment requirement',
-              'top bars at midspan are hangers: no clause prints them, they '
-                  'hold the stirrups (trade practice)',
-            ].join(' · '),
+            note: table.any((List<String> row) =>
+                    row.any((String cell) => cell.contains('*')))
+                ? '* code minimum - not the moment requirement'
+                : '',
           ).view();
           // A table is not to scale. Left as a scaled view it printed "1:5" in
           // the block of a sheet holding nothing but a page of bar marks, and a
