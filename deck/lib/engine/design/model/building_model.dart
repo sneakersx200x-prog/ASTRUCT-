@@ -6,6 +6,7 @@
 // is connectivity, so the tributary area is computed here by geometry, and the
 // area his schedule states for each column is kept beside it as the check.
 
+import 'member_keys.dart';
 import 'dart:math' as math;
 
 import 'axis_names.dart';
@@ -795,12 +796,12 @@ class BuildingModel {
       }
     }
     final Set<String> standing = <String>{
-      for (final ColumnNode c in columns) 'col:${c.i},${c.j}',
+      for (final ColumnNode c in columns) columnKeyOf(c.i, c.j),
     };
     final Set<String> out = <String>{};
     for (var j = 0; j < ys.length; j++) {
       for (var i = 0; i < xs.length; i++) {
-        final String key = 'col:$i,$j';
+        final String key = columnKeyOf(i, j);
         if (!standing.contains(key)) continue;
         var possible = 0, present = 0;
         if (i > 0) {

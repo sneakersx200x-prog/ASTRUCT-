@@ -4,6 +4,7 @@
 // them from the design the engine ran: nothing here computes a bar, a cover or
 // a size. A member the engine has not designed has no section, and the plan
 // draws nothing for it rather than a section on a default.
+import '../engine/design/model/member_keys.dart';
 import 'package:astruct/dxf/column_plan_dxf.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -61,7 +62,7 @@ Map<String, MemberSection> memberSectionsOf(
     final ColumnGroupResult? g = plan.groupFor(c);
     if (g == null) continue;
     if (g.bMm <= 0 || g.hMm <= 0 || g.barCount <= 0) continue;
-    out['col:${c.i},${c.j}'] = MemberSection(
+    out[columnKeyOf(c.i, c.j)] = MemberSection(
       bMm: g.bMm,
       hMm: g.hMm,
       barCount: g.barCount,

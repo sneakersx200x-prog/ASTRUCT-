@@ -1,3 +1,4 @@
+import '../../engine/design/model/member_keys.dart';
 import 'package:flutter/material.dart';
 
 import 'package:astruct/l10n/l10n.dart';
@@ -927,7 +928,7 @@ class _PlanSection extends StatelessWidget {
                   columnLoads: <String, double>{
                     for (final ColumnLocation l
                         in columns?.locations ?? const <ColumnLocation>[])
-                      'col:${l.xIndex},${l.yIndex}': l.reactionKN,
+                      columnKeyOf(l.xIndex, l.yIndex): l.reactionKN,
                   },
                   columnLoadsNote: columns == null
                       ? tr(

@@ -17,6 +17,7 @@
 // reads it back. A canvas that kept its own copy of the walls would show a
 // building the project does not have the first time a row was edited.
 
+import '../engine/design/model/member_keys.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show mapEquals, setEquals;
@@ -531,7 +532,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     final double reach = math.max(side / 2, 8 / _view.pxPerM);
     for (int i = 0; i < xs.length; i++) {
       for (int j = 0; j < ys.length; j++) {
-        if ((p - Offset(xs[i], ys[j])).distance <= reach) return 'col:$i,$j';
+        if ((p - Offset(xs[i], ys[j])).distance <= reach) return columnKeyOf(i, j);
       }
     }
     final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
@@ -540,7 +541,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       if ((p.dx - xs[i]).abs() <= reachB &&
           p.dy >= ys.first &&
           p.dy <= ys.last) {
-        return 'beam:x:$i,${_spanIndex(ys, p.dy)}';
+        return beamKeyOf('x', i, _spanIndex(ys, p.dy));
       }
     }
     for (int j = 0; j < ys.length; j++) {
@@ -551,7 +552,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         // the member card reads. The two were the other way round here, and a
         // horizontal beam opened a card for a span on a line that has no such
         // span - the card said the member was not a beam of the model.
-        return 'beam:y:$j,${_spanIndex(xs, p.dx)}';
+        return beamKeyOf('y', j, _spanIndex(xs, p.dx));
       }
     }
     return null;
@@ -1411,7 +1412,7 @@ class PlanCanvasPainter extends CustomPainter {
     final Map<String, String> typeOf = <String, String>{};
     final List<(String, MemberSection)> types = <(String, MemberSection)>[];
     for (final ColumnNode c in m.columns) {
-      final MemberSection? s = sections['col:${c.i},${c.j}'];
+      final MemberSection? s = sections[columnKeyOf(c.i, c.j)];
       if (s == null) continue;
       final String sig = '${s.sizeText}|${s.barText}|${s.coverMm}';
       String? mark;
@@ -1425,7 +1426,7 @@ class PlanCanvasPainter extends CustomPainter {
         mark = 'S${types.length + 1}';
         types.add((mark, s));
       }
-      typeOf['col:${c.i},${c.j}'] = mark;
+      typeOf[columnKeyOf(c.i, c.j)] = mark;
     }
     if (types.isEmpty) return;
 
@@ -1648,7 +1649,7 @@ class PlanCanvasPainter extends CustomPainter {
     }
     int noReaction = 0;
     for (final ColumnNode c in m.columns) {
-      final double? r = columnLoads['col:${c.i},${c.j}'];
+      final double? r = columnLoads[columnKeyOf(c.i, c.j)];
       final Offset at = view.toScreen(Offset(c.xM, c.yM));
       // A column with no reaction says so, in its own place. A sheet where some
       // columns carry a number and the rest carry nothing reads as if those
@@ -1706,7 +1707,7 @@ class PlanCanvasPainter extends CustomPainter {
         ..strokeWidth = 1.4
         ..color = t.amber;
       for (final ColumnNode c in m.columns) {
-        if (!stranded.contains('col:${c.i},${c.j}')) continue;
+        if (!stranded.contains(columnKeyOf(c.i, c.j))) continue;
         canvas.drawCircle(
           view.toScreen(Offset(c.xM, c.yM)),
           half + 4,

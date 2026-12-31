@@ -1,3 +1,4 @@
+import '../engine/design/model/member_keys.dart';
 import 'dart:math' as math;
 
 import '../engine/input/project/site_geometry.dart';
@@ -582,7 +583,7 @@ List<B3Box> buildBuildingBoxes(
             model.xLines[i + 1] - (i + 2 == model.xLines.length ? 0 : half);
         if (!plan.inPlan((xa + xb) / 2, y)) continue;
         out.add(B3Box('beam', xa, xb, y - bw, y + bw, soffit - dep, soffit,
-            key: 'beam:y:$j,$i'));
+            key: beamKeyOf('y', j, i)));
       }
     }
     for (var i = 0; i < model.xLines.length; i++) {
@@ -595,7 +596,7 @@ List<B3Box> buildBuildingBoxes(
             model.yLines[j + 1] - (j + 2 == model.yLines.length ? 0 : half);
         if (!plan.inPlan(x, (ya + yb) / 2)) continue;
         out.add(B3Box('beam', x - bw, x + bw, ya, yb, soffit - dep, soffit,
-            key: 'beam:x:$i,$j'));
+            key: beamKeyOf('x', i, j)));
       }
     }
   }

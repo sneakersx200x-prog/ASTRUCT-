@@ -11,6 +11,7 @@
 // page reads the project every time it draws, so there is nothing to keep in
 // step.
 
+import '../engine/design/model/member_keys.dart';
 import 'dart:async';
 import '../engine/input/dimensions.dart';
 import 'dart:math' as math;
@@ -154,7 +155,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             const <String, double>{}, null, app.frameCache);
     _memberDesign = d;
     for (final ColumnLocation l in d.locations) {
-      _columnLoads['col:${l.xIndex},${l.yIndex}'] = l.reactionKN;
+      _columnLoads[columnKeyOf(l.xIndex, l.yIndex)] = l.reactionKN;
     }
     // A column the frame never reached has no reaction, and the reason is the
     // frame: the beam that would have carried the load into it is not there.
