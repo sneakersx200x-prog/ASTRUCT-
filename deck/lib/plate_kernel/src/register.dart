@@ -217,12 +217,13 @@ class PlateRegister {
       // sections together) and after the composer learned to put the widest
       // view alone on the first row: the reference building designs four beam
       // sections, and its schedule, four elevations and four sections compose
-      // on FIVE A2 sheets at 1:5, smallest word 2.50 mm. The count and the scale are
+      // on FIVE A2 sheets, smallest word 2.50 mm. The first sheet carries the
+      // table (not to scale) beside an elevation at 1:10. The count and the scale are
       // the composer's, recorded - not a target. Squeezing the plate further
       // would print its words under 2.5 mm, which is the one thing a plate may
       // not do.
       measuredPaper: 'A2',
-      measuredScale: '1:5',
+      measuredScale: '1:10',
       measuredSheets: 5,
     ),
     // The beam plates are split by the kind of drawing, not by the section: a

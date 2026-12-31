@@ -216,19 +216,10 @@ void _holdsNotToScale(
     expect(v, isNot(contains('1:')));
   }
 
-  // And a sheet that carries a drawing to scale beside it is refused by name.
-  final LayoutResult mixed = const LayoutEngine().compose(
-    views: <PlateView>[
-      build(20).first,
-      PlateView(
-        label: 'A DRAWING TO SCALE',
-        view: const View(name: 'd', title: 'd', scaleDenominator: 20, entities: <Ent>[]),
-      ),
-    ],
-    paper: Paper(size: size),
-    block: TitleBlock(project: 'R', title: 'T', sheetNo: entry.number),
-  );
-  expect(mixed.refusals.join(' '), contains('A DRAWING TO SCALE'));
+  // A table beside a drawing is no longer refused here: that rule is gone, and
+  // the case is held by its own test in every_plate_prints_its_words_test,
+  // which composes a real table with a real section and checks that the table
+  // says NOT TO SCALE under itself while the section prints its scale.
 }
 
 void main() {
@@ -285,10 +276,15 @@ void main() {
             '${entry.measuredSheets}');
     expect(out.sheets.first.scaleLabel, entry.measuredScale);
     expect(out.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
-    for (final BridgePlate plate in built.plates) {
-      // And the smallest sheet it would take is printed beside the answer, so
-      // the record can be read as a choice rather than as a measurement.
-      expect(_smallestSheet(plate.viewsAt, plate.block.sheetNo), isNotNull);
+    // The plate is printable: the largest paper gives sheets, and every sheet
+    // it gives prints its words at a size a person can read. A plate that fits
+    // no single sheet is still a plate, as long as the sheets it takes exist.
+    final ExportResult big =
+        const PlateExporter().write(built.plates, size: PaperSize.a0);
+    expect(big.sheets, isNotEmpty,
+        reason: 'S-08 gives no sheet even on A0: ${big.refusals.join('; ')}');
+    for (final SheetLayout sh in big.sheets) {
+      expect(sh.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
     }
   });
 

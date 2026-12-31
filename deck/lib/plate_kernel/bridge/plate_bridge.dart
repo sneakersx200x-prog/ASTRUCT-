@@ -344,8 +344,8 @@ class PlateBridge {
     required PlateLanguage language,
   }) =>
       BridgePlate(
-        viewsAt: (d) => <PlateView>[
-          ScheduleTable(
+        viewsAt: (d) {
+          final PlateView t = ScheduleTable(
             title: 'BEAM SCHEDULE',
             columns: beamScheduleColumns,
             rows: table,
@@ -356,8 +356,22 @@ class PlateBridge {
                     row.any((String cell) => cell.contains('*')))
                 ? '* code minimum - not the moment requirement'
                 : '',
-          ).view(),
-        ],
+          ).view();
+          // A table is not to scale. Left as a scaled view it printed "1:5" in
+          // the block of a sheet holding nothing but a page of bar marks, and a
+          // scale under a table is the number a reader would measure a length
+          // off. The footing schedule has always said NOT TO SCALE; the beam
+          // schedule did not, and the merged beam plate printed the lie on a
+          // sheet of its own.
+          return <PlateView>[
+            PlateView(
+              label: t.label,
+              view: t.view,
+              notes: t.notes,
+              notToScale: true,
+            ),
+          ];
+        },
         block: TitleBlock(
           project: '',
           title: 'BEAMS - SCHEDULE',

@@ -224,8 +224,14 @@ class SheetLayout {
   String get scaleLabel {
     if (scaleText != null) return scaleText!;
     if (notToScale) return kNotToScale;
-    final set = <double>{for (final v in views) v.scaleDenominator}.toList()
+    // Views that are not to scale carry no denominator to print. A sheet of a
+    // table and one section has one scale on it, not two.
+    final set = <double>{
+      for (final v in views)
+        if (!v.view.notToScale) v.scaleDenominator,
+    }.toList()
       ..sort();
+    if (set.isEmpty) return kNotToScale;
     if (set.length == 1) return SheetScale.label(set.first);
     // More than one scale on the sheet, and each one printed: "AS SHOWN" told
     // the reader nothing they could measure from, and a sheet whose sections
@@ -711,26 +717,13 @@ class LayoutEngine {
     // A sheet that carries no scaled drawing: a schedule, a notes page. It is
     // placed as printed millimetres at 1:1 and the block prints no scale.
     //
-    // A sheet may not be both: one drawing to scale beside a schedule would
-    // make the block's single scale a claim about the schedule, and a reader
-    // who measures the schedule off it is measuring nothing. The mix is refused
-    // by name, with the views that carry a scale listed.
-    if (views.isNotEmpty && views.any((v) => v.notToScale)) {
-      final List<String> scaled = <String>[
-        for (final v in views)
-          if (!v.notToScale) v.label,
-      ];
-      if (scaled.isNotEmpty) {
-        return LayoutResult(
-          sheets: const <SheetLayout>[],
-          refusals: <String>[
-            'This plate is not to scale and carries ${scaled.length} view(s) '
-                'drawn to one: ${scaled.join(', ')}. A not-to-scale sheet holds '
-                'schedules and notes only.',
-          ],
-          minTextMm: minTextMm,
-        );
-      }
+    // A sheet that carries a table beside a drawing is a normal shop drawing,
+    // and this refused it: "a not-to-scale sheet holds schedules and notes
+    // only". The rule is gone, not softened. The table says NOT TO SCALE under
+    // itself and the drawings print their own scales, so nothing on the page
+    // claims a number that belongs to something else. What is left here is the
+    // sheet that holds nothing but not-to-scale views.
+    if (views.isNotEmpty && views.every((v) => v.notToScale)) {
       // Pages: a schedule longer than a sheet runs to several, and each one
       // carries its own share of the rows. The sheet takes as many as fit at
       // printed size, in the order the plate gave them.
@@ -1582,9 +1575,14 @@ class LayoutEngine {
     // A sheet either carries scaled drawings or does not. A not-to-scale
     // drawing beside a scaled one prints one scale in the block and is wrong
     // about one of them, so the mix is refused rather than composed.
-    final bool anyNts = views.any((v) => v.notToScale);
+    // A sheet may carry a table beside its drawings. It used to be refused -
+    // "a sheet either carries scaled drawings or does not" - and that rule made
+    // a shop drawing impossible: a beam sheet is a table of bars and the
+    // sections those bars go in, on one page, read in one hand. The table says
+    // NOT TO SCALE under itself and the drawings print their own scales; the
+    // block names every scale on the sheet, so no single number claims to be
+    // the scale of a page that has several.
     final bool allNts = views.every((v) => v.notToScale);
-    if (anyNts && !allNts) return null;
     final sheet = SheetLayout(
       paper: paper,
       block: block,

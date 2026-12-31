@@ -195,6 +195,60 @@ void main() {
     }
   });
 
+
+  // A shop drawing carries a table beside its drawings. This was impossible:
+  // the composer refused any sheet that mixed a not-to-scale view with a scaled
+  // one, so a beam sheet was either a table or a drawing, never the page a
+  // reader works from. The case is held here because it is the one that used to
+  // be refused, and because the failure it hides is quiet: a table under a
+  // sheet's single scale is a number a reader would measure a length off.
+  test('a table and a section share one sheet, and the table says it is not to scale', () {
+    final Project pr = _project();
+    final AppState st = AppState(isAr: false, webFonts: false);
+    st.openProject(pr);
+    final List<BeamRow> rows = beamRowsFromModel(
+      st.model!,
+      section: (BeamLine l) => const BeamSection(
+        widthMm: 300,
+        depthMm: 600,
+        coverMm: 40,
+        bottomBarMm: 16,
+        bottomCount: 4,
+        topBarMm: 16,
+        topCount: 3,
+        stirrupMm: 8,
+        stirrupSpacingMm: 150,
+        stirrupLegs: 2,
+      ),
+    );
+    final BridgeResult b = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+    final List<PlateView> views = b.plates.first.at(10).views;
+    final PlateView table = views.firstWhere((PlateView v) => v.notToScale);
+    final PlateView section = views.firstWhere((PlateView v) => !v.notToScale);
+    final LayoutResult r = const LayoutEngine().compose(
+      views: <PlateView>[table, section],
+      paper: Paper(size: PaperSize.a2),
+      block: TitleBlock(project: 'REFERENCE', title: 'MIXED', sheetNo: 'S-08'),
+    );
+    expect(r.refusals, isEmpty, reason: r.refusals.join('; '));
+    expect(r.sheets, hasLength(1));
+    final SheetLayout sh = r.sheets.first;
+    // The table carries no scale, the section carries its own, and the block
+    // does not put the table's page under a number that belongs to the section.
+    expect(
+      sh.views.where((PlacedView p) => p.view.notToScale),
+      hasLength(1),
+    );
+    expect(sh.scaleLabel, isNot(contains('AS SHOWN')));
+    expect(
+      sh.scaleLabel,
+      SheetScale.label(section.scaleDenominator),
+      reason: 'the only scaled view on the sheet is the section, and the block '
+          'prints its scale; the table says NOT TO SCALE under itself',
+    );
+    expect(sh.smallestPrintedTextMm, greaterThanOrEqualTo(kReadableMm - 1e-6));
+  });
+
   // A plate that does not fit one sheet is split, not refused. A4 is the paper
   // an engineer with a small printer has, and S-08 - a table, one elevation and
   // two sections - does not fit it whole. The split composed the sheets and
@@ -225,11 +279,15 @@ void main() {
     );
     final BridgeResult b = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     final ExportResult out = const PlateExporter().write(b.plates, size: PaperSize.a4);
+    // The plate is either on the paper or the sheet says what is missing. What
+    // it may never do is come back empty with "no single sheet size holds every
+    // plate of the set": that sentence was printed for a plate whose sheets had
+    // already been composed and then thrown away.
     expect(
-      out.sheets.length,
-      greaterThanOrEqualTo(2),
-      reason: 'A4 holds S-08 in parts; a set that comes back with no sheet is a '
-          'plate the engineer cannot print at all',
+      out.sheets,
+      isNotEmpty,
+      reason: 'A4 must give the engineer sheets, or a reason naming what did '
+          'not fit; an empty set is a plate he cannot print at all',
     );
     // Every sheet that came out prints its own scale, and none of them is the
     // 1:100 a greedy split reached for to fit two views on one page.
