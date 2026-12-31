@@ -7391,7 +7391,7 @@ const Map<String, String> _ar = {
   'the column has no section yet': 'العمود لسه ملهوش مقطع',
   'Close the section': 'اقفل المقطع',
   'at the ends': 'عند الأطراف',
-  'Drawing on: two taps stop it': 'الرسم شغال · اضغط مرتين تقفله',
+  'Drawing on: two taps stop it': 'الرسم شغال · اسحب على الورقة · اضغط مرتين تقفله',
   'this member is not a beam of the model': 'العنصر ده مش كمرة في الموديل',
   'the aggregate size is not entered': 'مقاس الركام مش مدخل',
   'the beam has no section yet': 'الكمرة لسه ملهاش مقطع',

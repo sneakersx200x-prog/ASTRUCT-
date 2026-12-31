@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
+import 'package:astruct/plan_editor/plan_source.dart';
 import 'package:astruct/screens/dashboard_screen.dart';
 import 'package:astruct/screens/frame/portal_frame_screen.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
@@ -132,5 +133,46 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     await _shoot(tester, 'code-tables');
+  });
+
+  testWidgets('a new project with no storeys: a drag on the sheet draws a wall',
+      (WidgetTester tester) async {
+    final AppState state = AppState(isAr: true, webFonts: false);
+    state.openProject(Project(name: 'مشروع جديد'));
+    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    await tester.pumpAndSettle();
+    await _arm(tester);
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    final TestGesture g = await tester.startGesture(canvas.center - const Offset(90, 0));
+    await tester.pump();
+    await g.moveTo(canvas.center - const Offset(30, 0));
+    await tester.pump();
+    await g.moveTo(canvas.center + const Offset(90, 0));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    final int walls = wallRows(state.project).length;
+    // ignore: avoid_print
+    print('WALLS AFTER DRAG ON A NEW PROJECT: $walls');
+    await _shoot(tester, 'plan-new-project');
+    expect(walls, greaterThan(0),
+        reason: 'the sheet took the drag and drew nothing on a project with no storey');
+  });
+
+  testWidgets('a tap on an empty sheet with the pen on: what does it write?',
+      (WidgetTester tester) async {
+    final AppState state = AppState(isAr: true, webFonts: false);
+    state.openProject(Project(name: 'مشروع جديد'));
+    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    await tester.pumpAndSettle();
+    await _arm(tester);
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump(const Duration(milliseconds: 200));
+    final List<Map<String, dynamic>> rows = wallRows(state.project);
+    // ignore: avoid_print
+    print('AFTER ONE TAP: ${rows.length} rows -> $rows');
+    await tester.pumpAndSettle();
+    await _shoot(tester, 'plan-after-tap');
   });
 }
