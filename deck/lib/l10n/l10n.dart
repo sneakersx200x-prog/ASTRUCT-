@@ -5305,7 +5305,7 @@ const Map<String, String> _ar = {
   'from the riser through 2R + T': 'من القائمة على ⁦2R⁩ + T',
   'practice, band 600 to 640': 'العارف، بين 600 و640',
   'from the riser and the going': 'من القائمة والنائمة',
-  'four goings, art. 100': 'أربع نائمات، بند 100',
+  'four goings, art. 104': 'أربع نائمات، المادة ١٠٤',
   'the storey less what hangs over it': 'الدور ناقص اللي بيتدلدل عليه',
   'Riser, maximum': 'القائمة، الأقصى',
   'Going, minimum': 'النائمة، الأدنى',
@@ -5316,7 +5316,7 @@ const Map<String, String> _ar = {
   'Width, over four units': 'العرض، فوق أربع وحدات',
   'Comfort 2R + T, low': 'الراحة ⁦2R⁩ + T، الأدنى',
   'Comfort 2R + T, high': 'الراحة ⁦2R⁩ + T، الأعلى',
-  'Egyptian Building Code 119/2008, art. 100': 'الكود المصري 119/2008، بند 100',
+  'Egyptian Building Code 119/2008, art. 104': 'المادة ١٠٤ من اللائحة التنفيذية لقانون البناء الموحد ١١٩/٢٠٠٨ - منشورة في نسختين متطابقتين، مش من الوقائع المصرية',
   // The caveat a row read out of 119/2008 carries, and the sentence that says
   // which of the row's two numbers came from where: the citation is the
   // reference the limit was read from, and the value set against it is this

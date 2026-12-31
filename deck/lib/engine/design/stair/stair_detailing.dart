@@ -897,7 +897,7 @@ class StairDetailer {
       depthAvailableMm: designT,
     );
 
-    // The landing the bars run into: at least four goings by art. 100, and the
+    // The landing the bars run into: at least four goings by art. 104, and the
     // half landing of a dog-leg when there is one.
     final landing = space.layout == StairLayout.dogLeg
         ? space.midLandingMm

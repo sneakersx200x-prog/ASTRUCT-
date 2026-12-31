@@ -73,7 +73,7 @@ class StairRules {
   /// The opening the arrangement needs, worked out from the flight's own
   /// goings, the landing and the bearing. No clause states an opening length:
   /// this is the geometry of the stair, and it is printed as geometry rather
-  /// than cited to art. 100, which says nothing about an opening.
+  /// than cited to art. 104, which says nothing about an opening.
   static const arrangementLength = StairRule(
     value: 0,
     unit: 'm',
@@ -819,7 +819,7 @@ class StairSpaceSolver {
     // Two flights side by side with a half landing between them, or three
     // flights where the third sits over the first: in plan both are the same
     // footprint, and that is why the third flight costs no more room. The
-    // landing is at least four goings (art. 100) and never narrower than the
+    // landing is at least four goings (art. 104) and never narrower than the
     // flight.
     final longest = perFlight.reduce(math.max);
     final run = (longest - 1) * treadMm;

@@ -277,7 +277,7 @@ void stacked() {
     );
     expect(intoLanding.tag, StairTag.codeVerified);
     // The geometry limits are the building law's, not ECP 203's: this edition
-    // has no stair clause, so a limit read out of 119/2008 art. 100 is a
+    // has no stair clause, so a limit read out of 119/2008 art. 104 is a
     // reference the app compares against and the row is not code-verified.
     //
     // These rows were briefly CODE-VERIFIED, and that badge told the reader the
@@ -289,7 +289,7 @@ void stacked() {
       (c) => c.name.startsWith('Riser, maximum'),
     );
     expect(riser.tag, StairTag.arithmeticOnly);
-    expect(riser.source, contains('art. 100'));
+    expect(riser.source, contains('art. 104'));
     expect(riser.source, contains('secondary copy'));
     expect(riser.source, contains('Not the approved basis'));
     expect(riser.source, contains("this app's arithmetic"));

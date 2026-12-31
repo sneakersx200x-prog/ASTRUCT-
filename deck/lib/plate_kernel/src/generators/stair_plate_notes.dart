@@ -129,7 +129,7 @@ List<String> _clauses(StairDetail d, int atMost, {RegExp? only}) {
     if (only != null && !only.hasMatch(c.name)) continue;
     final s = c.source.trim();
     if (s.isEmpty) continue;
-    // Split on the semicolon only: a period cuts "art. 100" in half and prints
+    // Split on the semicolon only: a period cuts "art. 104" in half and prints
     // a citation that names no article.
     final head = s.split(';').first.trim();
     if (head.isEmpty) continue;
