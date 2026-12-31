@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
-import '../engine/input/covers/cover_table.dart' show CoverColumn, CoverGoverns, DesignCover, designCover;
+import '../engine/input/covers/cover_table.dart' show CoverColumn, CoverGoverns, DesignCover, designCoverOrNull;
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
@@ -547,6 +547,9 @@ class _InputsScreenState extends State<InputsScreen> {
             ],
           ),
         );
+    // The section list is the control that answers this card, and the message
+    // below points at it rather than at a page the reader has to find.
+    final FocusNode sectionFocus = FocusNode();
     // The rows print the cover each member is designed with, not the number
     // typed beside it: the design cover is the greater of the typed value,
     // table 4-13 for the project's section, the largest bar and the fire clause
@@ -568,8 +571,13 @@ class _InputsScreenState extends State<InputsScreen> {
         project?.value<String>('cover', 'prestressed') == 'yes';
     final double durabilityMm =
         condition?.coverMm(prestressed: prestressed) ?? 0;
-    DesignCover designOf(String key, CoverColumn column, double typed, double bar) =>
-        designCover(
+    // No exposure section: no cover. The card used to print the typed number
+    // raised to nothing - a cover table 4-13 allows for section 1 at f_cu > 25
+    // and for nothing else - so a section-3 building read a number 5 mm short
+    // of its own and nothing said so. The read is the one that answers null,
+    // and the card says what to do about it.
+    DesignCover? designOf(String key, CoverColumn column, double typed, double bar) =>
+        designCoverOrNull(
           typedMm: typed,
           section: section,
           column: column,
@@ -578,20 +586,20 @@ class _InputsScreenState extends State<InputsScreen> {
           fireMm: designFireMm(pi, key),
           durabilityMm: durabilityMm,
         );
-    final DesignCover slab = designOf(
+    final DesignCover? slab = designOf(
       'slab',
       CoverColumn.wallsAndSolidSlabs,
       c.slabMm,
       project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
     );
-    final DesignCover beam = designOf(
+    final DesignCover? beam = designOf(
       'beam',
       CoverColumn.general,
       c.beamMm,
       project == null ? 0 : beamBottomBarMm(pi),
     );
-    final DesignCover column = designOf('column', CoverColumn.general, c.columnMm, 16);
-    final DesignCover footing = designOf('footing', CoverColumn.general, c.footingMm, 16);
+    final DesignCover? column = designOf('column', CoverColumn.general, c.columnMm, 16);
+    final DesignCover? footing = designOf('footing', CoverColumn.general, c.footingMm, 16);
     // The fire period the project carries, and the members whose fire row is
     // not transcribed at it.
     final num? fireHours = project?.value<num>('cover', 'fireHours');
@@ -636,38 +644,67 @@ class _InputsScreenState extends State<InputsScreen> {
         // is not transcribed there. A member with no row is a dash: printing
         // its typed cover would be a number the code does not back.
         row('بلاطة',
-            complete && !unread('slab') ? '${_num(slab.mm)} مم' : '—',
+            complete && !unread('slab') && slab != null
+                ? '${_num(slab.mm)} مم'
+                : '—',
             belowFloor: complete && !unread('slab') && belowFloor('slab'),
-            governs:
-                complete &&
-                    !unread('slab') &&
-                    (slab.governs == CoverGoverns.fire ||
-                        slab.governs == CoverGoverns.durability)),
+            governs: complete &&
+                !unread('slab') &&
+                slab != null &&
+                (slab.governs == CoverGoverns.fire ||
+                    slab.governs == CoverGoverns.durability)),
         row(
           'كمرة',
-          complete && !unread('beam') ? '${_num(beam.mm)} مم' : '—',
+          complete && !unread('beam') && beam != null
+              ? '${_num(beam.mm)} مم'
+              : '—',
           belowFloor: complete && !unread('beam') && belowFloor('beam'),
-          governs:
-              complete &&
-                  !unread('beam') &&
-                  (beam.governs == CoverGoverns.fire ||
-                      beam.governs == CoverGoverns.durability),
+          governs: complete &&
+              !unread('beam') &&
+              beam != null &&
+              (beam.governs == CoverGoverns.fire ||
+                  beam.governs == CoverGoverns.durability),
         ),
         row('عمود',
-            complete && !unread('column') ? '${_num(column.mm)} مم' : '—',
+            complete && !unread('column') && column != null
+                ? '${_num(column.mm)} مم'
+                : '—',
             belowFloor: complete && !unread('column') && belowFloor('column'),
             governs: complete &&
                 !unread('column') &&
+                column != null &&
                 (column.governs == CoverGoverns.fire ||
                     column.governs == CoverGoverns.durability)),
         row('قاعدة',
-            complete && !unread('footing') ? '${_num(footing.mm)} مم' : '—',
+            complete && !unread('footing') && footing != null
+                ? '${_num(footing.mm)} مم'
+                : '—',
             belowFloor: complete && !unread('footing') && belowFloor('footing'),
             governs: complete &&
                 !unread('footing') &&
+                footing != null &&
                 (footing.governs == CoverGoverns.fire ||
                     footing.governs == CoverGoverns.durability)),
-        if (unsetChoices.isNotEmpty)
+        if (section == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    tr('no exposure section is defined: the cover is read from '
+                        'table 4-13 through it, and the app does not choose one'),
+                    style: ts(context, size: 11.5, color: t.muted),
+                  ),
+                ),
+                TextButton(
+                  onPressed: sectionFocus.requestFocus,
+                  child: Text(tr('Choose the section')),
+                ),
+              ],
+            ),
+          )
+        else if (unsetChoices.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
@@ -703,6 +740,7 @@ class _InputsScreenState extends State<InputsScreen> {
         // It is not the carbonation class above, and it is not derived from a
         // cover: the two are different tables of the code.
         DropdownButtonFormField<String>(
+          focusNode: sectionFocus,
           initialValue: projectExposureSection(context.app.project)?.name ?? '',
           isDense: true,
           decoration: InputDecoration(
