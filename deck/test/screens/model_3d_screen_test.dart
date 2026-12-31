@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/project/crack_section.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart'
+    show ExposureSection;
+
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/footings_for_3d.dart';
 import 'package:astruct/engine/design/model/model_from_project.dart';
@@ -226,6 +230,34 @@ void main() {
     );
   }, tags: 'golden');
 
+  testWidgets('no soil, no pads: the page says why instead of showing an empty '
+      'picture', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    // Geometry and nothing else: no bearing pressure, so the footing design
+    // refuses and no pad reaches the picture. The chip said "not computed" and
+    // stopped, which tells a reader something is missing and not what.
+    final AppState state = AppState(isAr: false, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    // The first reason, in words, and a count of the rest: six joined
+    // sentences under a picture is a wall, not a reason.
+    // The headline: the clause before the first colon, plus the clause number.
+    expect(find.textContaining('no stated ends'), findsWidgets,
+        reason: 'the page shows the refusal, not an empty picture');
+    expect(find.textContaining('cl 6-4-5-1'), findsWidgets,
+        reason: 'the headline carries the clause number, which is the one thing '
+            'that sends a reader to the page');
+    expect(find.textContaining(' · +'), findsWidgets,
+        reason: 'the reasons behind the first are counted, not printed');
+  });
+
   testWidgets('the soil entered: the pads the design made stand under the '
       'columns, and the layer can be turned on', (WidgetTester tester) async {
     addTearDown(tester.view.reset);
@@ -275,6 +307,10 @@ void main() {
     // Braced in both directions, and the five conditions of cl 6-4-2 confirmed:
     // a stated direction without them has no H0/H table to read, so the column
     // design has no group and the footings have nothing to stand on.
+    // And the exposure section, which the column's cover is read through:
+    // without it there is no cover and the column design refuses before a pad
+    // is sized.
+    p.setValue('cover', kCrackSectionKey, ExposureSection.first.name);
     p.setValue('model', 'columnBraceX', 1);
     p.setValue('model', 'columnBraceY', 1);
     p.setValue('model', 'braceConditions', true);
@@ -286,7 +322,9 @@ void main() {
     // same project drew nothing: the design inside the footing engine had no
     // rows for any column, and the layer was on over an empty picture.
     expect(pads.refusal, isNull);
-    expect(pads.draws, isTrue);
+    expect(pads.draws, isTrue,
+        reason: 'refusal: ${pads.refusal} · whyNot: ${pads.whyNot} · '
+            'skipped: ${pads.skipped.join(' / ')}');
     expect(pads.pads, isNotEmpty);
     expect(pads.unplaced, isEmpty);
     expect(pads.skipped, isEmpty);

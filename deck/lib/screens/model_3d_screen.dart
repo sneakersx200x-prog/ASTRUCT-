@@ -20,6 +20,7 @@ import '../painters/building_3d.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../widgets/bidi_text.dart';
 
 class Model3DScreen extends StatefulWidget {
   const Model3DScreen({super.key});
@@ -127,7 +128,7 @@ class _Model3DScreenState extends State<Model3DScreen> {
 
     return Column(
       children: <Widget>[
-        _bar(t, pads.draws),
+        _bar(t, pads),
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {
@@ -176,7 +177,48 @@ class _Model3DScreenState extends State<Model3DScreen> {
     );
   }
 
-  Widget _bar(AppTokens t, bool hasFootings) {
+  /// The reason the footings layer has nothing to draw, in the page's language.
+  ///
+  /// The chip said `Footings · not computed` and stopped there: a closed control
+  /// with no reason sends the reader to the code, and a picture with no pads
+  /// looked like a building with no footings. The key and its values travel
+  /// with the refusal, so this translates instead of printing the engine's
+  /// English on an Arabic page.
+  /// The first clause of a refusal, with its clause number if it carries one.
+  ///
+  /// A reason reads as a wall on a 360 px phone: the sentence a reader needs is
+  /// before the first colon, and the arithmetic behind it is what the row above
+  /// the picture is not for. The clause number travels with the headline
+  /// because it is the one thing that sends the reader to the page.
+  String _headline(String said, String key) {
+    // The clause number is read off the key, not off the translated sentence:
+    // an Arabic sentence writes the clause in its own words and the number
+    // would be lost, and the number is the one thing that sends a reader to the
+    // page.
+    final RegExpMatch? clause = RegExp(r'cl [0-9]+(-[0-9]+)+').firstMatch(key);
+    final int colon = said.indexOf(':');
+    final String head = colon < 0 ? said.trim() : said.substring(0, colon).trim();
+    return clause == null ? head : '$head · ${clause.group(0)}';
+  }
+
+  String _whyNoFootings(PadsFor3D pads) {
+    final String? key = pads.refusalKey;
+    if (key != null) {
+      final String said =
+          pads.refusalArgs.isEmpty ? tr(key) : trf(key, pads.refusalArgs);
+      final int more = pads.refusalCount - 1;
+      final String headline = _headline(said, key);
+      return more > 0 ? '$headline · +$more' : headline;
+    }
+    final String? said = pads.whyNot;
+    if (said == null) return tr('the footings are not computed');
+    // A sentence the engine built itself: it has no key to translate, and
+    // printing it is better than printing nothing at all.
+    return said;
+  }
+
+  Widget _bar(AppTokens t, PadsFor3D pads) {
+    final bool hasFootings = pads.draws;
     Widget layer(String key, bool on, B3Layers next, {bool present = true}) =>
         Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -234,6 +276,18 @@ class _Model3DScreenState extends State<Model3DScreen> {
               ],
             ),
           ),
+          // Why the footings layer is off, in the page's own words. A chip
+          // that says "not computed" and stops is a control that tells the
+          // reader something is missing and not what, which is the same defect
+          // as a refusal printed with its slots in it.
+          if (!hasFootings)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+              child: BidiText(
+                _whyNoFootings(pads),
+                style: ts(context, size: 11, color: t.amber),
+              ),
+            ),
         ],
       ),
     );
