@@ -22,6 +22,7 @@ import '../design/misc/frame3_for_model.dart';
 import '../design/model/building_model.dart';
 import '../design/wind/wind_engine.dart';
 import '../design/seismic/seismic_engine.dart';
+import '../../l10n/l10n.dart';
 import '../input/project/project.dart';
 import 'seismic_base_shear.dart';
 import 'wind_base.dart';
@@ -82,12 +83,12 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
   double? baseOverturningKNm;
 
   if (project == null) {
-    reason = 'no project is open';
+    reason = tr('no project is open');
   } else {
     final SeismicReport? report = seismicReportOf(project);
     final SeismicValues? values = report?.values;
     if (report == null) {
-      reason = 'the seismic page has no input for this project';
+      reason = tr('the seismic page has no input for this project');
     } else if (values == null) {
       // The run's own words: a gate carries the message the caller passed and
       // the line the clause prints, and a gate that stopped the run without a
@@ -95,12 +96,20 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
       // 'the seismic run stopped: ' - a stop with nothing behind it, which is
       // the shape this reason exists to prevent.
       final SeismicGate? stop = report.gates.isEmpty ? null : report.gates.first;
+      // The reason is read out on the dashboard, so it is a sentence the
+      // engineer reads and not a field: it goes through the dictionary like
+      // every other sentence. The composed one is a template with its slots,
+      // because a reason built by string interpolation is a key nobody can
+      // look up.
       reason = stop == null
-          ? 'the seismic run produced no numbers'
-          : 'the seismic run stopped at ${stop.clause} ${stop.page}: '
-              '${stop.message.isNotEmpty ? stop.message : stop.printed}';
+          ? tr('the seismic run produced no numbers')
+          : trf('the seismic run stopped at {0} {1}: {2}', <String>[
+              stop.clause,
+              stop.page,
+              stop.message.isNotEmpty ? stop.message : stop.printed,
+            ]);
     } else if (values.designForces.isEmpty) {
-      reason = 'the seismic run has no storey forces';
+      reason = tr('the seismic run has no storey forces');
     } else {
       final List<SeismicStoreyForce> forces = values.designForces;
       // The torsion each storey carries, when every storey has one. One storey

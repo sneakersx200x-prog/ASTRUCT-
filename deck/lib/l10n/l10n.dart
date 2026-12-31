@@ -19,6 +19,49 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // The seismic run's own reasons, printed on the dashboard when there is no
+  // run to read.
+  'the seismic run produced no numbers': 'الرن الزلزالي ماطلعش أرقام',
+  'the seismic run has no storey forces': 'الرن الزلزالي مفيهوش قوى أدوار',
+  'the seismic run stopped at {0} {1}: {2}':
+      'الرن الزلزالي وقف عند {0} {1}: {2}',
+
+  // The reports page, in its own voice: the page already prints «مشروع لسه
+  // مفيهوش قطاع بلاطة» and «الخطوة: افتح شاشة البلاطة…», so the nineteen below
+  // follow that pattern instead of inventing a second one. Nineteen sentences
+  // printed English on an Arabic page because `tr()` was handed them from a
+  // switch function, which a literal-only guard cannot see.
+  'the project holds no design yet, so there is no sheet for the cover to index':
+      'المشروع لسه مفيهوش تصميم، فمفيش ورقة الفهرس يتربط بيها الغطاء',
+  'A file written and not shared is still on the phone: the path is printed under the button.':
+      'الملف اللي اتكتب وماتشاركش لسه على التليفون: مساره مطبوع تحت الزرار.',
+  'The shop drawings are not a report on their own, and the button is off until something has been designed.':
+      'لوحات التنفيذ مش تقرير لوحدها، والزرار مقفول لحد ما يتصمم حاجة.',
+  'Step: open Slabs, enter the five numbers and the panel':
+      'الخطوة: افتح شاشة البلاطة، دخل الخمس أرقام والبلاطة',
+  'Step: open Pile caps and state the pile count':
+      'الخطوة: افتح قواعد الخوازيق وحدد عدد الخوازيق',
+  'Step: open the plan and mark the stair bay':
+      'الخطوة: افتح المسقط وحدد بحر السلم',
+  'Step: open Footings and enter the bearing pressure: the ties are designed from the pads':
+      'الخطوة: افتح القواعد واكتب ضغط التحمّل: كمرات الربط بتتصمم من القواعد',
+  'the project holds no column design yet': 'المشروع لسه مفيهوش تصميم عمود',
+  'the project holds no beam line yet': 'المشروع لسه مفيهوش خط كمرة',
+  'the project holds no footing design yet': 'المشروع لسه مفيهوش تصميم قاعدة',
+  'the project holds no pile cap yet': 'المشروع لسه مفيهوش قاعدة خوازيق',
+  'the plan marks no stair yet': 'المسقط مابيحددش سلم لسه',
+  'the project holds no footing for a tie to join':
+      'المشروع مفيهوش قاعدة تتربط بيها كمرة ربط',
+  'one row per column group the frame gave a moment to':
+      'صف لكل مجموعة أعمدة الإطار إداها عزم',
+  'one row per beam line the model draws': 'صف لكل خط كمرة الموديل بيرسمه',
+  'one row per pad, sized on the bearing pressure':
+      'صف لكل قاعدة، متحددة على ضغط التحمّل',
+  'one row per column on a cap': 'صف لكل عمود على قاعدة خوازيق',
+  'one row per tie run between the pads': 'صف لكل كمرة ربط بين القواعد',
+  'the stair the plan marks, detailed once':
+      'السلم اللي المسقط بيحدده، بيتفصّل مرة واحدة',
+
   // The site gate's refusal: one sentence the engine writes and every shut
   // page prints, so it lives here with the page's other words.
   'no place is recorded for this project: the wind speed, the exposure and the seismic zone all come from the place, and without one there is nothing to read them from':
@@ -8452,6 +8495,26 @@ final RegExp _sentenceMark = RegExp(r'[;:!?]|\.(?=\s|$)');
 bool isFormula(String s) =>
     !_sentenceMark.hasMatch(s) && _equation.hasMatch(s);
 
+/// Every key [tr] was handed that the dictionary does not hold.
+///
+/// Recorded inside [tr] and nowhere else, because that is the one place every
+/// request passes through. A guard that reads call sites sees `tr('literal')`
+/// and is blind to `tr(variable)` and to a sentence printed without `tr` at
+/// all - which is how nineteen English sentences reached the reports page while
+/// the guard reported three.
+///
+/// The record is written inside an `assert`, so it does not exist in a release
+/// build: shipping code cannot accumulate strings in a set, and the mechanism
+/// is compiled out rather than merely switched off.
+final Set<String> missingTrKeys = <String>{};
+
+/// Empty the record between cases.
+///
+/// One screen's misses must not be read as the next screen's: a test that
+/// renders two pages and finds a sentence in the wrong one names the wrong
+/// screen, and a report that names the wrong screen is worse than no report.
+void clearMissingTrKeys() => missingTrKeys.clear();
+
 String tr(String en) {
   // A key is a sentence by the dictionary's own decision, so it passes: the
   // guard is for the string that was never meant to be read as words.
@@ -8461,6 +8524,10 @@ String tr(String en) {
     'A formula is not a sentence; read it through trKey().',
   );
   final s = _ar[en] ?? en;
+  assert(() {
+    if (!_ar.containsKey(en)) missingTrKeys.add(en);
+    return true;
+  }());
   // A dotted key has no sentence in it, so the English side is the map's, not
   // the key's. A sentence key still answers with itself.
   if (!isArabic) return _en[en] ?? en;
