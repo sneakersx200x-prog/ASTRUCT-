@@ -1058,7 +1058,6 @@ class FootingsDesign {
     this.inputs, {
     List<FootingSkipped> skipped = const <FootingSkipped>[],
     this.columnRefusal,
-    this.columnRefusalArgs = const <String>[],
   }) : _skipped = List<FootingSkipped>.of(
          _withTheRefusalRow(config, skipped),
        ) {
@@ -1155,38 +1154,8 @@ class FootingsDesign {
   String? lateralRefusalKey;
   List<String> lateralRefusalArgs = const <String>[];
 
-  /// The slots the column refusal's key names, in the order it names them.
-  ///
-  /// A key is a sentence with holes in it, and a page that prints the key
-  /// without the values prints the holes: `the column design is refused: {0}`
-  /// reached a reader, in a box, on a screen. The values travel with the key
-  /// so a printer cannot hold one without the other.
-  final List<String> columnRefusalArgs;
-
-  /// [refusal]'s slots, flat and in order. Only the column refusal carries any:
-  /// every other key in [refusalKeysOf] is a whole sentence with no hole, so a
-  /// page that prints the joined string through [refusalArgs] fills the one
-  /// hole and leaves the rest as they were.
-  List<String> get refusalArgs => columnRefusal == null
-      ? const <String>[]
-      : columnRefusalArgs;
-
   /// Why there is no design, or null when there is one.
   String? get refusal => refusalOf(config, columnRefusal);
-
-  /// [refusal] with its slots filled, for a caller that has no dictionary:
-  /// a page translates the key with trf, a schedule row or a picture's caption
-  /// cannot, and a key with `{0}` in it printed there is a hole a reader sees.
-  String? get refusalSaid {
-    final String? key = refusal;
-    if (key == null) return null;
-    var said = key;
-    final List<String> args = refusalArgs;
-    for (var i = 0; i < args.length; i++) {
-      said = said.replaceAll('{$i}', args[i]);
-    }
-    return said;
-  }
 
   /// [refusal] for a config and a column refusal that are not a design yet.
   static String? refusalOf(FootingsConfig config, String? columnRefusal) =>
@@ -2481,12 +2450,9 @@ FootingsDesign footingsForModel(
           ? const FootingReason(
                   'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take')
               .key
-          : (columnConfig.missing.isNotEmpty
-              ? 'the column design is refused: {0}'
-              : null),
-      columnRefusalArgs: endsMissing || columnConfig.missing.isEmpty
-          ? const <String>[]
-          : <String>[columnConfig.missing.join(', ')],
+          : (columnConfig.missing.isEmpty
+              ? null
+              : 'the column design is refused: {0}'),
     );
   }
   // The settled design, not one pass: a footing takes its load from the column
@@ -2501,10 +2467,6 @@ FootingsDesign footingsForModel(
   final inputs = <FootingInput>[];
   final pending = <_PendingFooting>[];
   final skipped = <FootingSkipped>[];
-  // The slots of the column refusal's key, carried to the design with the key,
-  // and the key itself when the column design is the one that refused.
-  List<String> refusalArgsOut = const <String>[];
-  String? columnRefusalOut;
   // The column design refused as a whole - no grades, or no analysis behind the
   // columns - leaves no location to walk, and a set that is empty for that
   // reason used to look like a building with no columns. It is recorded once,
@@ -2532,23 +2494,6 @@ FootingsDesign footingsForModel(
         const FootingReason(
             'the column design produced no columns for this model'),
     ]));
-    // The same key and slots the skip above carries, on the design itself: a
-    // page prints this one through the dictionary, and the 3D page - which has
-    // no dictionary under a picture - prints it filled. One field, two readers,
-    // the same sentence.
-    if (design.config.missing.isNotEmpty) {
-      columnRefusalOut = 'the column design is refused: {0}';
-      refusalArgsOut = <String>[design.config.missing.join(', ')];
-    } else if (unstatedBracing) {
-      columnRefusalOut = design.slendernessCapRefusal;
-      refusalArgsOut = design.slendernessCapArgs;
-    } else if (unanalysed) {
-      columnRefusalOut = 'the frame analysis did not reach them: {0}';
-      refusalArgsOut = <String>[design.unanalysed.join(', ')];
-    } else {
-      columnRefusalOut = 'the column design produced no columns for this model';
-      refusalArgsOut = const <String>[];
-    }
   }
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
@@ -2770,10 +2715,7 @@ FootingsDesign footingsForModel(
       ),
     );
   }
-  return FootingsDesign(config, inputs,
-          skipped: skipped,
-          columnRefusal: columnRefusalOut,
-          columnRefusalArgs: refusalArgsOut)
+  return FootingsDesign(config, inputs, skipped: skipped)
     ..lateralRefusalKey = lateralRefusalKey
     ..lateralRefusalArgs = lateralRefusalArgs;
 }

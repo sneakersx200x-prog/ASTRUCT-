@@ -699,16 +699,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
   /// The words are the dictionary's, not this page's: a sentence typed into a
   /// page is a sentence the other language never gets, and `no_inline_pair` is
   /// the guard that says so.
-  DetailingClause _footingNotComputed(
-    String? refusal, [
-    List<String> args = const <String>[],
-  ]) {
-    // The key carries its slots and they are filled here: a refusal printed
-    // with the holes in it tells the reader something is missing and not what,
-    // which is worse than a shorter sentence.
-    final String reason = refusal == null
-        ? tr('there is no footing design')
-        : (args.isEmpty ? tr(refusal) : trf(refusal, args));
+  DetailingClause _footingNotComputed(String? refusal) {
+    final String reason = refusal ?? tr('there is no footing design');
     return DetailingClause(
       clause: '6-7-5-1',
       page: 'p.6-77',
@@ -745,7 +737,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
       if (footings != null && footings.results.isNotEmpty)
         _footingClause(_worstFooting(footings))
       else if (footings != null)
-        _footingNotComputed(footings.refusal, footings.refusalArgs),
+        _footingNotComputed(footings.refusal),
     ];
     final ({int applied, int all}) count = detailingCount(level ?? DuctilityLevel.limited);
     return Column(
