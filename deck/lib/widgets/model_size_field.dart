@@ -28,6 +28,7 @@ class ModelSizeField extends StatefulWidget {
     this.factor = 1000,
     this.onSaved,
     this.save,
+    this.showHint = true,
   });
 
   final String label;
@@ -37,6 +38,15 @@ class ModelSizeField extends StatefulWidget {
 
   /// The typed unit against the stored one: 1000 for millimetres against metres.
   final double factor;
+
+  /// Whether an empty field says so inside itself.
+  ///
+  /// Off where the field sits beside a list that already says it: the plaster
+  /// row is a type (a list, which says "not chosen" and needs the word) and a
+  /// thickness (a number beside its unit, where an empty box with مم after it
+  /// already reads as empty). A hint there is a word that disappears on the
+  /// first keystroke, which is the worst place to put a fact.
+  final bool showHint;
 
   final VoidCallback? onSaved;
   final Future<SaveResult> Function(Project)? save;
@@ -105,7 +115,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
               // line ran through «مش محدد» and read as a dash inside the word.
               // The padding puts the rule under the text where it belongs.
               contentPadding: const EdgeInsets.only(top: 4, bottom: 10),
-              hintText: tr('not defined'),
+              hintText: widget.showHint ? tr('not defined') : null,
               hintStyle: ts(context, size: 11, color: t.amber),
             ),
             onChanged: _write,

@@ -982,6 +982,10 @@ class _InputsScreenState extends State<InputsScreen> {
           const SizedBox(height: 6),
           ModelSizeField(
             key: ValueKey<String>('inputs-$member-plaster'),
+            // No hint: the list above says "not chosen", and this box beside
+            // its مم already reads as empty. The word here would vanish on the
+            // first keystroke.
+            showHint: false,
             label: tr('the plaster thickness'),
             module: 'cover',
             keyName: '${member}Plaster',

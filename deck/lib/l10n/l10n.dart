@@ -6316,6 +6316,9 @@ const Map<String, String> _ar = {
   'Choose the section': 'اختار فئة التعرض',
   'the design does not run until they are entered':
       'والتصميم مش هيشتغل قبل ما تدخلهم',
+  'not there': 'مش موجود',
+  'One storey: there is no typical storey to state':
+      'دور واحد: مفيش دور متكرر يتكتب',
   'prestressed': 'سابقة الإجهاد',
   'reinforced': 'المسلحة',
   'Exposure section, Table 4-11':

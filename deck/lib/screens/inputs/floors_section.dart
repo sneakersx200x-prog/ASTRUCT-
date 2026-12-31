@@ -152,9 +152,14 @@ class FloorsSection extends StatelessWidget {
       title: tr('Storey heights'),
       subtitle: project == null
           ? tr('No project open')
-          : has
-              ? tr('One height per storey, and the cell each comes from')
-              : tr('Storey heights not entered'),
+          : !has
+              ? tr('Storey heights not entered')
+              // The heights are in. A building of one storey has no typical
+              // storey, and a subtitle that says "not entered" over entered
+              // heights is a sentence that contradicts its own card.
+              : _typical == null && !_typicalDiffers
+                  ? tr('One storey: there is no typical storey to state')
+                  : tr('One height per storey, and the cell each comes from'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -163,7 +168,9 @@ class FloorsSection extends StatelessWidget {
             t,
             labelEn: 'Ground storey height',
             cell: 'Inputs!C23',
-            value: _ground == null ? '—' : _ground!.toStringAsFixed(2),
+            // A height nobody entered is a missing input, and the word for it
+            // is the one every other empty field on this screen uses.
+            value: _ground == null ? tr('not set') : _ground!.toStringAsFixed(2),
             onTap: project == null ? null : () => _edit(context, ground: true),
           ),
           _row(
@@ -175,12 +182,17 @@ class FloorsSection extends StatelessWidget {
             // the ground height alone, `_typical` is null, and falling back to
             // `_heights.first` printed the ground height in the typical row -
             // a number nobody typed for a storey that does not exist.
+            // Three states, three words. No heights at all is an input that is
+            // missing: "not set". A one-storey building has no typical storey:
+            // that is a fact about the building, not a field left empty, so it
+            // says "not there" - a dash said neither, and the subtitle said
+            // "not entered" over a card whose heights were entered.
             value: !has
-                ? '—'
+                ? tr('not set')
                 : _typicalDiffers
                     ? _typicalGroups
                     : _typical == null
-                        ? '—'
+                        ? tr('not there')
                         : _typical!.toStringAsFixed(2),
             small: _typicalDiffers,
             onTap: project == null ? null : () => _edit(context, ground: false),

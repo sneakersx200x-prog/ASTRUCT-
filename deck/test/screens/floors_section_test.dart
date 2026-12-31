@@ -42,9 +42,23 @@ void main() {
     await tester.pumpWidget(_host(FloorsSection(project: _p(null))));
     await tester.pump();
     expect(find.textContaining('مناسيب الأدوار مش مدخلة'), findsOneWidget);
-    expect(find.text('—'), findsNWidgets(2));
+    // Two empty rows, one word: a height nobody entered is a missing input,
+    // and the dash said nothing about which of the two it was.
+    expect(find.text('مش محدد'), findsNWidgets(2));
+    expect(find.text('—'), findsNothing);
     expect(find.text('3.1'), findsNothing);
     expect(find.text('3.00'), findsNothing);
+  });
+
+  testWidgets('one storey: the typical row says there is none', (WidgetTester tester) async {
+    await tester.pumpWidget(_host(FloorsSection(project: _p(<double>[3.2]))));
+    await tester.pump();
+    // The ground height is in, so the card is not "not entered": it says the
+    // typical storey does not exist, which is a fact about the building.
+    expect(find.textContaining('مناسيب الأدوار مش مدخلة'), findsNothing);
+    expect(find.textContaining('مفيش دور متكرر'), findsOneWidget);
+    expect(find.text('مش موجود'), findsOneWidget);
+    expect(find.text('3.20'), findsOneWidget);
   });
 
   testWidgets('equal storeys print one typical height', (WidgetTester tester) async {
