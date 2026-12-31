@@ -29,7 +29,7 @@ const Map<String, String> _ar = {
   'Shared': 'اتشارك',
   'saving the report': 'حفظ التقرير',
   'sharing the report': 'مشاركة التقرير',
-  'The report carries the page, the build and its commit, the words on the screen and the last log lines. Nothing is sent from inside the app: the file leaves with the share sheet, the way a drawing does.': 'التقرير فيه الصفحة والبناء والـcommit والكلمات اللي على الشاشة وآخر سطور اللوج. مفيش حاجة بتتبعت من جوا التطبيق: الملف بيطلع بالـshare، زي الرسمة.',
+  'The report carries the page, the build and its commit, the words on the screen and the last log lines. Nothing is sent from inside the app: the file leaves with the share sheet, the way a drawing does.': 'التقرير فيه الصفحة والبناء والـ⁦commit⁩ والكلمات اللي على الشاشة وآخر سطور اللوج. مفيش حاجة بتتبعت من جوا التطبيق: الملف بيطلع بالـ⁦share⁩، زي الرسمة.',
   'A report is kept on the phone. The browser build keeps none.': 'التقرير بيتحفظ على الموبايل. نسخة المتصفح مابتحفظش حاجة.',
   'The train\'s largest response':
       'أكبر استجابة للعربية',
