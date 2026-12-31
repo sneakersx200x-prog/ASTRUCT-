@@ -6290,6 +6290,10 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'Section {0}': 'القسم {0}',
   'the limit {0}': 'الحد {0}',
+  'no exposure section is defined: the cover is read from table 4-13 '
+          'through it, and the app does not choose one':
+      'مفيش فئة تعرض معرّفة: الغطا بيتقرأ من جدول ⁦4-13⁩ عن طريقها، والتطبيق مايختارش واحدة بنفسه',
+  'Choose the section': 'اختار فئة التعرض',
   'prestressed': 'سابقة الإجهاد',
   'reinforced': 'المسلحة',
   'Exposure section, Table 4-11':
