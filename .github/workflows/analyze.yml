@@ -247,7 +247,27 @@ jobs:
         # different machine (0.35 to 0.44 per cent, glyph edges only). A gate
         # that goes red on a font teaches people to skip it, so the pixels stay
         # a local, by-hand check and the structural tests carry the look here.
-        run: flutter test --exclude-tags golden
+        run: |
+          set +e
+          flutter test --exclude-tags golden --reporter expanded > /tmp/suite.log 2>&1
+          CODE=$?
+          tail -60 /tmp/suite.log
+          echo "$CODE" > /tmp/suite.code
+          exit $CODE
+
+      - name: the reds the gate knows about are the reds the suite printed
+        # The list in deck/tool/known_reds.txt existed and nothing read it, so
+        # every red run passed and the only thing catching a red was whoever
+        # read the log. This step makes the list a gate, in both directions: a
+        # failing test that is not named there fails the run, and a test named
+        # there that passes fails it too, because a list that only grows hides
+        # the fixes behind it. Runs even when the suite above is red, which is
+        # the case it exists for.
+        if: always()
+        run: |
+          set -euo pipefail
+          CODE=$(cat /tmp/suite.code 2>/dev/null || echo 1)
+          python3 tool/known_reds.py /tmp/suite.log tool/known_reds.txt "$CODE"
 
       - name: the app opens, on a phone, and the way in is on the first frame
         # Runs even when the suite above is red: "the app does not open" and
