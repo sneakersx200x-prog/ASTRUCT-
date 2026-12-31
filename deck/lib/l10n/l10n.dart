@@ -7398,6 +7398,12 @@ const Map<String, String> _ar = {
   'Drawing on: two taps stop it': 'الرسم شغال · اضغط مرتين تقفله',
   'no rows yet: tap + and pick Wall, then drag on the sheet': 'مفيش صف لسه: دوس + واختار «حيطة»، وبعدين اسحب على اللوحة',
   'the pen is down: drag on the sheet to draw a wall': 'القلم شغال: اسحب على اللوحة عشان ترسم حيطة',
+  // cl 6-8-2-3-1 (ب): the row that compares the positive capacity at the face with the negative.
+  'Positive capacity at the face, as a fraction of the negative':
+      'المقاومة الموجبة عند الوش كنسبة من المقاومة السالبة',
+  // The same clause, the other condition: the span's capacity against a quarter at the face.
+  'Span capacity, as a fraction of the greatest at the face':
+      'مقاومة البحر كنسبة من أكبر مقاومة عند الوش',
   'the line is {0} cm and the least is 5 cm': 'الخط كان {0} سم، والحد الأدنى 5 سم',
   'The frame joints, the clauses of 6-8-2': 'وصلات الإطار، ودي بنود 6-8-2',
   'the frame page, which designs the frame and its joints': 'صفحة الإطار، اللي بتصمّم الإطار ووصلاته',

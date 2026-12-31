@@ -99,9 +99,16 @@ Check bearingCheck({
     noteEn:
         '0.67 A1 f_cu/gamma_c, times sqrt(A2/A1) capped at 2; gamma_c is the '
         'caller\'s reading, the page prints the symbol and not the value',
-    noteAr:
-        '0.67 A1 f_cu/gamma_c times sqrt(A2/A1), capped at 2; gamma_c is the '
-        'caller\'s reading: the page prints the symbol, not the value',
+    // The Arabic is the dictionary's, asked with the same sentence. What stood
+    // here was an English sentence in the Arabic field - not a translation that
+    // missed, a line that never asked - and it was worded differently from the
+    // English one above ("caller's reading," against "caller's reading:"), so
+    // even a test comparing the two fields would have passed it.
+    noteAr: arf(
+      '0.67 A1 f_cu/gamma_c, times sqrt(A2/A1) capped at 2; gamma_c is the '
+      'caller\'s reading, the page prints the symbol and not the value',
+      const <String>[],
+    ),
   );
 }
 
