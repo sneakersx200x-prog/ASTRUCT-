@@ -31,6 +31,10 @@ Future<AppState> _open(WidgetTester t, Project p) async {
     state: state,
     child: MaterialApp(
       theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+      builder: (BuildContext c, Widget? child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
       debugShowCheckedModeBanner: false,
       home: const Scaffold(body: PileCapScreen()),
     ),

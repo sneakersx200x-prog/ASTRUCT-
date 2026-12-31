@@ -143,6 +143,10 @@ void main() {
       state: state,
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+        builder: (BuildContext c, Widget? child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
         debugShowCheckedModeBanner: false,
         home: RepaintBoundary(key: shot, child: const AppShell()),
       ),
