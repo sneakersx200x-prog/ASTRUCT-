@@ -8005,6 +8005,10 @@ const Map<String, String> _ar = {
   // panelled drawing — screens
   'the section and the steel are the engine\'s, on the clauses above': 'المقطع والتسليح من المحرك، على البنود اللي فوق',
   'the drawing is not to scale on a screen; the dimensions printed on it are the design\'s': 'الرسم مش بمقياس على الشاشة؛ المقاسات المكتوبة عليه هي مقاسات التصميم',
+  'the founding level':
+      'منسوب التأسيس',
+  'the exposure section of table 4-11, which the crack width limit w_max is read from':
+      'قسم التعرض من جدول ٤-١١، اللي حد فتح الشرخ ⁦w_max⁩ بيتقرا منه',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
