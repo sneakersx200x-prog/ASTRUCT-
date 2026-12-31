@@ -126,6 +126,29 @@ List<BeamRow> beamRowsFromModel(
               minimum: s.topMinimum,
             ),
         ],
+        // Two continuous bars in the top face over the span. They are not a
+        // clause: ECP 203-2025 prints no minimum continuous top steel for a beam
+        // between supports. What it prints is the minimum steel of a section in
+        // bending (cl 4-2-1-2-4-ج, p.4-10, read on the page: 0.25 % of A_c for
+        // ordinary steel, 0.15 %/0.18 % for high-bond at f_cu 30/40 and above,
+        // with Eq [4-9]'s mu_min), and that governs the faces that carry a
+        // moment, not a span face carrying none.
+        //
+        // A beam with no top bar in the span cannot hold its stirrups: the link
+        // has nothing to close over, and the sheet that printed TOP AT SPAN NONE
+        // was a sheet a bender cannot build. Two bars is the least the trade
+        // details and the least this app can ask for without a clause that says
+        // how many must continue; the diameter is the beam's own top bar, so no
+        // new number enters the drawing.
+        topBarsMidspan: <BeamBarSet>[
+          BeamBarSet(
+            mark: '3',
+            diameterMm: s.topBarMm,
+            count: 2,
+            role: 'top',
+            minimum: true,
+          ),
+        ],
         topBarLengthMm: spanMm * s.curtailFraction,
       ));
     }
