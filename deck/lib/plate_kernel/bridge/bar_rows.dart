@@ -11,6 +11,7 @@
 /// the building's, which is why this walks the model rather than a fixture.
 library;
 
+import '../../engine/design/misc/frame_beam_pass.dart';
 import '../../engine/design/walls/walls_for_model.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -172,9 +173,11 @@ List<BarRow> barRowsForModel(
     }
   }
 
-  // Beams: one schedule per line the design sized.
+  // Beams: one schedule per line the design sized, from the frame's door - the
+  // same map the page and the beam sheet read.
+  final Map<String, BeamLineDesign> onFrame = beamDesignsForModel(model);
   for (final BeamLine line in model.beamLines) {
-    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final BeamLineDesign? design = onFrame[line.name];
     if (design == null) {
       addRefusal(
         'Beam',

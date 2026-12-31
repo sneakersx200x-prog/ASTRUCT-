@@ -12,6 +12,8 @@
 // by name ([kFrameWidthNotConverged]) rather than handed the last pass's
 // numbers. A design of a section the frame was not solved on is the defect this
 // loop exists to remove, and stopping early would put it back.
+import '../../results/lateral_cases.dart';
+import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import 'frame3_for_model.dart';
@@ -102,6 +104,32 @@ class FrameBeamPass {
 ///
 /// A model with no grade gets the gravity design and the page says which of the
 /// two it is showing - `frameBeamMomentKNm` is null there, and the row prints
+/// The designs every consumer reads: the model's own grades and the project's
+/// lateral cases, solved once.
+///
+/// The page, the schedule, the beam plates and the bar rows are four doors onto
+/// one beam. Each used to design the line itself, and they disagreed - the plate
+/// printed three bars where the schedule cut four on the same line. This is the
+/// one door they all go through, so the sheet and the bill cannot be two
+/// documents about two different beams.
+Map<String, BeamLineDesign> beamDesignsForModel(
+  BuildingModel model, {
+  /// The cases the caller is showing. Omitted, the project's own are read - and
+  /// a caller that shows a case the project does not hold passes it here, so
+  /// the sheet and the bill are designed on the same one.
+  List<LateralCase>? lateralCases,
+}) {
+  final MaterialsReadiness grades = materialsReadiness(model.inputs);
+  final List<LateralCase> cases =
+      lateralCases ?? lateralCasesOf(model.inputs.project, model: model).cases;
+  return beamDesignsFor(
+    model,
+    fcu: grades.fcu,
+    fy: grades.fy,
+    lateralCases: cases,
+  );
+}
+
 /// the gravity envelope's moment alone.
 Map<String, BeamLineDesign> beamDesignsFor(
   BuildingModel model, {

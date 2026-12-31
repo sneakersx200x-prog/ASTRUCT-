@@ -10,6 +10,8 @@
 /// line with no section is refused by name.
 library;
 
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/design/misc/frame_beam_pass.dart';
 import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/design/loads/beam_loads.dart';
@@ -248,8 +250,11 @@ GeneralPlanInput? generalPlanFromModel(
   // rebar in that beam was computed from - and never the model's single default
   // width, which would print one section over four different beams.
   final Map<String, String> markOfSection = <String, String>{};
+  // The frame's door, not gravity: a plan drawn from a gravity design and a
+  // schedule cut from the frame's are two documents about one beam.
+  final Map<String, BeamLineDesign> onFrame = beamDesignsForModel(model);
   for (final BeamLine line in model.beamLines) {
-    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final BeamLineDesign? design = onFrame[line.name];
     final double widthMm = design?.design.widthMm ?? model.beamWidthM * 1000;
     final double depthMm = design?.design.depthMm ?? 0;
     if (widthMm <= 0) {
@@ -492,6 +497,11 @@ List<BeamRow> beamRowsForModel(
   BuildingModel model, {
   List<String>? refusals,
 
+  /// The lateral cases the sheet is drawn for. Omitted, the project's own are
+  /// read; a caller showing one case passes it, so the sheet is designed on the
+  /// case the bill is.
+  List<LateralCase>? lateralCases,
+
   /// The words the screen already shows, when the caller has them. A caller
   /// without a translator gets the engine's key, which is still the engine's
   /// own answer and not a second vocabulary invented here.
@@ -502,12 +512,15 @@ List<BeamRow> beamRowsForModel(
   // same call, and the call is the one the bar-bending schedule makes - with the
   // column width the model holds, because a design taken without it is a
   // different design and the two documents would disagree again.
+  final Map<String, BeamLineDesign> onFrame =
+      beamDesignsForModel(model, lateralCases: lateralCases);
   final Map<String, BeamLineDesign?> designs = <String, BeamLineDesign?>{};
-  BeamLineDesign? designOf(BeamLine line) => designs.putIfAbsent(
-        line.name,
-        () => designBeamLineWithLoads(model, line,
-            columnWidthM: model.columnSideM),
-      );
+  // The frame's design, and nothing else. A line the frame did not design is
+  // refused by name further down rather than sized on gravity here: a fallback
+  // that designs on a load the frame did not see is worse than no fallback,
+  // because the row it prints looks like every other row.
+  BeamLineDesign? designOf(BeamLine line) =>
+      designs.putIfAbsent(line.name, () => onFrame[line.name]);
   return beamRowsFromModel(
     model,
     refusals: refusals,
