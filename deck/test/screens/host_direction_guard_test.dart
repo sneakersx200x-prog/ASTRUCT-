@@ -17,9 +17,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// The file draws a page, in Arabic, and does not set the direction.
 String? offender(String path, String source) {
   if (!source.contains('pumpWidget')) return null;
-  final bool arabic = source.contains('isAr: true') ||
-      source.contains("currentLanguage = 'ar'") ||
-      source.contains("useLanguageForSession('ar')");
+  // The language the file draws in. A session override wins over the state the
+  // fixture opens - `useLanguageForSession('en')` makes an English page out of
+  // a fixture whose AppState says isAr: true, and that page is right as it is.
+  final bool arabic = source.contains("useLanguageForSession('ar')") ||
+      (!source.contains("useLanguageForSession('en')") &&
+          (source.contains('isAr: true') ||
+              source.contains("currentLanguage = 'ar'")));
   if (!arabic) return null;
   if (source.contains('TextDirection.rtl') ||
       source.contains('Directionality(')) {
