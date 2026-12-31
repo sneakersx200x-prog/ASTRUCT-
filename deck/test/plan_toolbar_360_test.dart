@@ -46,6 +46,8 @@ void main() {
 
     final List<String> tools = <String>[
       tr('Pick the pen up: drag on the sheet to draw a wall'),
+      // The hand took the slot the bar's delete button had.
+      tr('Hand: tap to move the sheet by dragging'),
       tr('Pick the eraser up: tap a wall or a piece to delete it'),
       // The snap tool names the state it is in, so either name is the tool.
       _snapTool(),

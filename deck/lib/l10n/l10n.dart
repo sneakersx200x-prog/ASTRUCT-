@@ -19,6 +19,11 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // The hand tool on the plan: three sentences it says while it is on.
+  'Hand: tap to move the sheet by dragging': 'إيد: دوس عشان تحرك اللوحة بالسحب',
+  'Hand is on: tap to go back to the pen': 'الإيد شغالة: دوس عشان ترجع للقلم',
+  'two fingers to move': 'الصباعين للتحريك',
+
   // The beam's bearing and lateral rows: two checks the engine made and no
   // page printed.
   'Lateral stability':

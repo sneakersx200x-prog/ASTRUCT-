@@ -197,6 +197,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// unreadable copies, and the badge is the one on the sheet he is drawing on.
   bool _penArmed = false;
 
+  /// The hand: a drag moves the sheet and nothing is drawn. Not saved with the
+  /// project and not kept across a page open - a mode he cannot see the state of
+  /// is a page that "stopped drawing".
+  bool _hand = false;
+
   /// True while the measuring tool is out.
   bool _measuring = false;
 
@@ -1188,12 +1193,54 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   : tr('Pick the pen up: drag on the sheet to draw a wall'),
               onPressed: () => setState(() {
                 _penArmed = !_penArmed;
-                if (_penArmed) _erasing = false;
+                if (_penArmed) {
+                  _erasing = false;
+                  _hand = false;
+                }
               }),
               icon: Icon(
                 _penArmed ? Icons.draw : Icons.edit_outlined,
                 size: 18,
                 color: _penArmed ? t.blue : t.muted,
+              ),
+            ),
+          ),
+          // The hand, in the slot the delete button had. A delete beside the
+          // drawing tools is one thumb away from the pen on a 360 px phone, and
+          // the item's own card still carries it. The hand is the tool the page
+          // was missing: with it on, a drag moves the sheet instead of drawing
+          // on it, so a man can look at the other end of the drawing without
+          // leaving a wall across it.
+          //
+          // It is a mode and it says so in words, because a hand glyph alone is
+          // a glyph nobody who has not used AutoCAD reads as "move the sheet".
+          // And it never stays: putting it down puts the pen back up, so the
+          // page he opens tomorrow draws when he touches it.
+          // Hidden while a wall is held: the bar then carries that wall's own
+          // tools, and the eighth control did not fit beside them at 360.
+          if (_selected == null)
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(20, 20),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
+              ),
+              tooltip: _hand
+                  ? tr('Hand is on: tap to go back to the pen')
+                  : tr('Hand: tap to move the sheet by dragging'),
+              onPressed: () => setState(() {
+                _hand = !_hand;
+                _penArmed = !_hand;
+                if (_hand) _erasing = false;
+              }),
+              icon: Icon(
+                Icons.pan_tool_alt,
+                size: 18,
+                color: _hand ? t.blue : t.muted,
               ),
             ),
           ),
@@ -1246,13 +1293,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               visualDensity: VisualDensity.compact,
               onPressed: () => _turnItem(90),
               icon: const Icon(Icons.rotate_90_degrees_ccw, size: 18),
-            ),
-          if (_selectedItem != null)
-            IconButton(
-              tooltip: tr('Delete the selected item'),
-              visualDensity: VisualDensity.compact,
-              onPressed: _deleteItem,
-              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
             ),
           PopupMenuButton<String>(
             tooltip: tr('Add'),
@@ -1537,7 +1577,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     style: ts(context, size: 12, weight: FontWeight.w700),
                   ),
                   const Spacer(),
-                  Text(tr('walls and openings'), style: ts(context, size: 11, color: t.muted)),
+                  // With a wall held the bar carries that wall's tools and the
+                  // hand is hidden - so this line says what still moves the
+                  // sheet. Without it the one thing a man wants while he is
+                  // holding a wall (to look at the other end of it) has no
+                  // written way of being done.
+                  Flexible(
+                    child: Text(
+                      _selected == null
+                          ? tr('walls and openings')
+                          : tr('two fingers to move'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(context, size: 11, color: t.muted),
+                    ),
+                  ),
                   const SizedBox(width: 12),
                 ],
               ),
