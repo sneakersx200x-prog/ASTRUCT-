@@ -161,3 +161,13 @@ as 0.00 mm and was refused a second time with no name. The rule: `infinity` is
 not converted to `0` to keep a `double`, and a reader of a number tells "zero"
 apart from "nothing". A zero that stands where nothing was measured is the same
 defect as a guard that passes by measuring nothing.
+
+## A patch names the patches it needs
+
+A patch built on another one's fields fails on its own with eight
+`undefined_getter` errors that look like defects in the patch itself, and the
+reader has no way to tell a missing prerequisite from broken code. So every
+patch message names the patches it must follow, and says "independent" when it
+needs none: an absent line does not mean independent, it means nobody wrote it.
+The difference matters in a queue - independent lands in any order, unstated
+lands nowhere.
