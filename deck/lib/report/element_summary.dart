@@ -763,6 +763,9 @@ pw.Page summaryPage({
             ReportShell.cell(f, lang, row[c], columns[c]),
         ],
       ),
+    // The table closes with the rule it opens with: with one under the header
+    // and none under the last row the block stopped mid-air.
+    pw.Container(height: 0.6, color: ReportShell.rule),
   ];
   return ReportShell.page(
     f: f,

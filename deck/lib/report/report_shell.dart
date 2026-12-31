@@ -541,7 +541,14 @@ class ReportShell {
                       ),
                     ),
                   ] else
-                    pw.Spacer(),
+                    // A sheet that declares it has no drawing does not hold the
+                    // drawing's room open. The Spacer here was an Expanded: it
+                    // ate exactly the space the drawing would have used and
+                    // pinned the caption to the foot, four hundred points below
+                    // the table it describes. That is right on a sheet that
+                    // draws - a note sits above the title block - and wrong on
+                    // one that has said it does not draw.
+                    pw.SizedBox(height: 8),
                   // The caption is the last thing on the sheet and the smallest:
                   // every point it takes comes straight out of the drawing above
                   // it, so it is set at the smallest size that still reads.
