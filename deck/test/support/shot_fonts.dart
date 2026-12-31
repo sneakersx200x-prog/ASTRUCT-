@@ -25,6 +25,11 @@ const Map<String, String> kShotFonts = <String, String>{
 
 bool _loaded = false;
 
+/// The faces that actually finished loading. A loader that is created and not
+/// awaited, or one whose family never resolves, is how a picture comes out as
+/// boxes while the code reads as if it loaded three fonts.
+final Set<String> loadedFaces = <String>{};
+
 /// Loads every face in [kShotFonts]. Call it once per file, in `setUpAll`.
 Future<void> loadShotFonts() async {
   for (final MapEntry<String, String> face in kShotFonts.entries) {
@@ -40,6 +45,13 @@ Future<void> loadShotFonts() async {
       Future<ByteData>.value(ByteData.sublistView(file.readAsBytesSync())),
     );
     await loader.load();
+    loadedFaces.add(face.key);
+  }
+  if (loadedFaces.length != kShotFonts.length) {
+    throw StateError(
+      'only ${loadedFaces.length} of ${kShotFonts.length} faces loaded '
+      '(${loadedFaces.join(', ')}): a picture drawn now prints boxes',
+    );
   }
   _loaded = true;
 }

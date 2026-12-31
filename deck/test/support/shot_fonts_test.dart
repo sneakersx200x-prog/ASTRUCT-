@@ -24,5 +24,7 @@ void main() {
     }
     // And loading them is what makes a shot legal.
     await loadShotFonts();
+    expect(loadedFaces.length, kShotFonts.length,
+        reason: 'every face the picture draws with is loaded, not just called');
   });
 }
