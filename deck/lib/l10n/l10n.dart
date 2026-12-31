@@ -3092,7 +3092,7 @@ const Map<String, String> _ar = {
   'Axial capacity': 'مقاومة الحمل المحوري',
   'Moment in X after the biaxial factor': 'العزم في الاتجاه X بعد معامل β',
   'Moment in Y after the biaxial factor': 'العزم في الاتجاه Y بعد معامل β',
-  'Longitudinal steel, minimum': 'الحد الأدنى للتسليح الطولي',
+  'Longitudinal steel against the minimum': 'التسليح الطولي مقابل الحد الأدنى',
   'Longitudinal steel ratio, ceiling': 'الحد الأقصى لنسبة التسليح الطولي',
   'Slenderness': 'النحافة',
   'P_u against the section capacity, at {0} % utilisation.': '⁦P_u⁩ مقابل مقاومة القطاع، بنسبة استغلال {0}٪.',

@@ -177,7 +177,11 @@ List<ColumnCheck> columnChecks(
     ),
     ColumnCheck(
       id: 'steel_min',
-      nameEn: 'Longitudinal steel, minimum',
+      // The name says which number is which. "Longitudinal steel, minimum"
+      // read as "the minimum is 1608" while the row printed the steel provided
+      // against a 1450 floor: the two numbers sit side by side and only the
+      // name says which is which.
+      nameEn: 'Longitudinal steel against the minimum',
       value: g.asProvidedMm2,
       limit: g.asMinMm2 <= 0 ? null : g.asMinMm2,
       unit: 'mm2',
