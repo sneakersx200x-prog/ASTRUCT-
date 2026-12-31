@@ -1,7 +1,7 @@
 // Clause 7-3-3-1 item ب, printed p.7-6: the clear gap between two single bars
 // in a row is not less than the greater of the bar's own diameter and one and a
 // half times the nominal maximum aggregate size. The requirement is
-// [spacingRequirement] in aggregate_engine.dart - one rule, one reader - and
+// [spacingRequirement] in spacing_requirement.dart - one rule, one place - and
 // this file is what an element's schedule asks before it prints the bars.
 //
 // Nothing here designs. An element's engine has already chosen the steel; what

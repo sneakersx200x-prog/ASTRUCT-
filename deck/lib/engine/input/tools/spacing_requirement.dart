@@ -1,9 +1,11 @@
 // The gap a bar has to keep, from the code's own rule.
 //
-// cl. 7-3-3-1, printed p.7-6, figure (7-2). The rule is one rule and it has two
-// readers - the bar schedule and the clear spacing check - so it lives here
-// with the other tools rather than inside the aggregate design, which made both
-// of those inputs import a design to ask a question about a bar.
+// cl. 7-3-3-1, printed p.7-6, figure (7-2). The rule is one rule and it has
+// readers on both sides - the bar schedule, the clear spacing check, the
+// ribbed slab and the pile cap - so it lives here with the other tools rather
+// than inside the aggregate design, which made those inputs import a design to
+// ask a question about a bar. This file is the rule; `aggregate_engine.dart` is
+// one of its callers and not where it is written.
 import 'dart:math' as math;
 
 /// A length in millimetres: whole when it is whole, one decimal otherwise.
