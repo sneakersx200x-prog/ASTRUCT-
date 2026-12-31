@@ -200,9 +200,21 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
       ? 0.0
       : i.crackingMomentKnm / i.serviceMomentKnm;
   final bracket = 1 - beta1 * beta2 * mCrRatio * mCrRatio;
-  // cl. 4-3-2-3, p.4-70: f_s shall not exceed the value given in Table (4-1),
-  // and the only stress that table prints is the grade of the steel. The
-  // formula divides by the capped stress: leaving it open makes the width
+  // cl. 4-3-2-3, p.4-70, in the page's own words: f_s is the tensile stress in
+  // the steel of the cracked section under service loads, «ويشترط ألا تزيد عن
+  // القيمة المعطاة في جدول (4-1)» - it shall not exceed the value given in
+  // Table (4-1).
+  //
+  // Table (4-1) is on p.4-6, and it prints R_max, mu_max and c_max/d against
+  // the steel grade: it carries NO f_s value at all. So the clause names a
+  // limit and the table it names does not carry one in this edition. The app
+  // does not invent a number from another edition; it takes the one strength
+  // that table does print - the grade of the steel - as the ceiling, and the
+  // row says in words that this is the app's reading of a clause pointing at a
+  // table that no longer prints the value. An engineer can check that against
+  // the page, because it is what the page says.
+  //
+  // The formula divides by the capped stress: leaving it open makes the width
   // smaller than the section will actually crack, and the steel lighter than
   // the clause asks for.
   final double fSRaw = i.steelStressMpa;
@@ -222,11 +234,25 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   notes.add(
     capped
         ? 'f_s = ${fSRaw.toStringAsFixed(0)} N/mm2 is above the steel grade '
-            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6, so the width is '
-            'computed with the capped stress f_s = ${fS.toStringAsFixed(0)}'
+            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6. That table '
+            'prints the grade and no f_s value: the clause asks for a limit and '
+            'the table it names carries none in this edition, so the grade is '
+            'the ceiling the app applies: the stress is capped at '
+            'f_s = ${fS.toStringAsFixed(0)} and the width is computed with it'
         : 'f_s = ${fS.toStringAsFixed(0)} N/mm2 is inside the steel grade '
-            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6, so the cap does '
-            'not bind here',
+            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6, so the cap - the '
+            'grade, which is the only strength that table prints - does not bind '
+            'here',
+  );
+  // What the ceiling does, said plainly. The grade is an absolute ceiling and
+  // at service loads f_s sits well below it, so this cap almost never binds: a
+  // reader who sees "capped" assumes a limit bit, and a cap that cannot bind is
+  // a reassurance, not a check. This edition states no service-stress limit,
+  // and the row says so rather than letting the word "capped" imply one.
+  notes.add(
+    'the ceiling is the steel grade, an absolute ceiling: at service loads f_s '
+    'sits well below the grade, so it does not bind at service loads, and this '
+    'edition states no service-stress limit',
   );
   notes.add(
     'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '

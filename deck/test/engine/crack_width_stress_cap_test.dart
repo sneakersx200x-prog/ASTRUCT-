@@ -51,4 +51,45 @@ void main() {
     final noGrade = crackWidth(input(fy: 0, fS: 600));
     expect(noGrade.fSMpa, 600);
   });
+
+  test('the note names the table the clause names, and not the exposure one', () {
+    final capped = crackWidth(input(fy: 420, fS: 600));
+    final String notes = capped.notes.join(' | ');
+    // p.4-70 sends f_s to Table (4-1). Table 4-11 is the exposure table on
+    // p.4-68, which carries no stress at all: citing it was a reference to the
+    // wrong table, and it read as though the page had been checked.
+    expect(notes, contains('Table (4-1)'));
+    expect(notes, isNot(contains('4-11')));
+    expect(notes, contains('p.4-6'));
+  });
+
+  test('the cap prints the grade, and says the table carries no f_s value', () {
+    final capped = crackWidth(input(fy: 420, fS: 600));
+    final String notes = capped.notes.join(' | ');
+    // The number on the row is the grade, which the page prints, and the
+    // sentence says the table carries no stress value in this edition: the
+    // reading is named as the app's, not presented as the page's.
+    expect(notes, contains('420'));
+    expect(notes, contains('no f_s value'));
+    expect(capped.fSMpa, 420);
+    // A stress inside the grade is left alone, and the note says the cap is the
+    // grade rather than leaving the reader to guess where the ceiling came from.
+    final inside = crackWidth(input(fy: 420, fS: 250));
+    expect(inside.notes.join(' | '), contains('the grade'));
+    expect(inside.fSMpa, 250);
+  });
+
+  test('the note says the ceiling does not bind at service loads', () {
+    // The grade is an absolute ceiling, and f_s at service loads sits well
+    // below it. A row that says "capped" and stops reads as a limit that bit;
+    // the difference between a cap that binds and one that cannot is the
+    // difference between a check and a reassurance.
+    for (final double fS in <double>[250, 600]) {
+      final String notes = crackWidth(input(fy: 420, fS: fS)).notes.join(' | ');
+      expect(notes, contains('does not bind at service loads'),
+          reason: 'the row says what the ceiling does, at f_s $fS');
+      expect(notes, contains('no service-stress limit'),
+          reason: 'and that this edition states none');
+    }
+  });
 }
