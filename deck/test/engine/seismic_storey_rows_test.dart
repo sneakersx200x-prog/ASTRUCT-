@@ -30,6 +30,12 @@ Map<String, dynamic> project({required List<Object?> storeys}) => {
   'periodSource': 'codeFormula',
 };
 
+/// The sentence with the bidi isolates taken out: `\u2066` and `\u2069` wrap
+/// a number so it renders left-to-right inside an Arabic sentence, and they are
+/// not part of what the sentence says. Without this every row below reads as if
+/// the number had gone missing.
+String _plain(String? s) => (s ?? '').replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 void main() {
   test('a row with no dead load is a gap, and the base shear is not computed', () {
     final i = decodeSeismicInput(
@@ -43,12 +49,12 @@ void main() {
       ),
     )!;
     expect(i.storeyRowsGap, isNotNull);
-    expect(i.storeyRowsGap, contains('صف 2'));
+    expect(_plain(i.storeyRowsGap), contains('صف 2'));
     expect(i.storeyRowsGap, contains('الحمل الميت'));
     final r = SeismicRun.run(i);
     expect(r.status, SeismicStatus.incomplete);
     expect(
-      r.gates.map((g) => g.message),
+      r.gates.map((g) => _plain(g.message)),
       anyElement(contains('صف 2: الحمل الميت مش مدخل')),
     );
     // The complete row is still read, so the screen can show what is there.
@@ -83,7 +89,7 @@ void main() {
         ),
       ),
     )!;
-    expect(i.storeyRowsGap, contains('صف 2'));
+    expect(_plain(i.storeyRowsGap), contains('صف 2'));
     expect(i.storeys, hasLength(1));
   });
 
@@ -118,7 +124,7 @@ void main() {
         ),
       ),
     )!;
-    expect(i.storeyRowsGap, contains('صف 1: المنسوب مش مدخل'));
-    expect(i.storeyRowsGap, contains('صف 2: الحمل الحي مش مدخل'));
+    expect(_plain(i.storeyRowsGap), contains('صف 1: المنسوب مش مدخل'));
+    expect(_plain(i.storeyRowsGap), contains('صف 2: الحمل الحي مش مدخل'));
   });
 }

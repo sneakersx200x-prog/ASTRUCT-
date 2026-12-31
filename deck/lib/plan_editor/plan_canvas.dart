@@ -144,7 +144,7 @@ class PlanCanvas extends StatefulWidget {
     this.angleMode = false,
     this.showDimensions = true,
     this.settings = const SnapSettings(),
-    this.refitToken = 0,
+    this.bottomInset = 0,
     this.cutMode = false,
     this.onCutTap,
     this.readOnly = false,
@@ -303,10 +303,13 @@ class PlanCanvas extends StatefulWidget {
   final TextStyle label;
   final SnapSettings settings;
 
+  /// How much of the canvas the sheet covers at the bottom. The page sets it so
+  /// a held element is centred in the part of the drawing he can see.
+  final double bottomInset;
+
   /// Bumped when the space the canvas has changes shape - the rows sheet opening
   /// or closing. The drawing is fitted to the new space instead of being left
   /// half under the sheet.
-  final int refitToken;
 
   @override
   State<PlanCanvas> createState() => PlanCanvasState();
@@ -479,14 +482,6 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   /// Ends the chain. The next tap starts a new wall instead of continuing this
   /// one, which is how a draughtsman says "this run is finished".
-  @override
-  void didUpdateWidget(PlanCanvas old) {
-    super.didUpdateWidget(old);
-    if (old.refitToken != widget.refitToken && _size.width > 0) {
-      _view = PlanView.fit(widget.source, _size);
-    }
-  }
-
   void done() {
     setState(() {
       _anchor = null;
@@ -620,8 +615,12 @@ class PlanCanvasState extends State<PlanCanvas> {
   void focusOn(Offset model) {
     final Size s = _size;
     if (s.width <= 0 || s.height <= 0) return;
+    // Centred in what he can see, not in what the canvas measures: the sheet
+    // floats over the bottom of the drawing, and a wall centred on the whole
+    // canvas lands under it - held, and invisible.
+    final double visible = math.max(s.height - widget.bottomInset, 1);
     setState(() {
-      _view = _view.panned(Offset(s.width / 2, s.height / 2) - _view.toScreen(model));
+      _view = _view.panned(Offset(s.width / 2, visible / 2) - _view.toScreen(model));
     });
   }
 

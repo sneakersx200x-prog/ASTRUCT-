@@ -102,6 +102,10 @@ Project _project({double? qAllow}) {
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
   if (qAllow != null) p.setValue('soil', 'bearing', qAllow);
   p.setValue('cover', 'slab', 20);
+  p.setValue('cover', 'crackSection', 'first');
+  p.setValue('model', 'braceConditions', true);
+  p.setValue('model', 'columnBraceX', 1);
+  p.setValue('model', 'columnBraceY', 1);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   _materials.saveTo(p);
@@ -137,7 +141,11 @@ void main() {
     );
     expect(blocker, isNotNull);
     expect(blocker!.lines, 7);
-    expect(blocker.cause, 'the allowable bearing pressure is not entered');
+    // The cause is the engine's sentence, and the board prints its first
+    // clause: what is missing, before the sentence says where it is read
+    // from. This page is Arabic (setUp), so the English key never matches.
+    expect(blocker.cause,
+        tr('the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it').split(':').first.trim());
   });
 
   test('a clause this file does not know is not counted, and is not invented',
@@ -193,13 +201,22 @@ void main() {
 
     // ignore: avoid_print
     expect(
-      find.textContaining(tr('the allowable bearing pressure is not entered')),
+      find.textContaining(tr('the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it')
+          .split(':')
+          .first
+          .trim()),
       findsWidgets,
       reason: 'the pill must name the cause',
     );
     expect(
       find.textContaining(trf('the biggest reason: {0} — it holds back {1} lines',
-          <String>[tr('the allowable bearing pressure is not entered'), '7'])),
+          <String>[
+            tr('the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it')
+                .split(':')
+                .first
+                .trim(),
+            '7',
+          ])),
       findsOneWidget,
     );
   });

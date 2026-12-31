@@ -125,6 +125,11 @@ Project _project({required bool seismic}) {
   p.setValue('model', 'beamWidthM', 0.25);
   p.setValue('model', 'slabThicknessM', 0.14);
   p.setValue('model', 'columnEndCase', 1);
+  // The fixture is a moment frame, so it is unbraced in both directions
+  // (cl 6-4-2, p.6-41). Absent, the column engine refuses every column and the
+  // footing set is empty - the three rows that read it then read nothing.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   p.setValue('loads', 'gConc', 25.0);
   p.setValue('loads', 'finishes', 1.995);
   p.setValue('loads', 'plaster', 0.4);

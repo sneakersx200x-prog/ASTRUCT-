@@ -60,6 +60,13 @@ WallInput _wall({
   hBarSpacingMm: hBarSpacingMm,
 );
 
+/// The sentence with the bidi isolates taken out.
+///
+/// `\u2066p.6-91\u2069` and `p.6-91` are the same page: the isolate is
+/// punctuation for the renderer, so it belongs in the string and not in the
+/// comparison. Without this the row read as if it had dropped the page.
+String _plain(String s) => s.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 Check _row(WallDesign d, String id) =>
     d.checks.firstWhere((Check c) => c.id == id);
 
@@ -70,7 +77,7 @@ void main() {
     expect(w.seismicTieCheck, startsWith('REQUIRED'));
     expect(w.seismicTieCheck, contains('T8@500'));
     expect(w.seismicTieCheck, contains('4 points per m2'));
-    expect(w.seismicTieCheck, contains('6-8-3-3-2 (ج), p.6-91'));
+    expect(_plain(w.seismicTieCheck), contains('6-8-3-3-2 (ج), p.6-91'));
   });
 
   test('the tie diameter follows the vertical bar when 0.25 d_b is larger', () {

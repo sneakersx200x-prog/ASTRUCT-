@@ -254,7 +254,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
   /// space it has now: a wall that was on screen before the sheet opened must not
   /// end up under it.
-  int _refit = 0;
 
   @override
   void dispose() {
@@ -1001,13 +1000,34 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 overlappingItems: _clashing(src),
                 settings: SnapSettings(ortho: _squareSnap),
                 label: ts(context, size: 12),
-                refitToken: _refit,
+                // The sheet floats over the drawing, so a held wall is centred
+                // in the part above it: closed it is the 42 px header, open it
+                // is the header plus the rows.
+                bottomInset: 42 +
+                    (_sheetOpen
+                        ? math.min(MediaQuery.sizeOf(context).height * 0.42, 340)
+                        : 0),
               ),
             ),
-            if (_selectedMember != null) _memberCard(t, context.app),
-            _sheet(t, src),
           ],
         ),
+          // The sheet floats over the drawing instead of taking half of it.
+          // Laid out in the column it left the canvas 373 of its 709 px and the
+          // page re-fitted the drawing into what was left - 14.93 px/m became
+          // 29.20 - so opening the rows moved the drawing and threw away the
+          // zoom nobody asked it to change. Over the drawing, both stay.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (_selectedMember != null) _memberCard(t, context.app),
+                _sheet(t, src),
+              ],
+            ),
+          ),
           // The instruction on a sheet with no walls: on the sheet, under the
           // bar, at the page's full width. In the bar it was 48 px tall and 360
           // wide, so the sentence was cut at the top and ran off the right
@@ -1547,13 +1567,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         children: <Widget>[
           InkWell(
             onTap: () {
-              setState(() {
-                _sheetOpen = !_sheetOpen;
-                _refit++;
-              });
+              setState(() => _sheetOpen = !_sheetOpen);
               // The wall he is working on is what the sheet must not cover: the
-              // drawing is re-fitted, and the selected wall is put in the middle
-              // of what is left of the canvas.
+              // sheet floats over the drawing, so the drawing is not re-fitted
+              // (that threw the zoom away); the wall itself is brought into the
+              // middle of the canvas instead.
               final String? id = _selected;
               if (_sheetOpen && id != null) {
                 final PlanSource src = planSourceOf(context.app.project);

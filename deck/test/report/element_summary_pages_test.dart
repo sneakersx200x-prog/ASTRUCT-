@@ -116,6 +116,7 @@ Project _project() {
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
   p.setValue('footings', 'soilDensity', 18.0);
   p.setValue('footings', 'concreteDensity', 25.0);
+  p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 20.0);
   p.setValue('slab', 'fcu', 30.0);
   p.setValue('slab', 'fy', 400.0);

@@ -226,6 +226,11 @@ class CouplingBeam {
           (fy / gammaS) *
           sinA;
       qCap = 0.7 * math.sqrt(fcu / gammaC);
+      // The direction of this comparison is the clause's, and it is easy to
+      // read backwards: q_u is an UPPER LIMIT on the shear stress and not a
+      // resistance, so a larger q_u makes the check harder, not easier. Nobody
+      // may read qU as a capacity this design leans on - eq 6-66 is a ceiling.
+      // (The page calls it the maximum shear stress, p.6-94.)
       qOk = qU <= qCap;
     }
 

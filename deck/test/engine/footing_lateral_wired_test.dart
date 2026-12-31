@@ -45,6 +45,11 @@ void main() {
     };
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
+  // A moment-frame building is unbraced in both directions (cl 6-4-2, p.6-41);
+  // with the answer absent the column engine refuses every column and the
+  // footing set comes back empty, so the rows below read an empty list.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

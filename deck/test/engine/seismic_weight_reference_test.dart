@@ -84,6 +84,11 @@ void main() {
       };
     p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);
+    // The building is a moment frame, so it is unbraced in both directions
+    // (cl 6-4-2, p.6-41). Absent, the column engine refuses every column and
+    // the design comes back with no groups - the row below then reads nothing.
+    p.setValue('model', 'columnBraceX', 2);
+    p.setValue('model', 'columnBraceY', 2);
     final BuildingModel model = _model(p);
 
     // The storey's own dead load, from the building: the slab, the finishes

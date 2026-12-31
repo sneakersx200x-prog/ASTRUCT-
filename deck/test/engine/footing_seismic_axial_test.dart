@@ -68,10 +68,16 @@ const SeismicInput _stated = SeismicInput(
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
 BuildingModel _model({Project? project, int floors = 5}) {
   final Project p = project ?? Project(name: 'footing seismic');
-  if (project == null) {
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
-  }
+  p.setValue('slab', 'fcu', 30);
+  p.setValue('slab', 'fy', 400);
+  // The building this fixture describes is a moment frame, so it is unbraced
+  // in both directions (cl 6-4-2, p.6-41): 2 is unbraced, 1 is braced, and
+  // absent is "nobody said". With nobody saying, the column engine refuses
+  // every column - "bracing not stated in directions X and Y" - so the footing
+  // set came back empty and every row below read an empty list. The bracing is
+  // the project's own answer, and this fixture is a project.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
