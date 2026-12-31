@@ -599,6 +599,11 @@ class PlanCanvasState extends State<PlanCanvas> {
     return best;
   }
 
+  /// The rule, in one sentence: **within [kMemberReachPx] of a column or a
+  /// crossing the nearest one wins, and a finger that lands on empty sheet
+  /// inside that reach still means the member** - the member is preferred over
+  /// the bare canvas, the wall keeps its own band, and outside the reach the
+  /// press is the sheet's.
   String? _memberAt(Offset p) {
     final BuildingModel? m = widget.structure;
     if (m == null) return null;

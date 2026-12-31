@@ -1432,21 +1432,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 switch (v) {
                   case 'door':
                     _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
-                  case 'window':
+                    _dropPen();
+                                  case 'window':
                     _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
-                  case 'room':
+                    _dropPen();
+                                  case 'room':
                     _addRoom();
-                  case 'column':
+                    _dropPen();
+                                  case 'column':
                     setState(() {
                       _columnTool = !_columnTool;
                       if (_columnTool) _beamTool = false;
                     });
-                  case 'beam':
+                    _dropPen();
+                                  case 'beam':
                     setState(() {
                       _beamTool = !_beamTool;
                       if (_beamTool) _columnTool = false;
                     });
-                  case 'wall':
+                    _dropPen();
+                                  case 'wall':
                     // Picking the wall picks the pen up. One tap, on a control
                     // that says what it does, instead of a double tap on bare
                     // sheet that nothing mentions.
@@ -1457,7 +1462,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     });
                   default:
                     _addItem(v);
-                }
+                    _dropPen();
+                                }
               },
               itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
                 // The wall is the first thing in the menu because it is the first
@@ -1641,6 +1647,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           icon: icon,
         ),
       );
+
+  /// The pen goes up by itself after a placement.
+  ///
+  /// The library used to leave the pen armed, so the next drag on the sheet
+  /// drew a wall the man did not ask for - he had just put a column down and
+  /// wanted to look at it. On a phone the thing after a placement is looking,
+  /// not placing again: another element is one tap on the library, and the
+  /// library is on the bar. The pen glyph and the canvas badge read the same
+  /// value, so the change of mode is seen rather than inferred.
+  void _dropPen() {
+    if (!_penArmed) return;
+    setState(() => _penArmed = false);
+  }
 
   /// True when a mode that lives behind the more button is on.
   /// Square walls is the default the page opens with, so it is not a signal:
