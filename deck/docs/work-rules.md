@@ -115,3 +115,11 @@ element cannot carry different counts because there is only one count.
 A title block filled with a plausible project name prints, is sent, and is read
 as fact. The plate prints a ruled line for every field the model did not give,
 so a missing field looks missing instead of looking right.
+
+## A returned patch names whose defect it is
+
+"A returned" on its own reads as the sender being wrong. The report says where
+the failure is - file and line - and whether it belongs to the patch or was
+already in the tree, and names the owner when it is not the patch's. A patch
+that comes back with no attribution sends its author looking for a mistake he
+did not make, and leaves the real one unowned.
