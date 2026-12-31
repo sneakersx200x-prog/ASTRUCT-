@@ -243,15 +243,20 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 _pair(context, tr('Beam top bar'), _f('topBar', tr('Beam top bar'))),
                 _pair(context, tr('Beam bottom bar'), _f('bottomBar', tr('Beam bottom bar'))),
                 _pair(context, tr('Stirrup'), _f('stirrup', tr('Stirrup'))),
+                // The row already names the field, and the field is 120 wide:
+                // the same sentence again inside the box was cut to
+                // "محور الكمرة لمركز ..." - a label the reader cannot finish is
+                // not a label. The box carries the unit, the row carries the
+                // name, and neither repeats the other.
                 _pair(
                   context,
                   tr('Column stirrup spacing'),
-                  _f('stirrupSpacing', tr('Column stirrup spacing')),
+                  _f('stirrupSpacing', 'mm'),
                 ),
                 _pair(
                   context,
                   tr('Beam axis to the column centre'),
-                  _f('axisOffset', tr('Beam axis to the column centre')),
+                  _f('axisOffset', 'mm'),
                 ),
                 const SizedBox(height: 8),
                 _chips<PortalBase>(
