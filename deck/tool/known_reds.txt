@@ -1,13 +1,23 @@
-# The gate's red list. One line per test that is still failing, in the shape the
-# expanded reporter prints it, then an em dash and the reason it is still red:
+# The gate's red list. One line per test that is still failing, keyed by the
+# name the expanded reporter prints, then an em dash and the reason it is red:
 #
-#   test/engine/x_test.dart: the name the reporter gives it — the reason
+#   the name the reporter gives it — the reason, and the file it lives in
+#
+# The name alone is the key, because that is what the reporter prints on the
+# line it marks [E]: the file path is not on that line. Two tests with the same
+# name in two files cannot be told apart by it, so a name that appears twice is
+# refused rather than merged - see tool/known_reds.py.
 #
 # tool/known_reds.py fails the gate when a failing test is not named here, and
 # when a test named here passes: a line leaves the file the commit its test goes
 # green. The list only shrinks. It is filled from the same command the gate
 # runs (`flutter test --exclude-tags golden`), never from a shorter run and
 # never from a number.
+#
+# The number of tests the tree holds, measured on 998236978: 3773 passed,
+# 110 failed, 1 skipped. A run that ran fewer than this is a partial run, and a
+# partial run that happens to be green is the quietest failure of all.
+# total: 3884
 #
 # The 21 reds of the foundation area, measured on 998236978 (CI run 52923226373),
 # 31 December 2026. The group is named for the defect, not the count: the number

@@ -71,6 +71,25 @@ def listed(path):
     return out
 
 
+def duplicates(path):
+    """Names that appear twice: the reporter's name is the key, so a repeat is
+    two tests the list cannot tell apart. Refused, never merged."""
+    seen = {}
+    dups = []
+    try:
+        for raw in open(path, encoding='utf-8'):
+            line = raw.strip()
+            if not line or line.startswith('#'):
+                continue
+            name = line.partition(' — ')[0].strip()
+            if name in seen:
+                dups.append(name)
+            seen[name] = True
+    except FileNotFoundError:
+        pass
+    return dups
+
+
 def main():
     if len(sys.argv) < 3:
         print('usage: known_reds.py <test-output> <known_reds.txt> [exit code]')
@@ -89,6 +108,9 @@ def main():
         print(f'::error::the suite ran {ran} tests and the tree holds {expected}: '
               'a short run is not a pass')
         return 1
+    dups = duplicates(sys.argv[2])
+    for n in dups:
+        print(f'::error::named twice in tool/known_reds.txt: {n}')
     new = [n for n in failed if n not in known]
     fixed = [n for n in known if n not in failed]
     for n in new:
@@ -97,7 +119,7 @@ def main():
         print(f'::error::listed as red and passing now, remove its line: {n}')
     print(f'{len(failed)} failing, {len(known)} listed, {len(new)} new, '
           f'{len(fixed)} to remove')
-    return 1 if new or fixed else 0
+    return 1 if new or fixed or dups else 0
 
 
 if __name__ == '__main__':
