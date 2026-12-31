@@ -222,7 +222,7 @@ void main() {
     test('10 m clear span: 262 mm2 a face, 3 T12, 83.7 kg', () {
       // 250 x 500 at 25 kN/m3 is 3.125 kN/m, so M = w L2 / 8 = 39.06 kNm on a
       // 10 m clear span, and d = 500 - 50 - 8 = 442 mm. The section's own
-      // arithmetic gives 262.155 mm2, which is over the 187.5 mm2 minimum:
+      // arithmetic gives 266.005 mm2, which is over the 187.5 mm2 minimum:
       // this is the branch the sheet's flat 100 kg/m3 never reaches, and it
       // has to be exercised or the flexure path is dead code with a test that
       // passes because nothing runs it.
@@ -250,9 +250,13 @@ void main() {
       expect(r.clearLengthM, closeTo(10.0, 1e-9));
       expect(r.momentKNm, closeTo(39.0625, 1e-9));
       expect(r.shearKN, closeTo(15.625, 1e-9));
-      expect(r.asFlexureMm2, closeTo(262.155, 0.01));
+      // The steel moved from 262.155 when d became the depth to the bar: the
+      // engine now measures d = h - cover - link - db/2 = 500 - 50 - 8 - 6 =
+      // 436, not 442. A smaller d carries less moment, so the same tie needs
+      // 3.85 mm2 more a face. The bar is unchanged: 3 T12 still covers it.
+      expect(r.asFlexureMm2, closeTo(266.005, 0.01));
       expect(r.asMinMm2, closeTo(187.5, 1e-9));
-      expect(r.asPerFaceMm2, closeTo(262.155, 0.01));
+      expect(r.asPerFaceMm2, closeTo(266.005, 0.01));
       expect(r.barCount, 3);
       expect(r.barMm, 12);
       expect(r.steelKg, closeTo(83.737, 0.01));

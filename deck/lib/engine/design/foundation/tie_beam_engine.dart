@@ -362,10 +362,21 @@ TieBeamRun _designRun(
   final m = w * clearM * clearM / 8;
   final v = w * clearM / 2;
 
-  final disc = d * d - 2 * m * 1000000 / (c.fcd * b);
-  final asFlex = m <= 0
-      ? 0.0
-      : c.fcd * b * (d - math.sqrt(math.max(0, disc))) / c.fyd;
+  // The effective depth is measured to the centre of the bar, and the bar is
+  // chosen from the steel the moment needs, which is itself computed from the
+  // depth: each is the other's input. One pass picks a bar and then states a d
+  // measured to a different one, and the sheet carries a depth no bar drawn on
+  // it sits at. So the two are solved together - a bar chosen on a depth, the
+  // depth re-measured to that bar, the bar chosen again - until the bar stops
+  // changing, at most three passes.
+  double asFlexAt(double depthMm) {
+    final double disc = depthMm * depthMm - 2 * m * 1000000 / (c.fcd * b);
+    return m <= 0
+        ? 0.0
+        : c.fcd * b * (depthMm - math.sqrt(math.max(0, disc))) / c.fyd;
+  }
+
+  double depthTo(double diaMm) => h - c.coverMm - c.linkMm - diaMm / 2;
 
   // cl 6-7-1 item 2, printed p.6-69, read on the page: mild steel 0.25 % of
   // the concrete section; ribbed steel 0.15 % at f_cu 30 rising to 0.18 % at
@@ -380,8 +391,42 @@ TieBeamRun _designRun(
     5 * math.pi * 12 * 12 / 4 * (b / 1000),
   ].reduce(math.max);
 
-  final asPerFace = math.max(asFlex, asMin);
-  final bars = _barsFor(asPerFace, c.minBarCount);
+  // The first bar is chosen on the depth with no bar taken off it - the number
+  // this engine used to stop at.
+  ({int count, double diaMm, double areaMm2}) bars =
+      _barsFor(math.max(asFlexAt(d), asMin), c.minBarCount);
+  double dEff = depthTo(bars.diaMm);
+  bool settled = false;
+  for (int pass = 1; pass <= 3; pass++) {
+    final ({int count, double diaMm, double areaMm2}) next =
+        _barsFor(math.max(asFlexAt(dEff), asMin), c.minBarCount);
+    if (next.diaMm == bars.diaMm && next.count == bars.count) {
+      settled = true;
+      break;
+    }
+    bars = next;
+    dEff = depthTo(bars.diaMm);
+  }
+  double asFlex = asFlexAt(dEff);
+  double asPerFace = math.max(asFlex, asMin);
+  String? settleNote;
+  if (!settled) {
+    // Three passes and the bar is still moving: the design takes the largest
+    // bar, the side that lowers d and adds steel, and says so on the row. A bar
+    // that keeps swapping is a section sitting on a boundary, and a quiet pick
+    // there is a sheet with a depth nobody can reproduce.
+    final double dia = barDiameters.last;
+    final double area = math.pi * dia * dia / 4;
+    final int count = math.max(c.minBarCount, (asPerFace / area).ceil());
+    bars = (count: count, diaMm: dia, areaMm2: count * area);
+    dEff = depthTo(dia);
+    asFlex = asFlexAt(dEff);
+    asPerFace = math.max(asFlex, asMin);
+    settleNote =
+        'the bar did not settle in three passes: the design takes the largest '
+        'bar, φ${dia.toStringAsFixed(0)}, at d = ${dEff.toStringAsFixed(0)} mm, '
+        'which is the side that adds steel';
+  }
 
   // The tie is designed on both faces: a foundation tie carries the frame's
   // reversing action, and a section with steel in the bottom only is a section
@@ -403,6 +448,7 @@ TieBeamRun _designRun(
   );
 
   final notes = <String>[
+    if (settleNote != null) settleNote,
     if (asFlex < asMin)
       'the section governs: the moment needs '
           '${asFlex.toStringAsFixed(0)} mm2 a face, the minimum of '
