@@ -1,0 +1,114 @@
+# Work rules
+
+Derived from one day of work. Each line below cost a wrong report, a
+retracted claim, or a fix that had to be undone. They are not style
+preferences.
+
+## Measuring
+
+1. Measure the source, not a representation of it.
+   A `Text` widget keeps its hint in the tree next to the value.
+   `EditableText.controller.text` has the value. A golden rendered without
+   fonts draws every character as a box — the box is the font, not the
+   character. A sha from a local branch is not the remote head.
+   Every measurement states WHAT it read and FROM WHERE.
+   _31 Dec: a card shot in a fontless test was all boxes; it proved the font
+   was missing, nothing about the text._
+
+2. A claim about the code is verified in the code.
+   A screenshot says where to look. It never says the defect exists.
+   _31 Dec: "the isolate marks print as boxes" came from a render that had no
+   Arabic face at all — 277 other lines carry the same marks._
+
+3. "It landed" is not evidence.
+   `git rev-parse` / `git ls-remote` / `git cat-file -e` in the same
+   command as the claim. A head quoted from memory is a guess.
+   _31 Dec: `dcb6baeeb` was cited as the head; `git cat-file -t` said it is not
+   an object in the repository at all._
+
+4. A test that cannot fail is not a measurement.
+   Every guard gets one run where it fails on purpose, and the failure is
+   quoted. A guard that passes on everything looks exactly like a working
+   guard.
+   _31 Dec: `walls_inputs_finite_test` asked whether a file `contains` a
+   function name — it passed on wrong code and failed on right code in another
+   file._
+
+5. A test must do what the user does.
+   Type, then leave the field. A field that writes on focus loss is not
+   tested by typing into it.
+   _31 Dec: `combined_footing_screen_test` looked for a card below the fold; the
+   user scrolls to it, and the test had to scroll too._
+
+6. A test never picks a value the project supplies.
+   If the number comes from the project, the test reads it from the
+   project. A test that hardcodes 420 when the project says 400 passes on
+   the wrong number.
+   _31 Dec: `reference_counts_test` asserted 222 quantities by hand; the tree
+   held 221 after a row was removed, and the number had to be deleted, not
+   edited._
+
+## Reporting
+
+7. A measurement that disagrees with a claim is the truth.
+   The claim is retracted in public, specifically, the same day.
+   _31 Dec: a patch was rejected for a red test that was red on the clean head
+   too — 5 passed / 2 failed without it, 7 / 1 with it. The rejection was
+   withdrawn with both numbers._
+
+8. When two numbers disagree, the question is which is right — not which
+   should copy which. Unifying first hides the error; you may unify on the
+   wrong one.
+   _31 Dec: the stirrup spacing floor read `sCalc`; the floor is the code's, so
+   the condition changed and the number was not moved to match the test._
+
+9. A number that looks wrong and turns out right is written down as
+   intended. Otherwise the next agent "fixes" it.
+   _31 Dec: `C13` stays `0.0` — a three-hinge arch has zero moment at the
+   hinge by construction, not by omission._
+
+## Code
+
+10. One source, one writer.
+    The dictionary has one writer. The tree has one pusher. A number has
+    one calculation. Two writers is how you get four patches conflicting
+    on the same line.
+    _31 Dec: four patches from four agents failed on `l10n.dart:3283`; the
+    dictionary now takes keys as a side file and the integrator writes them._
+
+11. The correct idiom existing somewhere is not a rule. A guard makes it a
+    rule. `ourPaintersOf` existed in ten places and was wrong in one.
+    _31 Dec: a gap sentence was raised for every empty list, naming a cause
+    nobody checked — `gapIf` raises it inside the check that found it._
+
+12. A file added with no caller is storage, not a fix.
+    _31 Dec: the APK workflow set `FRAME_LOG` while no Dart file read it; the
+    commit said the log was switched on and the build printed nothing._
+
+13. A message names only what its condition checked.
+    The message and its condition live in the same expression — `gapIf`.
+    A generic message never names a cause.
+    _31 Dec: the columns card said "the ranks are not declared" for any empty
+    list, including lists that had nothing to do with ranks._
+
+14. Independent gaps print all. Sequential gaps print the first one and
+    say it is first.
+    _31 Dec: the footings page listed every missing input at once; the columns
+    card printed one cause and named it as the first._
+
+15. Regenerating a reference blind bakes the error in. Name the reason,
+    then regenerate. Every `known_reds` line carries its measured delta
+    and its reason, and the list only shrinks.
+    _31 Dec: the reference documents said 222 while the tree held 221; and the
+    known-red line for the wall NaN input names its measurement, not "not read
+    yet"._
+
+## Order
+
+16. Fix what is broken and prove it before building anything new.
+    A new screen on a cracked base is a new crack.
+    _31 Dec: six patches were rebuilt against a moving head while five new
+    screens were written on the old one; the rebuilds cost more than the
+    features._
+
+_آخر تحديث: ٣١ ديسمبر ٢٠٢٦_
