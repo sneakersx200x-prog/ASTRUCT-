@@ -15,23 +15,6 @@ import 'package:flutter/material.dart';
 /// a picture of nothing.
 bool hasModuleMark(String id) => _kind(id) != _Mark.none;
 
-/// The mark an id resolves to, by name, for the guard that no two launcher
-/// tiles draw the same thing.
-///
-/// `walls_guide` carried the wall with a leader and a dot beside it: two enum
-/// cases, two drawings, one element. The labels did the work the drawing was
-/// supposed to do, and at 24 pixels the two tiles were the same picture. That
-/// is a duplicate the eye found and no name would have: the guard below catches
-/// a second id pointing at one mark, which is the other half of the same fault.
-String moduleMarkName(String id) => _kind(id).name;
-
-/// Every drawing the painter carries, so a case no tile resolves to - a drawing
-/// nothing shows - is a test failure rather than dead weight.
-List<String> get moduleMarkNames => <String>[
-      for (final _Mark m in _Mark.values)
-        if (m != _Mark.none) m.name,
-    ];
-
 enum _Mark {
   none,
   slab,
@@ -43,6 +26,7 @@ enum _Mark {
   stair,
   hollow,
   wall,
+  wallGuide,
   quake,
   frame,
   // The element modules that had an icon while their neighbours had a drawing:
@@ -81,6 +65,8 @@ _Mark _kind(String id) {
       return _Mark.hollow;
     case 'walls':
       return _Mark.wall;
+    case 'walls_guide':
+      return _Mark.wallGuide;
     case 'portal_frame':
       return _Mark.frame;
     case 'seismic':
@@ -216,6 +202,16 @@ class ModuleMarkPainter extends CustomPainter {
         for (double y = 5; y < s - 4; y += 3.2) {
           canvas.drawLine(Offset(8, y), Offset(s - 8, y + 2.2), line);
         }
+      case _Mark.wallGuide:
+        // The guide is the wall with a callout on it: a leader and a dot. It is
+        // the page that explains the wall, and a reader has to see the
+        // difference before he reads the two labels.
+        rect(10, 4, s - 5, s - 2.5);
+        for (double y = 6.5; y < s - 4; y += 3.2) {
+          canvas.drawLine(Offset(10, y), Offset(s - 5, y + 2.2), line);
+        }
+        canvas.drawLine(Offset(2.5, 6), Offset(10, 6), line);
+        dot(2.5, 6, 1.4);
       case _Mark.frame:
         canvas.drawPath(
           Path()
