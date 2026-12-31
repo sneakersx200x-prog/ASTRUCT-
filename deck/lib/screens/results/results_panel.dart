@@ -226,9 +226,11 @@ class _ResultsPanelState extends State<ResultsPanel> {
               // and unreadable without this word, because the board then says
               // «105 %» and «nothing over its limit» in one breath.
               Text(
-                '${worst.row.elementLabel(trf)} · '
-                '${CheckText.of(worst.row.check).name} · '
-                '${worst.row.check.verdict.label()}',
+                // The element and the check are sometimes the same word: the
+                // columns group carries the key `Columns`, and its worst row
+                // prints it as the check's name too, so the card read
+                // «الأعمدة · الأعمدة». Said once when it is one word.
+                _title(worst.row, trf),
                 style: ts(context, size: 11.5, color: t.muted, height: 1.35),
               ),
             const SizedBox(height: 8),
@@ -279,4 +281,16 @@ class _ResultsPanelState extends State<ResultsPanel> {
       ),
     );
   }
+}
+
+
+/// The card's one line: element, check, verdict - with the element said once
+/// when the check's own name is the same word.
+String _title(ElementCheck row, String Function(String, List<String>) trf) {
+  final String element = row.elementLabel(trf);
+  final String name = CheckText.of(row.check).name;
+  final String verdict = row.check.verdict.label();
+  return element == name
+      ? '$name · $verdict'
+      : '$element · $name · $verdict';
 }

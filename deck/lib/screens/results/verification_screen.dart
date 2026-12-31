@@ -421,7 +421,13 @@ class _CheckTileState extends State<CheckTile> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${row.elementLabel(trf)} \u00b7 ${text.name}',
+                  // One word when the element and the check are the same word:
+                  // the columns group's key is `Columns`, and its rows printed
+                  // it as the check's name too, so the tile read
+                  // «الأعمدة · الأعمدة».
+                  row.elementLabel(trf) == text.name
+                      ? text.name
+                      : '${row.elementLabel(trf)} \u00b7 ${text.name}',
                   style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
                 ),
               ),
