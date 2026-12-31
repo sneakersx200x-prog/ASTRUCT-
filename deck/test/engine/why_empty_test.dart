@@ -11,6 +11,15 @@
 // carries a sentence, and the sentence is the actual reason and not the
 // fallback. Whenever it has rows, `whyEmpty` is null - a design that worked
 // must not also claim a reason it did not use.
+//
+// A note for whoever reads a red test after this lands: the column design now
+// refuses when the project does not state `cover/column`, and it names it -
+// `config.missing` carries «the concrete cover». A fixture that never wrote
+// that key therefore comes back with zero groups and one missing row, and its
+// zero is deliberate, not a regression: the design is refusing on a number
+// nobody entered instead of designing the column on the app's own cover. The
+// fix is to state the cover in the fixture, the way this file and
+// beam_supports_test.dart now do, not to widen the engine again.
 
 import 'package:flutter_test/flutter_test.dart';
 
