@@ -1,23 +1,115 @@
-test/engine/checks_for_model_test.dart
-test/perf/cold_open_test.dart
-test/perf/columns_median_test.dart
-test/perf/computing_guard_test.dart
-test/perf/tab_open_bench_test.dart
-test/screens/assumed_cover_render_test.dart
-test/screens/beam_section_drawing_test.dart
-test/screens/beam_section_print_test.dart
-test/screens/bill_blocker_go_test.dart
-test/screens/column_sketch_not_after_design_test.dart
-test/screens/footings_persist_test.dart
-test/screens/loads_combinations_shot_test.dart
-test/screens/model_3d_screen_test.dart
-test/screens/plan_editor_shot_test.dart
-test/screens/reference_isolation_test.dart
-test/screens/reports_tables_shot_test.dart
-test/screens/stair_bay_shot_test.dart
-test/screens/tie_beams_own_pads_test.dart
-test/screens/verification_screen_test.dart
-test/shell/boq_opens_test.dart
-test/slab_clause_refs_test.dart
-test/slab_full_shot_test.dart
-test/theme/field_text_test.dart
+test/inputs_screen_test.dart :: the size typed in the card is the size the checks compare
+test/perf/cold_open_test.dart :: cold open, first frame only
+test/perf/columns_median_test.dart :: median of 5 first pump
+test/perf/tab_open_bench_test.dart :: screen open/return/rebuild bench
+test/screens/beam_section_drawing_test.dart :: a 250x600 section with 5 D16 prints its own numbers and scale
+test/screens/beam_section_print_test.dart :: the beam section at A4 150dpi
+test/screens/bill_blocker_go_test.dart :: the pill on the bill takes the reader to the column ends
+test/screens/column_bar_pick_shot_test.dart :: a picked bar is ringed and the screen knows which one
+test/screens/column_sketch_not_after_design_test.dart :: a designed column draws the section, not the inputs sketch
+test/screens/columns_screen_shot_test.dart :: a 300 square the engineer drew fails, on the page
+test/screens/columns_screen_shot_test.dart :: the design passes every row, and the rows say the order they
+test/screens/footings_persist_test.dart :: an emptied field is cleared from the project, not left on the
+test/screens/footings_persist_test.dart :: the numbers this card owns are written to the project as they
+test/screens/inputs_shot_test.dart :: beams screen, a line from the grid
+test/screens/inputs_shot_test.dart :: floors section, storeys that differ
+test/screens/inputs_shot_test.dart :: slab screen, engine connected
+test/screens/inputs_shot_test.dart :: slab screen, the rows under the fields
+test/screens/inputs_shot_test.dart :: soil section, nothing entered
+test/screens/inputs_shot_test.dart :: soil section, values held
+test/screens/loads_combinations_shot_test.dart :: the combinations card, with the chain above it
+test/screens/model_3d_screen_test.dart :: a project with no geometry says so instead of drawing a default
+test/screens/model_3d_screen_test.dart :: a tap on the picture selects the element under it, and a second
+test/screens/model_3d_screen_test.dart :: the page as he opens it, at phone size
+test/screens/model_3d_screen_test.dart :: the page draws the project, and the walls are a layer he opens
+test/screens/model_3d_screen_test.dart :: the page in the light theme: the plates separate from the page too
+test/screens/model_3d_screen_test.dart :: the soil entered: the pads the design made stand under the
+test/screens/pile_cap_shear_shot_test.dart :: at the 40000 kN load the page prints the engine\'s two verdicts
+test/screens/pile_cap_shear_shot_test.dart :: the cap that fails across the width shows both rows, and the
+test/screens/plan_armed_shot_test.dart :: the first screen: a bare sheet, and one line that says how to start
+test/screens/plan_armed_shot_test.dart :: the pen is down, and the sheet says so
+test/screens/plan_column_tool_shot_test.dart :: the column tool takes a column off a crossing, and the model
+test/screens/plan_drag_shot_test.dart :: one drawing, before and after the drag
+test/screens/plan_editor_screen_test.dart :: a desk is a row of its own, it turns, and it is in no wall or opening
+test/screens/plan_editor_screen_test.dart :: a desk is the project\'s: the page opens again on the desk it
+test/screens/plan_editor_screen_test.dart :: a door from the library is an opening row in the wall, not an item on the drawing
+test/screens/plan_editor_screen_test.dart :: a door is not called decoration: its card says the takeoff does
+test/screens/plan_editor_screen_test.dart :: a drag moves the sheet and draws nothing
+test/screens/plan_editor_screen_test.dart :: a finger between the grid points draws on the grid, and square
+test/screens/plan_editor_screen_test.dart :: a held wall is deleted on asking, its openings hang, and undo brings it back
+test/screens/plan_editor_screen_test.dart :: a new wall starts on the end of the one already drawn, exactly
+test/screens/plan_editor_screen_test.dart :: a project with no walls says so instead of showing an empty grid
+test/screens/plan_editor_screen_test.dart :: a span too short for its number keeps it as a balloon, and the chain still adds up
+test/screens/plan_editor_screen_test.dart :: a tap draws nothing until the pen is picked up by a double tap
+test/screens/plan_editor_screen_test.dart :: a whole room lands as four walls and a door in one of them
+test/screens/plan_editor_screen_test.dart :: a window from the library keeps its own sill and height
+test/screens/plan_editor_screen_test.dart :: dragging an end moves the wall, and it is the same row
+test/screens/plan_editor_screen_test.dart :: every piece in the library is a row with its own size, and none is structure
+test/screens/plan_editor_screen_test.dart :: extend grows the row: 2.00 becomes 4.00, and undo puts it back
+test/screens/plan_editor_screen_test.dart :: holding bare sheet lets the wall go, and its tools with it
+test/screens/plan_editor_screen_test.dart :: measuring between two points writes nothing into the project
+test/screens/plan_editor_screen_test.dart :: offset asks for its distance and refuses a zero
+test/screens/plan_editor_screen_test.dart :: offset draws a second wall beside the held one, 0.30 m away, as its own row
+test/screens/plan_editor_screen_test.dart :: on a 360 px phone the header still fits with a wall held and its buttons out
+test/screens/plan_editor_screen_test.dart :: one thing is held at a time: the desk takes the wall\'s tools
+test/screens/plan_editor_screen_test.dart :: the canvas is the page: it takes every pixel the sheet does not
+test/screens/plan_editor_screen_test.dart :: the count in the bar is in the form Arabic gives that number,
+test/screens/plan_editor_screen_test.dart :: the pen badge stands on the sheet, and the bar stops repeating it
+test/screens/plan_editor_screen_test.dart :: the sheet carries the furniture too: a number typed there moves it
+test/screens/plan_editor_screen_test.dart :: the sheet shows the row, and a number typed in it moves the wall
+test/screens/plan_editor_screen_test.dart :: the walls are the project\'s: the page opens again on the wall
+test/screens/plan_editor_screen_test.dart :: trim cuts the row: the part that goes is gone from the project, and undo puts it back
+test/screens/plan_editor_screen_test.dart :: two taps draw a wall, and the wall is a row in the project
+test/screens/plan_editor_screen_test.dart :: two walls 150 mm apart do not print their labels on top of each other
+test/screens/plan_editor_screen_test.dart :: two walls, one angle: the reading is between them and it writes
+test/screens/plan_editor_screen_test.dart :: undo puts the drawing back the way it was
+test/screens/plan_editor_screen_test.dart :: with the pen up one finger draws, and two fingers move the sheet
+test/screens/plan_editor_shot_test.dart :: a door, a window and a desk on one canvas
+test/screens/plan_editor_shot_test.dart :: a measurement between two points, and a desk standing on a wall
+test/screens/plan_editor_shot_test.dart :: a wall grown to reach the wall it stops short of: 2.00 becomes 4.00
+test/screens/plan_editor_shot_test.dart :: a wall offset beside a wall, and the gap measured between them
+test/screens/plan_editor_shot_test.dart :: a wall trimmed back to the wall it meets: 2.00 m, and the row says 2.00
+test/screens/plan_editor_shot_test.dart :: a whole room in one press: four walls, a door, and every piece named
+test/screens/plan_editor_shot_test.dart :: the furniture in the sheet, where it can be typed and deleted
+test/screens/plan_editor_shot_test.dart :: two walls 150 mm apart: one label, not two on top of each other
+test/screens/plan_gesture_shot_test.dart :: a drag pans the sheet and draws nothing; two taps draw
+test/screens/portal_frame_screen_test.dart :: a frame with no grade declared says so on every row
+test/screens/portal_frame_screen_test.dart :: every row of 6-8-2-3-2 is on the page, in its own state
+test/screens/portal_frame_screen_test.dart :: the page as two pictures: the frame, and its rows
+test/screens/project_data_shot_test.dart :: project data, grades entered
+test/screens/reference_isolation_test.dart :: the wall inputs print their clause isolated
+test/screens/reference_isolation_test.dart :: the walls guide prints its references isolated
+test/screens/results_blocker_test.dart :: the footings page says what the missing bearing pressure costs
+test/screens/results_plan_test.dart :: a read-only canvas takes no finger
+test/screens/seismic_screen_test.dart :: a run stopped on a missing input still prints its gates, and
+test/screens/seismic_screen_test.dart :: the page as two pictures: the answer, and the gates
+test/screens/seismic_screen_test.dart :: the page prints every gate the engine refuses on, and every
+test/screens/seismic_storey_weights_test.dart :: a project the model cannot weigh prints no number at all
+test/screens/seismic_storey_weights_test.dart :: a storey typed over the model\'s is named by its number
+test/screens/seismic_storey_weights_test.dart :: the line says where the number came from and what is not in it
+test/screens/site_screen_shot_test.dart :: Cairo, read from the device: V, zone and a_g with their pages
+test/screens/site_screen_shot_test.dart :: a place the tables do not name is refused on the page
+test/screens/stair_bay_shot_test.dart :: the bay grid, each cell carrying its own name
+test/screens/stair_screen_test.dart :: tapping a bay writes both keys to the project, in one save
+test/screens/stair_screen_test.dart :: tapping the support writes it to the project, where the stair
+test/screens/stair_screen_test.dart :: the grid is drawn to one scale: a 4 x 5 bay is 4 to 5 on
+test/screens/stair_screen_test.dart :: the marked bay, in Arabic
+test/screens/stair_screen_test.dart :: with no bay marked the page prints a dash and says why
+test/screens/stair_screen_test.dart :: with no support stated the page prints a dash and the sentence
+test/screens/tie_beams_own_pads_test.dart :: tie beams size their own pads with no design handed in
+test/screens/verification_screen_test.dart :: a project with no grid says so, and what to enter
+test/screens/verification_screen_test.dart :: a real clause row, in Arabic, with its numbers isolated
+test/screens/verification_screen_test.dart :: the page opens, and says why when there is no project
+test/screens/verification_screen_test.dart :: the source line says the clause once, and the page in its own isolate
+test/screens/verification_screen_test.dart :: the whole tab, in Arabic: every clause row the panel makes
+test/screens/wind_screen_shot_test.dart :: an empty page, as a picture: the refusals are the page
+test/screens/wind_screen_shot_test.dart :: the page as pictures: the top, and the elevation
+test/screens/wind_screen_shot_test.dart :: the storeys, as a picture: the force each one carries
+test/screens/zz_legacy_soil_shots_test.dart :: an old project designs its pad
+test/screens/zz_legacy_soil_shots_test.dart :: the soil card says where the number came from
+test/screens/zz_review_shots_test.dart :: floors section at 390
+test/screens/zz_review_shots_test.dart :: footings refusal in Arabic
+test/shell/boq_opens_test.dart :: boq
+test/slab_clause_refs_test.dart :: every clause reference on the slab page is isolated
+test/slab_full_shot_test.dart :: slab type, solid then ribbed, 360 wide, Arabic
+test/theme/field_text_test.dart :: the footings page prints its ratio to three places

@@ -7,33 +7,52 @@
 // silent: a golden is not a picture of the screen, and a layout defect that
 // only shows in RTL cannot be seen at all.
 //
-// The baseline is the files that were already in that shape when the rule was
-// written. It may only shrink: a file that stops offending must be taken out of
-// it, and a new file that starts offending fails here by name.
+// The unit is the test, not the file. A file can hold an English widget test and
+// an Arabic engine test, and a file-level rule counted the whole file once - so
+// two bad hosts in one file were one finding, and an Arabic engine test made an
+// English page look guilty. Both errors were measured before this was written:
+// 23 files, 115 tests.
+//
+// The baseline is the tests that were already in that shape. It may only
+// shrink: a test that stops offending must be taken out, and a new one fails
+// here by name.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The file draws a page, in Arabic, and does not set the direction.
-String? offender(String path, String source) {
-  if (!source.contains('pumpWidget')) return null;
-  // The language the file draws in. A session override wins over the state the
-  // fixture opens - `useLanguageForSession('en')` makes an English page out of
-  // a fixture whose AppState says isAr: true, and that page is right as it is.
-  final bool arabic = source.contains("useLanguageForSession('ar')") ||
-      (!source.contains("useLanguageForSession('en')") &&
-          (source.contains('isAr: true') ||
-              source.contains("currentLanguage = 'ar'")));
-  if (!arabic) return null;
-  if (source.contains('TextDirection.rtl') ||
-      source.contains('Directionality(')) {
-    return null;
+/// Every test block that draws a page, in Arabic, without the direction.
+List<String> offenders(String path, String source) {
+  final List<String> out = <String>[];
+  final List<int> starts = <int>[
+    for (final RegExpMatch m
+        in RegExp(r'^\s{2}(?:testWidgets|test)\(', multiLine: true)
+            .allMatches(source))
+      m.start,
+  ];
+  for (int i = 0; i < starts.length; i++) {
+    final int from = starts[i];
+    final int to = i + 1 < starts.length ? starts[i + 1] : source.length;
+    final String body = source.substring(from, to);
+    if (!body.contains('pumpWidget')) continue;
+    // A session override wins over the state the fixture opens, so a test that
+    // forces English is an English page whatever its AppState says.
+    final bool arabic = body.contains("useLanguageForSession('ar')") ||
+        (!body.contains("useLanguageForSession('en')") &&
+            (body.contains('isAr: true') ||
+                body.contains("currentLanguage = 'ar'")));
+    if (!arabic) continue;
+    if (body.contains('TextDirection.rtl') ||
+        body.contains('Directionality(')) {
+      continue;
+    }
+    final RegExpMatch? name = RegExp(r"'((?:[^'\\]|\\.)*)'").firstMatch(body);
+    out.add('$path :: ${name?.group(1) ?? '?'}');
   }
-  return path;
+  return out;
 }
 
 void main() {
-  test('every Arabic page in the tests is laid out in the app\'s direction',
+  test('every test that draws an Arabic page draws it in the app\'s direction',
       () {
     final File baselineFile = File('test/screens/host_direction_baseline.txt');
     final Set<String> baseline = baselineFile.existsSync()
@@ -48,8 +67,13 @@ void main() {
     for (final FileSystemEntity e
         in Directory('test').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
-      final String? why = offender(e.path, e.readAsStringSync());
-      if (why != null) found.add(why);
+      // This file holds test-shaped strings of its own; reading them would make
+      // the guard its own first offender.
+      if (e.path.endsWith('host_direction_guard_test.dart')) continue;
+      // Trimmed like the baseline is, or a name that ends in a space - a
+      // string built across two lines - never matches its own line.
+      found.addAll(offenders(e.path, e.readAsStringSync())
+          .map((String o) => o.trim()));
     }
 
     final List<String> fresh = found.difference(baseline).toList()..sort();
@@ -58,7 +82,7 @@ void main() {
     expect(
       fresh,
       isEmpty,
-      reason: 'these files draw an Arabic page without the direction the app '
+      reason: 'these tests draw an Arabic page without the direction the app '
           'gives it, so the page they measure is not the page the user sees. '
           'Wrap the host in Directionality(textDirection: TextDirection.rtl), '
           'the way lib/app.dart does:\n${fresh.join('\n')}',
@@ -66,39 +90,50 @@ void main() {
     expect(
       gone,
       isEmpty,
-      reason: 'these files are in the baseline and no longer offend: take them '
+      reason: 'these tests are in the baseline and no longer offend: take them '
           'out, so the list keeps shrinking and keeps meaning something:\n'
           '${gone.join('\n')}',
     );
   });
 
-  // The rule has to be able to say no. Three shapes: the defect, the fix, and a
-  // file that draws nothing (a store or engine test that happens to mention the
-  // language and is not a page at all).
-  test('the rule names the defect and passes the fix', () {
+  // The rule has to be able to say no, and it has to tell a page from an engine
+  // test that merely mentions the language.
+  test('the rule names the page and passes the engine test', () {
     expect(
-        offender('a_test.dart', '''
-await tester.pumpWidget(MaterialApp(
-  theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
-  home: const WindScreen(),
-));
+        offenders('a_test.dart', '''
+  testWidgets('a page', (WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+      home: const WindScreen(),
+    ));
+  });
 '''),
-        'a_test.dart');
+        hasLength(1),
+        reason: 'an Arabic page with no direction is the defect');
     expect(
-        offender('b_test.dart', '''
-await tester.pumpWidget(MaterialApp(
-  theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
-  builder: (BuildContext c, Widget? child) => Directionality(
-    textDirection: TextDirection.rtl, child: child ?? const SizedBox.shrink()),
-  home: const WindScreen(),
-));
+        offenders('b_test.dart', '''
+  testWidgets('a page', (WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+      builder: (BuildContext c, Widget? child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink()),
+      home: const WindScreen(),
+    ));
+  });
 '''),
-        isNull);
+        isEmpty,
+        reason: 'a page in the app\'s direction is right');
     expect(
-        offender('c_test.dart', '''
-final AppState app = AppState(isAr: true, webFonts: false);
-expect(app.project, isNull);
+        offenders('c_test.dart', '''
+  test('an engine', () {
+    useLanguageForSession('ar');
+    final AppState app = AppState(isAr: true, webFonts: false);
+    expect(app.project, isNull);
+  });
 '''),
-        isNull);
+        isEmpty,
+        reason: 'a test that draws nothing is not a page, whatever language it '
+            'sets');
   });
 }
