@@ -132,6 +132,10 @@ void main() {
     // as code. The ones already in the frozen dictionary are recorded by name;
     // a new one fails here.
     final RegExp escape = RegExp(r'\bu[0-9a-f]{4}\b', caseSensitive: false);
+    // These three are in the frozen dictionary today and the corrected values
+    // are in `l10n-escapes.keys.json`. When that JSON lands, these three come
+    // out in the same commit: a guard that keeps forgiving a fixed string is a
+    // guard that has stopped measuring.
     const List<String> knownEscapes = <String>['u03b1', 'u03b2', 'u00b7'];
     final List<String> leaked = printed
         .where((String line) => escape.hasMatch(line))
