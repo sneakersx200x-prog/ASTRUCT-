@@ -1,0 +1,28 @@
+// The guard on the pictures themselves.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'shot_fonts.dart';
+
+void main() {
+  testWidgets('a picture taken before the fonts are loaded is refused',
+      (WidgetTester t) async {
+    await t.pumpWidget(const MaterialApp(home: Text('x')));
+    expect(
+      () => shot(t, find.byType(Text), 'goldens/never_written.png'),
+      throwsA(isA<StateError>()),
+      reason: 'a picture without the fonts prints boxes and looks ordinary',
+    );
+  });
+
+  test('every face a picture needs is on disk', () async {
+    for (final MapEntry<String, String> face in kShotFonts.entries) {
+      expect(File(face.value).existsSync(), isTrue,
+          reason: '${face.key} is missing: the picture would print boxes');
+    }
+    // And loading them is what makes a shot legal.
+    await loadShotFonts();
+  });
+}
