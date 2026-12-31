@@ -994,6 +994,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// The red bar: what failed, where, and a way to close it.
   Widget _faultBar(AppTokens t) => Container(
+        key: const Key('fault-bar'),
         width: double.infinity,
         color: t.rose.withValues(alpha: 0.16),
         padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),

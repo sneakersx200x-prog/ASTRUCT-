@@ -313,6 +313,10 @@ class ProjectReading {
         // itself had already rejected - a 20 mm bar in a 16 mm cover - and the
         // two agreed only while the bar landed on the default 16.
         columnsConfig: columns.config,
+        // The design the page shows, handed over rather than designed again:
+        // the footing set used to run the whole column design a third time on
+        // the same model and the same cases.
+        columnsDesign: columns,
         lateralCases: lateralCases.cases,
       );
       // One design of the panels, and everything downstream reads it: the

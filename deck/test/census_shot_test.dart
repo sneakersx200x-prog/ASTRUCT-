@@ -28,6 +28,7 @@ import 'support/census_project.dart';
 import 'support/census_run.dart';
 
 import 'support/shot_ledger.dart';
+import 'support/arabic_page_guard.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -206,6 +207,46 @@ void main() {
           await shots.shoot(find.byType(AppShell), name);
           FlutterError.onError = listener;
         }
+
+        // The census renders every screen in Arabic, so it can read what the
+        // screen says and not only what it looks like. A paragraph of 30
+        // characters with no Arabic letter on an Arabic page is a sentence the
+        // engineer cannot read, and the guards that watch the translation
+        // function never saw it because the sentence is built in a builder and
+        // printed directly.
+        final List<String> englishOn = <String>[];
+        final List<String> clippedOn = <String>[];
+        final List<String> unreadOn = <String>[];
+        Future<void> readArabic(String id) async {
+          // A ListView does not build the last card, and the last card is where
+          // the defect sat on the crossing-beams page: the page is laid out
+          // tall for the scan, and put back to the size the picture is taken at
+          // before the shot.
+          t.view.physicalSize = const Size(360, 3000);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 250));
+          final int arabic = find
+              .byType(RichText)
+              .evaluate()
+              .map((Element e) => (e.widget as RichText).text.toPlainText())
+              .where((String p) => RegExp(r'[\u0600-\u06FF]').hasMatch(p))
+              .length;
+          if (arabic < 20) {
+            unreadOn.add('$id: the guard read $arabic Arabic paragraphs');
+            print('CENSUS UNREAD $id: $arabic');
+          }
+          for (final String sentence in englishParagraphsOn(t)) {
+            englishOn.add('$id: $sentence');
+            print('CENSUS ENGLISH $id: $sentence');
+          }
+          for (final String cut in clippedParagraphs(t)) {
+            clippedOn.add('$id: $cut');
+            print('CENSUS CLIPPED $id: $cut');
+          }
+          t.view.physicalSize = const Size(360, 780);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 150));
+        }
         final List<String> ids = Nav.all.map((NavItem i) => i.id).toList();
         print('CENSUS gaps=${state.modelGaps} model=${state.model != null} '
             'ids=${ids.length} wall=$withWall');
@@ -236,6 +277,7 @@ void main() {
           print('CENSUS $id refusal=$refusal texts=${texts.length} '
               'first=${texts.take(6).join(" | ")} numbers=$numbers');
           await _waitLoaded(t, id);
+          await readArabic(id);
           await shot(id);
         }
 
@@ -272,6 +314,12 @@ void main() {
         // The listener comes off before the verdict, or the verdict itself is
         // the next error it catches.
         FlutterError.onError = previousOnError;
+        expect(
+          <String>[...englishOn, ...clippedOn, ...unreadOn],
+          isEmpty,
+          reason: 'an Arabic screen printed English, cut a paragraph, or was '
+              'not read at all:\n${<String>[...englishOn, ...clippedOn, ...unreadOn].join('\n')}',
+        );
         shots.report();
         expect(
           thrown,

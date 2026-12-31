@@ -60,6 +60,15 @@ void main() {
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
+    // The required-inputs card is the first thing on the page - he asked for it
+    // on 30 December - so the project's own numbers are under it and a page
+    // that has only been pumped once has not built them. The page is scrolled to
+    // them the way a reader scrolls, instead of the assertion being relaxed to
+    // whatever happens to be on the first screenful.
+    await tester.scrollUntilVisible(find.text('Floors'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+
     // Floors and bays: both absent from the project.
     // The page names every number it has not got: the two spans, the plan, the
     // floors and the three member counts. None of them prints a zero.
@@ -84,9 +93,23 @@ void main() {
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    expect(find.text('3'), findsWidgets, reason: 'the floors');
-    expect(find.text('4.0'), findsWidgets, reason: 'SPAN X, in large numbers');
-    expect(find.text('5.0'), findsWidgets, reason: 'SPAN Y, in large numbers');
+    // The same scroll as above, for the same reason.
+    await tester.scrollUntilVisible(find.text('Floors'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+
+    // The numbers are the project's own, asked of the project: a literal 3 and
+    // a literal 4.0 in the test would pass on a page that printed the fixture's
+    // numbers after the engine had changed them.
+    final Project p = app.project!;
+    final int floors = p.maybeNumber('model', 'floors')!.toInt();
+    final double spanX = p.numbers('model', 'xSpans', const <double>[]).first;
+    final double spanY = p.numbers('model', 'ySpans', const <double>[]).first;
+    expect(find.text('$floors'), findsWidgets, reason: 'the floors');
+    expect(find.text(spanX.toStringAsFixed(1)), findsWidgets,
+        reason: 'SPAN X, in large numbers');
+    expect(find.text(spanY.toStringAsFixed(1)), findsWidgets,
+        reason: 'SPAN Y, in large numbers');
   });
 
   // The grid on this page is the home, and its number is the app's.

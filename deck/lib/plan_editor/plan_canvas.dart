@@ -769,7 +769,11 @@ class PlanCanvasState extends State<PlanCanvas> {
       // does not take the preview away, and it does not end the draw. Looking
       // around with two fingers stays what two fingers do when nothing is
       // being drawn.
-      if (_armed && _dragFrom != null) return;
+      // The line has to be RUNNING for a second contact to be ignored: a palm
+      // lands after the finger has started to move. Two fingers that land
+      // before anything has moved are a deliberate look around, and the sheet
+      // moves - that is what two fingers are for.
+      if (_armed && _dragging) return;
       final List<Offset> p = _pointers.values.toList();
       _pinchStart = (p[0] - p[1]).distance;
       _pinchFocal = (p[0] + p[1]) / 2;
@@ -788,7 +792,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     final Offset before = _pointers[e.pointer]!;
     _pointers[e.pointer] = e.localPosition;
 
-    final bool drawing = _armed && _dragFrom != null;
+    final bool drawing = _armed && _dragging;
     if (drawing && _primary != null && e.pointer != _primary) return;
     if (_pointers.length >= 2 && !drawing) {
       final List<Offset> p = _pointers.values.toList();
@@ -864,16 +868,9 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   void _onUp(PointerUpEvent e) {
     final bool wasSingle = _pointers.length == 1;
-    final bool primary = _primary == null || e.pointer == _primary;
     _pointers.remove(e.pointer);
     if (e.pointer == _primary) _primary = null;
-    // A palm lifting is not the end of anything: the line is still being
-    // drawn by the finger that started it.
-    if (!primary) return;
-    // The finger that owns the gesture lifted while a palm was still down. The
-    // gesture ends here, and the palm's entries go with it, or the next drag
-    // would start as a two-finger one and never draw again.
-    if (_pointers.isNotEmpty) _pointers.clear();
+    if (_pointers.isNotEmpty) return;
 
     // One tap, decided once: the finger went down, stayed within 8 px, and did
     // not pan. Everything a tap means below is gated on it, because a gesture
@@ -1139,13 +1136,13 @@ class PlanCanvasState extends State<PlanCanvas> {
     final Offset? dragFrom = _dragFrom;
     _dragFrom = null;
     if (dragFrom != null) widget.onDrawingChanged?.call(false);
-    if (dragFrom != null && !(_armed && _dragging)) {
-      // The preview was on the sheet and this lift did not make a wall. Say
-      // which gate stopped it: a page that drops a line without a word is the
-      // page he filmed.
-      widget.onDrawDropped?.call(!_armed
-          ? tr('the pen went up mid-drag')
-          : tr('the finger moved less than 8 px'));
+    // A lift that ended a line the man was actually drawing and did not make
+    // a wall: the pen went up under his finger. A tap is not this - a tap with
+    // the pen armed places the next point of a chain, and reporting it as a
+    // dropped line put a red bar on the page for the most ordinary gesture on
+    // it. Only a drag that moved says anything.
+    if (dragFrom != null && _dragging && !_armed) {
+      widget.onDrawDropped?.call(tr('the pen went up mid-drag'));
     }
     if (_armed && _dragging && dragFrom != null) {
       // A drag with the pen up is a wall: the finger went down at one point and

@@ -2544,6 +2544,14 @@ FootingsDesign footingsForModel(
   // defaulted: without it the footing's seismic axial is null and the
   // equilibrium rows name the input that is missing.
   FootingSeismic? seismic,
+  // The column design this set stands on, when the caller already has it.
+  //
+  // Designing the columns here is the whole building again - the same model,
+  // the same cases, eight passes of the same frame solve - and a reading paid
+  // for it twice: once for the column page and once for this. A caller that
+  // holds the settled design hands it over; one that does not still gets a
+  // design, so no caller is forced to build one it has no use for.
+  ColumnsDesign? columnsDesign,
 }) {
   footingDesignRuns++;
   // One building, not two. Ev comes from the storey table on the seismic page
@@ -2628,7 +2636,8 @@ FootingsDesign footingsForModel(
   // standing on it, and a column sized on a frame that was never re-solved is
   // not the column that will stand there. On the reference building this moves
   // 10 of 12 footings.
-  final design = modelColumnDesignSettled(
+  final design = columnsDesign ??
+      modelColumnDesignSettled(
     model,
     lateralCases,
     columnConfig,

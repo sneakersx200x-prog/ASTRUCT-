@@ -190,4 +190,26 @@ void main() {
     expect(find.text(tr('No project open')), findsOneWidget,
         reason: 'a wall with nowhere to go is said out loud');
   });
+
+  // A tap with the pen armed is how a chain gets its next point. It is not a
+  // dropped line, and reporting it as one put a red bar across the page for the
+  // most ordinary gesture on it - and pushed the canvas down under the next
+  // tap. Ten tests in the page's own file were red because of it.
+  testWidgets('a tap with the pen armed is not a dropped line', (
+    WidgetTester t,
+  ) async {
+    final AppState app = await _open(t);
+    final Rect r = t.getRect(find.byType(PlanCanvas));
+
+    await t.tapAt(r.topLeft + const Offset(80, 300));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('fault-bar')), findsNothing,
+        reason: 'a tap that places a point is not a drag that went wrong');
+
+    await t.tapAt(r.topLeft + const Offset(220, 320));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('fault-bar')), findsNothing);
+    expect(planSourceOf(app.project).walls.length, 1,
+        reason: 'the two taps are one wall, drawn as a chain');
+  });
 }
