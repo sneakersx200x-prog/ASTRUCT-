@@ -1175,8 +1175,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // to land, and a count that reads as the other count is worse than no count.
     final Widget count = src.walls.isEmpty
         ? const SizedBox.shrink()
-        : Row(
-            mainAxisSize: MainAxisSize.min,
+        : Wrap(
+            spacing: 8,
+            runSpacing: 0,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               _count(
                 t,
@@ -1188,7 +1190,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 few: tr('walls (3-10)'),
                 many: tr('walls (11+)'),
               ),
-              const SizedBox(width: 8),
               _count(
                 t,
                 src.openings.length,
@@ -1199,8 +1200,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 few: tr('openings (3-10)'),
                 many: tr('openings (11+)'),
               ),
-              if (src.items.isNotEmpty) ...<Widget>[
-                const SizedBox(width: 8),
+              if (src.items.isNotEmpty)
                 _count(
                   t,
                   src.items.length,
@@ -1211,7 +1211,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   few: tr('pieces of furniture (3-10)'),
                   many: tr('pieces of furniture (11+)'),
                 ),
-              ],
             ],
           );
     // The bar carries seven controls and a count on a phone 360 px wide. The
@@ -1239,21 +1238,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             const SizedBox(width: 8),
           ],
           Expanded(
-            // The counts shrink to fit, because a count is one line and a
-            // phone 360 px wide has to hold seven controls beside it. The
-            // instruction a new sheet carries does not: shrunk to fit it came
-            // out at five pixels, which is a sentence nobody can read. It wraps
-            // to its two lines at its own size instead.
-            child: src.walls.isEmpty
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: count,
-                  )
-                : FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: count,
-                  ),
+            // The counts keep their size and wrap, because a count shrunk to
+            // fit is a count nobody reads. On a phone 360 px wide the bar has
+            // 72 px left after its controls and the two counts want 101, so the
+            // fit-to-width box shrank them to 0.71: a 12 px count came out at
+            // 8.5 px, and ٥ at 8.5 px is a hair-thin ring the man read as ٠.
+            // The number was right all along; the size was not. Two lines cost
+            // the bar nothing it was using - it is 48 px tall and two lines are
+            // 34 - so the counts take their own size and the width sorts itself
+            // out. Wide bars keep them on one line.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: count,
+            ),
           ),
           // The pen, on the bar and not behind a menu: whether the drawing
           // tool is up is the one thing a man must be able to see without
@@ -1616,7 +1613,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           few: few,
           many: many,
         ),
-        style: ts(context, size: 11, color: t.muted),
+        // The same size and weight as the rows count in the bar under the
+        // sheet, because the two counts sit one above the other and a smaller
+        // number beside a bigger one reads as a different kind of thing. It
+        // cost a real read: ٥ at 11 px muted is a ring the width of a hair, and
+        // the man read it as ٠ and told me the counter was lying. The number
+        // was right; the size was not.
+        style: ts(context, size: 12, weight: FontWeight.w700),
       );
 
   Widget _sheet(AppTokens t, PlanSource src) {

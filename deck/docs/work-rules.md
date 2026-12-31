@@ -209,3 +209,32 @@ that was done - it is "wire the --check into the thing that runs on every
 push", and then verify the wire by making the check fail once and watching the
 job go red. A gate that has never been seen failing is a gate nobody has
 tested.
+
+## A number in a picture is checked by its code point, not by the eye
+
+A count in the plan bar said five walls and the man read zero. I read the same
+screenshot, at the same size, and agreed with him: a defect report went out
+saying the counter was lying, and a fix was about to be written for a bug that
+did not exist. The digit was `U+0665` (٥) all along. In IBM Plex Sans Arabic
+٥ is a hollow ring and ٠ is a filled dot, and at 11 px on a phone the ring is a
+hair wide - the eye cannot separate them. Two facts settled it, neither of them
+visual: `arCount(5)` returns `U+0665`, and the bar hides the count outright when
+the sheet is empty, so `٠` beside five walls cannot be printed at all.
+
+The rule is not "look closer". It is: a number or a letter read off an image is
+a guess until the code or the string says what it is. Print the value, or read
+it from the code that produces it, before it becomes a report.
+
+## A count beside another count takes its size
+
+The same bar holds `rows (6)` at 12 px and the wall count at 11 px muted, and
+the smaller of the two is the one that got misread. Consistency is not a
+decoration: two counts one above the other are read as one field, and the
+smaller one reads as a footnote. A count that sits beside a bigger count takes
+that count's size and weight.
+
+And a size set in the widget is not the size on the screen. The bar had 72 px
+left for two counts that wanted 101, and a `FittedBox` around them quietly
+scaled both to 0.71 - a 12 px count drawn at 8.5 px. So the check is the laid
+out height of the text, not the `fontSize` in the style: a count that must stay
+readable wraps to a second line instead of shrinking to fit one.
