@@ -1,0 +1,13 @@
+# Dictionary entries this change needs, in the shape lib/l10n/l10n.dart uses.
+#
+# Kept out of l10n.dart on purpose: that file is where every agent's work meets,
+# and a patch against it comes back as a conflict. These two keys are the ones
+# test/engine/l10n_key_guard_test.dart reports as asked for and absent - one
+# from concrete_quantities.dart:170, one from bar_schedules.dart:1169 - and they
+# go in unchanged, key and translation together.
+
+'no footing has been designed: the columns it stands on have no design yet':
+    'مفيش قاعدة اتصممت: الأعمدة اللي هي واقفة عليها لسه ملهاش تصميم',
+
+'Not entered: {0}. No manual cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.':
+    'مش مدخل: {0}. مفيش حصر لغطاء يدوي: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فغطاء من غير درجاته مالوش أسياخ تتحسب. أدخلهم في شاشة الغطاء.',
