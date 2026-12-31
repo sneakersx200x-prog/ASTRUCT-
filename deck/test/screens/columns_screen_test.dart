@@ -56,6 +56,12 @@ Project _project({double ke = 1.0}) => Project(
           'roofLive': 2.0,
         },
         'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0},
+        // The exposure section is a required input now: the column's cover is
+        // read through Table 4-13, and a project that has not answered it has
+        // no cover and no design. The page then prints the refusal and no card,
+        // which is the design working on a project that never answered - so the
+        // fixture answers, and the cards it draws are the ones under test.
+        'cover': <String, dynamic>{'crackSection': 'first'},
         'column': <String, dynamic>{'ke': ke},
       },
     );
