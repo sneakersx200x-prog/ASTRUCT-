@@ -115,7 +115,6 @@ an unset aggregate is named, not defaulted to carbonate — not read yet; the te
 six hours: the table prints no row, and the card says so — not read yet; the test is at test/screens/fire_period_unread_test.dart:120; measured on 998236978 (CI 52923226373), 31 Dec 2026
 three hours is read now: the beam row carries 40, not a dash — not read yet; the test is at test/screens/fire_period_unread_test.dart:108; measured on 998236978 (CI 52923226373), 31 Dec 2026
 every number on the card says which check it belongs to — old debt, measured on 998236978, 31 Dec 2026: a number on the footings card does not say which check it belongs to. This one is user-visible. [test/screens/footings_lines_named_test.dart]
-the soil entered: the pads the design made stand under the columns, and the layer can be turned on — not read yet; the test is at test/screens/model_3d_screen_test.dart:?; measured on 998236978 (CI 52923226373), 31 Dec 2026
 every number the page shows is a number the project holds, before anything is touched — old debt, measured on 998236978, 31 Dec 2026: the pile cap page shows a number the project does not hold. This one is user-visible. [test/screens/pile_cap_owed_rows_test.dart]
 the board names the cause, not the size of the hole — not read yet; the test is at test/screens/results_blocker_test.dart:161; measured on 998236978 (CI 52923226373), 31 Dec 2026
 the footings clause holds back seven lines, and it is the big one — not read yet; the test is at test/screens/results_blocker_test.dart:130; measured on 998236978 (CI 52923226373), 31 Dec 2026
