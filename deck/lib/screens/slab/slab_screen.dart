@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../painters/slab_sketch_painter.dart';
 import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/schedule/bar_schedules.dart' show ribbedPanelSteelKg;
 import '../../engine/design/model/building_model.dart';
@@ -1343,6 +1344,30 @@ class _SlabScreenState extends State<SlabScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
+        // The panel first, as the page holds it: its thickness and its two
+        // spans, with a dash wherever a field is empty. A page that opens on a
+        // column of empty fields tells him nothing he cannot already see; a
+        // strip with his own numbers on it tells him which one is missing.
+        SectionCard(
+          title: tr('DRAWING'),
+          subtitle: tr('One strip of the panel: the thickness and the two '
+              'spans as the fields hold them, and no bar the engine has not '
+              'designed'),
+          child: SizedBox(
+            height: 170,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: SlabSketchPainter(
+                thicknessMm: _byKey('thickness'),
+                shortSpanM: _byKey('spanM'),
+                longSpanM: _byKey('otherSpanM'),
+                t: t,
+                labelStyle: ts(context, size: 11),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         SectionCard(
           title: tr('Slab design'),
           subtitle: _project == null ? tr('No project open') : tr('The panel and the materials'),
