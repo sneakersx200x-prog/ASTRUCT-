@@ -28,6 +28,8 @@
 // engineer sees which is which.
 
 import 'dart:math' as math;
+
+import '../loads/gravity_combination.dart';
 import '../../input/dimensions.dart';
 import '../beam/beam_engine.dart';
 import '../misc/column_interaction.dart';
@@ -71,6 +73,7 @@ enum PortalSourceKind { codeVerified, codeUnverified, statics, office }
 
 /// Everything the frame needs. All of it is an input: nothing here is a
 /// constant of the building, because this frame is not the building.
+
 class PortalFrameInput {
   const PortalFrameInput({
     this.spanM = 6.0,
@@ -120,7 +123,8 @@ class PortalFrameInput {
 
   final double fcu, fy, coverMm;
 
-  /// The factored line loads on the beam, kN/m.
+  /// The service line loads on the beam, kN/m. The factors are applied in
+  /// [totalKNm], the only load the frame is solved on.
   final double deadKNm, liveKNm;
 
   final PortalBase base;
@@ -151,8 +155,19 @@ class PortalFrameInput {
   /// spacing, and a spacing this build invented would be a check on itself.
   final double? columnStirrupSpacingMm;
 
-  /// The load the frame carries, kN/m.
-  double get totalKNm => deadKNm + liveKNm;
+  /// The load the frame is designed on, kN/m: the gravity combination the
+  /// building path designs on, asked of the combination engine itself.
+  ///
+  /// Not a factor written here. The building path reads its factors from
+  /// `GravityCombination`, which picks between (3-1) 1.40 D + 1.60 L and (3-2)
+  /// 1.50 (D + L) on the live-to-dead ratio, and two copies of a factor are two
+  /// answers to one question. On the screen's default 20 and 10 the ratio is
+  /// inside the 0.75 rule, so (3-2) governs: the design load is 45 kN/m, not
+  /// the 30 the two fields add up to.
+  double get totalKNm => governingGravityCombination(
+    deadKnm2: deadKNm,
+    liveKnm2: liveKNm,
+  ).knm2;
 
   PortalFrameInput copyWith({
     double? spanM,

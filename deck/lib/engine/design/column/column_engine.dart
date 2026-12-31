@@ -18,6 +18,7 @@
 import 'dart:math' as math;
 import '../../input/tools/column_bars.dart';
 import '../../results/check.dart';
+import '../../results/uplift.dart';
 import '../../input/tools/column_sections.dart';
 import 'column_checks.dart';
 
@@ -1821,6 +1822,13 @@ class ColumnGroupResult {
   final double mEqXKNm;
   final double mEqYKNm;
   final double puKN;
+
+  /// Whether the column is ever in tension. Its section is designed for
+  /// compression and the type holds no smallest axial to compare, so the row
+  /// says NOT COMPUTED rather than leaving the page to imply the column is
+  /// always in compression. Moves no size.
+  Check get uplift => columnUpliftCheck(elementId: code);
+
   final double lambda;
 
   /// Lambda against tables 6-7, 6-8 and 6-9-a: short, slender, or refused.

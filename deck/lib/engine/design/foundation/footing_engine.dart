@@ -22,6 +22,7 @@ import '../../input/tools/k_limits.dart';
 import '../../input/tools/bar_spacing.dart';
 import 'bearing_engine.dart';
 import '../../results/check.dart';
+import '../../results/uplift.dart';
 import 'footing_seismic.dart';
 import '../seismic/seismic_engine.dart';
 import '../../results/footing_seismic.dart';
@@ -428,6 +429,7 @@ class FootingInput {
     required this.myKNm,
     this.dowelCount = 8,
     this.momentsEntered = true,
+    this.puMinKN,
     this.seismicAxialKN,
     this.horizontalKN,
     this.lateralCaseName,
@@ -489,6 +491,17 @@ class FootingInput {
   final String code;
   final FootingType type;
   final double puKN;
+
+  /// The smallest axial the column puts on this footing, kN, positive
+  /// downwards - the 0.90 D side of the combinations, which is where a footing
+  /// lifts off if it ever does.
+  ///
+  /// Null is NOT "no uplift": it is "nobody computed a minimum axial", and the
+  /// check says exactly that rather than passing the base as compressed. The
+  /// design does not read this field - [puKN] is still the load the pad is
+  /// sized on - so a null here changes no number and only changes what the
+  /// page admits to.
+  final double? puMinKN;
 
   /// The column's service dead axial at the base, kN, positive downwards.
   ///
@@ -595,6 +608,8 @@ class FootingResult {
     required this.code,
     required this.type,
     required this.puKN,
+    this.puMinKN,
+    this.upliftResistanceKN = 0,
     required this.serviceKN,
     required this.exM,
     required this.eyM,
@@ -696,6 +711,26 @@ class FootingResult {
   final String code;
   final FootingType type;
   final double puKN;
+
+  /// The smallest axial the column puts on this footing, kN, or null when
+  /// nobody computed one. Null is "not verified", never "no uplift".
+  final double? puMinKN;
+
+  /// What holds the footing down: the pad's own concrete plus the soil on it,
+  /// kN. The number an uplift is compared against.
+  final double upliftResistanceKN;
+
+  /// Whether the column can pull the pad out of the ground.
+  ///
+  /// One verdict, made here, read by the footings screen, the member page, the
+  /// sheet and the verification tab: four readers of one row, not four rows.
+  /// Nothing in the design reads it, so it moves no size.
+  Check get uplift => footingUpliftCheck(
+    elementId: code,
+    puMinKN: puMinKN,
+    resistanceKN: upliftResistanceKN,
+  );
+
   final double serviceKN;
   final double exM;
   final double eyM;
@@ -1840,6 +1875,8 @@ class FootingsDesign {
       code: f.code,
       type: f.type,
       puKN: f.puKN,
+      puMinKN: f.puMinKN,
+      upliftResistanceKN: padWeightKN + soilWeightKN,
       serviceKN: service,
       exM: ex,
       eyM: ey,

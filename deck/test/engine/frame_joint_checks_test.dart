@@ -204,7 +204,15 @@ void main() {
       // 90 kN of compression against 0.04 x 300 x 500 x 30 = 180 kN: the
       // strong-column condition is not asked of this frame.
       expect(byKey(d.jointChecks, 'c').state, FrameJointCheckState.notAsked);
-      expect(d.verdict, isNot('FAIL'));
+      // The frame's verdict is FAIL, and it is the column's, not a joint row's:
+      // on the design load 1.40 D + 1.60 L the default 300 x 500 section is at
+      // 105 per cent of its interaction diagram. This assertion used to read
+      // `isNot('FAIL')` while the frame was solved on the service sum (76.6 per
+      // cent of the diagram); the load moved, the rows did not. No joint row
+      // fails - the one below is the proof of that.
+      expect(frameJointFailures(d.jointChecks), isEmpty);
+      expect(d.verdict, 'FAIL');
+      expect(d.reason, contains('105%'));
     });
 
   

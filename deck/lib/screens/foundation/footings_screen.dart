@@ -1461,6 +1461,31 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 style: ts(context, size: 10.5, color: t.amber),
               ),
             ),
+          // The lift-off, in its own words under the row: the table's columns
+          // carry what the pad was sized on, and a footing the earthquake holds
+          // down can be the one that lifts up. A row with no line here reads as
+          // a footing that stays down.
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: BidiText(
+              // The state, and only the state, under each pad: one pad can
+              // lift while the next does not, so the line stays per row - but
+              // the why is a paragraph, and nine of them is nine paragraphs
+              // under nine numbers. The report carries the why.
+              r.uplift.verdict == CheckVerdict.notComputed
+                  ? tr('uplift is not verified')
+                  : '${tr(r.uplift.nameKey)}: ${r.uplift.note()}',
+              style: ts(
+                context,
+                size: 10.5,
+                color: r.uplift.verdict == CheckVerdict.fail
+                    ? t.rose
+                    : (r.uplift.verdict == CheckVerdict.notComputed
+                        ? t.amber
+                        : t.faint),
+              ),
+            ),
+          ),
           // Which combination the size came from. A footing the earthquake is
           // holding up is a different footing from one the gravity load holds,
           // and the row does not leave the reader to guess which it is.

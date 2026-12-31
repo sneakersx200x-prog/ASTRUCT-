@@ -48,6 +48,11 @@ List<MemberField> columnChecks(ColumnGroupResult g) {
       '${fmtNum(g.pCapKN)} kN',
       note: trf('the demand is {0} kN', <String>[fmtNum(g.pdKN)]),
     ),
+    MemberField(
+      tr(g.uplift.nameKey),
+      g.uplift.verdict.label(),
+      note: g.uplift.note(),
+    ),
     MemberField(tr('Main bars'), g.barLayout),
     MemberField(
       tr('Stirrups'),
@@ -90,6 +95,12 @@ List<MemberField> footingChecks(FootingResult f) {
       tr('Flexure depth'),
       '${f.dFlexure.toStringAsFixed(0)} mm',
       note: required,
+    ),
+    // The pad's lift-off: its own state, never a number invented for it.
+    MemberField(
+      tr(f.uplift.nameKey),
+      f.uplift.verdict.label(),
+      note: f.uplift.note(),
     ),
   ];
 }

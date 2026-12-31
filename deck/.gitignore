@@ -1,9 +1,11 @@
 .dart_tool/
 build/
-test/screens/failures/
 
 # Golden failure artifacts: written by every red run, never part of the tree.
-test/failures/
+# One rule for every folder they land in - `**` matches none or more, so this
+# covers test/failures/ and test/<page>/failures/ alike. The two lines it
+# replaced named two folders and left the other four tracked.
+test/**/failures/
 
 # The census's evidence: one folder per run, named by the run's own clock, head
 # and size. It is what a reader looks at to see this run's pictures; the golden

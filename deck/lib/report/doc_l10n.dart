@@ -616,6 +616,11 @@ const Map<String, String> docAr = {
   'CODE': 'كود',
   'Footing  B × L': 'القاعدة  B × L',
   'from the allowable bearing pressure': 'من جهد التربة المسموح',
+  'Uplift': 'الرفع',
+  'not verified: no smallest axial for this column': 'مش متحقق: مفيش أقل حمل محوري للعمود',
+  'the pad does not lift': 'القاعدة مش هترتفع',
+  'the tension is inside what holds the pad down': 'الشد أقل من اللي ماسك القاعدة',
+  'the tension is more than what holds the pad down': 'الشد أكتر من اللي ماسك القاعدة',
   'Thickness  h': 'السماكة  h',
   'the deepest of punching, one-way shear and flexure':
       'الأعمق من الثقب والقص باتجاه واحد والانحناء',

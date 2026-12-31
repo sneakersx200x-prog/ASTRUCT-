@@ -36,6 +36,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/results/uplift.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
@@ -236,6 +237,23 @@ void main() {
       ];
     }
     for (final ElementCheck c in columns) {
+      // One column row is deliberately not one of the six the engine computed:
+      // the uplift row says the type holds no smallest axial to compare, so it
+      // is NOT COMPUTED by design. It is held here to the other half of the
+      // rule instead - a sentence and a source - because a row that is allowed
+      // to be uncomputed has to say why on itself.
+      // The exception is the one row, pinned by its own sentence: a row named
+      // 'uplift' that says anything else falls through to the checks below.
+      if (c.check.id == 'uplift' &&
+          c.check.noteEn == kUpliftColumnNotVerified) {
+        expect(c.check.verdict, CheckVerdict.notComputed,
+            reason: '${c.elementId}/uplift has no minimum axial to compare');
+        expect(c.check.noteEn.trim(), isNotEmpty,
+            reason: '${c.elementId}/uplift says why it is not computed');
+        expect(c.check.source.reference.trim(), isNotEmpty,
+            reason: '${c.elementId}/uplift says what it waits for');
+        continue;
+      }
       final List<Check>? engine = expected[c.elementId];
       expect(engine, isNotNull,
           reason: '${c.elementId} is a group the engine designed');

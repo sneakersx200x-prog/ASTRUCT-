@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import '../engine/design/foundation/footing_engine.dart';
+import '../engine/results/check.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/footing_plan_painter.dart';
@@ -113,6 +114,28 @@ class FootingSheet {
               : (r.utilisation! > 1
                     ? 'FAIL'
                     : (r.bearingNeedsReview ? 'REVIEW' : 'PASS')),
+        ),
+        (
+          'Uplift',
+          r.uplift.value == null ? '—' : r.uplift.value!.toStringAsFixed(1),
+          'kN',
+          // The state in words, because the number is absent on the row that
+          // matters most: a dash with no sentence reads as a pad that stays
+          // down.
+          switch (r.uplift.verdict) {
+            CheckVerdict.notComputed =>
+              'not verified: no smallest axial for this column',
+            CheckVerdict.fail =>
+              'the tension is more than what holds the pad down',
+            _ => r.uplift.value == null || r.uplift.value == 0
+                ? 'the pad does not lift'
+                : 'the tension is inside what holds the pad down',
+          },
+          switch (r.uplift.verdict) {
+            CheckVerdict.notComputed => 'NOT COMPUTED',
+            CheckVerdict.fail => 'FAIL',
+            _ => 'PASS',
+          },
         ),
         (
           'Moment  B direction',
@@ -357,13 +380,13 @@ class FootingSheet {
       ),
       flow: <pw.Widget>[
         ReportShell.section(f, lang, 'BEARING', <pw.Widget>[
-          for (final r in rows(result, barDiaMm: barDiaMm).take(5))
+          for (final r in rows(result, barDiaMm: barDiaMm).take(6))
             ReportShell.row(
                 f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
         ReportShell.section(f, lang, 'DESIGN', <pw.Widget>[
           for (final (String, String, String, String, String) r
-              in rows(result, barDiaMm: barDiaMm).skip(5).take(6))
+              in rows(result, barDiaMm: barDiaMm).skip(6).take(6))
             if (barRows(result, barDiaMm: barDiaMm)[r.$1]
                 case (ScheduleShape shape, double dia, int n)?)
               ReportShell.steelRow(
@@ -377,7 +400,7 @@ class FootingSheet {
                   f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
         ReportShell.section(f, lang, 'QUANTITIES', <pw.Widget>[
-          for (final r in rows(result, barDiaMm: barDiaMm).skip(11))
+          for (final r in rows(result, barDiaMm: barDiaMm).skip(12))
             ReportShell.row(
                 f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),

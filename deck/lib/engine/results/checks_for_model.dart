@@ -189,6 +189,16 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         elementCode: f.code,
         check: f.bearing,
       ));
+      // Whether the pad can be pulled out of the ground. A footing whose lift
+      // off nobody checked is not a footing that stays down, and this list is
+      // the one place a reader counts what was and was not checked.
+      out.add(ElementCheck(
+        elementId: f.code,
+        elementName: 'Footing ${f.code}',
+        elementKey: 'Footing {0}',
+        elementCode: f.code,
+        check: f.uplift,
+      ));
       final FootingEquilibrium? eq = f.equilibrium;
       if (eq == null) {
         out.add(ElementCheck(
@@ -305,6 +315,15 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
             ),
           ));
         }
+        // The column's own lift-off: the design assumes compression, and this
+        // row says out loud that no combination ever asked the other question.
+        out.add(ElementCheck(
+          elementId: group.code,
+          elementName: 'Column ${group.code}',
+          elementKey: 'Column {0}',
+          elementCode: group.code,
+          check: group.uplift,
+        ));
       }
     }
   }
