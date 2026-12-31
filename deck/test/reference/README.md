@@ -1,6 +1,6 @@
 # Reference cases for the structural-analysis engine
 
-`structural-cases.json` holds the exact solution of 18 models (204 quantities).
+`structural-cases.json` holds the exact solution of 19 models (221 quantities), and 13 inputs the engine must refuse.
 `verify.py` compares whatever the engine produces against them.
 
 **The suite is self-contained: three files, no dependencies.** `refdata.py` has
