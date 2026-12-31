@@ -1,5 +1,9 @@
-// Table (4-1) of ECP 201/2011, "الأحمال الحية للمباني المختلفة" - imposed loads
-// by occupancy - read off the printed pages 31 and 32 of the code itself.
+// Table (4-1) of ECP 201/2012 (the loads code; cover 2012, running header
+// 2011), "الأحمال الحية للمباني المختلفة" - imposed loads by occupancy - read
+// off the printed pages 31 to 34 of the code itself, PDF 52-55. The page read
+// and the transcription are in docs/references/ecp201-live-loads-p31.md and
+// live-loads.json. ECP 203 has a table numbered (4-1) too, and it is R_max:
+// a different book, and the reason this header names its code.
 //
 // The app used to hold one live load: `liveKnm2`, a single number, so every
 // building it designed was the residential building his sheet happened to be set
