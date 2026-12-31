@@ -4484,6 +4484,8 @@ const Map<String, String> _ar = {
   // Table (4-1) of ECP 201/2011: the row names and the footnote, English
   // key and Arabic entry, so the table carries one sentence per row.
   'ECP 201/2011, table (4-1), printed p.31-32': 'الكود المصري 201/2011، جدول (4-1)، ص.31-32',
+  'ECP 201/2012, table (4-1), printed pp.31-34 (PDF 52-55)':
+      'الكود المصري 201/2012، جدول (4-1)، ص.31-34 (PDF 52-55)',
   'For roofs, both the uniform and the concentrated cases of the actual loads are taken, so that the greatest effect on the structural elements is covered.': 'عند حساب الأحمال على الأسقف، يتم أخذ حالات التحميل لكل من الأحمال المنتظمة والمركزة الناتجة عن الأحمال الفعلية بحيث تعطى أقصى تأثير على العناصر الإنشائية.',
   'Roof, horizontal, not accessible: flexible': 'سطح أفقي لا يمكن الوصول إليه: مرن',
   'Roof, horizontal, not accessible: rigid': 'سطح أفقي لا يمكن الوصول إليه: جاسئ',

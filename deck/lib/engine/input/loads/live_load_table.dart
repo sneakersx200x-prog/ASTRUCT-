@@ -112,8 +112,20 @@ enum LiveLoadVerdict {
 class LiveLoadTable {
   const LiveLoadTable._();
 
+  /// The citation, as the page read names it.
+  ///
+  /// It said «ECP 201/2011, table (4-1), printed p.31-32», and every part of
+  /// that was slightly wrong: the edition the read record holds is 2012 (cover
+  /// 2012, running header 2011), and the table runs to ص.٣٤, not ٣٢. The code
+  /// and the table number were right - this is ECP 201, the loads code, whose
+  /// جدول (٤-١) is «الأحمال الحية للمباني المختلفة»; ECP 203's table (4-1) is
+  /// R_max and is a different book. The evidence is
+  /// `docs/references/ecp201-live-loads-p31.md` and `live-loads.json`, read at
+  /// 600 dpi on the printed pages, and the numbers in this file were checked
+  /// against them row for row. A citation that is nearly right is the kind a
+  /// reader trusts without opening the page, which is why it is its own commit.
   static const String sourceEn =
-      'ECP 201/2011, table (4-1), printed p.31-32';
+      'ECP 201/2012, table (4-1), printed pp.31-34 (PDF 52-55)';
   /// The Arabic of [sourceEn], from the dictionary: the key is the
   /// English, and the sentence beside it is the entry, not a copy.
   static String get sourceAr => arf(sourceEn, const <String>[]);
