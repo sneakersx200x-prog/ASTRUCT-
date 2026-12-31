@@ -133,6 +133,16 @@ A guard that is read for more than it measures is worse than no guard.
     _31 Dec: an agent stopped and did not send; that was the right call, and it
     is the reason this rule exists._
 
+20. A patch's new files say `new file mode`.
+    A patch that edits a file nobody created fails with `does not exist in
+    index`, which reads like a conflict and is not one: the patch was built on
+    a tree where the file already existed, or the sender diffed two worktrees
+    and lost the create. Check for `new file mode` before applying, and send it
+    back rather than reading the error as a merge problem.
+    _31 Dec: three series arrived this way — `entered_zero`, `guard-and-layout`
+    and `astruct-site-gate` — and each one cost a round trip to find out that
+    the first patch of the series was never sent._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
