@@ -197,6 +197,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// unreadable copies, and the badge is the one on the sheet he is drawing on.
   bool _penArmed = false;
 
+  /// A drag that draws is running: the empty sheet's line steps aside.
+  bool _drawing = false;
+
   /// The hand: a drag moves the sheet and nothing is drawn. Not saved with the
   /// project and not kept across a page open - a mode he cannot see the state of
   /// is a page that "stopped drawing".
@@ -987,6 +990,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 penArmed: _penArmed,
                 onPenArmed: (bool v) => setState(() => _penArmed = v),
+                onDrawingChanged: (bool v) {
+                  if (v != _drawing) setState(() => _drawing = v);
+                },
                 // A hold on bare sheet: nothing is held any more.
                 onCleared: () => setState(() {
                   _selected = null;
@@ -1045,19 +1051,56 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: _instruction(t, tr('tap where the copy goes')),
               ),
             ),
-          // With the pen up this line is the whole instruction; with the pen
-          // down the badge says how to draw, and one copy of an instruction on
-          // a 360 px phone is the only readable copy. The line therefore keeps
-          // its condition, and the badge took on the words instead.
-          if (src.walls.isEmpty && !_penArmed && !_copying)
+          // Nothing at all: a grid with no rows and no words, which is a screen
+          // that looks finished while it holds nothing - the one that gets
+          // called broken. The line sits in the middle of the drawing and it
+          // names the +, because the + is the way in and nothing else on the
+          // page says so.
+          if (src.walls.isEmpty &&
+              src.openings.isEmpty &&
+              src.items.isEmpty &&
+              !_drawing)
+            Positioned.fill(
+              bottom: 42,
+              child: IgnorePointer(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      _penArmed
+                          ? tr('the pen is down: drag on the sheet to draw a wall')
+                          : tr('no rows yet: tap + and pick Wall, then drag on the sheet'),
+                      textAlign: TextAlign.center,
+                      style: ts(context, size: 13, color: t.muted, height: 1.5),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (src.walls.isEmpty &&
+              !_copying &&
+              !(src.openings.isEmpty && src.items.isEmpty))
             Positioned(
               // 140, not 54: at 54 the chip sat on the column schedule the
               // sheet draws in its top corner, and a hint that covers a number
               // is a hint that hides the thing the page is for.
+              //
+              // The pen being down does not take this line away. It used to,
+              // and the badge that stayed says how to stop drawing, not how to
+              // start: the man who picked the pen up was left with an empty
+              // sheet and one sentence about putting it back down. The words
+              // change with the pen; the line stays.
               top: 140,
               left: 12,
               right: 12,
-              child: IgnorePointer(child: _instruction(t)),
+              child: IgnorePointer(
+                child: _instruction(
+                  t,
+                  _penArmed
+                      ? tr('the pen is down: drag on the sheet to draw a wall')
+                      : null,
+                ),
+              ),
             ),
           ],
         ),

@@ -1554,21 +1554,34 @@ void main() {
     await tester.pump();
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
-    // Before the pen: the bar carries the one instruction a new sheet needs.
-    expect(find.text(tr('to draw a wall: + then Wall, then drag on the sheet')), findsOneWidget);
+    // Before the pen: the sheet carries the one instruction a new sheet needs.
+    // The line moved into the middle of the drawing when the sheet is empty,
+    // and it names the + - the old one sat in the bar and said the same thing
+    // in a place the eye reads as chrome. The rule this test holds is
+    // unchanged: one copy of an instruction, and the badge is not it yet.
+    expect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')), findsOneWidget);
     expect(find.text(tr('Drawing on: two taps stop it')), findsNothing);
     // At its own size, not shrunk to fit beside seven controls: a sentence a
     // reader has to guess at is worse than a shorter one.
-    final Rect hint = tester.getRect(find.text(tr('to draw a wall: + then Wall, then drag on the sheet')));
+    final Rect hint = tester.getRect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')));
     expect(hint.height, greaterThanOrEqualTo(24));
 
     await _arm(tester);
     // After it: the badge says it, the bar does not say it again.
     expect(find.text(tr('Drawing on: two taps stop it')), findsOneWidget);
+    // The line stays, and it changes its words: with the pen down it says how
+    // to draw, not where the + is. Two copies of one instruction on a 360 px
+    // phone are still two unreadable copies, so the bar copy is gone and this
+    // one speaks the state.
     expect(
-      find.text(tr('to draw a wall: + then Wall, then drag on the sheet')),
+      find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')),
       findsNothing,
-      reason: 'two copies of one instruction on a 360 px phone are two unreadable copies',
+      reason: 'the empty-sheet line still names the + while the pen is down',
+    );
+    expect(
+      find.text(tr('the pen is down: drag on the sheet to draw a wall')),
+      findsOneWidget,
+      reason: 'with the pen down the sheet has to say how to draw',
     );
     final Rect badge = tester.getRect(find.text(tr('Drawing on: two taps stop it')));
     expect(

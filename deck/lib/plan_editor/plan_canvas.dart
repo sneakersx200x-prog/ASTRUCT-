@@ -157,6 +157,7 @@ class PlanCanvas extends StatefulWidget {
     this.columnLoads = const <String, double>{},
     this.columnLoadsNote,
     this.onPenArmed,
+    this.onDrawingChanged,
     this.penArmed = false,
     this.onCleared,
     this.sections = const <String, MemberSection>{},
@@ -174,6 +175,13 @@ class PlanCanvas extends StatefulWidget {
   /// own line says the same thing as the badge on the sheet, and two copies of
   /// one instruction on a 360 px phone are two unreadable copies.
   final ValueChanged<bool>? onPenArmed;
+
+  /// True while a drag that draws is running, false when it ends.
+  ///
+  /// The page needs it to get out of the way: the line that tells an empty
+  /// sheet how to start sat in the middle of the drawing and printed itself
+  /// over the wall being drawn in that same middle.
+  final ValueChanged<bool>? onDrawingChanged;
 
   /// Whether the pen is up. The page owns this: the Add menu picks the pen up
   /// and the double tap toggles it, and both write the one value the page
@@ -704,6 +712,7 @@ class PlanCanvasState extends State<PlanCanvas> {
           _dragFrom = _hit?.point ?? _view.toModel(e.localPosition);
         }
       });
+      if (_dragFrom != null) widget.onDrawingChanged?.call(true);
     } else if (_pointers.length == 2) {
       final List<Offset> p = _pointers.values.toList();
       _pinchStart = (p[0] - p[1]).distance;
@@ -714,6 +723,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       // finger may have started is dropped, or lifting the second finger would
       // land a wall across everything the pan went past.
       _dragFrom = null;
+      widget.onDrawingChanged?.call(false);
     }
   }
 
@@ -1053,6 +1063,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     }
     final Offset? dragFrom = _dragFrom;
     _dragFrom = null;
+    if (dragFrom != null) widget.onDrawingChanged?.call(false);
     if (wasSingle && _armed && _dragging && dragFrom != null) {
       // A drag with the pen up is a wall: the finger went down at one point and
       // lifted at another, and that is the line. The chain carries on from the
@@ -1179,6 +1190,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               label: widget.label,
               anchor: _anchor,
               cursor: _cursor,
+              dragFrom: _dragging ? _dragFrom : null,
               hit: _hit,
               movingId: _moving?.id,
               movingStart: _moving?.start ?? false,
@@ -1290,6 +1302,7 @@ class PlanCanvasPainter extends CustomPainter {
     required this.label,
     this.anchor,
     this.cursor,
+    this.dragFrom,
     this.hit,
     this.movingId,
     this.movingStart = false,
@@ -1320,6 +1333,17 @@ class PlanCanvasPainter extends CustomPainter {
   final TextStyle label;
   final Offset? anchor;
   final Offset? cursor;
+
+  /// Where the finger went down on a draw that is still running, before any
+  /// wall exists to anchor the run.
+  ///
+  /// The first wall of a plan had no line and no length while it was being
+  /// drawn: both are painted from [anchor], and [anchor] is only set when a
+  /// wall is committed, so the sheet stayed exactly as it was from the finger
+  /// going down to the finger coming up (two shots of it were byte for byte
+  /// the same). A drag that shows nothing is a drag the man lifts halfway.
+  final Offset? dragFrom;
+
   final SnapHit? hit;
 
   /// The wall whose body is in the hand, and how far the finger has taken it.
@@ -2716,7 +2740,7 @@ class PlanCanvasPainter extends CustomPainter {
   }
 
   void _pending(Canvas canvas) {
-    final Offset? a = anchor;
+    final Offset? a = anchor ?? dragFrom;
     final Offset? c = cursor;
     if (a == null || c == null) return;
     final Offset as = view.toScreen(a), cs = view.toScreen(c);
@@ -2809,7 +2833,7 @@ class PlanCanvasPainter extends CustomPainter {
   /// point, the length and the angle it is at, and the two hints that only mean
   /// anything while the run is still being drawn.
   void _readout(Canvas canvas, Size size) {
-    final Offset? a = anchor;
+    final Offset? a = anchor ?? dragFrom;
     final Offset? c = cursor;
     final SnapHit? h = hit;
     // Nothing being drawn, nothing to say: a chip left standing after the wall
@@ -2889,6 +2913,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.source != source ||
       old.anchor != anchor ||
       old.cursor != cursor ||
+      old.dragFrom != dragFrom ||
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
       old.penArmed != penArmed ||
