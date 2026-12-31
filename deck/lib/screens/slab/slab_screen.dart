@@ -419,9 +419,8 @@ class _SlabScreenState extends State<SlabScreen> {
     if (_rib('ribWidthMm') == null) out.add(tr('Rib width b'));
     if (_rib('toppingMm') == null) out.add(tr('Topping ts'));
     if (_rib('ribDepthMm') == null) out.add(tr('Overall depth t'));
-    if ((_type == 1 || _type == 2) && _rib('blockKnm3') == null) {
-      out.add(tr('Block density'));
-    }
+    // The block density is not a requirement: nothing reads it yet. Asking for
+    // it stopped the page on a number that changed no calculation.
     if (_byKey('spanM') == null) out.add(tr('Short span'));
     if (_byKey('otherSpanM') == null) out.add(tr('Long span'));
     if (_byKey('wu') == null) out.add(tr('Design load wu'));
@@ -1518,6 +1517,19 @@ class _SlabScreenState extends State<SlabScreen> {
                       ],
                     ),
                   ),
+                  // Said on the page, where the field is: the number is stored
+                  // and nothing reads it yet.
+                  if (_type == 1 || _type == 2)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        tr(
+                          'The self weight still weighs this panel as solid: '
+                          'this density is not read in the calculation.',
+                        ),
+                        style: ts(context, size: 11, color: t.muted),
+                      ),
+                    ),
               ],
             ],
           ),

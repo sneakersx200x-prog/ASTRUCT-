@@ -7614,6 +7614,8 @@ const Map<String, String> _ar = {
   'Rib spacing S, centres': 'تباعد الأعصاب S بين المراكز',
   'Rib width b': 'عرض النصب b',
   'Block density': 'كثافة البلوك',
+  'The self weight still weighs this panel as solid: this density is not read in the calculation.':
+      'الوزن الذاتي لسه بيحسب البلاطة دي مصمتة: الكثافة دي مش مقروءة في الحساب.',
   'Topping ts': 'سماكة الطبة ⁦ts⁩',
   'Overall depth t': 'العمق الكلي t',
   'Rib steel · required / minimum': 'حديد النصب · المطلوب / الحد الأدنى',
