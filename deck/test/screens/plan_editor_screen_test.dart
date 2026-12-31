@@ -6,6 +6,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -30,6 +31,13 @@ Future<void> _arm(WidgetTester tester) async {
 /// Real time between two taps. The canvas times its double tap on the wall
 /// clock, and `pump()` does not move that clock: two taps a test makes one after
 /// the other are a double tap to the page even when the test meant two taps.
+/// The tools that used to sit on the bar are one button deep now: the bar is
+/// seven fingertip targets at 360 and the rest moved behind "More tools".
+Future<void> _more(WidgetTester tester) async {
+  await tester.tap(find.byTooltip(tr('More tools')));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _gap(WidgetTester tester) async {
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 500)),
@@ -262,9 +270,9 @@ void main() {
     // Hold the wall: that is what selects it, a tap would start a new one.
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await _more(tester);
+    expect(find.text(tr('Delete the selected wall')), findsOneWidget);
+    await tester.tap(find.text(tr('Delete the selected wall')));
     await tester.pumpAndSettle();
     // It asks before it deletes.
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -320,10 +328,8 @@ void main() {
 
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.build_outlined));
-    await tester.pumpAndSettle();
+    await _more(tester);
+    expect(find.text(tr('Offset the selected wall')), findsOneWidget);
     await tester.tap(find.text(tr('Offset the selected wall')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -392,7 +398,7 @@ void main() {
     // W1 is the boundary; the piece of W2 above it goes.
     await tester.longPressAt(origin + canvas.screenOf(const Offset(1, 0)));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.build_outlined));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Cut a wall back to this one')));
     await tester.pumpAndSettle();
@@ -445,7 +451,7 @@ void main() {
     // W2 is what it grows to; he taps the short wall near its far end.
     await tester.longPressAt(origin + canvas.screenOf(const Offset(4, 1.5)));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.build_outlined));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Grow a wall until it reaches this one')));
     await tester.pumpAndSettle();
@@ -554,9 +560,13 @@ void main() {
     await tester.longPressAt(canvas.center + const Offset(60, 0));
     await tester.pump();
 
-    // Every one of the held wall's buttons, and the toolbar, on a 360 px screen.
-    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    // Every one of the held wall's tools, and the toolbar, on a 360 px screen:
+    // the bar keeps seven fingertip targets and the wall's own tools are one
+    // tap deeper, listed for the wall that is held.
+    await _more(tester);
+    expect(find.text(tr('Delete the selected wall')), findsOneWidget);
+    expect(find.text(tr('Offset the selected wall')), findsOneWidget);
+    expect(find.text(tr('Cut a wall back to this one')), findsOneWidget);
     // An overflow would have thrown by now; the test failing here is the report.
     expect(tester.takeException(), isNull);
   });
@@ -582,7 +592,7 @@ void main() {
 
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.build_outlined));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Offset the selected wall')));
     await tester.pumpAndSettle();
@@ -682,8 +692,9 @@ void main() {
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.longPressAt(canvas.center);
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.rotate_90_degrees_ccw));
-    await tester.pump();
+    await _more(tester);
+    await tester.tap(find.text(tr('Turn it a quarter turn')));
+    await tester.pumpAndSettle();
 
     final Map<String, dynamic> turned =
         Map<String, dynamic>.from((state.project!.modules['plan']!['items'] as List<dynamic>).single as Map);
@@ -742,7 +753,7 @@ void main() {
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     // The measure is one entry in the readings menu, beside the angle.
-    await tester.tap(find.byIcon(Icons.straighten));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Measure between two points')).last);
     await tester.pumpAndSettle();
@@ -758,7 +769,7 @@ void main() {
 
     // Turning the tool off takes the reading with it.
     // The measure is one entry in the readings menu, beside the angle.
-    await tester.tap(find.byIcon(Icons.straighten));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Measure between two points')).last);
     await tester.pumpAndSettle();
@@ -799,7 +810,7 @@ void main() {
     await tester.pump();
     await _arm(tester);
     // The measure is one entry in the readings menu, beside the angle.
-    await tester.tap(find.byIcon(Icons.straighten));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Measure between two points')).last);
     await tester.pumpAndSettle();
@@ -1128,7 +1139,7 @@ void main() {
     await tester.pump();
     await _arm(tester);
 
-    await tester.tap(find.byTooltip(tr('Readings')));
+    await _more(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Angle between two walls')).last);
     await tester.pumpAndSettle();
@@ -1471,21 +1482,26 @@ void main() {
     await tester.tapAt(canvas.center + const Offset(160, 0));
     await tester.pumpAndSettle();
 
-    // Held: the wall's own tools are out, and the delete button has a target.
+    // Held: the wall's own tools are listed, one tap deep behind the more
+    // button, because the bar keeps seven fingertip targets at 360.
     await tester.longPressAt(canvas.center + const Offset(80, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    await _more(tester);
+    expect(find.text(tr('Delete the selected wall')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
 
-    // Held where nothing is: nothing is held.
+    // Held where nothing is: nothing is held, and the tools go with it.
     await tester.longPressAt(canvas.topLeft + const Offset(30, 220));
     await tester.pump();
-    expect(find.byIcon(Icons.build_outlined), findsNothing);
+    await _more(tester);
     expect(
-      find.byIcon(Icons.delete_outline),
+      find.text(tr('Delete the selected wall')),
       findsNothing,
-      reason: 'a delete button that outlives its target is a button aimed at nothing',
+      reason: 'a delete that outlives its target is a button aimed at nothing',
     );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     // And the wall is still in the project: letting go is not deleting.
     expect(_rows(state), hasLength(1));
   });
@@ -1516,8 +1532,12 @@ void main() {
 
     await tester.longPressAt(canvas.center + const Offset(80, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.rotate_90_degrees_ccw), findsNothing);
+    await _more(tester);
+    expect(find.text(tr('Delete the selected wall')), findsOneWidget);
+    expect(find.text(tr('Turn it a quarter turn')), findsNothing,
+        reason: 'a wall is held, not a piece of furniture');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
 
     // The desk, wherever the drawing put it: found by its row, not by a guess
     // about the fit.
@@ -1529,9 +1549,10 @@ void main() {
         .toScreen(desk.at);
     await tester.longPressAt(canvas.topLeft + at);
     await tester.pump();
-    expect(find.byIcon(Icons.rotate_90_degrees_ccw), findsOneWidget);
+    await _more(tester);
+    expect(find.text(tr('Turn it a quarter turn')), findsOneWidget);
     expect(
-      find.byIcon(Icons.build_outlined),
+      find.text(tr('Delete the selected wall')),
       findsNothing,
       reason: 'the wall let go when the desk was held',
     );

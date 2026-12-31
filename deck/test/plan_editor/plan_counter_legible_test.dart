@@ -126,25 +126,21 @@ void main() {
     // A count shrunk to fit is a count back at a size nobody can read, so the
     // bar is checked for the shrink and not only for the style it was given:
     // each count must lay out at its own height inside the width it was given.
-    final RenderBox area = t.renderObject<RenderBox>(find.byType(Expanded).first);
+    // The counts moved to the rows bar under the drawing, where nothing shares
+    // their row: the header is seven fingertip targets wide on a phone. What
+    // still has to hold is that they are drawn at their own size and sit
+    // beside the row total.
+    final Finder rowsRow = find
+        .ancestor(
+            of: find.text(trf('rows ({0})', <String>['6'])),
+            matching: find.byType(Row))
+        .first;
+    expect(find.descendant(of: rowsRow, matching: find.text(walls)), findsOneWidget,
+        reason: 'the wall count is in the rows bar, beside the total');
     expect(t.getSize(find.text(walls)).height, greaterThanOrEqualTo(16.0),
         reason: '17 px is 12 px type; anything less is a shrunk count');
-    for (final String label in <String>[
-      walls,
-      arCount(
-        1,
-        en: 'opening',
-        enPlural: 'openings',
-        one: tr('one opening'),
-        two: tr('two openings'),
-        few: tr('openings (3-10)'),
-        many: tr('openings (11+)'),
-      ),
-    ]) {
-      expect(t.getSize(find.text(label)).width,
-          lessThanOrEqualTo(area.size.width + 0.5),
-          reason: '"$label" must fit the bar at its own size');
-    }
+    expect(t.getSize(find.text(walls)).width, lessThanOrEqualTo(360.0),
+        reason: 'the count fits the bar at its own size');
 
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/plan_counter_bar.png'));

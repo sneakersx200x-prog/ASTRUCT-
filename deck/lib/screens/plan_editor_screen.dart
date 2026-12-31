@@ -1291,11 +1291,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     ),
   );
 
-  Widget _header(AppTokens t, PlanSource src) {
+  /// The drawing's own counts, in the form the language gives each number.
+  ///
+  /// Built here and drawn in the rows bar under the drawing: the header is
+  /// seven fingertip targets wide on a 360 px phone, and a count that shares
+  /// that row is a count that gets shrunk - and a shrunk count is the one he
+  /// read as a zero.
+  Widget _counts(AppTokens t, PlanSource src) {
     // The counts are two pairs and not one sentence: a number and its word in
     // one right-to-left string come out in whichever order the numerals happen
     // to land, and a count that reads as the other count is worse than no count.
-    final Widget count = src.walls.isEmpty
+    return src.walls.isEmpty
         ? const SizedBox.shrink()
         : Wrap(
             spacing: 8,
@@ -1335,12 +1341,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
             ],
           );
+  }
+
+  Widget _header(AppTokens t, PlanSource src) {
     // The bar carries seven controls and a count on a phone 360 px wide. The
     // title goes first: the sidebar already says which page this is, and a
     // button that cannot be reached is worse than a heading that is not there.
     final bool wide = MediaQuery.sizeOf(context).width >= 400;
     return Container(
-      height: 48,
+      // 49 and not 48: the bottom border takes a pixel, and a 48 dp target
+      // inside a 48 dp box with a border is a 47 dp target.
+      height: 49,
       padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 6),
       decoration: BoxDecoration(
         color: t.surface,
@@ -1359,354 +1370,323 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
             const SizedBox(width: 8),
           ],
-          Expanded(
-            // The counts keep their size and wrap, because a count shrunk to
-            // fit is a count nobody reads. On a phone 360 px wide the bar has
-            // 72 px left after its controls and the two counts want 101, so the
-            // fit-to-width box shrank them to 0.71: a 12 px count came out at
-            // 8.5 px, and ٥ at 8.5 px is a hair-thin ring the man read as ٠.
-            // The number was right all along; the size was not. Two lines cost
-            // the bar nothing it was using - it is 48 px tall and two lines are
-            // 34 - so the counts take their own size and the width sorts itself
-            // out. Wide bars keep them on one line.
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: count,
+          // The counts are not on this bar any more: seven fingertip targets
+          // and a count do not share 360 px, and the count that has to share is
+          // the count that gets shrunk. They live in the rows bar under the
+          // drawing, at their own size.
+          const Spacer(),
+          // What he touches every minute, at a fingertip's size: a 20 dp
+          // glyph inside a 48 dp target. Fourteen controls on a 360 px bar is
+          // what made the counts shrink to nothing and left three of the most
+          // used buttons at 20 dp - a target a thumb misses and reads as a dead
+          // control.
+          _barButton(
+            tooltip: _penArmed
+                ? tr('Pen is up: tap to put it down')
+                : tr('Pick the pen up: drag on the sheet to draw a wall'),
+            onPressed: () => setState(() {
+              _penArmed = !_penArmed;
+              if (_penArmed) {
+                _erasing = false;
+                _hand = false;
+              }
+            }),
+            icon: Icon(
+              _penArmed ? Icons.draw : Icons.edit_outlined,
+              size: 18,
+              color: _penArmed ? t.blue : t.muted,
             ),
           ),
-          // The pen, on the bar and not behind a menu: whether the drawing
-          // tool is up is the one thing a man must be able to see without
-          // opening anything. A pen whose state is invisible is a page that
-          // draws when he did not ask and stays still when he did.
-          // The pen, and it costs the bar 28 px: the style is what holds it
-          // there, because an IconButton in Material 3 takes its size from the
-          // button style and ignores constraints set on the widget.
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              style: IconButton.styleFrom(
-                minimumSize: const Size(20, 20),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
-              ),
-              tooltip: _penArmed
-                  ? tr('Pen is up: tap to put it down')
-                  : tr('Pick the pen up: drag on the sheet to draw a wall'),
-              onPressed: () => setState(() {
-                _penArmed = !_penArmed;
-                if (_penArmed) {
-                  _erasing = false;
-                  _hand = false;
-                }
-              }),
-              icon: Icon(
-                _penArmed ? Icons.draw : Icons.edit_outlined,
-                size: 18,
-                color: _penArmed ? t.blue : t.muted,
-              ),
-            ),
-          ),
-          // The hand, in the slot the delete button had. A delete beside the
-          // drawing tools is one thumb away from the pen on a 360 px phone, and
-          // the item's own card still carries it. The hand is the tool the page
-          // was missing: with it on, a drag moves the sheet instead of drawing
-          // on it, so a man can look at the other end of the drawing without
-          // leaving a wall across it.
-          //
-          // It is a mode and it says so in words, because a hand glyph alone is
-          // a glyph nobody who has not used AutoCAD reads as "move the sheet".
-          // And it never stays: putting it down puts the pen back up, so the
-          // page he opens tomorrow draws when he touches it.
-          // Hidden while a wall is held: the bar then carries that wall's own
-          // tools, and the eighth control did not fit beside them at 360.
           if (_selected == null)
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              style: IconButton.styleFrom(
-                minimumSize: const Size(20, 20),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
-              ),
+            _barButton(
               tooltip: _hand
-                  ? tr('Hand is on: tap to go back to the pen')
-                  : tr('Hand: tap to move the sheet by dragging'),
+                  ? tr('Hand: tap to draw again')
+                  : tr('Hand: drag the sheet, do not draw on it'),
               onPressed: () => setState(() {
                 _hand = !_hand;
-                _penArmed = !_hand;
                 if (_hand) _erasing = false;
               }),
-              icon: Icon(
-                Icons.pan_tool_alt,
-                size: 18,
-                color: _hand ? t.blue : t.muted,
-              ),
+              icon: Icon(Icons.pan_tool_alt,
+                  size: 18, color: _hand ? t.blue : t.muted),
             ),
+          _barButton(
+            tooltip: _erasing
+                ? tr('Eraser is up: tap to put it down')
+                : tr('Pick the eraser up: tap a wall or a piece to delete it'),
+            onPressed: () => setState(() {
+              _erasing = !_erasing;
+              if (_erasing) _penArmed = false;
+            }),
+            icon: Icon(Icons.cleaning_services,
+                size: 18, color: _erasing ? t.rose : t.muted),
           ),
-          // The eraser, beside the pen and built the same way: the two are one
-          // hand, and picking one puts the other down. A wall taken by mistake
-          // was two presses before - select it, then find the delete button -
-          // and the second press was the one he could not find.
+          // The library, one tap deep: it is what the page is for.
           SizedBox(
-            width: 20,
-            height: 20,
-            child: IconButton(
+            width: 48,
+            height: 48,
+            child: PopupMenuButton<String>(
               padding: EdgeInsets.zero,
-              style: IconButton.styleFrom(
-                minimumSize: const Size(20, 20),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
-              ),
-              tooltip: _erasing
-                  ? tr('Eraser is up: tap to put it down')
-                  : tr('Pick the eraser up: tap a wall or a piece to delete it'),
-              onPressed: () => setState(() {
-                _erasing = !_erasing;
-                if (_erasing) _penArmed = false;
-              }),
-              // A broom, not a pen with a sparkle: the eraser sits beside the
-              // pen, and two pen-shaped icons side by side are two tools a man
-              // cannot tell apart.
-              icon: Icon(
-                Icons.cleaning_services,
-                size: 18,
-                color: _erasing ? t.rose : t.muted,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: _squareSnap
-                ? tr('Square walls: tap to draw any angle')
-                : tr('Any angle: tap to hold walls square'),
-            visualDensity: VisualDensity.compact,
-            onPressed: () => setState(() => _squareSnap = !_squareSnap),
-            icon: Icon(
-              _squareSnap ? Icons.crop_square : Icons.polyline,
-              size: 18,
-              color: _squareSnap ? t.blue : t.muted,
-            ),
-          ),
-          if (_selectedItem != null)
-            IconButton(
-              tooltip: tr('Turn it a quarter turn'),
-              visualDensity: VisualDensity.compact,
-              onPressed: () => _turnItem(90),
-              icon: const Icon(Icons.rotate_90_degrees_ccw, size: 18),
-            ),
-          PopupMenuButton<String>(
-            tooltip: tr('Add'),
-            icon: const Icon(Icons.add, size: 20),
-            onSelected: (String v) {
-              switch (v) {
-                case 'door':
-                  _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
-                case 'window':
-                  _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
-                case 'room':
-                  _addRoom();
-                case 'column':
-                  setState(() {
-                    _columnTool = !_columnTool;
-                    if (_columnTool) _beamTool = false;
-                  });
-                case 'beam':
-                  setState(() {
-                    _beamTool = !_beamTool;
-                    if (_beamTool) _columnTool = false;
-                  });
-                case 'wall':
-                  // Picking the wall picks the pen up. One tap, on a control
-                  // that says what it does, instead of a double tap on bare
-                  // sheet that nothing mentions.
-                  setState(() {
-                    _penArmed = true;
-                    _columnTool = false;
-                    _beamTool = false;
-                  });
-                default:
-                  _addItem(v);
-              }
-            },
-            itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
-              // The wall is the first thing in the menu because it is the first
-              // thing the page is for: a man who opens Add to draw a wall finds
-              // it at the top, ticked when the pen is up, and not missing.
-              PopupMenuItem<String>(
-                value: 'wall',
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.timeline,
-                        size: 18, color: _penArmed ? t.blue : null),
-                    const SizedBox(width: 8),
-                    Flexible(child: Text(tr('Wall: drag on the sheet'))),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
-              PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
-              const PopupMenuDivider(),
-              PopupMenuItem<String>(value: 'room', child: Text(tr('A whole room'))),
-              const PopupMenuDivider(),
-              PopupMenuItem<String>(
-                value: 'column',
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.crop_portrait,
-                        size: 18, color: _columnTool ? t.blue : null),
-                    const SizedBox(width: 8),
-                    Flexible(child: Text(tr('Column: tap a crossing'))),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'beam',
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.horizontal_rule,
-                        size: 18, color: _beamTool ? t.blue : null),
-                    const SizedBox(width: 8),
-                    Flexible(child: Text(tr('Beam: tap a span'))),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              for (final String kind in _furniture.keys)
-                PopupMenuItem<String>(value: kind, child: Text(tr(kindKey(kind)))),
-            ],
-          ),
-          if (_selected != null)
-            PopupMenuButton<String>(
-              tooltip: tr('Wall tools'),
-              icon: const Icon(Icons.build_outlined, size: 18),
+              tooltip: tr('Add'),
+              icon: const Icon(Icons.add, size: 20),
               onSelected: (String v) {
                 switch (v) {
-                  case 'offset':
-                    _offsetSelected();
-                  case 'copy':
+                  case 'door':
+                    _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
+                  case 'window':
+                    _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
+                  case 'room':
+                    _addRoom();
+                  case 'column':
                     setState(() {
-                      _copying = true;
-                      _copySource = _selected;
-                      _penArmed = false;
+                      _columnTool = !_columnTool;
+                      if (_columnTool) _beamTool = false;
                     });
-                  case 'trim':
+                  case 'beam':
                     setState(() {
-                      _trimming = true;
-                      _extending = false;
+                      _beamTool = !_beamTool;
+                      if (_beamTool) _columnTool = false;
                     });
-                  case 'extend':
+                  case 'wall':
+                    // Picking the wall picks the pen up. One tap, on a control
+                    // that says what it does, instead of a double tap on bare
+                    // sheet that nothing mentions.
                     setState(() {
-                      _extending = true;
-                      _trimming = false;
+                      _penArmed = true;
+                      _columnTool = false;
+                      _beamTool = false;
                     });
+                  default:
+                    _addItem(v);
                 }
               },
               itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+                // The wall is the first thing in the menu because it is the first
+                // thing the page is for: a man who opens Add to draw a wall finds
+                // it at the top, ticked when the pen is up, and not missing.
                 PopupMenuItem<String>(
-                  value: 'offset',
+                  value: 'wall',
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.content_copy, size: 18),
+                      Icon(Icons.timeline,
+                          size: 18, color: _penArmed ? t.blue : null),
                       const SizedBox(width: 8),
-                      Flexible(child: Text(tr('Offset the selected wall'))),
+                      Flexible(child: Text(tr('Wall: drag on the sheet'))),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
+                PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(value: 'room', child: Text(tr('A whole room'))),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: 'column',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.crop_portrait,
+                          size: 18, color: _columnTool ? t.blue : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Column: tap a crossing'))),
                     ],
                   ),
                 ),
                 PopupMenuItem<String>(
-                  value: 'copy',
+                  value: 'beam',
                   child: Row(
                     children: <Widget>[
+                      Icon(Icons.horizontal_rule,
+                          size: 18, color: _beamTool ? t.blue : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Beam: tap a span'))),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                for (final String kind in _furniture.keys)
+                  PopupMenuItem<String>(value: kind, child: Text(tr(kindKey(kind)))),
+              ],
+            ),
+          ),
+          _barButton(
+            tooltip: tr('Undo'),
+            onPressed: _undoes.isEmpty ? null : _undo,
+            icon: const Icon(Icons.undo, size: 18),
+          ),
+          _barButton(
+            tooltip: tr('DONE'),
+            onPressed: () => _canvas.currentState?.done(),
+            icon: const Icon(Icons.check, size: 18),
+          ),
+          // Everything else, one visible button away, and the button says when
+          // a mode inside it is on: a mode he cannot see is a mode he finds by
+          // tapping.
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: PopupMenuButton<String>(
+              tooltip: tr('More tools'),
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.more_vert,
+                  size: 20, color: _anyHiddenMode ? t.green : t.muted),
+              onSelected: _onMoreTool,
+              itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+                CheckedPopupMenuItem<String>(
+                  value: 'square',
+                  checked: _squareSnap,
+                  child: Text(tr('Square walls: hold the angle')),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: 'measure',
+                  child: Row(children: <Widget>[
+                    Icon(Icons.straighten,
+                        size: 18, color: _measuring ? t.green : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Measure between two points'))),
+                  ]),
+                ),
+                PopupMenuItem<String>(
+                  value: 'angle',
+                  child: Row(children: <Widget>[
+                    Icon(Icons.architecture,
+                        size: 18, color: _angleMode ? t.green : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Angle between two walls'))),
+                  ]),
+                ),
+                if (_selectedItem != null) ...<PopupMenuEntry<String>>[
+                  const PopupMenuDivider(),
+                  PopupMenuItem<String>(
+                    value: 'turn',
+                    child: Row(children: <Widget>[
+                      const Icon(Icons.rotate_90_degrees_ccw, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Turn it a quarter turn'))),
+                    ]),
+                  ),
+                ],
+                if (_selected != null) ...<PopupMenuEntry<String>>[
+                  const PopupMenuDivider(),
+                  PopupMenuItem<String>(
+                    value: 'offset',
+                    child: Row(children: <Widget>[
+                      const Icon(Icons.content_copy, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Offset the selected wall'))),
+                    ]),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'copy',
+                    child: Row(children: <Widget>[
                       Icon(Icons.content_copy,
                           size: 18, color: _copying ? t.green : null),
                       const SizedBox(width: 8),
                       Flexible(child: Text(tr('Copy it, then tap where it goes'))),
-                    ],
+                    ]),
                   ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'trim',
-                  child: Row(
-                    children: <Widget>[
-                      Icon(Icons.content_cut, size: 18, color: _trimming ? t.green : null),
+                  PopupMenuItem<String>(
+                    value: 'trim',
+                    child: Row(children: <Widget>[
+                      Icon(Icons.content_cut,
+                          size: 18, color: _trimming ? t.green : null),
                       const SizedBox(width: 8),
                       Flexible(child: Text(tr('Cut a wall back to this one'))),
-                    ],
+                    ]),
                   ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'extend',
-                  child: Row(
-                    children: <Widget>[
-                      Icon(Icons.open_in_full, size: 18, color: _extending ? t.green : null),
+                  PopupMenuItem<String>(
+                    value: 'extend',
+                    child: Row(children: <Widget>[
+                      Icon(Icons.open_in_full,
+                          size: 18, color: _extending ? t.green : null),
                       const SizedBox(width: 8),
                       Flexible(child: Text(tr('Grow a wall until it reaches this one'))),
-                    ],
+                    ]),
                   ),
-                ),
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Row(children: <Widget>[
+                      Icon(Icons.delete_outline, size: 18, color: t.rose),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Delete the selected wall'))),
+                    ]),
+                  ),
+                ],
               ],
             ),
-          if (_selected != null)
-            IconButton(
-              tooltip: tr('Delete the selected wall'),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-              onPressed: _deleteSelected,
-              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
-            ),
-          // One control for both readings. Two buttons did not fit beside the
-          // seven already here on a 360 px phone, and a control that is off the
-          // edge is a tool he cannot reach.
-          PopupMenuButton<String>(
-            tooltip: tr('Readings'),
-            icon: Icon(
-              Icons.straighten,
-              size: 18,
-              color: (_measuring || _angleMode) ? t.green : null,
-            ),
-            onSelected: (String v) {
-              setState(() {
-                if (v == 'measure') {
-                  _measuring = !_measuring;
-                  _angleMode = false;
-                } else {
-                  _angleMode = !_angleMode;
-                  _measuring = false;
-                }
-              });
-              if (!_measuring) _canvas.currentState?.clearMeasure();
-              if (!_angleMode) _canvas.currentState?.clearAngle();
-            },
-            itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
-              PopupMenuItem<String>(
-                value: 'measure',
-                child: Text(tr('Measure between two points')),
-              ),
-              PopupMenuItem<String>(
-                value: 'angle',
-                child: Text(tr('Angle between two walls')),
-              ),
-            ],
-          ),
-          IconButton(
-            tooltip: tr('Undo'),
-            visualDensity: VisualDensity.compact,
-            onPressed: _undoes.isEmpty ? null : _undo,
-            icon: const Icon(Icons.undo, size: 18),
-          ),
-          IconButton(
-            tooltip: tr('DONE'),
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _canvas.currentState?.done(),
-            icon: const Icon(Icons.check, size: 18),
           ),
         ],
       ),
     );
+  }
+
+  /// A bar button with a fingertip's target and a glyph that stays small.
+  Widget _barButton({
+    required String tooltip,
+    required VoidCallback? onPressed,
+    required Widget icon,
+  }) =>
+      SizedBox(
+        width: 48,
+        height: 48,
+        child: IconButton(
+          tooltip: tooltip,
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: onPressed,
+          icon: icon,
+        ),
+      );
+
+  /// True when a mode that lives behind the more button is on.
+  /// Square walls is the default the page opens with, so it is not a signal:
+  /// a dot that is always on says nothing.
+  bool get _anyHiddenMode =>
+      _measuring || _angleMode || _copying || _trimming || _extending;
+
+  void _onMoreTool(String v) {
+    switch (v) {
+      case 'square':
+        setState(() => _squareSnap = !_squareSnap);
+      case 'measure':
+        setState(() {
+          _measuring = !_measuring;
+          _angleMode = false;
+        });
+        if (!_measuring) _canvas.currentState?.clearMeasure();
+      case 'angle':
+        setState(() {
+          _angleMode = !_angleMode;
+          _measuring = false;
+        });
+        if (!_angleMode) _canvas.currentState?.clearAngle();
+      case 'turn':
+        _turnItem(90);
+      case 'offset':
+        _offsetSelected();
+      case 'copy':
+        setState(() {
+          _copying = true;
+          _copySource = _selected;
+          _penArmed = false;
+        });
+      case 'trim':
+        setState(() {
+          _trimming = true;
+          _extending = false;
+        });
+      case 'extend':
+        setState(() {
+          _extending = true;
+          _trimming = false;
+        });
+      case 'delete':
+        _deleteSelected();
+    }
   }
 
   /// One count in the bar, in the form the language gives that number.
@@ -1782,6 +1762,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   Text(
                     trf('rows ({0})', <String>['$rows']),
                     style: ts(context, size: 12, weight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 10),
+                  // The counts, at their own size: nothing here shrinks to fit.
+                  Flexible(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _counts(t, src),
+                    ),
                   ),
                   const Spacer(),
                   // The sections strip, on demand: it is a legend, and on the

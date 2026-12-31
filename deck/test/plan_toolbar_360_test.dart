@@ -44,17 +44,18 @@ void main() {
     expect(tester.takeException(), isNull,
         reason: 'the bar overflowed at 360: a tool does not fit');
 
+    // Seven fingertip targets: what he touches every minute. The rest - the
+    // snap, the readings, the wall's own tools - is one tap deeper, and the
+    // guard below opens that button and checks they are still there. A tool
+    // that is moved is not a tool that is lost.
     final List<String> tools = <String>[
       tr('Pick the pen up: drag on the sheet to draw a wall'),
-      // The hand took the slot the bar's delete button had.
-      tr('Hand: tap to move the sheet by dragging'),
+      tr('Hand: drag the sheet, do not draw on it'),
       tr('Pick the eraser up: tap a wall or a piece to delete it'),
-      // The snap tool names the state it is in, so either name is the tool.
-      _snapTool(),
       tr('Add'),
-      tr('Readings'),
       tr('Undo'),
       tr('DONE'),
+      tr('More tools'),
     ];
     for (final String tool in tools) {
       final Finder f = find.byTooltip(tool);
@@ -63,6 +64,17 @@ void main() {
       expect(r.left, greaterThanOrEqualTo(0.0), reason: '$tool runs off the left');
       expect(r.right, lessThanOrEqualTo(360.0), reason: '$tool runs off the right');
     }
+    // Everything that left the bar is behind the one button, and it is still
+    // reachable: the snap, the readings, and the wall's own tools once a wall
+    // is held.
+    await tester.tap(find.byTooltip(tr('More tools')));
+    await tester.pumpAndSettle();
+    expect(find.text(tr('Square walls: hold the angle')), findsOneWidget);
+    expect(find.text(tr('Measure between two points')), findsOneWidget);
+    expect(find.text(tr('Angle between two walls')), findsOneWidget);
+    await tester.tapAt(const Offset(180, 600));
+    await tester.pumpAndSettle();
+
     // ignore: avoid_print
     print('BAR tools=${tools.length} width=360 overflow=none');
     clearLanguageOverride();

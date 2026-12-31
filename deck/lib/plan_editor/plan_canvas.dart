@@ -113,6 +113,14 @@ class PlanView {
 
 /// The canvas widget. Its state is reachable so the page's own DONE button can
 /// end a chain: the drawing and the bar above it are one tool, not two.
+/// How far a finger may be from a column or a crossing and still mean it, in
+/// pixels. 8 was the old floor and it is not a touch target: at the plan's
+/// opening scale (14.93 px/m) 8 px is under a sixth of a bay, and a man aiming
+/// at a 400 mm column had to land inside a 1.2 mm circle on the glass. 22 is
+/// still smaller than the gap between two crossings at any sane zoom, and it
+/// is the reach a finger actually has.
+const double kMemberReachPx = 22;
+
 /// The shortest wall a drag can make, in metres: under this a drag is a slip
 /// of the finger, not a wall.
 const double kLeastWallM = 0.05;
@@ -573,15 +581,22 @@ class PlanCanvasState extends State<PlanCanvas> {
   (int, int)? _crossingAt(Offset p) {
     final BuildingModel? m = widget.structure;
     if (m == null) return null;
-    final double reach = math.max(m.columnSideM, 10 / _view.pxPerM);
+    final double reach = math.max(m.columnSideM, kMemberReachPx / _view.pxPerM);
+    (int, int)? best;
+    double bestD = reach;
     for (int i = 0; i < m.xLines.length; i++) {
       for (int j = 0; j < m.yLines.length; j++) {
-        if ((p - Offset(m.xLines[i], m.yLines[j])).distance <= reach) {
-          return (i, j);
+        final double d = (p - Offset(m.xLines[i], m.yLines[j])).distance;
+        // The nearest crossing, not the first one in the list: with a reach
+        // wide enough for a finger, two crossings can both be inside it, and
+        // the first one is then the wrong one half the time.
+        if (d <= bestD) {
+          bestD = d;
+          best = (i, j);
         }
       }
     }
-    return null;
+    return best;
   }
 
   String? _memberAt(Offset p) {
@@ -591,12 +606,19 @@ class PlanCanvasState extends State<PlanCanvas> {
     final List<double> ys = m.yLines;
     if (xs.length < 2 || ys.length < 2) return null;
     final double side = m.columnSideM > 0 ? m.columnSideM : 0.3;
-    final double reach = math.max(side / 2, 8 / _view.pxPerM);
+    final double reach = math.max(side / 2, kMemberReachPx / _view.pxPerM);
+    String? nearest;
+    double bestD = reach;
     for (int i = 0; i < xs.length; i++) {
       for (int j = 0; j < ys.length; j++) {
-        if ((p - Offset(xs[i], ys[j])).distance <= reach) return columnKeyOf(i, j);
+        final double d = (p - Offset(xs[i], ys[j])).distance;
+        if (d <= bestD) {
+          bestD = d;
+          nearest = columnKeyOf(i, j);
+        }
       }
     }
+    if (nearest != null) return nearest;
     final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
     final double reachB = math.max(bw / 2, 8 / _view.pxPerM);
     for (int i = 0; i < xs.length; i++) {
