@@ -8084,6 +8084,7 @@ const Map<String, String> _ar = {
   'the load needs {0} m² of footing at this pressure, {1}% of the footprint':
       'الحمل محتاج {0} م² قواعد على الضغط ده، {1}٪ من المسقط',
   'Why not the others': 'ليه مش التانيين',
+  'the frame analysis did not reach them: {0}': 'تحليل الإطار ماأوصلهومش: {0}',
   'the water level is not entered, so the recommendation says nothing about dewatering':
       'منسوب المياه مش مدخل، فالتوصية مابتقولش حاجة عن النزح',
   'the area checks (the raft and the combined footing) need the total service load, which this page does not ask for: the recommendation reads the ground alone':

@@ -2472,14 +2472,27 @@ FootingsDesign footingsForModel(
   // reason used to look like a building with no columns. It is recorded once,
   // with the column design's own words.
   if (design.locations.isEmpty) {
-    final why = design.config.missing.isNotEmpty
-        ? 'the column design is refused: ${design.config.missing.join(', ')}'
-        : 'the column design produced no columns for this model';
+    // The reason, taken from the field the column design decided on. It used to
+    // be the grades or a generic sentence, so a design with no bracing answer -
+    // lambdaLimit null, no group designed - and a column the frame analysis
+    // never reached both printed "produced no columns" and named nothing a
+    // reader could go and answer. The design holds both sentences already.
+    final bool unstatedBracing =
+        design.config.missing.isEmpty && design.slendernessCapUnstated;
+    final bool unanalysed =
+        design.config.missing.isEmpty && design.unanalysed.isNotEmpty;
     skipped.add(FootingSkipped(column: 'all', reasons: <FootingReason>[
-      design.config.missing.isNotEmpty
-          ? FootingReason('the column design is refused: {0}',
-              <String>[design.config.missing.join(', ')])
-          : const FootingReason('the column design produced no columns for this model'),
+      if (design.config.missing.isNotEmpty)
+        FootingReason('the column design is refused: {0}',
+            <String>[design.config.missing.join(', ')]),
+      if (unstatedBracing)
+        FootingReason(design.slendernessCapRefusal, design.slendernessCapArgs),
+      if (unanalysed)
+        FootingReason('the frame analysis did not reach them: {0}',
+            <String>[design.unanalysed.join(', ')]),
+      if (design.config.missing.isEmpty && !unstatedBracing && !unanalysed)
+        const FootingReason(
+            'the column design produced no columns for this model'),
     ]));
   }
   for (var k = 0; k < design.locations.length; k++) {
@@ -2523,6 +2536,12 @@ FootingsDesign footingsForModel(
             const FootingReason(kBraceNoteUnstatedBoth, <String>['X', 'Y'])
           else if (xUnknown || yUnknown)
             FootingReason(kBraceNoteUnstatedOne, <String>[xUnknown ? 'X' : 'Y'])
+          else if (design.slendernessCapUnstated)
+            FootingReason(
+                design.slendernessCapRefusal, design.slendernessCapArgs)
+          else if (design.unanalysed.contains(name))
+            FootingReason('the frame analysis did not reach them: {0}',
+                <String>[name])
           else
             const FootingReason(
                 'the column has no design rows: its design was refused or never ran'),

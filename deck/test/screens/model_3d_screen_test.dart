@@ -252,6 +252,32 @@ void main() {
     // inside itself, and a column with no stated ends has no base numbers for
     // it to take. This project states them, so there is a design to draw.
     p.setValue('model', 'columnEndCase', 1);
+    // The column design also needs the building's loads, its grades and its
+    // bracing answer, and this fixture carried none of the three: it designed
+    // no column at all, so the pads it asserted on could never be there. The
+    // eight footing numbers alone are not a building - the soil is read after
+    // the columns are.
+    for (final MapEntry<String, double> e in <String, double>{
+      'gConc': 25.0,
+      'finishes': 1.995,
+      'plaster': 0.4,
+      'partitions': 1.0,
+      'extra': 0.0,
+      'roofFinishes': 2.0,
+      'live': 2.0,
+      'roofLive': 2.0,
+    }.entries) {
+      p.setValue('loads', e.key, e.value);
+    }
+    p.setValue('slab', 'fcu', 30.0);
+    p.setValue('slab', 'fy', 420.0);
+    p.setValue('cover', 'slab', 25.0);
+    // Braced in both directions, and the four conditions of cl 6-4-2 confirmed:
+    // a stated direction without them has no H0/H table to read, so the column
+    // design has no group and the footings have nothing to stand on.
+    p.setValue('model', 'columnBraceX', 1);
+    p.setValue('model', 'columnBraceY', 1);
+    p.setValue('model', 'braceConditions', true);
 
     final BuildingModel base = modelFor3D(p)!;
     final PadsFor3D pads = footingsFor3D(base, p);
