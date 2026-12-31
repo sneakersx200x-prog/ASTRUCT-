@@ -92,7 +92,7 @@ List<FootingPlateInput> footingInputsForModel(
     refusals?.add('${s.column}: '
         '${s.reasons.map((FootingReason r) => trf(r.key, r.args)).join(' · ')}');
   }
-  return <FootingPlateInput>[
+  final List<FootingPlateInput> rows = <FootingPlateInput>[
     for (final FootingResult f in design.results)
       if (f.sizeBM > 0 && f.sizeLM > 0 && f.thicknessMm > 0)
         FootingPlateInput(
@@ -128,4 +128,29 @@ List<FootingPlateInput> footingInputsForModel(
           ],
         ),
   ];
+  // A row the filter dropped is a row that leaves without a word: the design
+  // sized it and the plate cannot draw a pad of no size, and the reader was
+  // told neither. Each one is named with the three numbers that failed.
+  for (final FootingResult f in design.results) {
+    if (f.sizeBM > 0 && f.sizeLM > 0 && f.thicknessMm > 0) continue;
+    refusals?.add('${f.code}: the design gave no size to draw - '
+        'B ${f.sizeBM} m, L ${f.sizeLM} m, t ${f.thicknessMm} mm');
+  }
+  // And a set that comes back empty says why, even when no refusal was
+  // reached: the design's own sentence, which names the column, the exit and
+  // the number that sent it there. An empty list with nothing beside it is the
+  // shape that cost a session on the CAD path: a plate that is not there and
+  // no one able to say why.
+  //
+  // Said plainly: no test in this tree reaches this branch. Every project that
+  // came back empty so far had already named its reason above - the design's
+  // refusal or a skipped column - so the line is a guard on the invariant
+  // rather than a path with a red-before behind it. It stays because the
+  // invariant is the point: an empty list with an empty refusal list beside it
+  // must be impossible, and this is where that is enforced.
+  if (rows.isEmpty && (refusals == null || refusals.isEmpty)) {
+    refusals?.add(design.whyEmpty ??
+        'the footing design produced no row and named no reason');
+  }
+  return rows;
 }

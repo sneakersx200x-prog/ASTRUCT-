@@ -36,6 +36,10 @@ Project _project() => Project(
       // wall test measured nothing for as long as that was true. Section 1 is
       // the one the reference project's own members sit in.
       'crackSection': 'first',
+      // The cover the column is designed with, Table 4-13: the design refuses
+      // without it and names it, rather than reading the column's cover off a
+      // table entry nobody chose. 25 mm is the slab module's own cover.
+      'column': 25,
     },
     'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
     'loads': <String, dynamic>{
@@ -67,6 +71,29 @@ Project _project() => Project(
         'W1': <String, dynamic>{'qU': 40.0, 'pu': 500.0, 'm2': 30.0, 'm1': 10.0},
       },
     },
+    // The footings the plate draws are designed from these numbers, and this
+    // project entered none of them: `footingInputsForModel` refused and said
+    // so, in seven reasons, while the plate came back empty. The refusal was
+    // right - a pad sized on a stand-in is a pad for another site - and the
+    // plate was never the thing that was missing. These are the same sample
+    // entries the reference building carries, each with its source:
+    'soil': <String, dynamic>{
+      // 250 kN/m2 is the reference building's allowable pressure, the
+      // preliminary figure its soil page starts from; the real number is the
+      // lowest q_all of the layers in the soil report.
+      'bearing': 250.0,
+      // 1.5 m below ground: the depth the reference building founds at, and
+      // the overburden the net pressure is taken with.
+      'foundingDepth': 1.5,
+      // 18 kN/m3, the unit weight the reference building's soil is weighed at.
+      'unitWeight': 18.0,
+    },
+    'footings': <String, dynamic>{
+      'fcu': 30,           // the concrete the model's own slab module states
+      'fy': 420,           // the steel the slab module states
+      'soilDensity': 18.0, // the soil module's unit weight, one number
+      'concreteDensity': 25.0, // normal-weight concrete, 24-25 kN/m3
+    },
     'model': <String, dynamic>{
       'xSpans': <double>[4, 4],
       'ySpans': <double>[5],
@@ -75,6 +102,16 @@ Project _project() => Project(
       'columnSideM': 0.4,
       'beamWidthM': 0.25,
       'slabThicknessM': 0.15,
+      // The column's ends, cl 6-4-5-1 p.6-45: case 1, monolithic with beams at
+      // least the column side deep, which is what this model's 600 mm beams on
+      // a 400 mm column are. Without it the column has no effective length and
+      // no base numbers for a footing to take.
+      'columnEndCase': 1,
+      // Unbraced both ways: this is a bare frame with no walls carrying the
+      // horizontal force, and the engine refuses to read the slenderness cap
+      // from a guess.
+      'columnBraceX': 2,
+      'columnBraceY': 2,
     },
   },
 );
