@@ -161,6 +161,7 @@ class PlanCanvas extends StatefulWidget {
     this.penArmed = false,
     this.onCleared,
     this.sections = const <String, MemberSection>{},
+    this.showSections = false,
   });
 
   /// Each member's section, from the design the engine ran, keyed the way the
@@ -168,6 +169,11 @@ class PlanCanvas extends StatefulWidget {
   /// of them; a member missing here is a member the engine has not designed,
   /// and it gets no section rather than one on a default.
   final Map<String, MemberSection> sections;
+
+  /// Whether the sections strip is drawn over the sheet. Off by default: it
+  /// is a legend, and a legend that covers a span is worse than a legend one
+  /// tap away.
+  final bool showSections;
 
   final PlanSource source;
 
@@ -1213,6 +1219,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               balloonSink: _balloons,
               penArmed: _armed,
               sections: widget.sections,
+              showSections: widget.showSections,
             ),
           ),
         );
@@ -1325,6 +1332,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.balloonSink,
     this.penArmed = false,
     this.sections = const <String, MemberSection>{},
+    this.showSections = false,
   });
 
   final AppTokens t;
@@ -1377,6 +1385,14 @@ class PlanCanvasPainter extends CustomPainter {
   /// The members' sections, keyed `col:i,j`. Empty on a canvas whose project
   /// holds no design.
   final Map<String, MemberSection> sections;
+
+  /// The sections strip, drawn only when the page asks for it.
+  ///
+  /// A card painted inside the drawing covers the drawing: the strip sat in
+  /// the top right corner and hid grid line 4 and the 5.00 span beside it.
+  /// The marks on the columns stay - a mark is 15 by 12 px on the column it
+  /// names - and the strip is the legend, on demand.
+  final bool showSections;
 
 
   /// The structural grid, when this painter is drawing one instead of walls.
@@ -1582,76 +1598,82 @@ class PlanCanvasPainter extends CustomPainter {
       drawText(canvas, e.value, tag.center, call.copyWith(fontSize: 8));
     }
 
-    // The strip: one section per type, its concrete, its bars and its cover.
-    // On a panel, because a label the grid runs through is a label nobody
-    // finishes reading: the grid lines crossed `الغطاء 25` and broke it in two.
-    var x = size.width - 12;
-    const double top = 10;
-    final double panelW = types.length * 76.0 + 16;
-    final Rect panel = Rect.fromLTWH(
-      math.max(size.width - panelW - 6, 4),
-      top - 6,
-      math.min(panelW, size.width - 8),
-      78,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(panel, const Radius.circular(6)),
-      Paint()..color = t.surface.op(0.94),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(panel, const Radius.circular(6)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = t.border,
-    );
-    for (final (String mark, MemberSection s) in types) {
-      final double longest = math.max(s.bMm, s.hMm);
-      if (longest <= 0) continue;
-      final double k = 24 / longest;
-      final double w = s.bMm * k, h = s.hMm * k;
-      final Rect box = Rect.fromLTWH(x - w - 16, top + 24 - h / 2, w, h);
-      canvas.drawRect(
-        box,
+    // The strip is a legend, and a legend on the drawing is a card over the
+    // drawing: here it hid grid line 4 and the 5.00 span beside it. It is
+    // drawn only when the page asks for it; the marks on the columns stay,
+    // because a mark sits on the column it names.
+    if (showSections) {
+      // The strip: one section per type, its concrete, its bars and its cover.
+      // On a panel, because a label the grid runs through is a label nobody
+      // finishes reading: the grid lines crossed `الغطاء 25` and broke it in two.
+      var x = size.width - 12;
+      const double top = 10;
+      final double panelW = types.length * 76.0 + 16;
+      final Rect panel = Rect.fromLTWH(
+        math.max(size.width - panelW - 6, 4),
+        top - 6,
+        math.min(panelW, size.width - 8),
+        78,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(panel, const Radius.circular(6)),
+        Paint()..color = t.surface.op(0.94),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(panel, const Radius.circular(6)),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1
-          ..color = t.blue.op(0.9),
+          ..strokeWidth = 0.8
+          ..color = t.border,
       );
-      final double inset = (s.coverMm + s.tieDiaMm) * k;
-      if (box.width > 2 * inset + 2 && box.height > 2 * inset + 2) {
+      for (final (String mark, MemberSection s) in types) {
+        final double longest = math.max(s.bMm, s.hMm);
+        if (longest <= 0) continue;
+        final double k = 24 / longest;
+        final double w = s.bMm * k, h = s.hMm * k;
+        final Rect box = Rect.fromLTWH(x - w - 16, top + 24 - h / 2, w, h);
         canvas.drawRect(
-          box.deflate(inset),
+          box,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.7
-            ..color = t.blue.op(0.5),
+            ..strokeWidth = 1.1
+            ..color = t.blue.op(0.9),
         );
+        final double inset = (s.coverMm + s.tieDiaMm) * k;
+        if (box.width > 2 * inset + 2 && box.height > 2 * inset + 2) {
+          canvas.drawRect(
+            box.deflate(inset),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.7
+              ..color = t.blue.op(0.5),
+          );
+        }
+        final Paint bar = Paint()..color = t.blue;
+        for (final (double bx, double by) in ColumnSectionPainter.positionsFor(
+          shape: ColumnShape.rectangular,
+          bMm: s.bMm,
+          hMm: s.hMm,
+          barCount: s.barCount,
+          coverMm: s.coverMm,
+          tieDiaMm: s.tieDiaMm,
+          barDiaMm: s.barDiaMm,
+        )) {
+          canvas.drawCircle(box.topLeft + Offset(bx * k, by * k), 1.0, bar);
+        }
+        drawText(canvas, mark, Offset(box.left - 8, box.center.dy), call);
+        drawText(canvas, s.sizeText, Offset(box.center.dx, top + 42), call);
+        drawText(canvas, s.barText, Offset(box.center.dx, top + 52), small.copyWith(color: t.blue.op(0.85)));
+        // The cover in a word: `c25` is a Latin letter in an Arabic drawing, and
+        // a reader who does not know the shorthand reads a name, not a cover.
+        drawText(
+          canvas,
+          '${tr('Cover')} ${s.coverMm.toStringAsFixed(0)}',
+          Offset(box.center.dx, top + 61),
+          small,
+        );
+        x = box.left - 22;
       }
-      final Paint bar = Paint()..color = t.blue;
-      for (final (double bx, double by) in ColumnSectionPainter.positionsFor(
-        shape: ColumnShape.rectangular,
-        bMm: s.bMm,
-        hMm: s.hMm,
-        barCount: s.barCount,
-        coverMm: s.coverMm,
-        tieDiaMm: s.tieDiaMm,
-        barDiaMm: s.barDiaMm,
-      )) {
-        canvas.drawCircle(box.topLeft + Offset(bx * k, by * k), 1.0, bar);
-      }
-      drawText(canvas, mark, Offset(box.left - 8, box.center.dy), call);
-      drawText(canvas, s.sizeText, Offset(box.center.dx, top + 42), call);
-      drawText(canvas, s.barText, Offset(box.center.dx, top + 52), small.copyWith(color: t.blue.op(0.85)));
-      // The cover in a word: `c25` is a Latin letter in an Arabic drawing, and
-      // a reader who does not know the shorthand reads a name, not a cover.
-      drawText(
-        canvas,
-        '${tr('Cover')} ${s.coverMm.toStringAsFixed(0)}',
-        Offset(box.center.dx, top + 61),
-        small,
-      );
-      x = box.left - 22;
     }
   }
 
@@ -2583,9 +2605,19 @@ class PlanCanvasPainter extends CustomPainter {
       // left unlabelled rather than a wall with a bare arc beside it.
       Offset? at;
       Rect? box;
+      // Off the wall, not on it. The number used to be placed along the angle
+      // itself, so on a wall lying close to east the bisector is the wall: the
+      // 358.7 degrees of a nearly straight wall printed on top of its own line.
+      // The step is perpendicular and tried on both sides; the arc still starts
+      // at the wall's own end and reads the wall's own angle.
+      final Offset perp = Offset(-math.sin(sweep), math.cos(sweep));
+      final double lift = tp.height / 2 + 3;
       for (final double f in <double>[0.5, 0.32, 0.7]) {
         for (final double rad in <double>[r + 13, r + 26, r + 40]) {
-          final Offset cand = o + Offset(math.cos(sweep * f), math.sin(sweep * f)) * rad;
+          for (final double side in <double>[1, -1]) {
+          final Offset cand = o +
+              Offset(math.cos(sweep * f), math.sin(sweep * f)) * rad +
+              perp * (lift * side);
           final Rect b = Rect.fromLTWH(
             cand.dx - tp.width / 2 - 3,
             cand.dy - tp.height / 2 - 1,
@@ -2596,6 +2628,7 @@ class PlanCanvasPainter extends CustomPainter {
           at = cand;
           box = b;
           break;
+          }
         }
         if (at != null) break;
       }
@@ -2917,6 +2950,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
       old.penArmed != penArmed ||
+      old.showSections != showSections ||
       !mapEquals(old.sections, sections) ||
       old.selectedId != selectedId ||
       old.selectedItemId != selectedItemId ||

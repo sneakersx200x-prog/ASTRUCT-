@@ -7394,6 +7394,8 @@ const Map<String, String> _ar = {
   'Drawing on: two taps stop it': 'الرسم شغال · اضغط مرتين تقفله',
   'no rows yet: tap + and pick Wall, then drag on the sheet': 'مفيش صف لسه: دوس + واختار «حيطة»، وبعدين اسحب على اللوحة',
   'the pen is down: drag on the sheet to draw a wall': 'القلم شغال: اسحب على اللوحة عشان ترسم حيطة',
+  'Column sections: show the strip': 'مقاطع الأعمدة: اعرض الشريط',
+  'Column sections: hide the strip': 'مقاطع الأعمدة: اخفي الشريط',
   'this member is not a beam of the model': 'العنصر ده مش كمرة في الموديل',
   'the aggregate size is not entered': 'مقاس الركام مش مدخل',
   'the beam has no section yet': 'الكمرة لسه ملهاش مقطع',

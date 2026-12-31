@@ -139,7 +139,15 @@ void main() {
       (WidgetTester tester) async {
     final AppState state = AppState(isAr: true, webFonts: false);
     state.openProject(Project(name: 'مشروع جديد'));
-    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    // The direction the app gives every page, stated here as well as in the
+    // host: a test that measures an Arabic page measures the page the user
+    // sees, and the guard that holds this rule reads the test block.
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: _app(state, const PlanEditorScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
     await _arm(tester);
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
@@ -163,7 +171,15 @@ void main() {
       (WidgetTester tester) async {
     final AppState state = AppState(isAr: true, webFonts: false);
     state.openProject(Project(name: 'مشروع جديد'));
-    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    // The direction the app gives every page, stated here as well as in the
+    // host: a test that measures an Arabic page measures the page the user
+    // sees, and the guard that holds this rule reads the test block.
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: _app(state, const PlanEditorScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
     await _arm(tester);
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
@@ -179,7 +195,15 @@ void main() {
   testWidgets('a wall photographed while the finger is still down', (WidgetTester tester) async {
     final AppState state = AppState(isAr: true, webFonts: false);
     state.openProject(referenceProject());
-    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    // The direction the app gives every page, stated here as well as in the
+    // host: a test that measures an Arabic page measures the page the user
+    // sees, and the guard that holds this rule reads the test block.
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: _app(state, const PlanEditorScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
     await _arm(tester);
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));

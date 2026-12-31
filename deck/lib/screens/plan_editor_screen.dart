@@ -197,6 +197,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// unreadable copies, and the badge is the one on the sheet he is drawing on.
   bool _penArmed = false;
 
+  /// The sections strip: a legend, so it is off until he asks for it. On the
+  /// drawing it covered grid line 4 and the 5.00 span beside it.
+  bool _showSections = false;
+
   /// A drag that draws is running: the empty sheet's line steps aside.
   bool _drawing = false;
 
@@ -973,6 +977,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 // Each column's section and bars, from the design the engine
                 // ran: the drawing states them, and computes none of them.
                 sections: memberSectionsOf(model, _memberDesign),
+                showSections: _showSections,
                 columnLoadsNote: _columnLoadsNote,
                 placeMode: _copying,
                 onPlaceTap: _placeCopy,
@@ -1056,9 +1061,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           // called broken. The line sits in the middle of the drawing and it
           // names the +, because the + is the way in and nothing else on the
           // page says so.
+          // Nothing at all means nothing at all: a project that holds a model
+          // draws the grid, and the line that tells an empty sheet how to start
+          // was printing itself across that grid. It is for the sheet with no
+          // drawing on it, which is the sheet with no model and no walls.
           if (src.walls.isEmpty &&
               src.openings.isEmpty &&
               src.items.isEmpty &&
+              context.app.model == null &&
               !_drawing)
             Positioned.fill(
               bottom: 42,
@@ -1136,6 +1146,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The line that tells a man how to draw the first wall: the door that
   /// exists, in the words he reads. It sits under the bar, at the page's full
   /// width, because the bar is 48 px and the sentence is longer than that.
+  /// The column sections the design holds, by `col:i,j`. The same map the
+  /// canvas is given: the bar only needs to know whether there is a strip to
+  /// offer, and a page that offers a strip with nothing in it is a control that
+  /// does nothing.
+  Map<String, MemberSection> _sectionsOf(PlanSource src) =>
+      memberSectionsOf(context.app.model, _memberDesign);
+
   Widget _instruction(AppTokens t, [String? words]) => Container(
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -1642,6 +1659,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     style: ts(context, size: 12, weight: FontWeight.w700),
                   ),
                   const Spacer(),
+                  // The sections strip, on demand: it is a legend, and on the
+                  // drawing it covered grid line 4 and the 5.00 span beside it.
+                  // Here it is one tap from the bar, and off until he asks.
+                  if (_sectionsOf(src).isNotEmpty)
+                    SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(26, 26),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        ),
+                        tooltip: _showSections
+                            ? tr('Column sections: hide the strip')
+                            : tr('Column sections: show the strip'),
+                        onPressed: () => setState(() => _showSections = !_showSections),
+                        icon: Icon(
+                          Icons.view_agenda_outlined,
+                          size: 17,
+                          color: _showSections ? t.blue : t.muted,
+                        ),
+                      ),
+                    ),
                   // With a wall held the bar carries that wall's tools and the
                   // hand is hidden - so this line says what still moves the
                   // sheet. Without it the one thing a man wants while he is
