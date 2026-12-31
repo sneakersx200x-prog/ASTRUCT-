@@ -39,6 +39,7 @@ class SlabFromProject {
   const SlabFromProject({
     required this.shortContinuity,
     required this.longContinuity,
+    required this.continuityStated,
     required this.fcu,
     required this.fy,
     required this.coverMm,
@@ -49,8 +50,15 @@ class SlabFromProject {
     this.thicknessMm,
   });
 
+  /// How many edges are continuous, in each direction. Zero is a real answer -
+  /// a simply supported panel - but only when the engineer said so. The number
+  /// below cannot tell "he typed 0" from "he typed nothing", so
+  /// [continuityStated] carries that difference and [missing] reports it.
   final int shortContinuity;
   final int longContinuity;
+
+  /// Whether the project holds the continuous-edge counts at all.
+  final bool continuityStated;
   final double? fcu;
   final double? fy;
   final double? coverMm;
@@ -71,9 +79,16 @@ class SlabFromProject {
 
   /// The inputs the design needs and the project does not hold, in words.
   ///
-  /// The continuity is not on this list: a panel with no continuous edge is a
-  /// real panel, and 0 is its number, not a value nobody entered.
+  /// The continuity is on this list when it was never entered. A panel with no
+  /// continuous edge is a real panel and 0 is its number - but only once the
+  /// engineer has said so. The continuity decides the top steel over the
+  /// support: a continuous panel designed as simply supported carries no
+  /// hogging steel at all, which is a design with a piece missing, not a
+  /// conservative one.
   List<String> get missing => <String>[
+    if (!continuityStated)
+      'the continuous edges on each side (0, 1 or 2 each way; they decide the '
+          'top steel over the support)',
     if (fcu == null) 'the concrete grade',
     if (fy == null) 'the steel grade',
     if (coverMm == null) 'the clear cover',
@@ -95,6 +110,8 @@ SlabFromProject slabFromProject(Project? project) {
   return SlabFromProject(
     shortContinuity: edges(SlabKeys.shortContinuity),
     longContinuity: edges(SlabKeys.longContinuity),
+    continuityStated: num(SlabKeys.shortContinuity) != null &&
+        num(SlabKeys.longContinuity) != null,
     fcu: num(SlabKeys.fcu),
     fy: num(SlabKeys.fy),
     // The slab's cover: the typed number raised to جدول (٤-١٣) ص.٤-٧٢ in the

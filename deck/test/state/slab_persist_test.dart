@@ -129,7 +129,13 @@ void main() {
     expect(read.missing, contains('the clear cover'));
   });
 
-  test('a panel with no continuous edge is a panel, not a missing input', () {
+  // The count is stated here. A panel with no continuous edge is still a panel
+  // and 0 is still its number - but only once the engineer has typed it. The
+  // fixture below wrote every other input and left the count out, and the
+  // reader read that silence as 0: a continuous panel designed as simply
+  // supported, with no hogging steel over the support at all. The two tests
+  // are the two halves: silence is a missing input, a typed 0 is a design.
+  test('a panel whose continuous edges were never entered says so', () {
     final Project p = _project()
       ..modules['slab'] = <String, dynamic>{
         'spanM': 4.0,
@@ -144,6 +150,26 @@ void main() {
       // The cover is read from the cover module since 35abe65ae ("one cover,
       // one key"): the slab module no longer owns a second copy of it, so a
       // fixture that writes it there is writing a key nothing reads.
+      ..modules['cover'] = <String, dynamic>{'slab': 20.0};
+    final SlabFromProject read = slabFromProject(p);
+    expect(read.continuityStated, isFalse);
+    expect(read.missing, isNotEmpty);
+  });
+
+  test('a panel with a typed 0 continuous edge is a panel', () {
+    final Project p = _project()
+      ..modules['slab'] = <String, dynamic>{
+        'spanM': 4.0,
+        'otherSpanM': 5.0,
+        'wu': 12.5,
+        'wDead': 8.0,
+        'wLive': 3.0,
+        'fcu': 30.0,
+        'fy': 400.0,
+        'barDia': 12.0,
+        'shortContinuity': 0.0,
+        'longContinuity': 0.0,
+      }
       ..modules['cover'] = <String, dynamic>{'slab': 20.0};
     final SlabFromProject read = slabFromProject(p);
     expect(read.missing, isEmpty);

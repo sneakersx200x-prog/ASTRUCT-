@@ -101,8 +101,11 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('spanM', 'Short span', 'm', required: false),
   SlabField('otherSpanM', 'Long span', 'm', required: false),
   SlabField('wu', 'Design load wu', 'kN/m2', required: false),
-  SlabField('shortContinuity', 'Continuous edges, short way', '0-2', required: false),
-  SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
+  // Required: the count decides the top steel over the support. Left empty it
+  // used to read as 0, and a continuous panel designed as simply supported
+  // carries no hogging steel at all.
+  SlabField('shortContinuity', 'Continuous edges, short way', '0-2'),
+  SlabField('longContinuity', 'Continuous edges, long way', '0-2'),
   SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
   // The live load is the loads module's, the same key the model reads: a field
   // that pointed at `slab/wLive` was a second house for one number, and the two
@@ -408,8 +411,15 @@ class _SlabScreenState extends State<SlabScreen> {
     final double? fy = _byKey('fy');
     final double? cover = _byKey('cover');
     final double? bar = _byKey('barDia');
+    // The continuous edges are in this guard because they are an input, not a
+    // default: an empty field read as 0 designs a continuous panel as simply
+    // supported, and the top steel over the support is then not designed at
+    // all. Empty means the design does not start, and the row says why.
+    final double? shortCont = _byKey('shortContinuity');
+    final double? longCont = _byKey('longContinuity');
     if (s == null || l == null || wu == null || live == null ||
-        fcu == null || fy == null || cover == null || bar == null) {
+        fcu == null || fy == null || cover == null || bar == null ||
+        shortCont == null || longCont == null) {
       return null;
     }
     // The dead part is the total less the live part: arithmetic on two numbers
@@ -424,8 +434,8 @@ class _SlabScreenState extends State<SlabScreen> {
       fy: fy,
       coverMm: cover,
       barMm: bar,
-      shortContinuity: (_byKey('shortContinuity') ?? 0).round(),
-      longContinuity: (_byKey('longContinuity') ?? 0).round(),
+      shortContinuity: shortCont.round(),
+      longContinuity: longCont.round(),
       thicknessOverrideMm: _byKey('thickness'),
       sustainedLiveFraction: _byKey('sustainedLiveFraction'),
       zeta1: _byKey('zeta1'),
