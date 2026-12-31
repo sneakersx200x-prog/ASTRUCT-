@@ -28,18 +28,40 @@ Executed: every name the runner reports in its JSON report. Run the suite with
 run feeds both this check and the red list.
 
 Exit 1 when a declared name did not execute, printing the name and the file.
+
+A name split across adjacent literals is one name, not the first line of one.
+    testWidgets('the panel typed on the screen is in the file after a reopen, '
+        'and the design off it is the engine\'s own', ...)
+The first version of this check read only the first literal, so every such test
+was declared under a truncated name, could never match the runner, and was
+reported as "declared and never ran". On ccc42c91a that was 1410 of 4026 - a
+third of the tree accused of not running, by a parser that could not read past
+a line break. The instrument was the defect, not the suite. Adjacent literals
+are concatenated here, which is what Dart does with them.
+
+Two more things this check holds, both learned the same way:
+
+  - A "loading <path>" entry in the JSON report is a file being loaded, not a
+    test being run. It is not counted as an execution; a file that declares
+    tests and produces no execution is named as a load failure instead, because
+    that is the one case where a whole file's tests silently do not exist.
+  - Executed can be larger than declared, and that is not a contradiction: one
+    declaration inside a `for` loop runs many times, and a name built by
+    interpolation is executed but cannot be read from the source. So the count
+    check is one-directional - fewer executions than declarations is a short
+    run - and the name comparison carries the rest.
 """
 import json
 import os
 import re
 import sys
 
-# test('...'), testWidgets('...'), and the multi-line form where the name sits
-# on the next line. Only literal single-quoted names: an interpolated name is
-# not a name the runner can be expected to match from the source.
-DECLARED = re.compile(
-    r"""\btest(?:Widgets)?\s*\(\s*(?:\n\s*)?(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"""
-)
+# test('...') and testWidgets('...'), with the name allowed to continue over
+# adjacent literals. A name built by interpolation is not a name the runner can
+# be expected to match from the source, so it is skipped rather than guessed.
+CALL = re.compile(r"""\btest(?:Widgets)?\s*\(\s*""")
+LITERAL = re.compile(r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""")
+SKIP = re.compile(r"""\s+|//[^\n]*\n""")
 
 
 def declared_names(root):
@@ -53,17 +75,50 @@ def declared_names(root):
                 src = open(path, encoding='utf-8', errors='replace').read()
             except OSError:
                 continue
-            for m in DECLARED.finditer(src):
-                name = (m.group(1) if m.group(1) is not None else m.group(2))
-                name = name.replace("\\'", "'").replace('\\"', '"')
+            for name in names_in(src):
                 if '$' in name:
                     continue  # interpolated: not readable from the source
                 out.append((name, os.path.relpath(path, os.path.dirname(root))))
     return out
 
 
+def names_in(src):
+    """The literal names handed to test( and testWidgets(, in source order.
+
+    A name written as adjacent literals is one name: the call is read to the
+    comma, concatenating every literal before it. That is what Dart does with
+    them, and reading only the first one is what made this check accuse 1410
+    tests of never running when the suite had run them.
+    """
+    out = []
+    for m in CALL.finditer(src):
+        pos = m.end()
+        parts = []
+        while True:
+            lit = LITERAL.match(src, pos)
+            if not lit:
+                break
+            parts.append(lit.group(1) if lit.group(1) is not None else lit.group(2))
+            pos = lit.end()
+            while True:
+                skip = SKIP.match(src, pos)
+                if not skip:
+                    break
+                pos = skip.end()
+        if parts:
+            out.append(''.join(parts).replace("\\'", "'").replace('\\"', '"'))
+    return out
+
+
 def executed_names(path):
+    """Every test name the runner started, and every file it started loading.
+
+    A "loading <path>" entry is the runner opening a file, not running a test
+    in it. Counting those as executions made the executed total larger than the
+    tree and hid the real question, which is which declared name never ran.
+    """
     seen = set()
+    loading = set()
     for line in open(path, encoding='utf-8', errors='replace'):
         line = line.strip()
         if not line.startswith('{'):
@@ -74,9 +129,13 @@ def executed_names(path):
             continue
         if ev.get('type') == 'testStart':
             name = (ev.get('test') or {}).get('name')
-            if name:
+            if not name:
+                continue
+            if name.startswith('loading '):
+                loading.add(name[len('loading '):])
+            else:
                 seen.add(name)
-    return seen
+    return seen, loading
 
 
 def main():
@@ -92,12 +151,31 @@ def main():
         print(f'::error::no json report at {report}: the suite did not run')
         return 1
     declared = declared_names(root)
-    ran = executed_names(report)
+    ran, loaded = executed_names(report)
     missing = [(n, f) for (n, f) in declared if n not in ran]
     for n, f in missing:
         print(f'::error::declared and never ran: {n} [{f}]')
-    print(f'{len(declared)} declared, {len(ran)} executed, {len(missing)} never ran')
-    return 1 if missing else 0
+
+    # A file that declares tests and produced no execution at all is the whole
+    # file missing, and that is a different answer from one test missing: it is
+    # the shape of a compile error in a test file, which the reporter shows as a
+    # single load failure while every test inside it silently does not exist.
+    by_file = {}
+    for n, f in declared:
+        by_file.setdefault(f, 0)
+        by_file[f] += 1
+    silent = sorted(f for f in by_file if by_file[f] and not any(
+        n in ran for (n, g) in declared if g == f))
+    for f in silent:
+        print(f'::error::declares {by_file[f]} tests and ran none: [{f}]')
+
+    short = len(declared) - len(ran)
+    if short > 0:
+        print(f'::error::{short} fewer tests ran than the tree declares '
+              f'({len(ran)} executed, {len(declared)} declared): a partial run')
+    print(f'{len(declared)} declared, {len(ran)} executed, {len(missing)} never ran, '
+          f'{len(silent)} files ran none')
+    return 1 if (missing or silent) else 0
 
 
 if __name__ == '__main__':
