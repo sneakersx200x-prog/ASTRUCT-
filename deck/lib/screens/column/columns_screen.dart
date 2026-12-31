@@ -385,14 +385,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         // sentence about a right number. The design's own list of what it is
         // missing is the sentence; the grades line is only for the case it
         // names.
-        final List<String> designMissing =
-            design?.config.missing ?? const <String>[];
+        final List<({ColumnConfigGap field, String message})> designGaps =
+            design?.config.gaps ??
+                const <({ColumnConfigGap field, String message})>[];
         body.add(_card(
           context,
           t,
           tr('CHECKS'),
-          designMissing.isNotEmpty
-              ? tr(designMissing.first)
+          designGaps.isNotEmpty
+              ? designGaps.map((g) => tr(g.message)).join('; ')
               : tr('No design: the grades are not stated'),
         ));
       } else {

@@ -553,10 +553,14 @@ class ResultsData {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
     String? columnNote;
+    // Every field the design is missing, not the first one. Printing one sends
+    // a reader back to the page once per field, when the engine knew all of
+    // them before the first trip. The join is the shape footing_engine already
+    // uses for its own list of reasons.
     String columnMissing = why ??
         (columnsRefusal.isEmpty
             ? tr('no column has been designed')
-            : tr(columnsRefusal.first));
+            : columnsRefusal.map((String m) => tr(m)).join('; '));
     if (columns != null) {
       final active = columns.groups.where((ColumnGroupResult g) => g.active).toList();
       if (active.isNotEmpty) {

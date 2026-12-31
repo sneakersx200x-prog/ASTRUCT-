@@ -449,11 +449,23 @@ class StairSpaceSolver {
     if (enteredHeight == null ||
         !enteredHeight.isFinite ||
         enteredHeight <= 0) {
+      // A height that is entered as zero, as a negative, or as something that
+      // is not a number is not the same state as a height that was never
+      // entered, and the refusal said "not entered" for all four. A reader with
+      // a zero on the page was sent to type a number that was already there.
       final refusal = StairRefusal(
         rule: StairRules.storeyHeightRequired,
-        given: 0,
+        given: enteredHeight ?? 0,
         required: 0,
-        message: tr('The storey height is not entered in the building model.'),
+        message: enteredHeight == null
+            ? tr('The storey height is not entered in the building model.')
+            : trf(
+                'The storey height is entered as {0} m: it has to be a number '
+                'above zero for the stair to be laid out',
+                <String>[
+                  (enteredHeight / 1000).toStringAsFixed(3),
+                ],
+              ),
       );
       return StairSpaceResult(
         landingThicknessMm: i.landingThicknessMm,

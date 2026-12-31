@@ -37,6 +37,32 @@ void main() {
     expect(riseCheck.detail, contains('3200 mm'));
   });
 
+  test('a storey height entered as zero is not reported as not entered', () {
+    // A height of zero, a negative, or a non-number is a different state from a
+    // height nobody typed: the refusal said "not entered" for all of them, and a
+    // reader with a zero on the page was sent to type a number already there.
+    final json = Project(
+      name: 'zero height',
+      modules: {
+        'model': {'floors': 2, 'storeyHeightM': 0.0},
+      },
+    ).toJson()..['schema'] = 1;
+    final project = Project.fromJson(json);
+    final result = StairSpaceSolver.solve(const StairSpaceInput(), project: project);
+    expect(result.fits, isFalse);
+    expect(result.refusals.single.rule, StairRules.storeyHeightRequired);
+    expect(
+      result.refusals.single.message,
+      contains('0.000 m'),
+      reason: 'the sentence names the number that was entered',
+    );
+    expect(
+      result.refusals.single.message,
+      isNot(contains('is not entered')),
+      reason: 'the height was entered; it is zero',
+    );
+  });
+
   test('the stair refuses without a project storey height', () {
     final json = Project(
       name: 'missing height',

@@ -213,6 +213,10 @@ double columnLapPerBarM({
 }
 
 
+/// The fields a column config can be missing, one value each. A gap names the
+/// field it is about so no reader can print one field's sentence for another's.
+enum ColumnConfigGap { fcu, fy, cover }
+
 class ColumnsConfig {
   /// The column's main bar, mm: the constructor's own default, named on the
   /// class so a reader that needs the bar does not build a whole config to
@@ -332,17 +336,35 @@ class ColumnsConfig {
   /// The most passes the sizing loop may take. See [settlePassCap] above.
   final int settlePassCap;
 
-  /// What this config is missing, named one at a time.
-  List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-    if (fy == null) 'the steel grade f_y',
+  /// What this config is missing, as data: the field, and the sentence that
+  /// names it.
+  ///
+  /// The sentence used to be a bare string in a list, and every reader picked
+  /// one of them - `first` in two places, and a screen that printed the grades
+  /// line for any empty group list. Three separate fixes to three callers left
+  /// the shape alone, so the next caller wrote it again. A gap now carries the
+  /// field it is about, and a reader that prints a gap prints the field's own
+  /// sentence: a sentence about a field that was not checked cannot be built
+  /// from this list.
+  List<({ColumnConfigGap field, String message})> get gaps => [
+    if (fcu == null)
+      (field: ColumnConfigGap.fcu, message: 'the concrete grade f_cu'),
+    if (fy == null)
+      (field: ColumnConfigGap.fy, message: 'the steel grade f_y'),
     // No exposure section, no table entry: the cover is read from جدول (٤-١٣)
     // ص.٤-٧٢ through the section, and a cover the app picked itself is a column
     // designed and drawn shallower than the table allows. Named, not defaulted.
     if (coverMm <= 0)
-      'the exposure section (the cover is read from Table 4-13 through it, and '
-          'the app does not choose one)',
+      (
+        field: ColumnConfigGap.cover,
+        message: 'the exposure section (the cover is read from Table 4-13 '
+            'through it, and the app does not choose one)',
+      ),
   ];
+
+  /// What this config is missing, named one at a time. A view of [gaps] for
+  /// callers that only need the sentences.
+  List<String> get missing => [for (final g in gaps) g.message];
 
   /// The sentence a seismic project with no seismic case is refused with, or
   /// null when the question does not arise.

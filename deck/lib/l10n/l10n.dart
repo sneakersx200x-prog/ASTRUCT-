@@ -2129,6 +2129,8 @@ const Map<String, String> _ar = {
   'Not entered: {0}. No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: \u2068{0}\u2069. القاعدة المشتركة مش هتتجدول: مقاسها بيجي من قدرة التحمل في تقرير الجسات وحديدها من الرتبتين، والمشروع مش حامل ولا واحدة منهم لسه.',
   'Not entered: {0}. No footing is designed while anything here is missing: the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم وهي ناقصة: العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
   'the bearing pressure from the soil report': 'قدرة التحمل من تقرير الجسات',
+  'The storey height is entered as {0} m: it has to be a number above zero for the stair to be laid out':
+      'ارتفاع الدور مكتوب ⁦{0}⁩ م: لازم يكون رقم أكبر من صفر عشان السلم يتوزّع',
   'the concrete grade f_cu': 'رتبة الخرسانة ⁦fcu⁩',
   'the steel grade f_y': 'رتبة الحديد ⁦fy⁩',
   'the dead to live load ratio, from the loads screen':
