@@ -68,7 +68,7 @@ enum ColumnType {
 /// level, and the sum is over the concrete walls that take part in the bracing
 /// in the direction considered.
 ///
-/// It is a measure, not the verdict: the four conditions of cl 6-4-2 and the
+/// It is a measure, not the verdict: the five conditions of cl 6-4-2 and the
 /// concrete walls come first, and alpha is read beside them.
 class AlphaSway {
   const AlphaSway({
@@ -126,14 +126,14 @@ enum BraceState { braced, unbraced, unknown }
 const String kBraceNoteUnstatedOne =
     'bracing not stated in direction {0}: say whether the building is braced '
     'in that direction (concrete walls carrying every horizontal force, and '
-    'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+    'the five conditions of cl 6-4-2, p.6-41), and the column is not designed '
     'until you do';
 
 /// The same sentence when both directions are unanswered: {0} and {1}.
 const String kBraceNoteUnstatedBoth =
     'bracing not stated in directions {0} and {1}: say whether the building is '
     'braced in each (concrete walls carrying every horizontal force, and the '
-    'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+    'five conditions of cl 6-4-2, p.6-41), and the column is not designed '
     'until you do';
 
 /// The row's sentence when a direction is stated braced and the checklist is
@@ -411,7 +411,7 @@ class ColumnsConfig {
   final double beamMaxDepthMm;
 
   /// cl 6-4-2: whether the building is braced. Three states, not two: a
-  /// building whose concrete walls and four conditions have not been confirmed
+  /// building whose concrete walls and five conditions have not been confirmed
   /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
   /// because the tighter limit is the safe direction and the other one is not.
   final BraceState brace;
@@ -426,7 +426,7 @@ class ColumnsConfig {
 
   /// The five things cl 6-4-2 asks for before a building counts as braced: the
   /// concrete walls that carry every horizontal force, continuous through the
-  /// height and tied to the foundations, and the four conditions - a roughly
+  /// height and tied to the foundations, and the five conditions - a roughly
   /// symmetric layout, no large openings that disturb the shear deformation, no
   /// sudden change of stiffness up the height, and loads even over the full
   /// height. Each is the user's confirmation, one at a time, and each carries
@@ -495,7 +495,7 @@ class ColumnsConfig {
   /// stated braced without them confirmed is not braced: it is still unknown,
   /// which is the state the checklist exists to keep it in. Unbraced needs no
   /// checklist - a building without the walls is unbraced whether or not
-  /// anyone has looked at the four conditions.
+  /// anyone has looked at the five conditions.
   /// The directions the project stated braced, in clause order, before the
   /// checklist is read. A direction in here was answered; what is missing is
   /// the five conditions, and a sentence that names the direction instead

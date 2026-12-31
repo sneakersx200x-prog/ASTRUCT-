@@ -442,12 +442,12 @@ const Map<String, String> _ar = {
   // The bracing card on the columns page: the two directions, and the one line
   // that stands for the five conditions of cl 6-4-2.
   'direction': 'اتجاه',
-  'cl 6-4-2, p.6-41: braced is a claim about the walls and four conditions, '
+  'cl 6-4-2, p.6-41: braced is a claim about the walls and five conditions, '
       'asked for each direction':
-      'البند 6-4-2 ص.6-41 بيقول: الاتجاه يبقى «مقيد» لو الحوائط الخرسانية شايلة كل القوة الأفقية فيه، وأربع شروط متحققة. بنسأل عن كل اتجاه لوحده، لأن مبنى ممكن يكون مقيد في X ومش مقيد في Y.',
-  'the concrete walls carry every horizontal force, and the four conditions of '
+      'البند 6-4-2 ص.6-41 بيقول: الاتجاه يبقى «مقيد» لو الحوائط الخرسانية شايلة كل القوة الأفقية فيه، وخمس شروط متحققة. بنسأل عن كل اتجاه لوحده، لأن مبنى ممكن يكون مقيد في X ومش مقيد في Y.',
+  'the concrete walls carry every horizontal force, and the five conditions of '
       'cl 6-4-2 hold':
-      'الحوائط الخرسانية شايلة كل القوة الأفقية، والشروط الأربعة متحققة: توزيع '
+      'الحوائط الخرسانية شايلة كل القوة الأفقية، والشروط الخمسة متحققة: توزيع '
       'متماثل، مفيش فتحات كبيرة، مفيش تغير مفاجئ في الجساءة، والأحمال موزعة '
       'بانتظام.',
   // The unbraced state as a word, so the sentence that names it is translated
@@ -459,18 +459,18 @@ const Map<String, String> _ar = {
   // column was designed on. Table and clause numbers stay Latin inside Arabic.
   'bracing not stated in direction {0}: say whether the building is braced '
       'in that direction (concrete walls carrying every horizontal force, and '
-      'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+      'the five conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
       'التقييد مش مسجل في اتجاه \u2068{0}\u2069. حدد لكل اتجاه: مقيد ولا لأ؟ '
-      '(مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الأربعة متحققة.) '
+      '(مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الخمسة متحققة.) '
       'والعمود مش هيتصمم قبل ما تحدد.',
   'bracing not stated in directions {0} and {1}: say whether the building is '
       'braced in each (concrete walls carrying every horizontal force, and the '
-      'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+      'five conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
       'التقييد مش مسجل في الاتجاهين \u2068{0}\u2069 و\u2068{1}\u2069. حدد '
       'لكل اتجاه: مقيد ولا لأ؟ (مقيد = حوائط خرسانية شايلة القوة الأفقية، '
-      'والشروط الأربعة متحققة.) والعمود مش هيتصمم قبل ما تحدد.',
+      'والشروط الخمسة متحققة.) والعمود مش هيتصمم قبل ما تحدد.',
   'braced in X: {0}, braced in Y: {1} - designed on the {2} state, because '
       'one H0 is used about both axes today. The other direction could be '
       'shorter.':
@@ -7698,7 +7698,7 @@ const Map<String, String> _ar = {
   'Highest utilisation': 'أقصى استغلال',
   'the requirement for {0} is the greater of {1}': 'المطلوب لـ{0} هو الأكبر من {1}',
   'and': 'و',
-  'the bracing is not stated, so table 6-8\'s slenderness cap is not read and no column is checked: the state is a claim about the walls and the four conditions of cl 6-4-2, and it is the engineer\'s to make': 'التقييد مش متسجل، فسقف النحافة بتاع جدول 6-8 مش مقروء ومفيش عمود بيتفحص: الحالة ادعاء عن الحوائط وأربع شروط في البند 6-4-2، وهي قرار المهندس',
+  'the bracing is not stated, so table 6-8\'s slenderness cap is not read and no column is checked: the state is a claim about the walls and the five conditions of cl 6-4-2, and it is the engineer\'s to make': 'التقييد مش متسجل، فسقف النحافة بتاع جدول 6-8 مش مقروء ومفيش عمود بيتفحص: الحالة ادعاء عن الحوائط وخمس شروط في البند 6-4-2، وهي قرار المهندس',
   'the comparison needs the steel extended in this direction at the section, and this design names a bar per direction without where each one starts and ends, so the row stays a dash rather than a pass built on the panel\'s largest area': 'المقارنة محتاجة مساحة الحديد الممتد في الاتجاه ده عند المقطع، والتصميم بيسمي سيخ لكل اتجاه من غير ما يقول كل سيخ بيبدأ وينتهي فين، فالسطر بيفضل شرطة مش عدى مبني على أكبر مساحة في البلاطة',
   '{0} per cent of the gross section, {1} mm2 a metre': '{0} في المية من القطاع الكلي، {1} مم2 للمتر',
   '0.6/f_y of it, {0} mm2 a metre': '⁦0.6/f_y⁩ منها، {0} مم2 للمتر',

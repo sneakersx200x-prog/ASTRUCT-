@@ -272,7 +272,7 @@ void main() {
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('slab', 'fy', 420.0);
     p.setValue('cover', 'slab', 25.0);
-    // Braced in both directions, and the four conditions of cl 6-4-2 confirmed:
+    // Braced in both directions, and the five conditions of cl 6-4-2 confirmed:
     // a stated direction without them has no H0/H table to read, so the column
     // design has no group and the footings have nothing to stand on.
     p.setValue('model', 'columnBraceX', 1);

@@ -260,14 +260,14 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           noteEn: enf(
             'the bracing is not stated, so table 6-8\'s slenderness cap is not '
             'read and no column is checked: the state is a claim about the '
-            'walls and the four conditions of cl 6-4-2, and it is the '
+            'walls and the five conditions of cl 6-4-2, and it is the '
             'engineer\'s to make',
             const <String>[],
           ),
           noteAr: arf(
             'the bracing is not stated, so table 6-8\'s slenderness cap is not '
             'read and no column is checked: the state is a claim about the '
-            'walls and the four conditions of cl 6-4-2, and it is the '
+            'walls and the five conditions of cl 6-4-2, and it is the '
             'engineer\'s to make',
             const <String>[],
           ),

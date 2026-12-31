@@ -754,7 +754,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   ///
   /// 'Braced' is a claim about the five conditions the clause prints, so the
   /// card carries them: the walls that carry every horizontal force and the
-  /// four conditions. Ticking that line is the engineer saying he has looked at
+  /// five conditions. Ticking that line is the engineer saying he has looked at
   /// them; the engine will not take the word 'braced' without it.
   Widget _braceCard(BuildContext context, AppTokens t, ColumnsConfig config) {
     final Project? p = context.app.project;
@@ -809,7 +809,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       child: SectionCard(
         title: tr('Bracing'),
         subtitle: tr(
-            'cl 6-4-2, p.6-41: braced is a claim about the walls and four conditions, asked for each direction'),
+            'cl 6-4-2, p.6-41: braced is a claim about the walls and five conditions, asked for each direction'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -875,7 +875,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             // Five conditions, five ticks, each carrying the clause's own
             // wording and its item number. One tick for five claims was a
             // signature nobody could read back: the engineer confirmed a
-            // sentence that named the walls and "the four conditions" without
+            // sentence that named the walls and "the five conditions" without
             // ever saying which one he had looked at.
             for (final BraceCondition condition in config.braceChecklist)
               Padding(
