@@ -1,4 +1,5 @@
 // The column sheets reach the document, and the set grows by them.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/report/report_set.dart';
+import 'package:astruct/report/set_report.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,12 +60,47 @@ void main() {
         reading.columns?.groups.where((g) => g.active).length ?? 0;
     print('SET groups=$active');
 
-    final List<int> without = await ReportSet.build(project: project, lang: 'ar');
+    // The baseline carries the model, because a set is built from the project
+    // and its building: the model this test built is the one the state reads.
+    // Without it the set is asked to report on a project nobody designed, and
+    // the refusal below is the right answer to that question.
+    final List<int> without =
+        await ReportSet.build(project: project, lang: 'ar', model: model);
     final List<int> withColumns =
         await ReportSet.build(project: project, lang: 'ar', reading: reading);
     print('SET bytes without=${without.length} with=${withColumns.length}');
     expect(active, greaterThan(0));
-    expect(withColumns.length, greaterThan(without.length));
+    // The bytes are the same either way: handed a model, the set builds the
+    // same reading the caller built, so a length comparison here measured
+    // "reading vs no reading" and not "columns vs no columns". What the test
+    // is about is whether the column sheets are in the document, and that is
+    // read off the document itself.
+    final File out = File('/tmp/column-set.pdf')
+      ..writeAsBytesSync(withColumns);
+    final ProcessResult text = Process.runSync(
+      'pdftotext',
+      <String>[out.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    final String printed = text.stdout as String;
+    final List<String> codes = reading.columns!.groups
+        .where((g) => g.active)
+        .map((g) => g.code)
+        .toList();
+    expect(codes, isNotEmpty);
+    for (final String code in codes) {
+      expect(printed.contains(code), isTrue,
+          reason: 'the set prints no sheet for column group $code');
+    }
+
+    // The other direction, and it is the half that was missing: the same
+    // project, the same call, with no model and no reading, holds no design
+    // for the set to print. A cover over no sheets is refused by name rather
+    // than written as a report of a building nobody designed.
+    await expectLater(
+      ReportSet.build(project: project, lang: 'ar'),
+      throwsA(isA<SetReportEmpty>()),
+    );
 
     File('/tmp/column-set.pdf').writeAsBytesSync(withColumns);
     print('SET wrote /tmp/column-set.pdf');
