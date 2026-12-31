@@ -55,6 +55,15 @@ const String kSlabDeflectionNotComputedNote =
     'calculation needs is not held, and a deflection built on a stand-in '
     'number would be a number about another slab';
 
+/// Why an exempt panel carries no number, in the row's words. The span/depth
+/// rule is the exemption, so the code asks for no calculation - and an exempt
+/// panel is not a measured one, which is why the row is NOT APPLICABLE and not
+/// a pass.
+const String kSlabDeflectionExemptNote =
+    'the deflection of this panel is not calculated: the span/depth rule of '
+    'Table (4-10), cl. 4-3-1-3-1, exempts it, so the code asks for no '
+    'calculation. Exempt is not measured, and it is not a pass';
+
 /// The state of a panel whose instantaneous part is computed and whose total is
 /// not: {0} the instantaneous deflection, {1} the L/360 limit it is held to.
 /// The assumptions behind the numbers are the row's own list, printed behind a
@@ -89,6 +98,25 @@ Check slabDeflectionCheck({
   String elementId = '',
 }) {
   const String name = 'Deflection';
+
+  // The exemption comes first, before the deflection is looked at: a panel the
+  // span/depth rule covers needs no calculation, and without this branch the
+  // row printed NOT COMPUTED with a fill-in naming inputs the code does not
+  // want - a demand for numbers that would change nothing. The verdict is
+  // NOT APPLICABLE: the code exempted the panel, the engine measured nothing.
+  if (design.deflectionState == SlabDeflectionState.exempt) {
+    return Check(
+      id: 'deflection',
+      elementId: elementId,
+      nameKey: name,
+      verdict: CheckVerdict.notApplicable,
+      source: kSlabDeflectionSource,
+      unit: 'mm',
+      noteEn: kSlabDeflectionExemptNote,
+      noteAr: arOf(kSlabDeflectionExemptNote),
+    );
+  }
+
   final SlabPanelDeflection? d = design.deflection;
   if (d == null) {
     return Check(
