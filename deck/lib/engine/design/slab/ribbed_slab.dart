@@ -41,6 +41,30 @@ enum RibbedKind {
   waffle,
 }
 
+/// The stored spacing, converted once when the panel's type changes.
+///
+/// The project holds one number, and its meaning follows the type: the clear
+/// space e for a hollow-block floor, the centre spacing S for a waffle. A
+/// project saved at e = 500 and then switched to a waffle used to keep the 500
+/// and read it as centres - the floor silently became a 380 mm-clear waffle,
+/// and nothing on the page said so.
+///
+/// So the number is converted when the type changes, once, here: S = e + b
+/// going to a waffle, e = S - b coming back. Anything that is not a change
+/// between the two block floors leaves the number alone, because a solid slab
+/// has no ribs and its stored spacing means nothing.
+double ribSpacingAfterTypeChange({
+  required int fromType,
+  required int toType,
+  required double storedMm,
+  required double ribWidthMm,
+}) {
+  if (fromType == toType) return storedMm;
+  if (fromType == 1 && toType == 2) return storedMm + ribWidthMm;
+  if (fromType == 2 && toType == 1) return storedMm - ribWidthMm;
+  return storedMm;
+}
+
 /// One dimensional requirement that is not met, with the clause that states it.
 class RibLimitFailure {
   const RibLimitFailure({
