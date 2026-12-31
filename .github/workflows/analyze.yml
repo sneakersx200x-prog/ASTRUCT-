@@ -109,6 +109,19 @@ jobs:
       # 285 of them and none is a reason to hold a branch. The counts are
       # printed so the debt stays visible instead of becoming a silent
       # allowance.
+      # The generators were the gap: `tool/check.sh` already calls both of
+      # these --check commands, and nothing in this repository calls
+      # `tool/check.sh`. A --check that only runs when a person remembers to
+      # run it is a check that is not in the gate, and both generators drifted
+      # from their own output once already. They are cheap and they read files
+      # the tree commits, so they belong here rather than behind a full suite.
+      - name: the generators match what they generate
+        working-directory: deck
+        run: |
+          set -euo pipefail
+          python3 tool/gen_pending_clauses.py --check
+          python3 tool/gen_clause_readings.py --check
+
       - name: analyze
         run: |
           set -euo pipefail

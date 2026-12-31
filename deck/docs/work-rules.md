@@ -198,3 +198,14 @@ as much as the first, because a file under another key does not install over
 the app already on his phone, it asks him to remove it first and lose his
 projects. A check whose answer cannot come out wrong is not a check: it is a
 number that agrees with whatever you hoped for.
+
+## A generator whose check runs by hand is a generator that is not checked
+
+`tool/check.sh` has called both `--check` generators for a while, and nothing
+in this repository runs `tool/check.sh`: no workflow names it. So the two
+commands were a habit held by whoever remembered them, and both generators had
+already drifted from their own output once. The rule is not "add a --check" -
+that was done - it is "wire the --check into the thing that runs on every
+push", and then verify the wire by making the check fail once and watching the
+job go red. A gate that has never been seen failing is a gate nobody has
+tested.
