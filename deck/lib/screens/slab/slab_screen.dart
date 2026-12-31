@@ -3,6 +3,8 @@
 // The fields start empty when the project holds nothing. A blank field is not a
 // zero: the engine is not called until all five are held, and the screen says
 // which ones are missing instead of designing on a number nobody typed.
+import '../../engine/design/slab/slab_crack.dart';
+import '../../engine/input/project/crack_section.dart';
 import '../../engine/design/slab/slab_clause_checks.dart' hide Check;
 import '../../engine/results/check.dart';
 import 'dart:math' as math;
@@ -697,6 +699,33 @@ class _SlabScreenState extends State<SlabScreen> {
           Verification.codeVerified, ''),
       for (final ReviewLine r in d.reviews)
         Computed(_reviewLabel(r), '', '', '', Verification.review, ''),
+      // The crack width: cl. 4-3-2 p.4-66 and Eq 4-83 to 4-85 p.4-67, on every
+      // panel. The rows are the beam's own card on a one-metre strip, so the
+      // page and the beam cannot word the same clause two ways - and the same
+      // rows reach the verification tab through `checksForModel`.
+      ...<Computed>[
+        for (final Check c in slabCrackChecks(
+          d,
+          section: projectExposureSection(_project),
+          elementId: '',
+        ))
+          Computed(
+            c.name(),
+            c.value == null
+                ? tr('not computed')
+                : '${c.value!.toStringAsFixed(3)} / '
+                    '${c.limit == null ? '?' : c.limit!.toStringAsFixed(2)} ${c.unit}',
+            '',
+            c.note(),
+            switch (c.verdict) {
+              CheckVerdict.pass => Verification.codeVerified,
+              CheckVerdict.fail => Verification.invalid,
+              CheckVerdict.notComputed => Verification.definition,
+              _ => Verification.review,
+            },
+            '',
+          ),
+      ],
     ];
   }
 

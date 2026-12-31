@@ -14,6 +14,9 @@
 // elements nobody checked would be a card reassuring the reader about work that
 // has not been done.
 
+import '../input/tools/crack_width.dart';
+import '../design/slab/slab_crack.dart';
+import '../input/project/crack_section.dart';
 import 'seismic_base_shear.dart';
 import '../input/project/project.dart';
 import '../../l10n/l10n.dart';
@@ -553,6 +556,31 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
               : PlacedSteel.area(mesh.areaMm2),
         ),
       ));
+    }
+  }
+
+  // The slab's crack width: cl. 4-3-2 p.4-66 and Eq 4-83 to 4-85 p.4-67, on
+  // every panel. The clause carries no exemption - not for a thickness above
+  // 160 mm, not for exposure section 3 or 4, not for a live load above 5, not
+  // for fy above 420 - so a slab with no crack row is a slab the app never
+  // checked. The row is the beam's own card on a one-metre strip, so the two
+  // elements cannot word the same clause two ways.
+  if (slabs != null) {
+    final ExposureSection? crackSection = projectExposureSection(reading.project);
+    for (final SlabPanel panel in slabs.panels) {
+      for (final Check c in slabCrackChecks(
+        panel.design,
+        section: crackSection,
+        elementId: panel.id,
+      )) {
+        out.add(ElementCheck(
+          elementId: panel.id,
+          elementName: trf('slab {0}', <String>[panel.id]),
+          elementKey: 'Slab {0}',
+          elementCode: panel.id,
+          check: c,
+        ));
+      }
     }
   }
 

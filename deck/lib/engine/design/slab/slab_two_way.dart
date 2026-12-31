@@ -113,6 +113,8 @@ class TwoWayDesign {
     required this.qcu,
     this.fcu = 0,
     this.fy = 0,
+    this.coverMm = 0,
+    this.serviceLoadKnm2 = 0,
     this.barMm = 0,
     this.wuKnm2 = 0,
     this.shearShare = 0,
@@ -202,6 +204,13 @@ class TwoWayDesign {
   /// needs them (the lap length of 4-2-5 needs f_y and f_cu) reads them off the
   /// design instead of being handed a second copy that can drift.
   final double fcu, fy;
+
+  /// The cover the panel was designed with, and the load it carries in
+  /// service. Both are carried for the crack check: the cover places the bars
+  /// the crack width is computed on, and the service load is the moment the
+  /// check is made at - the ultimate moment scaled by the ratio of the two, the
+  /// coefficients do not change with the load.
+  final double coverMm, serviceLoadKnm2;
 
   /// The main bar the effective depth was taken with, mm. Carried for the same
   /// reason the grades are: a clause check that needs the bar reads it off the
@@ -830,6 +839,8 @@ TwoWayDesign? designTwoWaySolid({
     flexureAsLongNeg: flexureAsLongNeg,
     fcu: fcu,
     fy: fy,
+    coverMm: coverMm,
+    serviceLoadKnm2: wDeadKnm2 + wLiveKnm2,
     barMm: barMm,
     muLim: muLim,
     muLimLong: muLimLong,
