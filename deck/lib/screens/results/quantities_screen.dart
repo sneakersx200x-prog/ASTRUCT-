@@ -832,10 +832,26 @@ class _FamilyTile extends StatelessWidget {
     if (navId == null) return body;
     // The element-checks row is a count of the rows on the verification tab:
     // the number says there is a problem, and the row takes the reader to it.
+    //
+    // The tap was invisible. A row that opens a page has to look like one: the
+    // sentence "the joints are checked on the portal frame page" without a mark
+    // beside it reads as a fact about the app, and the reader who needs the
+    // frame never learns he can get there from here. The chevron is the same
+    // mark the chips carry.
+    final AppTokens t = context.tokens;
     return InkWell(
       key: ValueKey<String>('family-${row.id}'),
       onTap: () => context.app.setNav(navId),
-      child: body,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(child: body),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: Icon(Icons.chevron_right_rounded, size: 16, color: t.muted),
+          ),
+        ],
+      ),
     );
   }
 
