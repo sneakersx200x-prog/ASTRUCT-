@@ -155,7 +155,7 @@ class ConcreteQuantities {
             ? joinGaps(<Gap?>[
                 gapIf(
                   footings.skipped.isNotEmpty,
-                  <String>[
+                  () => <String>[
                     for (final FootingSkipped s in footings.skipped)
                       for (final FootingReason r in s.reasons)
                         trf(r.key, r.args),
@@ -167,12 +167,12 @@ class ConcreteQuantities {
                 // expression carries its own null guard now.
                 gapIf(
                   footings.skipped.isEmpty && footings.refusal != null,
-                  footings.refusal?.split('; ').map(tr).join(' · ') ?? '',
+                  () => footings.refusal!.split('; ').map(tr).join(' · '),
                 ),
                 gapIf(
                   footings.skipped.isEmpty && footings.refusal == null,
-                  tr('no footing has been designed: the columns it stands on '
-                      'have no design yet'),
+                  () => tr('no footing has been designed: the columns it '
+                      'stands on have no design yet'),
                 ),
               ])
             : null,

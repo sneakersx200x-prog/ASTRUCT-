@@ -10,8 +10,8 @@ import 'package:astruct/engine/input/project/gaps.dart';
 
 void main() {
   test('a gap exists only when its test held', () {
-    final Gap? absent = gapIf(false, 'the bearing pressure is not entered');
-    final Gap? present = gapIf(true, 'the bearing pressure is not entered');
+    final Gap? absent = gapIf(false, () => 'the bearing pressure is not entered');
+    final Gap? present = gapIf(true, () => 'the bearing pressure is not entered');
     expect(absent, isNull);
     expect(present, isNotNull);
     expect(present!.message, contains('bearing pressure'));
@@ -19,13 +19,13 @@ void main() {
 
   test('every reason is printed, in the order it was written', () {
     final List<String> sentences = gapsOf(<Gap?>[
-      gapIf(true, 'first'),
-      gapIf(false, 'not this one'),
-      gapIf(true, 'second'),
+      gapIf(true, () => 'first'),
+      gapIf(false, () => 'not this one'),
+      gapIf(true, () => 'second'),
     ]);
     expect(sentences, <String>['first', 'second'],
         reason: 'no reader picks one: the list prints whole');
-    expect(joinGaps(<Gap?>[gapIf(true, 'a'), gapIf(true, 'b')]), 'a · b');
-    expect(joinGaps(<Gap?>[gapIf(false, 'a')]), isEmpty);
+    expect(joinGaps(<Gap?>[gapIf(true, () => 'a'), gapIf(true, () => 'b')]), 'a · b');
+    expect(joinGaps(<Gap?>[gapIf(false, () => 'a')]), isEmpty);
   });
 }

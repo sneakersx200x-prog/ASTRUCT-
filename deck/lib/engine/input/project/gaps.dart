@@ -7,15 +7,25 @@
 // were missing when the design had been refused for the cover - and each fix
 // left the shape alone, so the next branch wrote it again.
 //
-// The shape is the bug. `gapIf(test, message)` cannot produce a message whose
-// test is false, because the test is the same expression that carries it.
+// The shape was the bug, and it was the argument: `gapIf(test, message)` took a
+// String, so the message was built before the test ran, and a `!` inside it
+// threw for every project the test would have excluded. A message built with
+// `footings.refusal!` killed the whole reading on a project with no refusal at
+// all. The message is a closure now: it runs only when its test holds, so the
+// branch cannot execute a cause it did not check - the shape closes the trap
+// rather than a guard on one file.
 library;
 
 /// One reason, with nothing else attached: the sentence is the reason.
 typedef Gap = ({String message});
 
 /// [message] when [test] holds, and nothing when it does not.
-Gap? gapIf(bool test, String message) => test ? (message: message) : null;
+///
+/// [message] is a closure so that it is built only when the test holds: a
+/// caller that dereferences a nullable in it cannot throw on the projects the
+/// test excludes.
+Gap? gapIf(bool test, String Function() message) =>
+    test ? (message: message()) : null;
 
 /// The sentences of the gaps that are real, in the order they were written.
 ///

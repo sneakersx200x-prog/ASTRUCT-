@@ -4,10 +4,9 @@
 // test, so a project with no refusal at all threw a null-check and the whole
 // reading died instead of reporting the gap.
 import 'package:astruct/data/reference_project.dart';
+import 'package:astruct/engine/input/project/gaps.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,23 +26,22 @@ void main() {
     expect(reading, isNotNull);
   });
 
-  test('no gap message dereferences a nullable inside its own argument', () {
-    // `gapIf(test, message)` takes a String, so `message` is built before the
-    // test runs: a `!` in there throws for every project the test would have
-    // excluded. The guard is on the source because the crash needs a project
-    // whose footings were skipped and whose refusal is null - a state the
-    // reference building never reaches, so a behavioural test would pass over
-    // the defect.
-    final String source = File(
-      'lib/engine/design/quantities/concrete_quantities.dart',
-    ).readAsStringSync();
-    final List<String> offenders = <String>[
-      for (final String line in source.split('\n'))
-        if (!line.trimLeft().startsWith('//') &&
-            (line.contains('refusal!') || line.contains('skipped!')))
-          line.trim(),
-    ];
-    expect(offenders, isEmpty,
-        reason: 'a gap message dereferences a nullable: ${offenders.join(" | ")}');
+  test('a gap message is not built when its test is false', () {
+    // The message is a closure, so a caller that dereferences a nullable in it
+    // cannot throw on the projects its own test excludes. This message throws
+    // the moment it is built: if `gapIf` still took a String, the call below
+    // would throw before it could return null.
+    var built = false;
+    final Gap? gap = gapIf(false, () {
+      built = true;
+      throw StateError('the message was built for a test that is false');
+    });
+    expect(gap, isNull);
+    expect(built, isFalse,
+        reason: 'the message ran although its test did not hold');
+
+    // And the true case still produces its sentence.
+    final Gap? shown = gapIf(true, () => 'the soil density is not entered');
+    expect(shown?.message, 'the soil density is not entered');
   });
 }
