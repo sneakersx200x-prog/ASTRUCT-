@@ -402,12 +402,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           t,
           tr('CHECKS'),
           designGaps.isNotEmpty
-              ? <String>[
-                  ...designGaps.map((g) => tr(g.message)),
-                  for (final List<String> keys in design?.config.missingWhere ??
-                      const <List<String>>[])
-                    keys.map((String k) => tr(k)).join(' · '),
-                ].join('; ')
+              ? designGaps.map((g) => tr(g.message)).join('; ')
               : tr('No design: the grades are not stated'),
         ));
       } else {

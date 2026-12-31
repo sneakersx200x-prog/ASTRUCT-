@@ -21,11 +21,6 @@ String gapName(String key) => tr(switch (key) {
   'xSpans' => 'the spans in X',
   'ySpans' => 'the spans in Y',
   'project' => 'a project',
-  // The grades are a gap of the design block, not of the geometry: a project
-  // whose grid is entered and whose f_cu is not designs nothing, and the
-  // beams page that reads this list printed no lines and no reason.
-  'f_cu' => 'the concrete grade f_cu',
-  'f_y' => 'the steel grade f_y',
   // No default of `key`: a key with no words here is a key nobody has written
   // words for yet, and `rawKeyGuard` fails on it rather than letting an
   // identifier reach the screen.

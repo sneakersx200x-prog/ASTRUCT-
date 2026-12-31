@@ -95,10 +95,6 @@ Project hisProject() {
   p.setValue('slab', 'barDia', 16);
   p.setValue('cover', 'slab', 20);
   p.setValue('cover', 'column', 25);
-  // The exposure section the cover is read through, Table 4-11. Without it the
-  // column is refused by name, and every total that counts the columns comes
-  // out short - the board, not the card, was the thing that was empty.
-  p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'beam', 25);
   p.setValue('loads', 'gConc', 3.5);
   p.setValue('loads', 'finishes', 1.5);

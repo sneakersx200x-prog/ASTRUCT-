@@ -56,8 +56,6 @@ class ProjectReading {
     this.pileCaps,
     required this.columns,
     this.columnsMissing = const <String>[],
-    this.columnsMissingRefs = const <String>[],
-    this.columnsMissingWhere = const <List<String>>[],
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.beamRefusals =
         const <({BeamLine line, String key, List<String> args})>[],
@@ -116,12 +114,6 @@ class ProjectReading {
   /// column the engine had refused by name: the sheet's index printed the
   /// reason and the screen did not, so the paper said more than the app.
   final List<String> columnsMissing;
-
-  /// The clause and the place for each refusal sentence, joined by the reader
-  /// after translation: a reference inside a dictionary key would print
-  /// English in the Arabic UI.
-  final List<String> columnsMissingRefs;
-  final List<List<String>> columnsMissingWhere;
 
   /// The beams, one design per line the grid draws.
   ///
@@ -217,8 +209,6 @@ class ProjectReading {
     ProjectMaterials? materials;
     ColumnsDesign? columns;
     List<String> columnsMissing = const <String>[];
-    List<String> columnsMissingRefs = const <String>[];
-    List<List<String>> columnsMissingWhere = const <List<String>>[];
     FootingsDesign? footings;
     BarSchedule? schedule;
     PileCapsFromModel? pileCaps;
@@ -278,8 +268,6 @@ class ProjectReading {
       if (columns!.groups.every((ColumnGroupResult g) => !g.active) &&
           columnsConfig.missing.isNotEmpty) {
         columnsMissing = List<String>.of(columnsConfig.missing);
-        columnsMissingRefs = List<String>.of(columnsConfig.missingRefs);
-        columnsMissingWhere = List<List<String>>.of(columnsConfig.missingWhere);
       }
       // One design per beam line, from the same loads the beam's own page
       // reads: a second load build here would be a second number for one beam.
@@ -512,8 +500,6 @@ class ProjectReading {
       pileCaps: pileCaps,
       columns: columns,
       columnsMissing: columnsMissing,
-      columnsMissingRefs: columnsMissingRefs,
-      columnsMissingWhere: columnsMissingWhere,
       beams: beams,
       beamRefusals: beamRefusals,
       slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
