@@ -58,13 +58,23 @@ List<String> visibleTexts({int limit = 220}) {
 
 /// The screen as a PNG, base64, or null when the boundary is not mounted yet or
 /// the engine refused the image.
-Future<String?> captureScreenBase64() async {
+/// [maxWidth] is a cap in pixels, not the phone's own width: a 1440-wide phone
+/// photographed at its own density makes a report he cannot afford to send on a
+/// metered connection, and 720 is enough to see which page he was on and what
+/// it said.
+Future<String?> captureScreenBase64({double maxWidth = 720}) async {
   try {
     final ctx = kAppBoundaryKey.currentContext;
     if (ctx == null) return null;
     final boundary = ctx.findRenderObject();
     if (boundary is! RenderRepaintBoundary) return null;
-    final image = await boundary.toImage(pixelRatio: 1.0);
+    // The ratio is computed from the cap, not from the screen: 1.0 would give
+    // the logical width (about 411 on a 1080 phone), which is too small to read
+    // the screen he photographed.
+    final double logical = boundary.size.width;
+    final double ratio =
+        logical <= 0 ? 1.0 : (maxWidth / logical).clamp(1.0, 2.5);
+    final image = await boundary.toImage(pixelRatio: ratio);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     if (bytes == null) return null;
@@ -95,13 +105,18 @@ String redact(String s) {
 }
 
 /// Builds the report for the screen that is up.
+///
+/// [trail] is where he was before this page, oldest first: the page a report is
+/// made from is the page he went to in order to make it, and the defect is
+/// usually one behind.
 Future<FeedbackEntry> captureReport({
   required String screen,
   String subtitle = '',
+  List<String> trail = const <String>[],
   required String language,
   required String theme,
   String? note,
-  String? shot,
+  bool withShot = false,
 }) async {
   final now = DateTime.now();
   final id =
@@ -114,14 +129,21 @@ Future<FeedbackEntry> captureReport({
     at: now,
     screen: screen,
     subtitle: subtitle,
+    // Six is a path, not a history: enough to see how he reached the page, and
+    // short enough to read at a glance.
+    trail: trail.length <= 6 ? trail : trail.sublist(trail.length - 6),
     language: language,
     theme: theme,
     version: kAppVersion,
     build: kAppBuild,
-    commit: '',
+    // A build that was never told its commit says so: an empty field reads as
+    // "the app did not bother", and this one is a fact about the build.
+    commit: kAppCommit.isEmpty ? 'no-commit' : kAppCommit,
     shown: shown,
     log: log,
     note: note == null || note.trim().isEmpty ? null : redact(note.trim()),
-    shot: shot,
+    // Named after the report's own id, so two reports in one folder cannot
+    // overwrite each other's picture.
+    shot: withShot ? '$id.png' : null,
   );
 }

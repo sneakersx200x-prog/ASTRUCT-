@@ -4,6 +4,7 @@ import '../../engine/design/analysis/stiffness_kernel.dart';
 import '../../l10n/l10n.dart';
 import '../../diagnostics/frame_log.dart';
 import '../../diagnostics/frame_summary_card.dart';
+import 'feedback_card.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -169,6 +170,8 @@ class _ToolsScreenState extends State<ToolsScreen> {
           const SizedBox(height: 12),
           const FrameSummaryCard(),
         ],
+        const SizedBox(height: 12),
+        const FeedbackCard(),
       ],
     );
   }

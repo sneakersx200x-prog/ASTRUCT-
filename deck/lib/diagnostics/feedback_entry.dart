@@ -14,7 +14,10 @@ import 'dart:convert';
 
 /// The schema string every report carries. Bumping it is how a reader knows the
 /// file is from a newer app than the one it is reading.
-const String kFeedbackSchema = '$kAppName-FEEDBACK/1';
+/// /2 adds `trail`: the pages he was on, oldest first, this one last. A report
+/// that named only the page it was made from said "tools" for a defect he saw
+/// on the columns page and walked away from to report it.
+const String kFeedbackSchema = '$kAppName-FEEDBACK/2';
 
 class FeedbackEntry {
   const FeedbackEntry({
@@ -29,6 +32,7 @@ class FeedbackEntry {
     required this.commit,
     required this.shown,
     required this.log,
+    this.trail = const <String>[],
     this.note,
     this.shot,
   });
@@ -43,6 +47,10 @@ class FeedbackEntry {
 
   final String language, theme, version, commit;
   final int build;
+
+  /// The pages he was on, oldest first, the one he is on last. Capped by the
+  /// caller: a trail of forty pages is a log, not a report.
+  final List<String> trail;
 
   /// The words the screen was showing when the report was made, in order, with
   /// duplicates dropped. This is the "inputs and values" the engineer would
@@ -68,6 +76,7 @@ class FeedbackEntry {
     'app': {'version': version, 'build': build, 'commit': commit},
     'device': {'language': language, 'theme': theme},
     'note': note,
+    'trail': trail,
     'shown': shown,
     'log': log,
     'shot': shot,
@@ -86,6 +95,7 @@ class FeedbackEntry {
       version: '${app['version'] ?? ''}',
       build: app['build'] is int ? app['build'] as int : 0,
       commit: '${app['commit'] ?? ''}',
+      trail: [for (final s in (j['trail'] as List? ?? const [])) '$s'],
       shown: [for (final s in (j['shown'] as List? ?? const [])) '$s'],
       log: [for (final s in (j['log'] as List? ?? const [])) '$s'],
       note: j['note'] == null ? null : '${j['note']}',
@@ -104,7 +114,10 @@ class FeedbackEntry {
       ..writeln('screen: $screen')
       ..writeln('subtitle: $subtitle')
       ..writeln('app: v$version (build $build) · $commit')
-      ..writeln('language: $language · theme: $theme');
+      ..writeln('language: $language · theme: $theme')
+      ..writeln(trail.isEmpty
+          ? 'where he was: (not recorded)'
+          : 'where he was: ${trail.join(' -> ')}');
     if (note != null && note!.trim().isNotEmpty) {
       b
         ..writeln()

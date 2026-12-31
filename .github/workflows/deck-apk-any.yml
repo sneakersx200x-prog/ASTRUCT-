@@ -255,6 +255,7 @@ jobs:
           until flutter build apk --release \
                   --target-platform android-arm64 \
                   --dart-define=FRAME_LOG=true \
+                  --dart-define=ASTRUCT_COMMIT=${{ github.sha }} \
                   --build-name "$NAME" \
                   --build-number "$NUM"; do
             if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi

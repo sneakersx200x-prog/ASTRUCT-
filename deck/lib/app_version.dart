@@ -27,3 +27,12 @@ const int kAppBuild = int.fromEnvironment(
 /// "v1.0.0 (build 41)": the one expression the update notice and the fault
 /// report both print, so the two cannot disagree about which build he runs.
 String get installedStamp => 'v$kAppVersion (build $kAppBuild)';
+
+/// The commit the APK was built from, empty in a build that was not told.
+///
+/// A fault report names the build it came from; a build number says which
+/// release, and the commit says which tree - the two answers a reader needs to
+/// find the code that failed. The workflow passes `GITHUB_SHA`; a debug run or
+/// a test carries nothing, and a report then says so instead of leaving the
+/// field blank.
+const String kAppCommit = String.fromEnvironment('ASTRUCT_COMMIT');

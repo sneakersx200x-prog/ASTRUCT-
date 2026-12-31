@@ -850,6 +850,11 @@ class AppState extends ChangeNotifier {
   /// True when there is a page behind this one.
   bool get canGoBack => _trail.isNotEmpty;
 
+  /// Every page he has been on, oldest first, this one last. A report that
+  /// named only the page it was made from would say "tools" for a defect he
+  /// saw on the columns page and walked away from to report.
+  List<String> get navTrail => <String>[..._trail, navId];
+
   /// The page behind this one, or null at the start of the trail.
   String? get previousNav => _trail.isEmpty ? null : _trail.last;
 

@@ -18,6 +18,19 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The defect report on the tools page: the words he reads before he sends.
+  'Defect report': 'تقرير عيب',
+  'What happened? (optional)': 'إيه اللي حصل؟ (اختياري)',
+  'Save the report': 'احفظ التقرير',
+  'Saved reports': 'التقارير المحفوظة',
+  'Share': 'شارك',
+  'No reports yet': 'مفيش تقارير لسه',
+  'Report saved': 'التقرير اتحفظ',
+  'Shared': 'اتشارك',
+  'saving the report': 'حفظ التقرير',
+  'sharing the report': 'مشاركة التقرير',
+  'The report carries the page, the build and its commit, the words on the screen and the last log lines. Nothing is sent from inside the app: the file leaves with the share sheet, the way a drawing does.': 'التقرير فيه الصفحة والبناء والـcommit والكلمات اللي على الشاشة وآخر سطور اللوج. مفيش حاجة بتتبعت من جوا التطبيق: الملف بيطلع بالـshare، زي الرسمة.',
+  'A report is kept on the phone. The browser build keeps none.': 'التقرير بيتحفظ على الموبايل. نسخة المتصفح مابتحفظش حاجة.',
   'The train\'s largest response':
       'أكبر استجابة للعربية',
   'The train\'s smallest response':
