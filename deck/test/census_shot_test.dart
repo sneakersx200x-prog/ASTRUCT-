@@ -218,7 +218,10 @@ void main() {
         final List<String> clippedOn = <String>[];
         final List<String> unreadOn = <String>[];
         Future<void> readArabic(String id) async {
-          // A ListView does not build the last card, and the last card is where
+          // Eight is the floor the guard measured: the thinnest phone page that
+        // does read carries 9 Arabic paragraphs at 360x3000, and a page the
+        // guard read nothing on passes every scan for the wrong reason.
+        // A ListView does not build the last card, and the last card is where
           // the defect sat on the crossing-beams page: the page is laid out
           // tall for the scan, and put back to the size the picture is taken at
           // before the shot.
@@ -231,7 +234,7 @@ void main() {
               .map((Element e) => (e.widget as RichText).text.toPlainText())
               .where((String p) => RegExp(r'[\u0600-\u06FF]').hasMatch(p))
               .length;
-          if (arabic < 20) {
+          if (arabic < 8) {
             unreadOn.add('$id: the guard read $arabic Arabic paragraphs');
             print('CENSUS UNREAD $id: $arabic');
           }
