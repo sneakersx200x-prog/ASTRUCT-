@@ -189,6 +189,12 @@ class BeamResult {
     this.sideBarFromArea = 0,
     this.sideBarAreaRequiredMm2 = 0,
     this.sideBarGoverns = '',
+
+    /// cl 6-8-2-3-1 is written for a beam of a ductile frame, and its items are
+    /// a requirement on that beam and on nothing else. Carried on the result so
+    /// the check row can say NOT APPLICABLE on every other beam instead of
+    /// judging one against a clause that does not govern it.
+    this.ductileFrameBeam = false,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -233,6 +239,10 @@ class BeamResult {
   /// the failure and no stirrup spacing saves the section, so the design stops
   /// instead of printing an s under a green tick.
   final double qUmax;
+
+  /// True only for a beam of a frame stated as seismic and detailed to adequate
+  /// ductility: the two conditions cl 6-8-2-3-1 is written for.
+  final bool ductileFrameBeam;
 
   /// The closed tie as a detail: the same object the column screen draws, and
   /// the same one [linkBarLength] and [stirrupKg] are read off, so the drawing
@@ -1643,5 +1653,6 @@ BeamResult designBeam({
     sideBarsFromArea,
     sideBarAreaRequiredMm2,
     sideBarGoverns,
+    seismicBeam == true && ductility == DuctilityLevel.adequate,
   );
 }

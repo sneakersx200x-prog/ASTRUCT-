@@ -25,7 +25,7 @@
 // `FlatSlabInput.supportNote`, and the note the first one carried left the
 // sources with it. The floor follows the sources down; it does not follow a
 // deleted getter up.
-const int kNoteCountFloor = 396;
+const int kNoteCountFloor = 397;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -830,6 +830,8 @@ const Set<String> kClauseNoteHashes = {
   '8bb5c2bda6ca',
   // wall_engine.dart: clear span / total depth = {0} is between 2 and 4, so the beam ma...
   '22aa5e239eee',
+  // beam_checks.dart: cl 6-8-2-3-1 is written for a beam of a frame detailed to adequat...
+  '782b9388ea28',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

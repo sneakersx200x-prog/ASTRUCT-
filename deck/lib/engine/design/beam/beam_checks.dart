@@ -10,6 +10,8 @@
 // demand, the limit is what the engine held it to, and the clause is the
 // equation the engine's own source cites for it. No row carries a clause this
 // file invented, and a comparison the engine does not make is not printed.
+import 'dart:math' as math;
+
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../torsion/torsion_engine.dart';
@@ -45,7 +47,66 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
   final LateralSlenderness? lateral = r.lateral;
   final TorsionDesign? torsion = r.torsion;
 
+  // cl 6-8-2-3-1 (ب), printed p.6-86 (PDF 279), read on the page: at the face of
+  // the support the section's capacity for the POSITIVE moment is not less than
+  // 50 % of its capacity for the NEGATIVE moment, and in every case the capacity
+  // for either sign in the span is not less than a quarter of the greatest
+  // corresponding capacity at the face.
+  //
+  // The clause is written for a beam of a frame detailed to adequate ductility,
+  // so on every other beam both rows are NOT APPLICABLE rather than passed.
+  final bool ductile = r.ductileFrameBeam;
+
   return <Check>[
+    // Item (ب), first condition: the positive capacity at the face against half
+    // the negative one. Both are section capacities, so the face's positive
+    // capacity is the bottom steel's and the negative one is the top steel's -
+    // the same two numbers the flexure rows use, compared with each other.
+    Check(
+      id: 'face_positive_of_negative',
+      elementId: elementId,
+      nameKey: 'Positive capacity at the face, as a fraction of the negative',
+      value: ductile ? r.muLimBottom : null,
+      limit: ductile ? 0.5 * r.muLimTop : null,
+      unit: 'kNm',
+      verdict: ductile
+          ? verdictAgainst(
+              value: r.muLimBottom,
+              limit: 0.5 * r.muLimTop,
+              atMost: false,
+            )
+          : CheckVerdict.notApplicable,
+      source: const SourceRef.code('6-8-2-3-1 (ب)', page: '6-86'),
+      atMost: false,
+      noteEn: ductile
+          ? 'the clause asks for at least half: ${r.muLimBottom.toStringAsFixed(1)} '
+                'kNm positive against ${r.muLimTop.toStringAsFixed(1)} kNm negative '
+                'at the face'
+          : 'cl 6-8-2-3-1 is written for a beam of a frame detailed to adequate '
+                'ductility, and this beam is not one',
+    ),
+    // Item (ب), second condition: the span against a quarter of the face. The
+    // engine draws no curtailment, so the span carries the steel the face
+    // carries and this ratio is 1.00 by construction, not by design. It is
+    // REVIEW, never PASS: a row that went green on its own assumption is the
+    // state this todo exists to stop.
+    Check(
+      id: 'span_resistance_of_face',
+      elementId: elementId,
+      nameKey: 'Span capacity, as a fraction of the greatest at the face',
+      value: ductile ? r.muLimBottom : null,
+      limit: ductile ? 0.25 * math.max(r.muLimTop, r.muLimBottom) : null,
+      unit: 'kNm',
+      verdict: ductile ? CheckVerdict.review : CheckVerdict.notApplicable,
+      source: const SourceRef.code('6-8-2-3-1 (ب)', page: '6-86'),
+      atMost: false,
+      noteEn: ductile
+          ? 'the quarter is met on the steel the engine holds, and the ratio is '
+                '1.00 because no curtailment is drawn: the span carries the same '
+                'steel as the face. REVIEW until a cut is represented'
+          : 'cl 6-8-2-3-1 is written for a beam of a frame detailed to adequate '
+                'ductility, and this beam is not one',
+    ),
     // The two faces carry different capacities: the top steel sits on the
     // stirrup with a bar under it, so its lever arm is shorter and the hogging
     // moment is judged against the smaller limit.
