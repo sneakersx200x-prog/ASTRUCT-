@@ -366,6 +366,38 @@ void main() {
         reason: 'a guard that examined nothing proves nothing');
   });
 
+  // The note is the sentence under the verdict. An Arabic page that prints it
+  // in English is a row telling the engineer nothing in the language he reads,
+  // and `Check.note()` falls back to `noteEn` when the Arabic field is empty -
+  // so a row built without one is English by construction, not by accident.
+  test('no Arabic row prints its note in English', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    useLanguageForSession('ar');
+    addTearDown(clearLanguageOverride);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    final List<ElementCheck> checks = checksForModel(r);
+    final RegExp arabic = RegExp('[\u0621-\u064A]');
+    var withNote = 0;
+    final List<String> latinOnly = <String>[];
+    for (final ElementCheck c in checks) {
+      final String text = c.check.note();
+      if (text.isEmpty) continue;
+      withNote++;
+      if (!arabic.hasMatch(text)) {
+        latinOnly.add('${c.elementName} / ${c.check.nameKey}: $text');
+      }
+    }
+    expect(withNote, greaterThan(100),
+        reason: 'a guard that read no note proves nothing');
+    expect(latinOnly, isEmpty,
+        reason: '${latinOnly.length} rows print an English note on an Arabic '
+            'page: ${latinOnly.take(3)}');
+  });
+
   // The two factors the equilibrium rows are held to, typed on the page that
   // owns them.
   //

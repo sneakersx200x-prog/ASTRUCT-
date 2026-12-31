@@ -394,6 +394,10 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
             ? 'the storey forces sum to the base shear: the analysis closes'
             : 'the storey forces do not sum to the base shear: every number '
                 'carried from this run is suspect',
+        noteAr: closes
+            ? 'قوى الأدوار بتجمع على قاعدة القص: التحليل بيقفل'
+            : 'قوى الأدوار مش بتجمع على قاعدة القص: كل رقم جاي من الرن ده '
+                'مشكوك فيه',
       ),
     ));
   }

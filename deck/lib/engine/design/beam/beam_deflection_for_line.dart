@@ -190,6 +190,30 @@ const String kBeamAdjoiningFillIn =
     'on the slab page: L/480 (Eq 4-78) if they are, L/240 (Eq 4-79) if they '
     'are not, p.4-63';
 
+/// The note's first three lines, as the dictionary holds them.
+///
+/// The entry in `l10n.dart` is keyed by this text and not by the whole note:
+/// the note grew a fourth line and the key went with it, so the lookup missed.
+/// The head is a key again and the fourth line is read on its own.
+const String kBeamDeflectionHead =
+    'span {0} of {1} governs.\n'
+    'the total: {2} mm against {3} mm (L/{4}, Eq {5})\n'
+    'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
+    'Eq 4-76)';
+
+/// The answered after-line in Arabic: {8} the part, {9} its limit, {10} the
+/// divisor, {11} the equation.
+const String kBeamAfterFinishesAnsweredAr =
+    'الجزء المضاف بعد التشطيبات: {8} مم مقابل {9} مم (حد L/{10}، '
+    'معادلة {11})';
+
+/// The open after-line in Arabic: the two limits cl. 4-3-1-2 prints and the
+/// page the choice is made on.
+const String kBeamAfterFinishesOpenAr =
+    'الجزء المضاف بعد التشطيبات: {8} مم، وحدّه لسه مش متحدد: البند 4-3-1-2 '
+    'بيطبع L/480 (معادلة 4-78) لما العناصر الملاصقة بتتأثر بالترخيم، وL/240 '
+    '(معادلة 4-79) لما ما بتتأثرش، ص.4-63، والإجابة على صفحة البلاطة';
+
 /// The row's last line when the limb has been answered: {8} the part added
 /// after the finishes, {9} its limit, {10} the divisor, {11} the equation.
 const String kBeamAfterFinishesAnswered =
@@ -303,11 +327,9 @@ Check beamDeflectionCheck({
   final String afterTxt = (after?.deltaMm ?? governing.result?.deltaIncrementalMm)
           ?.toStringAsFixed(1) ??
       '';
-  final String en = 'span {0} of {1} governs.\n'
-      'the total: {2} mm against {3} mm (L/{4}, Eq {5})\n'
-      'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
-      'Eq 4-76)\n'
-      '${after == null ? kBeamAfterFinishesOpen : kBeamAfterFinishesAnswered}';
+  final String afterLine =
+      after == null ? kBeamAfterFinishesOpen : kBeamAfterFinishesAnswered;
+  final String en = '$kBeamDeflectionHead\n$afterLine';
   final List<String> args = <String>[
     spanNo,
     '${spans.length}',
@@ -342,7 +364,14 @@ Check beamDeflectionCheck({
     fillInEn: after == null ? kBeamAdjoiningFillIn : '',
     fillInAr: after == null ? arOf(kBeamAdjoiningFillIn) : '',
     noteEn: _fill(en, args),
-    noteAr: arFill(en, args),
+    // The head is a dictionary key and the after-line is a constant, and the
+    // two are looked up apart: the entry is written for the three lines that
+    // were the whole note, so the moment a fourth line was appended the key
+    // stopped matching and `arFill` fell back to the English it was handed.
+    // Every deflection row of every beam printed English inside an Arabic page
+    // for that reason, and the entry was in the dictionary the whole time.
+    noteAr: '${arFill(kBeamDeflectionHead, args)}\n'
+        '${arFill(after == null ? kBeamAfterFinishesOpenAr : kBeamAfterFinishesAnsweredAr, args)}',
     assumptionsEn: <String>[
       _fill(kBeamElasticBasisNote, <String>[governing.supportBasis]),
       kBeamEcNote,

@@ -336,9 +336,11 @@ class Check {
 
   /// The note in the page's language. An Arabic page with no Arabic note falls
   /// back to the English one rather than to a blank line: a row that prints
-  /// nothing under its verdict reads as a row with nothing to say, and 43 of
-  /// the engine's checks held no Arabic note when this line was written. The
-  /// same fallback [fillIn] already had, for the same reason.
+  /// nothing under its verdict reads as a row with nothing to say, and some of
+  /// the engine's checks held no Arabic note when this line was written - the
+  /// count was 43 then and it is a count of the engine at that moment, so it is
+  /// not repeated here. The same fallback [fillIn] already had, for the same
+  /// reason.
   // No direction marks here: the note is the sentence, and the row that prints
   // it isolates the run. A mark inside the string travels into every comparison
   // and every export that reads it.
