@@ -79,7 +79,9 @@ void main() {
     // decided, and the row, the count, the weight and the drawing all take
     // that number. 175.2314 is a number no fixer can set out; 175 is the same
     // requirement, rounded down, which is the safe side of it.
+    expect(r.sCalc, closeTo(175.23140529287522, 1e-9));
     expect(r.sSupport, r.sCalc.floorToDouble());
+    expect(r.sSupport, 175.0);
     expect(r.sSupport, lessThanOrEqualTo(r.sCalc));
   });
 
