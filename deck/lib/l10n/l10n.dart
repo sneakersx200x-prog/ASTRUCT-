@@ -8317,6 +8317,15 @@ const Map<String, String> _ar = {
       'افتح الصفحة اللي فيها',
   'the deflection of this panel is not calculated: the span/depth rule of Table (4-10), cl. 4-3-1-3-1, exempts it, so the code does not ask for the calculation':
       'ترخيم البلاطة دي مش محسوب: قاعدة البحر/السمك في جدول (4-10)، بند 4-3-1-3-1، بتعفيها فالكود مابيطلبش حساب',
+  // four keys other screens translate and the map did not carry
+  'This beam': 'الكمرة دي',
+  'All checks pass': 'كل الفحوصات عدّت',
+  'rows not passing': 'صفوف مش عادية',
+  'the footings are not computed': 'القواعد مش محسوبة',
+
+  // one key a screen translates and the map did not carry
+  'the drawing page stopped': 'صفحة الرسم وقفت',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

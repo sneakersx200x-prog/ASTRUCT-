@@ -1,5 +1,8 @@
+import 'dart:isolate';
+
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/design/foundation/footing_engine.dart';
@@ -260,10 +263,20 @@ class _SeismicScreenState extends State<SeismicScreen> {
 
   double? _n(TextEditingController c) => parseNumber(c.text);
 
-  /// The model's numbers, read when the project changes rather than on every
-  /// build: the reading walks the bill.
+  /// The model's numbers, from the state's own reading.
+  ///
+  /// This called `ProjectReading.read(project: p, model: m)` here, which walks
+  /// the whole bill - the pads included - inside `didChangeDependencies`, so
+  /// the page's first frame waited for it: measured at 4,528 ms on the
+  /// reference project. The state already reads the project, off the main
+  /// isolate, and hands out the same object; a second copy built here was both
+  /// the cost and a second answer to one question. While it is in flight the
+  /// reading is the previous one and the weights wait for it - the storey
+  /// table already prints its own not-computed state for a project with no
+  /// model, so nothing new appears on the page.
   void _refreshWeights() {
-    final Project? p = context.app.project;
+    final AppState app = context.app;
+    final Project? p = app.project;
     if (p == null) {
       _weights = null;
       return;
@@ -273,11 +286,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
       _weights = null;
       return;
     }
-    _weights = storeyWeightsOf(
-      project: p,
-      model: m,
-      reading: ProjectReading.read(project: p, model: m),
-    );
+    final ProjectReading? reading = app.reading();
+    if (reading == null) {
+      _weights = null;
+      return;
+    }
+    _weights = storeyWeightsOf(project: p, model: m, reading: reading);
   }
 
   /// A project that has never held a storey weight opens with the model's: the
@@ -721,22 +735,43 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final Project? project = app.project;
     final BuildingModel? model = app.model;
     if (project == null || model == null) return null;
+    final _FootingJob? job = _footingJob(project, model);
+    if (job == null) return null;
+    // A key that does not move between rebuilds. It was Object.hash of the
+    // two revisions, and every notification moved it: the state's cache was
+    // asked for a new design each time, so the row never landed.
     final int key = Object.hash(
-      app.revision.value,
-      app.valueRevision.value,
       project.writeCount,
+      model.beamWidthM,
+      model.columnSideM,
+      job.config.fcu,
+      job.config.fy,
     );
-    if (_footingsCache == null || _footingsKey != key) {
-      _footingsKey = key;
-      _footingsCache = _designFootings(project, model);
-    }
-    return _footingsCache;
+    if (_footingsCache != null && _footingsKey == key) return _footingsCache;
+    // The pads are the state's design, computed once off the main isolate and
+    // handed to every page that asks. The screen used to call
+    // `footingsForModel` itself inside `build`: the building was solved twice,
+    // and the copy on the UI thread cost the first frame 3,832 ms.
+    if (app.columnsDesignFor(job.columnsConfig) == null) return null;
+    final FootingsDesign? pads = app.footingsFor(
+      key,
+      model: job.model,
+      config: job.config,
+      columnsConfig: job.columnsConfig,
+      endCase: null,
+      lateralCases: job.lateralCases,
+      seismic: job.seismic,
+    );
+    if (pads == null) return null;
+    _footingsKey = key;
+    _footingsCache = pads;
+    return pads;
   }
 
-  /// The footing design on the project's own inputs, or null while a grade it
-  /// needs is missing: a base listed as detailed on a design that did not run
-  /// would be a claim about nothing.
-  FootingsDesign? _designFootings(Project project, BuildingModel model) {
+  /// Everything the design needs, read on the frame that asks for it: these
+  /// are the project's own numbers, and building them is cheap - it is the
+  /// chain itself that is not.
+  _FootingJob? _footingJob(Project project, BuildingModel model) {
     final MaterialsReadiness grades = materialsReadiness(
       ProjectInputs(
         project: project,
@@ -747,8 +782,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
     if (!grades.complete) return null;
     final ({FootingsConfig config, List<String> assumed}) inputs =
         footingsConfigOf(project, grades);
-    return footingsForModel(
-      model,
+    return _FootingJob(
+      model: model,
       config: inputs.config,
       seismic: footingSeismicOf(project),
       columnsConfig: footingsColumnsConfigOf(
@@ -847,7 +882,26 @@ class _SeismicScreenState extends State<SeismicScreen> {
       if (footings != null && footings.results.isNotEmpty)
         _footingClause(_worstFooting(footings))
       else if (footings != null)
-        _footingNotComputed(footings.refusal, footings.refusalArgs),
+        _footingNotComputed(footings.refusal, footings.refusalArgs)
+      else if (context.app.computingFootings)
+        // The app's own sentence for a design that is still being solved, the
+        // same one the results panel and the verification page print: a page
+        // that said it its own way would read as a different state.
+        DetailingClause(
+          clause: '6-7-5-1',
+          page: 'p.6-77',
+          title: tr('Footings, raft foundations and pile heads under seismic loads'),
+          items: <DetailingItem>[
+            DetailingItem(
+              item: 'أ',
+              text: tr('a column or a wall: its bars extend into the footing for '
+                  'the bond length'),
+              state: DetailingState.missing,
+              where: 'app_state.dart: computingFootings',
+              note: tr('the design is being computed'),
+            ),
+          ],
+        ),
     ];
     final ({int applied, int all}) count = detailingCount(level ?? DuctilityLevel.limited);
     return Column(
@@ -1495,4 +1549,21 @@ _StoreysRead _readStoreys(List<_StoreyRow> rows) {
     gapsEn.isEmpty ? null : storeyGapReasonEn(gapsEn.join(' · ')),
     dropped,
   );
+}
+
+/// The footings chain's own inputs, carried to the isolate as one value.
+class _FootingJob {
+  const _FootingJob({
+    required this.model,
+    required this.config,
+    required this.seismic,
+    required this.columnsConfig,
+    required this.lateralCases,
+  });
+
+  final BuildingModel model;
+  final FootingsConfig config;
+  final FootingSeismic? seismic;
+  final ColumnsConfig columnsConfig;
+  final List<LateralCase> lateralCases;
 }
