@@ -1,0 +1,40 @@
+# Every near miss between an address lib cites and an address clause-state.tsv holds.
+# Read by tool/gen_cited_addresses.py. A pair that is not written here is red, and a line
+# here whose pair is gone is red too, so the file cannot rot.
+#
+# verdicts: distinct | print-reversal | typo-in-quotation | different-chapter | suspect | unresolved
+#   distinct           both addresses are printed clauses; the digits coincide and nothing is wrong
+#   print-reversal     the print sets the groups reversed; the register records the true order
+#   typo-in-quotation  our Latin transliteration of a printed reference is wrong; the page settles it
+#   different-chapter  the first group is the chapter, so the two cannot be the same clause
+#   suspect            same chapter, the register side is not printed per the contents list, and lib
+#                      cites the other heavily. Debt: one page read settles it.
+#   unresolved         no contents list for that chapter, so nothing here decides it
+#
+# A contents list is a pointer, not the page. Every "printed" below rests on contents-ch*.tsv and
+# inherits that weakness; the suspect lines are the ones worth a page.
+# columns: cited_address\tregister_address\tverdict\twhy
+6-1-7	6-7-1	suspect	contents-ch6.tsv prints 6-7-1 on p.6-69 (PDF 260) and has no 6-1-7 at all, while lib cites 6-7-1 35 times and the register row 6-1-7 is not-printed. One of the two spellings is wrong. Needs p.6-69 at 600 dpi.
+4-2-1-2-4	4-2-2-1-4	suspect	contents-ch4.tsv prints 4-2-2-1-4 on p.4-21 and has no 4-2-1-2-4, while lib cites 4-2-1-2-4 30 times and the register row 4-2-2-1-4 is unread. Same shape as 8-6-2-2-2. Needs a page.
+6-2-5-6	6-5-2-6	suspect	contents-ch6.tsv prints 6-2-5-6 on p.6-26 (PDF 217) and has no 6-5-2-6, while lib cites 6-2-5-6 27 times and the register row 6-5-2-6 is unread.
+6-1-4-5	6-4-5-1	suspect	contents-ch6.tsv prints 6-4-5-1 on p.6-44 and has no 6-1-4-5, while lib cites 6-4-5-1 12 times and the register row 6-1-4-5 is unread.
+6-8-1-3	6-8-3-1	distinct	both printed: 6-8-3-1 on p.6-90 (PDF 283), 6-8-1-3 on p.6-79 (PDF 270).
+6-3-1-8	6-8-1-3	distinct	6-3-1-8 and 6-3-1-7 are printed side by side on p.6-38 (PDF 229); 6-8-1-3 is on p.6-79.
+6-3-1-7	6-7-3-1	distinct	6-3-1-7 printed on p.6-38 (PDF 229), 6-7-3-1 on p.6-73 (PDF 264).
+3-2-2-6	6-2-2-3	print-reversal	the register says so itself: 3-2-2-6 printed = 6-2-2-3 true, p.6-15, and contents-ch6 prints 6-2-2-3 there.
+6-7-2-3	6-7-3-2	distinct	6-7-2-3 printed on p.6-71, 6-7-3-2 on p.6-74.
+6-2-5	6-5-2	distinct	6-5-2 printed on p.6-58, 6-2-5 on p.6-16.
+4-2-2-5	4-2-5-2	distinct	4-2-2-5 printed on p.4-33, 4-2-5-2 on p.4-53.
+4-2-3-3	4-3-2-3	distinct	4-2-3-3 printed on p.4-47, 4-3-2-3 on p.4-66.
+4-2-1-3	4-2-3-1	distinct	4-2-1-3 printed on p.4-11, 4-2-3-1 on p.4-43.
+4-2-1-3	4-3-1-2	distinct	4-2-1-3 printed on p.4-11, 4-3-1-2 on p.4-63.
+6-8-2-2-2	8-6-2-2-2	typo-in-quotation	the register row and the code disagree by a swap of the first two groups. The page settles it: p.6-83 prints «٢-٢-٢-٨-٦» as the heading (5 groups, footer «٨٣-٦»), which is 6-8-2-2-2, and p.6-93 sets the cross-reference of 6-8-3-6 (ج) in the same reversed Arabic-Indic form. The two lib mentions sit inside that quoted text and are our Latin transliteration of it, not the print's spelling.
+4-2-2-1-6	6-2-1-2-4	different-chapter	the first group is the chapter: chapter 6 against chapter 4.
+2-3-2-1	3-2-1-2	different-chapter	chapter 2 against chapter 3.
+1-3-2	3-2-1	different-chapter	chapter 1 against chapter 3.
+1-4-2-4	4-2-4-1	different-chapter	chapter 1 against chapter 4.
+2-1-3-4	4-2-3-1	different-chapter	chapter 2 against chapter 4.
+2-1-3-4	4-3-1-2	different-chapter	chapter 2 against chapter 4.
+2-3-4-4-1	4-3-1-2-4	different-chapter	chapter 2 against chapter 4.
+8-3-4	8-4-3	unresolved	both in chapter 8 and docs/references has no contents list for chapter 8, so nothing here says which is printed. Needs a page.
+8-4-7	8-7-4	unresolved	both in chapter 8 and there is no contents list for chapter 8. Needs a page.
