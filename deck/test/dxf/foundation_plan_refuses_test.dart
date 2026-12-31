@@ -32,6 +32,20 @@ void main() {
     final Project p = Project(name: 'plan refusal fixture');
     p.setValue('model', 'columnBraceX', 2);
     p.setValue('model', 'columnBraceY', 2);
+    // The cover the column is designed with, Table 4-13 read through the
+    // project's exposure section. 25 mm is the value the reference building
+    // states (`reference_project.dart`: `cover/column` 25), and it is the cover
+    // this fixture's own slab module is poured at. Absent, the design refuses
+    // with «the concrete cover» - correctly: the cover is an input, not the
+    // app's to choose - and the plan came back with no pad for a reason nobody
+    // read.
+    p.setValue('cover', 'column', 25);
+    // And the exposure section the cover table is read through, Table 4-11:
+    // section 2, unprotected tension faces, which is the section the reference
+    // building states (`reference_project.dart`: `cover/crackSection` second)
+    // for a building in the open air. Without it the design refuses again, and
+    // this time with «the exposure section».
+    p.setValue('cover', 'crackSection', 'second');
     return BuildingModel.forTests(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],

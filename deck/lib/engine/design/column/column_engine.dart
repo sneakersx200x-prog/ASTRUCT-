@@ -2134,29 +2134,96 @@ class ColumnsDesign {
   /// reader after it circles a cause nobody wrote down.
   ///
   /// Null when there are groups. Never null when there are none.
-  String? get whyEmpty {
-    if (groups.isNotEmpty) return null;
+  String? get whyEmpty => _said(whyEmptyReasons);
+
+  /// [whyEmpty] as dictionary keys and their slots, one entry per reason.
+  ///
+  /// A page prints in its own language, and a sentence the engine filled in is
+  /// not a key: `tr` on it finds nothing, and the page shows English in a red
+  /// card on an Arabic screen - the defect the column page's own comment
+  /// records at the card that printed the refusal. So the reasons travel as key
+  /// plus args, and [whyEmpty] is these reasons with the slots filled: one
+  /// source, so the sentence a log prints and the sentence a page prints cannot
+  /// drift apart.
+  ///
+  /// Empty when there are groups.
+  List<({String key, List<String> args})> get whyEmptyReasons {
+    if (groups.isNotEmpty) return const <({String key, List<String> args})>[];
     if (config.missing.isNotEmpty) {
-      return 'no column is designed: ${config.missing.join(' · ')}';
+      return <({String key, List<String> args})>[
+        for (final String m in config.missing)
+          (key: 'no column is designed: $m', args: const <String>[]),
+      ];
     }
     if (slendernessCapUnstated) {
-      final List<String> dirs = slendernessCapArgs;
-      return 'no column is designed: $slendernessCapRefusal'
-          '${dirs.isEmpty ? '' : ' - ${dirs.join(' and ')}'}';
+      return <({String key, List<String> args})>[
+        (key: slendernessCapRefusal, args: slendernessCapArgs),
+      ];
     }
     if (effectiveLengthRefused) {
-      return 'no column is designed: the effective length has no H0/H to read';
+      return const <({String key, List<String> args})>[
+        (
+          key: 'no column is designed: the effective length has no H0/H to read',
+          args: <String>[],
+        ),
+      ];
     }
     if (unanalysed.isNotEmpty) {
-      return 'no column is designed: the frame did not reach '
-          '${unanalysed.length} column(s) - ${unanalysed.join(' · ')}';
+      return <({String key, List<String> args})>[
+        (
+          key: 'no column is designed: the frame did not reach {0} column(s)',
+          args: <String>['${unanalysed.length}'],
+        ),
+        (
+          key: 'the columns it did not reach: {0}',
+          args: <String>[unanalysed.join(' · ')],
+        ),
+      ];
     }
     final String? unsettledWhy = convergenceRefusal;
-    if (unsettledWhy != null) return 'no column is designed: $unsettledWhy';
-    if (locations.isEmpty) {
-      return 'no column is designed: the model has no column to design';
+    if (unsettledWhy != null) {
+      return <({String key, List<String> args})>[
+        (key: 'no column is designed: {0}', args: <String>[unsettledWhy]),
+      ];
     }
-    return 'no column is designed, and no exit named why';
+    if (locations.isEmpty) {
+      return const <({String key, List<String> args})>[
+        (
+          key: 'no column is designed: the model has no column to design',
+          args: <String>[],
+        ),
+      ];
+    }
+    return const <({String key, List<String> args})>[
+      (key: 'no column is designed, and no exit named why', args: <String>[]),
+    ];
+  }
+
+  /// [whyEmptyReasons] as the keys alone, in order, for a page that translates
+  /// one and counts the rest.
+  List<String> get whyEmptyKeys => <String>[
+        for (final ({String key, List<String> args}) r in whyEmptyReasons) r.key,
+      ];
+
+  /// The slots of [whyEmptyKeys], in the same order.
+  List<String> get whyEmptyArgs => <String>[
+        for (final ({String key, List<String> args}) r in whyEmptyReasons) ...r.args,
+      ];
+
+  static String? _said(List<({String key, List<String> args})> reasons) {
+    if (reasons.isEmpty) return null;
+    return <String>[
+      for (final ({String key, List<String> args}) r in reasons)
+        _fill(r.key, r.args),
+    ].join('; ');
+  }
+
+  static String _fill(String key, List<String> args) {
+    var out = key;
+    for (var i = 0; i < args.length; i++) {
+      out = out.replaceAll('{$i}', args[i]);
+    }
+    return out;
   }
 
   /// The refusal a screen prints when a group's section did not meet its own

@@ -1221,25 +1221,82 @@ class FootingsDesign {
   /// worst shape: every reader after it circles a cause nobody wrote down.
   ///
   /// Null when there are footings. Never null when there are none.
-  String? get whyEmpty {
-    if (results.isNotEmpty) return null;
+  String? get whyEmpty => _said(whyEmptyReasons);
+
+  /// [whyEmpty] as dictionary keys and their slots, one entry per reason.
+  ///
+  /// A page prints in its own language, and a sentence the engine filled in is
+  /// not a key: `tr` on it finds nothing and the page shows English in a red
+  /// card on an Arabic screen, which is the defect the column page's own
+  /// comment records. So the reasons travel as key plus args, and [whyEmpty] is
+  /// these reasons with the slots filled - one source, so the two cannot drift.
+  ///
+  /// Empty when there are footings.
+  List<({String key, List<String> args})> get whyEmptyReasons {
+    if (results.isNotEmpty) return const <({String key, List<String> args})>[];
     if (missing.isNotEmpty) {
-      return 'no footing is sized: ${missing.join(' · ')}';
+      return <({String key, List<String> args})>[
+        for (final String m in missing)
+          (key: 'no footing is sized: $m', args: const <String>[]),
+      ];
     }
     if (skipped.isNotEmpty) {
       final FootingSkipped first = skipped.first;
       final String who = first.column == 'all' ? 'the design' : first.column;
-      final String why = first.reasons.map((FootingReason r) => r.en).join('; ');
       final int rest = skipped.length - 1;
-      return 'no footing is sized: $who - $why'
-          '${rest == 0 ? '' : ' (and $rest more column(s) refused the same way)'}';
+      return <({String key, List<String> args})>[
+        (key: 'no footing is sized for {0}', args: <String>[who]),
+        for (final FootingReason r in first.reasons)
+          (key: r.key, args: r.args),
+        if (rest > 0)
+          (
+            key: 'and {0} more column(s) were refused the same way',
+            args: <String>['$rest'],
+          ),
+      ];
     }
-    if (refusal != null) return 'no footing is sized: $refusal';
+    if (refusal != null) {
+      return <({String key, List<String> args})>[
+        (key: 'no footing is sized: {0}', args: <String>[refusal!]),
+      ];
+    }
     if (inputs.isEmpty) {
-      return 'no footing is sized: the column design produced no column to '
-          'size one under';
+      return const <({String key, List<String> args})>[
+        (
+          key: 'no footing is sized: the column design produced no column to '
+              'size one under',
+          args: <String>[],
+        ),
+      ];
     }
-    return 'no footing is sized, and no exit named why';
+    return const <({String key, List<String> args})>[
+      (key: 'no footing is sized, and no exit named why', args: <String>[]),
+    ];
+  }
+
+  /// [whyEmptyReasons] as the keys alone, in order, for a page that translates
+  /// one and counts the rest - the shape [refusalKeys] already has.
+  List<String> get whyEmptyKeys =>
+      <String>[for (final ({String key, List<String> args}) r in whyEmptyReasons) r.key];
+
+  /// The slots of [whyEmptyKeys], in the same order.
+  List<String> get whyEmptyArgs =>
+      <String>[for (final ({String key, List<String> args}) r in whyEmptyReasons) ...r.args];
+
+  static String? _said(List<({String key, List<String> args})> reasons) {
+    if (reasons.isEmpty) return null;
+    return <String>[
+      for (final ({String key, List<String> args}) r in reasons)
+        _fill(r.key, r.args),
+    ].join('; ');
+  }
+
+  static String _fill(String key, List<String> args) {
+    var out = key;
+    for (var i = 0; i < args.length; i++) {
+      out = out.replaceAll('{$i}', args[i]);
+    }
+    return out;
   }
 
   /// [refusal]'s keys, one each, in the order it joins them.

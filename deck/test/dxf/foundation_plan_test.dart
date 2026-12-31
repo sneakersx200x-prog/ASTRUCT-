@@ -59,6 +59,20 @@ void main() {
     final Project p = Project(name: 'foundation plan fixture');
     p.setValue('model', 'columnBraceX', 2);
     p.setValue('model', 'columnBraceY', 2);
+    // The cover the column is designed with, Table 4-13 read through the
+    // project's exposure section. 25 mm is the value the reference building
+    // states (`reference_project.dart`: `cover/column` 25), and it is the cover
+    // this fixture's own slab module is poured at. Absent, the design refuses
+    // with «the concrete cover» - correctly: the cover is an input, not the
+    // app's to choose - and the plan came back with no pad for a reason nobody
+    // read.
+    p.setValue('cover', 'column', 25);
+    // And the exposure section the cover table is read through, Table 4-11:
+    // section 2, unprotected tension faces, which is the section the reference
+    // building states (`reference_project.dart`: `cover/crackSection` second)
+    // for a building in the open air. Without it the design refuses again, and
+    // this time with «the exposure section».
+    p.setValue('cover', 'crackSection', 'second');
     return p;
   }
 
@@ -291,11 +305,19 @@ void main() {
     // carried here from a fixture that states its own loads - 13.3425 kN/m2 -
     // and this fixture does not, so the pad it designs is one step smaller.
     // The pin follows the engine's number on the fixture it runs on.
+    // 3.00 m and 1.95 m, measured on this fixture on this head. The small pad
+    // was pinned at 2.00 while the design did not run at all on this fixture:
+    // the column was refused for a cover the project never stated, so the pads
+    // list was empty and this line was never reached. With the cover and the
+    // exposure section stated the design runs, and the interior column comes
+    // out at 1.95 - one 0.05 m rounding step under the old pin. The pin follows
+    // the engine's number on the fixture it runs on, and the numbers above it
+    // are read off the drawing against the design, not the other way round.
     expect(big.widthM, closeTo(3.00, 0.02),
         reason: 'the largest pad on this plan is the corner column\'s');
-    expect(small.widthM, closeTo(2.00, 0.02),
+    expect(small.widthM, closeTo(1.95, 0.02),
         reason: 'the smallest pad on this plan is the interior column\'s');
-    expect(big.widthM / small.widthM, closeTo(3000 / 2000, 0.02),
+    expect(big.widthM / small.widthM, closeTo(3000 / 1950, 0.02),
         reason: 'the plan draws the sizes in proportion');
   });
 

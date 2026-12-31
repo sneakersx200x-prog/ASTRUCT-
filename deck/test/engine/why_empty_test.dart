@@ -95,6 +95,23 @@ void _checkEmptyNames(String tag, {required bool empty, required String? why}) {
   }
 }
 
+/// The values live in the args, not inside the key.
+///
+/// A key with a column name or a count already written into it is a key the
+/// dictionary does not hold, and the page then prints the engine's English on
+/// an Arabic screen. Each slot value must therefore be absent from its key.
+void _checkKeysCarryNoValues(String tag, List<({String key, List<String> args})> reasons) {
+  for (final ({String key, List<String> args}) r in reasons) {
+    expect(r.key.trim(), isNotEmpty, reason: '$tag: an empty key is no reason');
+    for (final String a in r.args) {
+      if (a.length < 3) continue;
+      expect(r.key.contains(a), isFalse,
+          reason: '$tag: the value «$a» is written into the key «${r.key}» - '
+              'it belongs in the args, where the page can translate around it');
+    }
+  }
+}
+
 void main() {
   group('the column design', () {
     test('every empty path names its own reason', () {
@@ -111,6 +128,9 @@ void main() {
         final ColumnsDesign d = modelColumnDesign(e.value, const [], _columns(e.value));
         _checkEmptyNames('the column design on "${e.key}"',
             empty: d.groups.isEmpty, why: d.whyEmpty);
+        _checkKeysCarryNoValues('the column design on "${e.key}"', d.whyEmptyReasons);
+        expect(d.whyEmptyReasons.isEmpty, d.groups.isNotEmpty,
+            reason: 'reasons travel exactly when the design is empty');
       }
     });
 
@@ -119,7 +139,10 @@ void main() {
       final ColumnsDesign d = modelColumnDesign(m, const [], _columns(m));
       expect(d.groups, isEmpty);
       expect(d.whyEmpty, contains('X'));
-      expect(d.whyEmpty, contains('Y'));
+      // Both directions travel, and they travel as slots: the key is the
+      // engine's sentence and `X` and `Y` are the values it is read with.
+      expect(d.whyEmptyArgs, contains('X'));
+      expect(d.whyEmptyArgs, contains('Y'));
     });
 
     test('a design with groups says nothing about why it is empty', () {
@@ -168,6 +191,27 @@ void main() {
       for (final (String tag, FootingsDesign d) in cases) {
         _checkEmptyNames('the footing design on "$tag"',
             empty: d.results.isEmpty, why: d.whyEmpty);
+        _checkKeysCarryNoValues('the footing design on "$tag"', d.whyEmptyReasons);
+        expect(d.whyEmptyReasons.isEmpty, d.results.isNotEmpty,
+            reason: 'reasons travel exactly when the design is empty');
+      }
+    });
+
+    test('the column name is a value, not part of the key', () {
+      // The page translates the key and fills the slot. A key with `C1` written
+      // into it is a key no dictionary holds, and the Arabic page shows the
+      // engine's English - the defect this whole file exists to prevent, one
+      // level down.
+      final BuildingModel m = _model(section: true);
+      final FootingsDesign d =
+          footingsForModel(m, lateralCases: const [], config: _footings, columnsConfig: _columns(m));
+      final List<({String key, List<String> args})> reasons = d.whyEmptyReasons;
+      expect(reasons, isNotEmpty);
+      expect(reasons.first.key, contains('{0}'));
+      expect(reasons.first.args, contains('C1'));
+      for (final ({String key, List<String> args}) r in reasons) {
+        expect(r.key.contains('C1'), isFalse,
+            reason: 'the column name is written into the key «${r.key}»');
       }
     });
 
