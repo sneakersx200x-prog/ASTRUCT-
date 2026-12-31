@@ -219,6 +219,7 @@ class _SlabScreenState extends State<SlabScreen> {
     _topping.text = _text(_read('toppingMm'));
     _ribDepth.text = _text(_read('ribDepthMm'));
     _toppingBar.text = _text(_read('toppingBarMm'));
+    _blockKnm.text = _text(_read('blockKnm3'));
     _loadCover();
   }
 
@@ -236,10 +237,29 @@ class _SlabScreenState extends State<SlabScreen> {
   void _setType(int v) {
     final Project? p = _project;
     if (p == null) return;
+    // The stored spacing means the clear space for a hollow-block floor and the
+    // centre spacing for a waffle. Changing the type without converting it
+    // changes the floor: 500 clear became 500 centres, a 380 mm-clear waffle
+    // nobody asked for. Converted once, here, and the field shows the new
+    // number on the same frame.
+    final int was = _type;
+    final double? spacing = _read('ribSpacingMm');
+    final double? width = _read('ribWidthMm');
+    if (spacing != null && width != null && was != v) {
+      final double moved = ribSpacingAfterTypeChange(
+        fromType: was,
+        toType: v,
+        storedMm: spacing,
+        ribWidthMm: width,
+      );
+      if (moved > 0) p.setValue('slab', 'ribSpacingMm', moved);
+    }
     p.setValue('slab', 'type', v.toDouble());
     context.app.noteValueWritten();
     _save(p);
-    setState(() {});
+    setState(() {
+      _ribSpacing.text = _text(_read('ribSpacingMm'));
+    });
   }
 
   /// How the panel's ends are held: 0 simply supported, 1 continuous, 2 end
@@ -264,6 +284,7 @@ class _SlabScreenState extends State<SlabScreen> {
       'toppingMm' => _topping.text,
       'ribDepthMm' => _ribDepth.text,
       'toppingBarMm' => _toppingBar.text,
+      'blockKnm3' => _blockKnm.text,
       _ => '',
     };
     return parseFinite(raw.trim().replaceAll(',', '.'));
@@ -390,6 +411,9 @@ class _SlabScreenState extends State<SlabScreen> {
     if (_rib('ribWidthMm') == null) out.add(tr('Rib width b'));
     if (_rib('toppingMm') == null) out.add(tr('Topping ts'));
     if (_rib('ribDepthMm') == null) out.add(tr('Overall depth t'));
+    if ((_type == 1 || _type == 2) && _rib('blockKnm3') == null) {
+      out.add(tr('Block density'));
+    }
     if (_byKey('spanM') == null) out.add(tr('Short span'));
     if (_byKey('otherSpanM') == null) out.add(tr('Long span'));
     if (_byKey('wu') == null) out.add(tr('Design load wu'));
@@ -1087,6 +1111,14 @@ class _SlabScreenState extends State<SlabScreen> {
   /// number nobody builds.
   final TextEditingController _toppingBar = TextEditingController();
 
+  /// The blocks' own weight, kN/m3: not a code value and not a workbook cell.
+  ///
+  /// A hollow-block or waffle floor is lighter than its depth poured solid, and
+  /// by an amount that depends on this number. It is asked for only when the
+  /// panel's type says there are blocks, so a solid slab is never stopped on a
+  /// question that is not its own.
+  final TextEditingController _blockKnm = TextEditingController();
+
   static const String _coverModule = 'cover';
 
   void _loadCover() {
@@ -1414,6 +1446,9 @@ class _SlabScreenState extends State<SlabScreen> {
                   ('toppingMm', 'Topping ts', 'mm'),
                   ('ribDepthMm', 'Overall depth t', 'mm'),
                   ('toppingBarMm', 'Topping bar db', 'mm'),
+                  // Asked for only when the panel has blocks in it.
+                  if (_type == 1 || _type == 2)
+                    ('blockKnm3', 'Block density', 'kN/m3'),
                 ])
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1429,6 +1464,7 @@ class _SlabScreenState extends State<SlabScreen> {
                               'ribWidthMm' => _ribWidth,
                               'toppingMm' => _topping,
                               'toppingBarMm' => _toppingBar,
+                              'blockKnm3' => _blockKnm,
                               _ => _ribDepth,
                             },
                             textAlign: TextAlign.center,

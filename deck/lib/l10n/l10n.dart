@@ -7581,6 +7581,7 @@ const Map<String, String> _ar = {
   'Clear space between ribs e': 'الصافي بين الأعصاب e',
   'Rib spacing S, centres': 'تباعد الأعصاب S بين المراكز',
   'Rib width b': 'عرض النصب b',
+  'Block density': 'كثافة البلوك',
   'Topping ts': 'سماكة الطبة ⁦ts⁩',
   'Overall depth t': 'العمق الكلي t',
   'Rib steel · required / minimum': 'حديد النصب · المطلوب / الحد الأدنى',
