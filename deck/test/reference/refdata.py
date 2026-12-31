@@ -46,7 +46,6 @@ def c2():
         q('R_A', 30.0, 'kN', 1e-09),
         q('R_B', 30.0, 'kN', 1e-09),
         q('M_midspan', 45.0, 'kN*m', 1e-09),
-        q('V_at_support', 30.0, 'kN', 1e-09),
         q('V_at_support_left', 30.0, 'kN', 1e-09),
         q('V_at_support_right', -30.0, 'kN', 1e-09),
         q('delta_midspan', -0.005625, 'm', 1e-09),
@@ -60,7 +59,7 @@ def c2():
 def c3():
     return [
         q('R_A', 20.0, 'kN', 1e-09),
-        q('M_fixity', -60.0, 'kN*m', 1e-09),
+        q('M_fixity_internal', -60.0, 'kN*m', 1e-09),
         q('V', 20.0, 'kN', 1e-09),
         q('delta_tip', -0.006, 'm', 1e-09),
         q('theta_tip', -0.003, 'rad', 1e-09),
@@ -73,7 +72,7 @@ def c3():
 def c4():
     return [
         q('R_A', 30.0, 'kN', 1e-09),
-        q('M_fixity', -45.0, 'kN*m', 1e-09),
+        q('M_fixity_internal', -45.0, 'kN*m', 1e-09),
         q('delta_tip', -0.003375, 'm', 1e-09),
         q('theta_tip', -0.0015, 'rad', 1e-09),
         q('stiff_delta_tip', -0.0033750000000000208, 'm', 1e-09),
@@ -126,7 +125,7 @@ def c7():
     return [
         q('R_A', 37.5, 'kN', 1e-09),
         q('R_B', 22.5, 'kN', 1e-09),
-        q('M_at_A', -45.0, 'kN*m', 1e-09),
+        q('M_at_A_internal', -45.0, 'kN*m', 1e-09),
         q('M_max_positive', 25.3125, 'kN*m', 1e-09),
         q('x_M_max', 3.75, 'm', 1e-09),
         q('delta_max', -0.0023397645337180114, 'm', 1e-09),
@@ -252,7 +251,7 @@ def c13():
         q('V_E', 50.0, 'kN', 1e-09),
         q('M_at_x_2.5', -93.75, 'kN*m', 1e-09),
         q('M_at_x_5', -125.0, 'kN*m', 1e-09),
-        q('M_at_crown', 0.0, 'kN*m', 1e-09),
+        q('M_at_crown_internal', 0.0, 'kN*m', 1e-09),
         q('N_at_springing', -106.06601717798212, 'kN', 1e-09),
         q('N_at_crown', -100.0, 'kN', 1e-09),
         q('delta_crown', -0.013321250497208887, 'm', 0.0001),
@@ -268,7 +267,7 @@ def c14():
         q('V_A', 50.0, 'kN', 1e-09),
         q('M_at_x_2.5', -43.667925645995496, 'kN*m', 1e-09),
         q('M_at_x_5', -39.14501539313517, 'kN*m', 1e-09),
-        q('M_at_crown', 114.47331280915313, 'kN*m', 1e-09),
+        q('M_at_crown_internal', 114.47331280915313, 'kN*m', 1e-09),
         q('N_at_springing', -89.87704602753391, 'kN', 1e-09),
         q('N_at_crown', -77.10533743816937, 'kN', 1e-09),
         q('delta_crown', -0.0033573681875973802, 'm', 0.0001),

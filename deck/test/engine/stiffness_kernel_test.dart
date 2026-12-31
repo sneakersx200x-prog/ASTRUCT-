@@ -217,7 +217,6 @@ void main() {
         'R_A': r.reaction(b.nodes[0], 1),
         'R_B': r.reaction(b.nodes[2], 1),
         'M_midspan': sectionForces(r, 0, l / 2)[2],
-        'V_at_support': sectionForces(r, 0, 0)[1],
         'V_at_support_left': sectionForces(r, 0, 0)[1],
         // the right support is the end of the LAST member, not of the first
         'V_at_support_right': sectionForces(r, last, r.members[last].length)[1],
@@ -237,7 +236,7 @@ void main() {
       final KResult r = solveKernel(b.model);
       _checkAll(c, <String, double?>{
         'R_A': r.reaction(b.nodes[0], 1),
-        'M_fixity': sectionForces(r, 0, 0)[2],
+        'M_fixity_internal': sectionForces(r, 0, 0)[2],
         'V': sectionForces(r, 0, 0)[1],
         'delta_tip': deflectionAt(r, 0, l),
         'stiff_delta_tip': deflectionAt(r, 0, l),
@@ -255,7 +254,7 @@ void main() {
       final KResult r = solveKernel(b.model);
       _checkAll(c, <String, double?>{
         'R_A': r.reaction(b.nodes[0], 1),
-        'M_fixity': sectionForces(r, 0, 0)[2],
+        'M_fixity_internal': sectionForces(r, 0, 0)[2],
         'delta_tip': deflectionAt(r, 0, l),
         'stiff_delta_tip': deflectionAt(r, 0, l),
         'theta_tip': r.displacement(b.nodes[1], 2),
@@ -325,7 +324,7 @@ void main() {
       _checkAll(c, <String, double?>{
         'R_A': r.reaction(b.nodes[0], 1),
         'R_B': r.reaction(b.nodes[1], 1),
-        'M_at_A': sectionForces(r, 0, 0)[2],
+        'M_at_A_internal': sectionForces(r, 0, 0)[2],
         'M_max_positive': mm.value,
         'x_M_max': mm.station,
         'delta_max': dd.value,
@@ -1063,7 +1062,7 @@ void main() {
         'V_E': a.p / 2,
         'M_at_x_2.5': a.momentAt(2.5, h),
         'M_at_x_5': a.momentAt(5, h),
-        'M_at_crown': a.momentAt(a.halfSpan, h),
+        'M_at_crown_internal': a.momentAt(a.halfSpan, h),
         'N_at_springing': a.axialAt(0, h),
         'N_at_crown': a.axialAt(a.halfSpan, h),
         'delta_crown': a.threeHingedCrownDeflection(),
@@ -1085,7 +1084,7 @@ void main() {
         'V_A': a.p / 2,
         'M_at_x_2.5': a.momentAt(2.5, h),
         'M_at_x_5': a.momentAt(5, h),
-        'M_at_crown': a.momentAt(a.halfSpan, h),
+        'M_at_crown_internal': a.momentAt(a.halfSpan, h),
         'N_at_springing': a.axialAt(0, h),
         'N_at_crown': a.axialAt(a.halfSpan, h),
         'delta_crown': a.twoHingedCrownDeflection(),
