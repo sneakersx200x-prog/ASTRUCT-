@@ -22,7 +22,9 @@ import '../../engine/design/foundation/pile_cap_from_model.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/lateral_cases.dart';
+import '../../engine/results/seismic_base_shear.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/plate_plan_painter.dart';
 import '../../painters/plate_sheet_painter.dart';
@@ -93,14 +95,37 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     final BuildingModel? model = app.model;
     final Project? project = app.project;
     if (model == null || project == null) return const <BridgePlate>[];
-    final ColumnsDesign design = modelColumnDesign(
-      model,
-      lateralCasesOf(project).cases,
-      columnsConfigOf(model: model, project: project, fcu: null, fy: null),
-      const <String, double>{},
-      null,
-      app.frameCache,
+    // The caps are sized on the column's base load, so they are sized on the
+    // app's own column design - the one the columns page shows and the footing
+    // takes - and not on a second design built here. That second design was
+    // built with no grades, and it came back with no groups: this method spent
+    // 188 ms of the drawing frame to produce a refusal, and a project whose
+    // columns are designed got no cap plate from it.
+    //
+    // Asking the state is also what takes the cost off this frame. In the app
+    // `computeOffMain` is on, so the answer is null while the design runs on
+    // another isolate and the plate arrives on the frame that has it; the
+    // second design built here bypassed that flag entirely, which is why
+    // turning the flag on did not help.
+    final MaterialsReadiness grades =
+        materialsReadiness(ProjectInputs(project: project));
+    final ColumnsDesign? design = app.columnsDesignFor(
+      columnsConfigOf(
+        model: model,
+        project: project,
+        fcu: grades.fcu,
+        fy: grades.fy,
+        seismicProject: seismicReportOf(project) != null,
+        lateralCases: lateralCasesOf(project, model: model).cases,
+      ),
     );
+    if (design == null) {
+      refusals.add(
+        '${tr('Pile caps')}: '
+        '${tr('the columns are being designed; the page fills itself when the run finishes')}',
+      );
+      return const <BridgePlate>[];
+    }
     final PileCapsFromModel caps = pileCapsFromColumns(
       design,
       config: pileDesignConfigOf(project),
