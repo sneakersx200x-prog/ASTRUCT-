@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/models.dart';
 import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/painters/module_mark_painter.dart';
 import 'package:astruct/screens/dashboard_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -34,6 +35,29 @@ Future<void> _fonts() async {
 
 void main() {
   setUpAll(_fonts);
+
+  // The guard the wall guide earned: two tiles that draw one picture.
+  //
+  // `walls_guide` was the wall with a leader and a dot, and at 24 pixels the
+  // launcher printed the same picture twice with the label doing the work. The
+  // eye found that one. This catches the mechanical half of it - two ids
+  // resolving to one mark - and the other half, a drawing no tile shows, which
+  // is what a case left behind after its id was taken away becomes.
+  test('no two launcher tiles resolve to the same mark', () {
+    final Map<String, String> byMark = <String, String>{};
+    for (final NavItem item in Nav.all) {
+      if (!hasModuleMark(item.id)) continue;
+      final String mark = moduleMarkName(item.id);
+      expect(byMark.containsKey(mark), isFalse,
+          reason: '${item.id} and ${byMark[mark]} are one drawing ($mark) '
+              'printed on two tiles');
+      byMark[mark] = item.id;
+    }
+    for (final String mark in moduleMarkNames) {
+      expect(byMark.containsKey(mark), isTrue,
+          reason: 'the painter draws $mark and no tile shows it');
+    }
+  });
 
   testWidgets('the home page draws every page in the app', (WidgetTester t) async {
     t.view.physicalSize = const Size(360, 1400);
