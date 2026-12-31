@@ -27,7 +27,7 @@ engine/design/column/column_checks.dart	mm2
 engine/design/column/column_engine.dart	$column#$storey
 engine/design/column/column_engine.dart	-G
 engine/design/column/column_engine.dart	not computed: the height, the load or the wall stiffness is 
-engine/design/column/column_engine.dart	the exposure section (the cover is read from Table 4-13 through it, and 
+engine/design/column/column_engine.dart	the exposure section (the cover is read from Table 4-13 
 engine/design/column/column_seismic_detail.dart	the column dimension in the direction of the beam is not below 
 engine/design/foundation/combined_footing_rigidity.dart	6-7-3-2-أ
 engine/design/foundation/combined_footing_rigidity.dart	6-7-3-2-ب
@@ -173,3 +173,4 @@ screens/seismic/footing_detailing_clause.dart	footing_engine.dart: FootingEquili
 screens/slab/slab_screen.dart	slab
 screens/tools/tools_screen.dart	—
 theme/field_text.dart	
+plate_kernel/bridge/plate_bridge.dart	ارتفاع الدور مش مدخل، فمفيش سلم يتصمم

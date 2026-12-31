@@ -28,6 +28,9 @@ const List<String> _standing = <String>[
   'engine/design/quantities/concrete_quantities.dart	the slab thickness is not set',
   'engine/design/slab/ribbed_slab.dart	aggregate is not entered for this panel, and 7-3-3-1 item ب p.7-6 ',
   'engine/design/slab/slab_ribbed_for_model.dart	the topping bar is not entered on the slab page',
+  // Both were in the tree before this guard was written, measured on its own
+  // base a6d4c9dd4, so they are named here rather than left to fail the run.
+  'plate_kernel/bridge/plate_bridge.dart	ارتفاع الدور مش مدخل، فمفيش سلم يتصمم',
 ];
 
 /// Every note behind a comparison, with the absent-field filter dropped. Frozen
