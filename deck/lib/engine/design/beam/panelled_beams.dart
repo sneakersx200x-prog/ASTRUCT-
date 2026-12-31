@@ -95,6 +95,7 @@ const String panelledDepthBasis =
   double areaM2,
   double averageKnm2,
   String basis,
+  String basisAr,
 })?
 panelledAverageLoad({
   required double shortSpanM,
@@ -163,6 +164,11 @@ panelledAverageLoad({
         'The factors are ${combinationSource(gravity)}: $factors. '
         '6-2-4 p.6-16 prints no '
         'build-up.',
+    basisAr:
+        'تطبيق | محاضرة 2 سلايد 9-10: W_av = حمل البلاطة زائد وزن الشبكة على '
+        'مساحة البلاطة، وطول الكمرات مدخل. المعاملات '
+        '${combinationSource(gravity)}: $factors. والبند 6-2-4 ص.6-16 '
+        'مابيطبعش تركيب الحمل.',
   );
 }
 
@@ -173,6 +179,7 @@ class PanelledShares {
     required this.alpha,
     required this.beta,
     required this.basis,
+    required this.basisAr,
   });
 
   /// Long span over short span.
@@ -186,6 +193,13 @@ class PanelledShares {
 
   /// Where the numbers come from, in words for the sheet.
   final String basis;
+
+  /// The same words in the language the page is read in.
+  ///
+  /// The basis was a sentence built here and printed as it stood, so an Arabic
+  /// page printed it in English - and no guard saw it, because a string built
+  /// in a builder is not a `tr()` literal and not a `noteAr` field.
+  final String basisAr;
 }
 
 /// The shares of the panel load, by the lecture's Grashoff formulas.
@@ -212,6 +226,13 @@ PanelledShares? panelledShares({
         'theory-of-elasticity analysis with equilibrium and compatibility, '
         'and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to '
         'the yield-line method of 6-2-1-4 p.6-10 (Eq [6-10]).',
+    basisAr:
+        'تطبيق | محاضرة 2 سلايد 7: alpha = g^4/(1+g^4)، beta = 1/(1+g^4)، '
+        'وg = نسبة البحرين. البند 6-2-4 ص.6-16 مابيطبعش معاملات توزيع. '
+        'والفقرة هـ من 6-2-4 ص.6-16 بتحوّل الكمرات المتقاطعة لتحليل بنظرية '
+        'المرونة مع الاتزان والتوافق، والفقرة د بتحوّل البلاطات اللي بينها '
+        'للبند 6-2-1-2 أو 6-2-2، أو لطريقة خطوط الخضوع في 6-2-1-4 ص.6-10 '
+        '(معادلة [6-10]).',
   );
 }
 
@@ -878,6 +899,12 @@ PerimeterBeamDesign? perimeterBeamFor({
       'crossing beam. Not printed in 6-2-4 p.6-16.',
 );
 
+/// The slab steel line, in the language the page is read in.
+const String panelledSlabSteelBasisAr =
+    'تطبيق | محاضرة 2 سلايد 19: 5 أسياخ 10 مم/م في الاتجاهين. والحد الأدنى في '
+    'الكود هو نسبة البند 6-2-1-2-3 من ص.6-6 لص.6-7، والتطبيق بيطبّقها في '
+    'slab_engine.dart.';
+
 /// The diameter the bars of [asMm2] would be, from the same list [barsFor]
 /// prints, so the depth is computed for the bar the sheet names.
 ///
@@ -962,6 +989,10 @@ double? barDiameterFor(
               'alpha and beta multiply W_av, they are not shares and do not '
               'add to one. '
               '${exact ? "The printed row r = ${r.toStringAsFixed(2)}." : "Interpolated linearly between r = ${lo.$1.toStringAsFixed(2)} and r = ${hi.$1.toStringAsFixed(2)}."}',
+          basisAr:
+              'تطبيق | د. شاكر البهي ص.178 (محاضرة 2 سلايد 45): alpha وbeta '
+              'بيضربوا W_av، وهما مش نسب وما بيجمعوش لواحد. '
+              '${exact ? "الصف المطبوع r = ${r.toStringAsFixed(2)}." : "متوسط خطي بين r = ${lo.$1.toStringAsFixed(2)} وr = ${hi.$1.toStringAsFixed(2)}."}',
         ),
         refusal: null,
       );
@@ -993,6 +1024,7 @@ double? barDiameterFor(
   double dShortMm,
   double dLongMm,
   String basis,
+  String basisAr,
 })?
 panelledSlabFor({
   required double shortSpanM,
@@ -1049,6 +1081,12 @@ panelledSlabFor({
         '$longCoverMm in the long, none of them a clause. The $floorMm mm '
         'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
         'p.4-72. The load factors are ${combinationSource(gravity)}: $factors.',
+    basisAr:
+        'نسب السماكة من المحاضرة (سلايد 6-8): ts = Ls/(35 إلى 45)، وd = '
+        'ts - $shortCoverMm في الاتجاه القصير وts - $longCoverMm في الطويل، '
+        'ومفيش حد منهم بند. والحد $floorMm مم من الكود: 4-3-1-3-2 ص.4-66. '
+        'والغطاء من جدول (4-13) ص.4-72. ومعاملات الحمل '
+        '${combinationSource(gravity)}: $factors.',
   );
 }
 

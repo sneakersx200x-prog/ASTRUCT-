@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/results/check.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/text/language.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/panelled_sketch_painter.dart';
@@ -118,6 +119,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       double areaM2,
       double averageKnm2,
       String basis,
+      String basisAr,
     })?
     average = (longSpan == null ||
             shortSpan == null ||
@@ -146,6 +148,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       double dShortMm,
       double dLongMm,
       String basis,
+      String basisAr,
     })?
     slab = (shortSpan == null ||
             _n('thickness') == null ||
@@ -253,7 +256,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  ltrIsolate(shares.basis),
+                  _basis(shares.basis, shares.basisAr),
                   style: ts(context, size: 9.5, color: t.faint),
                 ),
               ],
@@ -332,7 +335,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 _row(context, tr('The panel area'), 'm2', average.areaM2.toStringAsFixed(2)),
                 _row(context, tr('The average, which the design uses'), 'kN/m2', average.averageKnm2.toStringAsFixed(2)),
                 const SizedBox(height: 4),
-                Text(ltrIsolate(average.basis), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(average.basis, average.basisAr), style: ts(context, size: 9.5, color: t.faint)),
                 const SizedBox(height: 6),
                 Text(
                   typedLoad == null
@@ -392,9 +395,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 const SizedBox(height: 8),
                 _row(context, tr('The slab steel, each way'), 'mm2/m', panelledSlabSteelMm2PerM.toStringAsFixed(0)),
                 const SizedBox(height: 4),
-                Text(ltrIsolate(panelledSlabSteelBasis), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(panelledSlabSteelBasis, panelledSlabSteelBasisAr), style: ts(context, size: 9.5, color: t.faint)),
                 const SizedBox(height: 4),
-                Text(ltrIsolate(slab.basis), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(slab.basis, slab.basisAr), style: ts(context, size: 9.5, color: t.faint)),
               ],
             ],
           ),
@@ -635,6 +638,17 @@ class _PanelledScreenState extends State<PanelledScreen> {
     final double area = math.pi * diaMm * diaMm / 4;
     return area <= 0 ? 0 : (asMm2 / area).ceil();
   }
+
+  /// A basis sentence in the page's language.
+  ///
+  /// The basis is built in the engine beside the numbers it explains, and it
+  /// used to be printed as it stood: an Arabic page carried a paragraph of
+  /// English under the numbers, and the language guard never saw it because a
+  /// sentence built in a builder is neither a `tr()` literal nor a `noteAr`
+  /// field. The English side is isolated as a whole, the Arabic side keeps its
+  /// own direction with the Latin references inside it isolated one by one.
+  String _basis(String en, String ar) =>
+      currentLanguage == 'ar' ? ltrRefs(ar) : ltrIsolate(en);
 
   Widget _row(BuildContext context, String label, String unit, String value) {
     final AppTokens t = context.tokens;
