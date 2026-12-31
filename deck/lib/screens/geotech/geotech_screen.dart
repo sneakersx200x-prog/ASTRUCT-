@@ -56,14 +56,17 @@ class _GeotechScreenState extends State<GeotechScreen> {
   final List<_LayerRow> _layers = <_LayerRow>[];
   final List<_PileRow> _piles = <_PileRow>[];
   SoilKind? _kind;
-  bool _loaded = false;
+  /// The project this page was last loaded from, by identity. A page that
+  /// gates on a bool loads once and then shows the first project for ever.
+  Project? _loadedFor;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
-    _load(context.app.project);
+    final Project? p = context.app.project;
+    if (p == null || identical(_loadedFor, p)) return;
+    _loadedFor = p;
+    _load(p);
   }
 
   /// The project's own ground, put back into the fields. A number the project
