@@ -1480,7 +1480,7 @@ BeamResult designBeam({
   // A torsion design with no steel is a section this engine could not design,
   // so the spacing is null and not zero: a zero is a number a person reads as
   // "no links needed here", which is the opposite of the truth.
-  final double? sSupport = (torsionKnm ?? 0) > 0
+  final double? sSupportRaw = (torsionKnm ?? 0) > 0
       ? (torsion?.steel == null
             ? null
             : maxOf2(
@@ -1490,6 +1490,13 @@ BeamResult designBeam({
                     : torsionSpacing,
               ))
       : shearSpacingCapped;
+  // The spacing the row prints and the drawing carries is a whole number of
+  // millimetres, and it is rounded down: a row that prints 151 for a 150.6 mm
+  // requirement is a detail 0.4 mm wider than the one that was checked. Flooring
+  // can only bring the links closer, so the capacity the row reports still holds;
+  // rounding to nearest can print a spacing the check never covered.
+  final double? sSupport =
+      sSupportRaw == null ? null : sSupportRaw.floorToDouble();
   final double? asvReq = (sSupport ?? 0) > 0
       ? (q - qcu) * width * sSupport! / fyds
       : (sSupport == null ? null : 0.0);

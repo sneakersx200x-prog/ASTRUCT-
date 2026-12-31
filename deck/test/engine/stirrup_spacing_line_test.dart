@@ -74,7 +74,13 @@ void main() {
     expect(r.stirrupGovernor, 'shear');
     expect(r.stirrupSpacingLine,
         contains('the shear asks ${r.sCalc.toStringAsFixed(0)} mm and that governs'));
-    expect(r.sSupport, r.sCalc);
+    // The spacing that is printed must be a whole millimetre and never wider
+    // than the one the check was made on: it is floored once, where it is
+    // decided, and the row, the count, the weight and the drawing all take
+    // that number. 175.2314 is a number no fixer can set out; 175 is the same
+    // requirement, rounded down, which is the safe side of it.
+    expect(r.sSupport, r.sCalc.floorToDouble());
+    expect(r.sSupport, lessThanOrEqualTo(r.sCalc));
   });
 
   test('the maximum governs a beam at 180 per cent of q_cu, and prints the '
