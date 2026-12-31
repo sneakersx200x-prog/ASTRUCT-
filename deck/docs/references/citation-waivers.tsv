@@ -38,3 +38,5 @@
 2-3-4-4-1	4-3-1-2-4	different-chapter	chapter 2 against chapter 4.
 8-3-4	8-4-3	unresolved	both in chapter 8 and docs/references has no contents list for chapter 8, so nothing here says which is printed. Needs a page.
 8-4-7	8-7-4	unresolved	both in chapter 8 and there is no contents list for chapter 8. Needs a page.
+6-3-1-7	6-7-1-3	distinct	both are printed clauses and the digits coincide: 6-3-1-7 «حد النحافة» on p.6-38 (PDF 229), and 6-7-1-3, item ٣ of 6-7-1, on p.6-69 (PDF 260). The pair appears only because the register now holds 6-7-1-3; before that row existed the guard paired 6-7-1-3 with 6-7-3-1 and called a correct address reversed.
+2-1-3-4	4-2-1-3	different-chapter	chapter 2 against chapter 4: 2-1-3-4 is cited once from source_ref.dart:330 and 4-2-1-3 is a chapter-4 clause read on p.4-11. Same digits, different chapters.
