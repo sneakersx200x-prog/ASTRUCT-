@@ -836,6 +836,12 @@ class AppState extends ChangeNotifier {
     if (p.maybeNumber('model', 'columnSideM') == null) gaps.add('columnSideM');
     if (p.maybeNumber('model', 'beamWidthM') == null) gaps.add('beamWidthM');
     if (p.maybeNumber('model', 'slabThicknessM') == null) gaps.add('slabThicknessM');
+    // The grades the design block reads. One gate holds the beam, the slab, the
+    // column and the footing: without them not one of the four is attempted,
+    // and a list of geometry-only gaps then reads as a complete model. The
+    // names come from the readiness reader that owns them, not from a copy
+    // kept here.
+    gaps.addAll(materialsReadiness(ProjectInputs(project: p)).unset);
     return gaps;
   }
 

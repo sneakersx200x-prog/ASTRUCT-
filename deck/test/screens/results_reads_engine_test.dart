@@ -130,6 +130,10 @@ Project _project({bool grid = true, bool grades = true, bool exposure = true}) {
   // field, the engine refuses the design, and the column row has nothing to
   // print but a refusal it was never told about.
   if (exposure) p.setValue('cover', 'crackSection', 'first');
+  // The cover the column itself is designed with, Table 4-13: the section
+  // picks the table row, this is the number in it. Without it the column is
+  // refused by name and the row that reads its columns has none to read.
+  if (exposure) p.setValue('cover', 'column', 25);
   p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);
   }

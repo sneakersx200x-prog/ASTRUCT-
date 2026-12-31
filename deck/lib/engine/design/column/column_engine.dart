@@ -18,6 +18,7 @@
 import 'dart:math' as math;
 import '../../input/tools/column_bars.dart';
 import '../../results/check.dart';
+import '../../results/source_ref.dart';
 import '../../results/uplift.dart';
 import '../../input/tools/column_sections.dart';
 import 'column_checks.dart';
@@ -386,6 +387,30 @@ class ColumnsConfig {
   /// What this config is missing, named one at a time. A view of [gaps] for
   /// callers that only need the sentences.
   List<String> get missing => [for (final g in gaps) g.message];
+
+  /// The clause the cover gap's sentence is read off, when that gap is open.
+  ///
+  /// Kept beside [missing] rather than spliced into it: the sentence is a
+  /// dictionary key, and a reference inside the key would print English in the
+  /// Arabic UI. A reader translates the sentence, then prints this after it.
+  List<String> get missingRefs => <String>[
+    if (coverMm <= 0) const SourceRef.code('4-13', page: '4-72').label,
+  ];
+
+  /// Where the reader sets what [gaps] names, as dictionary keys.
+  ///
+  /// A refusal that says the field is missing and not where it is set sends the
+  /// engineer through the project file with nothing to search for: the exposure
+  /// section is one dropdown on the cover card, and the sentence that named it
+  /// never said so. The keys are kept apart and joined by the reader, which is
+  /// the only place that knows which language is on screen.
+  List<List<String>> get missingWhere => <List<String>>[
+    if (coverMm <= 0) const <String>[
+      'Inputs',
+      'Cover',
+      'Exposure section, Table 4-11',
+    ],
+  ];
 
   /// The sentence a seismic project with no seismic case is refused with, or
   /// null when the question does not arise.

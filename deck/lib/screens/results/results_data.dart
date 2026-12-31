@@ -453,6 +453,8 @@ class ResultsData {
       families: _families(
         columns,
         columnsRefusal: reading.columnsMissing,
+        columnsRefusalRefs: reading.columnsMissingRefs,
+        columnsRefusalWhere: reading.columnsMissingWhere,
         slabPanels: reading.slabPanels,
         ribbed: ribbedPanelsForModel(model),
         materials: reading.materials,
@@ -692,6 +694,8 @@ class ResultsData {
     /// designed. Without it the row says no column exists for a column the
     /// engine refused by name.
     List<String> columnsRefusal = const <String>[],
+    List<String> columnsRefusalRefs = const <String>[],
+    List<List<String>> columnsRefusalWhere = const <List<String>>[],
   }) {
     // What the engine decided about each check, counted once and read by the
     // element-checks row below.
@@ -707,7 +711,12 @@ class ResultsData {
     String columnMissing = why ??
         (columnsRefusal.isEmpty
             ? tr('no column has been designed')
-            : columnsRefusal.map((String m) => tr(m)).join('; '));
+            : <String>[
+                for (final String m in columnsRefusal) tr(m),
+                ...columnsRefusalRefs,
+                for (final List<String> where in columnsRefusalWhere)
+                  where.map((String k) => tr(k)).join(' · '),
+              ].join('; '));
     if (columns != null) {
       final active = columns.groups.where((ColumnGroupResult g) => g.active).toList();
       if (active.isNotEmpty) {
@@ -857,10 +866,20 @@ class ResultsData {
           label: tr('Element checks'),
           unit: '',
           decimals: 0,
+          // Rows on the page and not one of them decided is not a count of
+          // zero, it is an absence: the figure used to be `decided`, so a
+          // project whose three checks were all `notComputed` printed «0»
+          // under «Element checks», which reads as "computed, and the answer
+          // is none". The state says nothing was computed, and the note says
+          // how many rows are waiting and why.
           state: checks.total == 0
               ? (elementChecks == null ? FamilyState.noInput : FamilyState.unwired)
-              : (checks.anyFail ? FamilyState.fail : FamilyState.none),
-          value: checks.total == 0 ? null : checks.decided.toDouble(),
+              : checks.decided == 0
+                  ? FamilyState.notComputed
+                  : (checks.anyFail ? FamilyState.fail : FamilyState.none),
+          value: checks.total == 0 || checks.decided == 0
+              ? null
+              : checks.decided.toDouble(),
           note: checks.total == 0 ? null : checks.note(trf),
           missing: checks.total == 0
               ? (elementChecks == null
