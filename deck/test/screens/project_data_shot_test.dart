@@ -13,6 +13,8 @@ import 'package:astruct/screens/project_data/project_data_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+import '../support/shot_ledger.dart';
+
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -47,6 +49,14 @@ Widget _app(Widget child, {Project? project}) {
 
 void main() {
   testWidgets('project data, grades entered', (WidgetTester tester) async {
+    // Every picture this test takes is compared; a difference is collected and
+    // reported at the end, not thrown at the first one.
+    final ShotLedger shots = ShotLedger(
+      tester: tester,
+      known: const <String, String>{},
+      prefix: 'goldens',
+      log: (String m) => print('SHOT $m'),
+    );
     await tester.binding.setSurfaceSize(const Size(390, 1100));
     useLanguageForSession('ar');
     await _fonts();
@@ -80,17 +90,12 @@ void main() {
         ),
         project: p));
     await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/project_data_top.png'),
-    );
+    await shots.shoot(find.byType(MaterialApp), 'project_data_top');
     await tester.ensureVisible(
       find.byKey(const ValueKey<String>('project-data-footer')),
     );
     await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/project_data.png'),
-    );
+    await shots.shoot(find.byType(MaterialApp), 'project_data');
+    shots.report();
   });
 }

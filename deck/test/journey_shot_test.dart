@@ -22,6 +22,8 @@ import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+import 'support/shot_ledger.dart';
+
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -117,34 +119,20 @@ void main() {
       }
     }
 
-    // A known red is compared and named; anything else that differs fails the
-    // file. The comparison leaves its failure in the binding's pending
-    // exceptions rather than throwing out of expectLater, so it is read here,
-    // where the picture's name is known, instead of being handed to whichever
-    // tap asks next.
-    final Set<String> matchedAgain = <String>{};
-    addTearDown(() {
-      expect(matchedAgain, isEmpty,
-          reason: 'a picture in kKnownReds matches again: take its line out, '
-              'the set only shrinks');
-    });
+    // Every picture this file takes is compared. A known red is named in
+    // [kKnownReds] and logged; anything else that differs is collected and
+    // reported together at the end, so a difference at one step cannot hide the
+    // pictures taken after it.
+    final ShotLedger shots = ShotLedger(
+      tester: t,
+      known: kKnownReds,
+      prefix: 'journey',
+      log: log,
+    );
 
     Future<void> shoot(String name) async {
       await t.pump(const Duration(milliseconds: 120));
-      final String file = 'journey/$name.png';
-      final String? known = kKnownReds[file];
-      await expectLater(find.byType(AppShell), matchesGoldenFile(file));
-      final Object? differs = t.takeException();
-      if (known == null) {
-        if (differs != null) throw differs;
-        return;
-      }
-      if (differs == null) {
-        matchedAgain.add(file);
-        log('KNOWN RED $file now matches (was $known)');
-      } else {
-        log('KNOWN RED $file: $known');
-      }
+      await shots.shoot(find.byType(AppShell), name);
     }
 
     await shoot('01_projects_empty');
@@ -346,5 +334,6 @@ void main() {
       reason: 'the thickness did not survive the restart',
     );
     await shoot('09_after_restart_slab');
+    shots.report();
   });
 }

@@ -35,7 +35,9 @@ String _materialIcons() {
     final String p = '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
     if (File(p).existsSync()) return p;
   }
-  return 'assets/fonts/IBMPlexSansArabic-Regular.ttf';
+  // The repository's own copy, so a machine without the SDK cache still
+  // draws the icons instead of the boxes that font would put there.
+  return 'test/fixtures/fonts/MaterialIcons-Regular.otf';
 }
 
 Future<void> _loadFonts() async {

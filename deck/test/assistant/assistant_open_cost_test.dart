@@ -25,7 +25,7 @@ Future<void> _fonts() async {
     'Inter': 'assets/fonts/Inter.ttf',
     'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
     'MaterialIcons':
-        '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        'test/fixtures/fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final File f = File(e.value);
     if (!f.existsSync()) continue;

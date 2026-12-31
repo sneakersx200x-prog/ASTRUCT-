@@ -22,6 +22,8 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+import '../support/shot_ledger.dart';
+
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -57,6 +59,14 @@ void main() {
   testWidgets('one drawing, before and after the drag', (
     WidgetTester tester,
   ) async {
+    // Every picture this test takes is compared; a difference is collected and
+    // reported at the end, not thrown at the first one.
+    final ShotLedger shots = ShotLedger(
+      tester: tester,
+      known: const <String, String>{},
+      prefix: 'goldens',
+      log: (String m) => print('SHOT $m'),
+    );
     useLanguageForSession('ar');
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 2.0;
@@ -95,10 +105,7 @@ void main() {
 
     final Offset before = canvas.view.origin;
     final Object? rowsBefore = state.project!.modules['walls']?['rows'];
-    await expectLater(
-      find.byType(PlanCanvas),
-      matchesGoldenFile('goldens/drag_before_360.png'),
-    );
+    await shots.shoot(find.byType(PlanCanvas), 'drag_before_360');
 
     // One drag, by a finger that moves 80 px left and 70 px up.
     final TestGesture g =
@@ -126,10 +133,7 @@ void main() {
     expect(after - before, const Offset(-80, -70));
     expect(rowsAfter.toString(), rowsBefore.toString());
 
-    await expectLater(
-      find.byType(PlanCanvas),
-      matchesGoldenFile('goldens/drag_after_360.png'),
-    );
+    await shots.shoot(find.byType(PlanCanvas), 'drag_after_360');
 
     // A wall started and a finger down further along it: the pending wall and
     // the snap chip are on the sheet, and the pen's badge has to stand clear of
@@ -139,12 +143,10 @@ void main() {
     final TestGesture chip =
         await tester.startGesture(rect.topLeft + const Offset(250, 480));
     await tester.pump();
-    await expectLater(
-      find.byType(PlanCanvas),
-      matchesGoldenFile('goldens/pen_badge_and_chip_360.png'),
-    );
+    await shots.shoot(find.byType(PlanCanvas), 'pen_badge_and_chip_360');
     await chip.up();
     await tester.pump();
     clearLanguageOverride();
+    shots.report();
   });
 }

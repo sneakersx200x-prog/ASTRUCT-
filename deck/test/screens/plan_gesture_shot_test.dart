@@ -18,6 +18,8 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+import '../support/shot_ledger.dart';
+
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -55,6 +57,14 @@ void main() {
   testWidgets('a drag pans the sheet and draws nothing; two taps draw', (
     WidgetTester tester,
   ) async {
+    // Every picture this test takes is compared; a difference is collected and
+    // reported at the end, not thrown at the first one.
+    final ShotLedger shots = ShotLedger(
+      tester: tester,
+      known: const <String, String>{},
+      prefix: 'goldens',
+      log: (String m) => print('SHOT $m'),
+    );
     useLanguageForSession('ar');
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 2.0;
@@ -88,10 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     // ignore: avoid_print
     print('after drag: walls=${state.project!.modules['walls']}');
-    await expectLater(
-      find.byType(PlanCanvas),
-      matchesGoldenFile('goldens/gesture_drag_360.png'),
-    );
+    await shots.shoot(find.byType(PlanCanvas), 'gesture_drag_360');
 
     // Two taps that mean a wall.
     await tester.tapAt(rect.topLeft + const Offset(80, 470));
@@ -104,10 +111,8 @@ void main() {
     await tester.pumpAndSettle();
     // ignore: avoid_print
     print('after taps: walls=${state.project!.modules['walls']}');
-    await expectLater(
-      find.byType(PlanCanvas),
-      matchesGoldenFile('goldens/gesture_two_taps_360.png'),
-    );
+    await shots.shoot(find.byType(PlanCanvas), 'gesture_two_taps_360');
     clearLanguageOverride();
+    shots.report();
   });
 }
