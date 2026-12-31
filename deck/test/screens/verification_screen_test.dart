@@ -169,6 +169,12 @@ void main() {
       ),
     ]), isAr: true));
     await tester.pumpAndSettle();
+    // Regenerated on 31 Dec: the unit moved onto the number it belongs to
+    // (`0.0 mm2/m = 54.0` became `270.0 mm2/m = 54.0`), which is the isolation
+    // work of that day, not a stray glyph. The old picture was taken before it,
+    // so this golden was 0.38% short on one equation and nothing else. If it
+    // ever fails again, compare the two numbers before regenerating: a unit
+    // that drifts back to the end of the line is the change to catch.
     await expectLater(find.byType(Column).first,
         matchesGoldenFile('goldens/verification_tab_ar.png'));
   }, tags: 'golden');
