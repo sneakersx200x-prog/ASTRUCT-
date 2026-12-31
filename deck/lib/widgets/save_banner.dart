@@ -14,6 +14,19 @@ import '../state/app_state.dart';
 import '../state/project_store.dart';
 import '../theme/tokens.dart';
 
+/// What the banner has to treat as "the same answer".
+///
+/// A different answer must show, even when the one before it was closed: a save
+/// that failed and then worked has to say it worked, and a save that worked and
+/// then failed has to say that too - an old success that keeps the banner shut
+/// hides the failure behind it, which is the one thing this banner exists to
+/// prevent. The same answer keeps quiet once he has closed it, or every
+/// keystroke of a save that cannot land would put it back on the screen.
+String? saveBannerKey(SaveResult? r) {
+  if (r == null) return null;
+  return '${r.ok}|${r.at?.microsecondsSinceEpoch}|${r.failure?.step}|${r.failure?.cause}';
+}
+
 class SaveBanner extends StatefulWidget {
   const SaveBanner({Key? key}) : super(key: key);
 
@@ -31,11 +44,7 @@ class _SaveBannerState extends State<SaveBanner> {
   /// full disk.
   bool _details = false;
 
-  String? _key(AppState app) {
-    final SaveResult? r = app.lastSave;
-    if (r == null) return null;
-    return '${r.ok}|${r.at?.microsecondsSinceEpoch}|${r.failure?.step}|${r.failure?.cause}';
-  }
+  String? _key(AppState app) => saveBannerKey(app.lastSave);
 
   @override
   Widget build(BuildContext context) {
