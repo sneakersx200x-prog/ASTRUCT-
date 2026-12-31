@@ -58,13 +58,17 @@ class _SiteScreenState extends State<SiteScreen> {
   SiteReading? _reading;
   SiteResolution? _refusal;
   bool _approved = false;
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final ClimateInput? saved =
         widget.initial ??
         decodeClimateInput(

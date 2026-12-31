@@ -89,7 +89,13 @@ class _SeismicScreenState extends State<SeismicScreen> {
   bool? _regularPlan;
   bool? _regularElevation;
 
-  bool _loaded = false;
+  /// A page handed its inputs by the caller is already loaded: the
+  /// project must not overwrite what the caller gave it.
+  bool _appliedInitial = false;
+
+  /// The project this page last read its fields from: the identity, not a
+  /// flag, so a page opened before the project exists loads when it arrives.
+  Project? _loadedFor;
 
   @override
   void initState() {
@@ -97,7 +103,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final SeismicInput? i = widget.initial;
     if (i != null) {
       _apply(i);
-      _loaded = true;
+      _appliedInitial = true;
     }
   }
 
@@ -109,8 +115,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
       _app?.valueRevision.removeListener(_valuesChanged);
       _app = app0..valueRevision.addListener(_valuesChanged);
     }
-    if (_loaded) return;
-    _loaded = true;
+    if (_appliedInitial) return;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Project? p = context.app.project;
     if (p == null) return;
     final String? raw = p.modules[_module]?[kSeismicInputKey] as String?;

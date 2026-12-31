@@ -129,7 +129,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   static const String _module = 'columns';
 
   /// True once the fields have been read back from the project.
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void dispose() {
@@ -143,8 +146,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Project? p = context.app.project;
     // A config given by a test carries its own grades, and the boxes have to
     // say which numbers the rows are judged on: a box that is empty over a

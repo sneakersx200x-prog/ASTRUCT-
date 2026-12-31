@@ -37,15 +37,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
   static const String _module = kPileCapModule;
 
   /// True once the fields have been read back from the project.
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // The numbers are the project's. In the controllers alone the cap the sheet
     // printed was the app's starting values, not the cap he entered.
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;

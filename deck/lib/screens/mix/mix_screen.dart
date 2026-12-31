@@ -68,7 +68,10 @@ class _MixScreenState extends State<MixScreen> {
   };
 
   SlumpClass? _slump;
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void dispose() {
@@ -83,8 +86,9 @@ class _MixScreenState extends State<MixScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Object? stored = _project?.value<Object?>(_module, _key);
     if (stored is! Map) return;
     for (final String key in kMixNumberKeys) {

@@ -52,7 +52,10 @@ class _TankScreenState extends State<TankScreen> {
   /// building's, but they are his inputs, so they are kept with the project.
   static const String _module = 'tank';
 
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void didChangeDependencies() {
@@ -60,8 +63,9 @@ class _TankScreenState extends State<TankScreen> {
     // The numbers are the project's. Held in the controllers alone they were
     // gone the moment he left the page: it opened again on the app's
     // suggestions, and the section he had entered was not there.
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Project? p = context.app.project;
     if (p == null) return;
     for (final String k in _c.keys) {

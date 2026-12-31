@@ -71,7 +71,10 @@ class _LoadsScreenState extends State<LoadsScreen> {
     'wallHeightM': TextEditingController(text: ''),
   };
 
-  bool _loaded = false;
+  /// The project this page last read its fields from. The identity, not a
+  /// flag: a page opened before the project exists has to load when it arrives,
+  /// and a page whose project is replaced has to load the new one.
+  Project? _loadedFor;
 
   @override
   void dispose() {
@@ -84,8 +87,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
+    final Project? p0 = context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
     for (final String key in _c.keys) {

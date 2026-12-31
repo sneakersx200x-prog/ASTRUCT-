@@ -114,7 +114,13 @@ class _WindScreenState extends State<WindScreen> {
   WindStructureMaterial? _material;
   bool _separated = false;
   bool _lattice = false;
-  bool _loaded = false;
+  /// A page handed its inputs by the caller is already loaded: the
+  /// project must not overwrite what the caller gave it.
+  bool _appliedInitial = false;
+
+  /// The project this page last read its fields from: the identity, not a
+  /// flag, so a page opened before the project exists loads when it arrives.
+  Project? _loadedFor;
 
   @override
   void initState() {
@@ -122,15 +128,17 @@ class _WindScreenState extends State<WindScreen> {
     final WindPage? page = widget.initial;
     if (page != null) {
       _apply(page);
-      _loaded = true;
+      _appliedInitial = true;
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
+    if (_appliedInitial) return;
+    final Project? p0 = widget.project ?? context.app.project;
+    if (p0 == null || identical(_loadedFor, p0)) return;
+    _loadedFor = p0;
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
     final WindPage? saved = decodeWindPage(p.value<String>(kWindModule, kWindInputKey));
