@@ -42,7 +42,10 @@ void main() {
     for (final String cell in <String>['Inputs!C90', 'Inputs!C91', 'Inputs!C92']) {
       expect(find.text(cell), findsOneWidget, reason: cell);
     }
-    expect(find.text('غير مدخل'), findsNWidgets(3));
+    // One word for a value that is not there: «ناقص», the same word the
+    // refusal lists use. It read «غير مدخل» here and «مش مكتوب» on the cover
+    // card, and the reader had three words for one state.
+    expect(find.text('ناقص'), findsNWidgets(3));
     expect(find.text('—'), findsNothing);
     expect(find.text('0'), findsNothing);
     expect(find.textContaining('تصميم القواعد لا يتم'), findsOneWidget);
@@ -58,7 +61,7 @@ void main() {
     expect(find.text('250'), findsOneWidget);
     expect(find.text('1.5'), findsOneWidget);
     expect(find.text('18'), findsOneWidget);
-    expect(find.text('غير مدخل'), findsNothing);
+    expect(find.text('ناقص'), findsNothing);
     expect(find.textContaining('تصميم القواعد لا يتم'), findsNothing);
   });
 

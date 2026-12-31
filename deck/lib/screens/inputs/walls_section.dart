@@ -71,7 +71,8 @@ class WallsSection extends StatelessWidget {
           ? tr('No project open')
           : _missing.isEmpty
               ? tr('The wall design reads these, and nothing else')
-              : '${tr('Not entered')}: ${_missing.join(' · ')}',
+              : '${tr('Not entered')}: ${_missing.join(' · ')}'
+                  '\n${tr('the design does not run until they are entered')}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

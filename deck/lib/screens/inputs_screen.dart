@@ -748,9 +748,11 @@ class _InputsScreenState extends State<InputsScreen> {
             isDense: true,
           ),
           items: <DropdownMenuItem<String>>[
-            const DropdownMenuItem<String>(
+            DropdownMenuItem<String>(
               value: '',
-              child: Text('مش محدد'),
+              // Through the dictionary: a literal here is Arabic on an English
+              // page, and it never moves with the language.
+              child: Text(tr('not set')),
             ),
             for (final ExposureSection s in ExposureSection.values)
               DropdownMenuItem<String>(

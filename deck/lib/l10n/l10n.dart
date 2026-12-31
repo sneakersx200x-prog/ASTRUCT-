@@ -1252,7 +1252,7 @@ const Map<String, String> _ar = {
   'Main bar db': 'قطر السيخ ⁦db⁩',
   'Thickness t': 'السماكة t',
   'One height per storey, and the cell each comes from': 'ارتفاع لكل دور، والخانة اللي جاي منها',
-  'Not entered': 'غير مدخل',
+  'Not entered': 'ناقص',
   'the cells of this table are not loaded: the register holds its address and its evidence, not its rows': 'خلايا الجدول ده مش محمّلة: السجل شايل عنوانه وأدلته، مش صفوفه',
   'cl {0}': 'بند {0}',
   'The stair is detailed': 'السلم متعمول تفصيله',
@@ -4763,7 +4763,7 @@ const Map<String, String> _ar = {
   'no alpha, no beta': 'مفيش ألفا ولا بيتا',
   'Table': 'جدول',
   'Centre to centre': 'من المحور للمحور',
-  'not set': 'مش مكتوب',
+  'not set': 'مش محدد',
   'alpha': 'ألفا',
   'beta': 'بيتا',
   'M short': 'M القصير',
@@ -6294,6 +6294,8 @@ const Map<String, String> _ar = {
           'through it, and the app does not choose one':
       'مفيش فئة تعرض معرّفة: الغطا بيتقرأ من جدول ⁦4-13⁩ عن طريقها، والتطبيق مايختارش واحدة بنفسه',
   'Choose the section': 'اختار فئة التعرض',
+  'the design does not run until they are entered':
+      'والتصميم مش هيشتغل قبل ما تدخلهم',
   'prestressed': 'سابقة الإجهاد',
   'reinforced': 'المسلحة',
   'Exposure section, Table 4-11':

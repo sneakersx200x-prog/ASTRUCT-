@@ -80,7 +80,8 @@ class MaterialsSection extends StatelessWidget {
           ? tr('No project open')
           : read.complete
               ? tr('The bill reads these, and nothing else')
-              : '${tr('Not entered')}: ${read.missing.map(tr).join(' · ')}',
+              : '${tr('Not entered')}: ${read.missing.map(tr).join(' · ')}'
+                  '\n${tr('the design does not run until they are entered')}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
