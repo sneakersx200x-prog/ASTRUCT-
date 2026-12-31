@@ -3724,7 +3724,7 @@ const Map<String, String> _ar = {
   '{0} saved': '{0} محفوظ',
   'inputs: {0}': 'المدخلات: {0}',
   'last saved {0}': 'آخر حفظ {0}',
-  'no inputs yet': 'لا مدخلات بعد',
+  'no inputs yet': 'مفيش مدخلات بعد',
   'the diagram is bounded by': 'الحد اللي بيحكم الرسمة',
   'the maximum steel': 'الحد الأقصى للحديد',
   'the minimum steel': 'الحد الأدنى للحديد',

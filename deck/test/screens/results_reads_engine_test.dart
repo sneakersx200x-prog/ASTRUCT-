@@ -298,11 +298,20 @@ void main() {
     ]) {
       final FamilyRow row = data.families.firstWhere((FamilyRow r) => r.id == id);
       expect(row.computed, isFalse, reason: id);
-      // The word follows the table: a quantity has no figure, a check has no
-      // verdict, and the two are not the same sentence.
-      final String expected = row.kind == FamilyKind.check
-          ? 'مش متحقق'
-          : (row.state == FamilyState.unwired ? 'مش موصول' : 'مفيش كمية');
+      // The word follows the row's state, not its kind. It used to follow the
+      // kind: every check row printed «مش متحقق» whatever it was waiting for, so
+      // an input the engineer had not entered, a result the app had not stored
+      // and a clause that does not reach the building all read as one sentence.
+      // A check whose input is missing and a quantity whose input is missing are
+      // both waiting on the engineer, and both now say so.
+      final String expected = switch (row.state) {
+        FamilyState.unwired => 'مش موصول',
+        FamilyState.noInput => 'مفيش مدخلات بعد',
+        FamilyState.notComputed ||
+        FamilyState.none ||
+        FamilyState.fail =>
+          'مش محسوب',
+      };
       expect(row.valueText, expected, reason: id);
       expect((row.missing ?? '').length, greaterThan(12), reason: id);
     }

@@ -206,11 +206,22 @@ void main() {
     final defl =
         data.families.firstWhere((FamilyRow r) => r.id == 'deflections');
     expect(defl.computed, isFalse);
-    // The ones with no engine behind them keep the word for it.
+    // The ones with no engine behind them name their own state. This loop used
+    // to expect one word - «مش متحقق» - for all three, which is the rule the
+    // row itself was fixed out of: a check that has not run says which of the
+    // three nothings it is, and the word follows the state, not the kind.
     for (final id in <String>['seismic', 'frame_joints', 'stability']) {
       final row = data.families.firstWhere((FamilyRow r) => r.id == id);
       expect(row.computed, isFalse, reason: id);
-      expect(row.valueText, 'مش متحقق', reason: id);
+      final String expected = switch (row.state) {
+        FamilyState.unwired => 'مش موصول',
+        FamilyState.noInput => 'مفيش مدخلات بعد',
+        FamilyState.notComputed ||
+        FamilyState.none ||
+        FamilyState.fail =>
+          'مش محسوب',
+      };
+      expect(row.valueText, expected, reason: id);
     }
   });
 

@@ -262,16 +262,36 @@ class FamilyRow {
 
   bool get computed => value != null;
 
-  /// The words that stand in for a figure, in this family's own question.
+  /// The words that stand in for a figure, in this row's own state.
+  ///
+  /// The word is the state's, never the kind's. This used to ask the kind
+  /// first - `if (kind == FamilyKind.check) return tr('not verified')` - so a
+  /// check row printed one word whatever its state was. On the reference
+  /// project five of the thirteen rows printed «not verified» for five
+  /// different truths: an input the engineer had not entered, a result the app
+  /// had never stored, a clause that does not reach the building, and two rows
+  /// with no figure at all. A reader cannot act on a word that covers all of
+  /// them: "you have not entered it", "we have not computed it" and "the
+  /// clause does not apply to your building" are three different jobs, and the
+  /// word now says which one it is.
   String get valueText {
     if (computed) return fmtNum(value!, decimals);
-    // Three different nothings, three different words. "not wired" says the app
-    // has the number and does not show it; "not computed" says nothing computed
-    // it at all. Using the first for the second sends the engineer looking for a
-    // number that does not exist, and the fix is in the engine, not the page.
-    if (state == FamilyState.notComputed) return tr('not computed');
-    if (kind == FamilyKind.check) return tr('not verified');
-    return tr(state == FamilyState.unwired ? 'not wired' : 'no quantity');
+    switch (state) {
+      case FamilyState.notComputed:
+        return tr('not computed');
+      case FamilyState.unwired:
+        return tr('not wired');
+      case FamilyState.noInput:
+        // The row has named its inputs in [missing]. The word says who owes
+        // them, and it is the engineer's own page.
+        return tr('no inputs yet');
+      case FamilyState.none:
+      case FamilyState.fail:
+        // A state that says a figure was made, on a row that carries none:
+        // nothing made it. Printing «not verified» here said the app had
+        // looked and could not decide, when it had not made the number at all.
+        return tr('not computed');
+    }
   }
 }
 
