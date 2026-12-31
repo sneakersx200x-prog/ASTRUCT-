@@ -227,6 +227,58 @@ void main() {
       expect(CrashLog.recent.last.kind, 'update');
     });
 
+    test('a return to the app moments after an answer asks nothing', () async {
+      var asked = 0;
+      final DateTime start = DateTime.utc(2026, 12, 27, 12);
+      await UpdateGate.check(
+        logPath: dir.path,
+        clock: () => start,
+        ask: () async {
+          asked++;
+          return _ok('v9.0.0+99');
+        },
+      );
+      final UpdateOffer? back = await UpdateGate.check(
+        logPath: dir.path,
+        onResume: true,
+        clock: () => start.add(const Duration(seconds: 5)),
+        ask: () async {
+          asked++;
+          return _ok('v9.0.0+99');
+        },
+      );
+      expect(back, isNull);
+      expect(asked, 1, reason: 'a switch away and back is not a new question');
+    });
+
+    test('a phone left open across the day asks when it is looked at again',
+        () async {
+      var asked = 0;
+      final DateTime start = DateTime.utc(2026, 12, 27, 12);
+      await UpdateGate.check(
+        logPath: dir.path,
+        clock: () => start,
+        ask: () async {
+          asked++;
+          return _ok('v9.0.0+99');
+        },
+      );
+      // No second launch ever happened: the app was never closed. The day the
+      // phone spent on the first answer is over, so the return to the app is
+      // the only moment left at which it can find out.
+      final UpdateOffer? later = await UpdateGate.check(
+        logPath: dir.path,
+        onResume: true,
+        clock: () => start.add(const Duration(hours: 25)),
+        ask: () async {
+          asked++;
+          return _ok('v9.0.0+99');
+        },
+      );
+      expect(asked, 2, reason: 'the day is over, so the question is allowed');
+      expect(later, isNotNull);
+    });
+
     test('a second check on the same day does not ask again', () async {
       var asked = 0;
       await UpdateGate.check(

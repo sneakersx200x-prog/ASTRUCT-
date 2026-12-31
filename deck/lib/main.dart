@@ -33,5 +33,25 @@ void main() {
     // and a check that cannot find out says nothing beyond a line in its log.
     // The gate waits for the navigator before it puts the notice up.
     UpdateGate.checkAtLaunch(appNavigatorKey);
+    // The other half: the phone came back to the app. Without this the check
+    // ran once per launch, and a phone whose app is never closed never asked
+    // again - the app is left open for days, so "on launch" is not a schedule.
+    WidgetsBinding.instance.addObserver(ResumeCheck());
   });
+}
+
+/// The check that runs when the app comes back to the foreground.
+///
+/// It says only when the question may be asked; the gate holds the rules that
+/// decide whether it is (a return moments after an answer is not a new
+/// question, and the phone's one-question-a-day budget is the same one the
+/// launch half spends). So a phone left open across a day asks again the next
+/// time it is looked at, and a phone switched away from and back within a
+/// minute asks nothing.
+class ResumeCheck with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    UpdateGate.checkAtLaunch(appNavigatorKey, onResume: true);
+  }
 }
