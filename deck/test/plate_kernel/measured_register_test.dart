@@ -274,7 +274,19 @@ void main() {
         reason: 'S-08 takes ${out.sheets.length} sheets on '
             '${entry.measuredPaper}, and the register records '
             '${entry.measuredSheets}');
-    expect(out.sheets.first.scaleLabel, entry.measuredScale);
+    // The register holds every scale the plate prints, not the first sheet's:
+    // a record of one number beside a five-sheet plate is a record that lies
+    // about four of them.
+    final Set<String> printed = <String>{
+      for (final SheetLayout sh in out.sheets)
+        for (final String s in sh.scaleLabel.split(',')) s.trim(),
+    };
+    final Set<String> recorded = <String>{
+      for (final String s in entry.measuredScale.split(',')) s.trim(),
+    };
+    expect(printed, recorded,
+        reason: 'S-08 prints ${printed.join(', ')} on ${entry.measuredPaper}, '
+            'and the register records ${entry.measuredScale}');
     expect(out.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
     // The plate is printable: the largest paper gives sheets, and every sheet
     // it gives prints its words at a size a person can read. A plate that fits

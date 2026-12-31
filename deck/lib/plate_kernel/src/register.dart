@@ -223,7 +223,13 @@ class PlateRegister {
       // would print its words under 2.5 mm, which is the one thing a plate may
       // not do.
       measuredPaper: 'A2',
-      measuredScale: '1:10',
+      // Every scale the plate prints, not the first sheet's. A five-sheet
+      // plate carries 1:5 sections, 1:10 elevations and 1:20 details, and a
+      // single number here would be a claim about four sheets it does not
+      // describe - the reader who measures an elevation off the record's
+      // "1:10" is right by luck, and the one who measures a section off it is
+      // wrong by a factor of two.
+      measuredScale: '1:5, 1:10, 1:20',
       measuredSheets: 5,
     ),
     // The beam plates are split by the kind of drawing, not by the section: a
