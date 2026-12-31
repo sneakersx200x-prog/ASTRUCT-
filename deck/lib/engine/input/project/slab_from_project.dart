@@ -5,7 +5,7 @@
 // screen writes the same keys. A field the engine needs and the project does
 // not hold is named in [missing] rather than filled with a default - a slab
 // designed on a span nobody entered is a slab of another building.
-import '../covers/cover_table.dart' show CoverColumn, designCover;
+import '../covers/cover_table.dart' show CoverColumn, designCoverOrNull;
 import 'crack_section.dart';
 import 'project.dart';
 import 'project_inputs.dart' show ProjectInputs, designFireMm;
@@ -120,14 +120,14 @@ SlabFromProject slabFromProject(Project? project) {
     // the table allows for some sections and not others.
     coverMm: switch (project?.maybeNumber('cover', 'slab')) {
       null => null,
-      final double typed => designCover(
+      final double typed => designCoverOrNull(
         typedMm: typed,
         section: projectExposureSection(project),
         column: CoverColumn.wallsAndSolidSlabs,
         fcu: num(SlabKeys.fcu) ?? 0,
         largestBarMm: num(SlabKeys.barDia) ?? 0,
         fireMm: designFireMm(ProjectInputs(project: project), 'slab'),
-      ).mm,
+      )?.mm,
     },
     barMm: num(SlabKeys.barDia),
     wDeadKnm2: num(SlabKeys.deadLoad),

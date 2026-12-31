@@ -177,7 +177,7 @@ class DesignCover {
 
 /// [DesignCover] for one member: the typed cover, the project's section, and
 /// the member's own largest bar.
-DesignCover designCover({
+DesignCover? designCoverOrNull({
   required double typedMm,
   required ExposureSection? section,
   required CoverColumn column,
@@ -186,26 +186,11 @@ DesignCover designCover({
   double fireMm = 0,
   double durabilityMm = 0,
 }) {
-  if (section == null) {
-    // No section: the table is not read, and the cover is the greater of what
-    // was typed and what fire asks. A missing section is not a licence to go
-    // below the fire cover.
-    final fire = fireMm > 0 ? fireMm : 0.0;
-    final durability = durabilityMm > 0 ? durabilityMm : 0.0;
-    final floor = math.max(typedMm, math.max(fire, durability));
-    return DesignCover(
-      mm: floor,
-      typedMm: typedMm,
-      table: null,
-      fireMm: fire,
-      durabilityMm: durability,
-      governs: floor == fire
-          ? CoverGoverns.fire
-          : (floor == durability
-                ? CoverGoverns.durability
-                : CoverGoverns.typed),
-    );
-  }
+  // No section: the table cannot be entered, and the cover is not the app's to
+  // choose. The typed number is not an answer - it is a cover the table allows
+  // for section 1 at f_cu > 25 and for nothing else, so a section-3 building
+  // was designed 5 mm shallow and a section-4 one 15 mm, with nothing said.
+  if (section == null) return null;
   final requirement = coverFromTable(
     section: section,
     column: column,
@@ -237,5 +222,47 @@ DesignCover designCover({
     fireMm: fire,
     durabilityMm: durability,
     governs: governs,
+  );
+}
+
+/// The cover, with the typed number standing in when the project states no
+/// exposure section.
+///
+/// LEGACY, and it keeps the defect [designCoverOrNull] was written to remove: a
+/// member designed at the number the card held, with no table behind it. Two
+/// call sites still read it - `beam_loads.dart` and `pile_cap_from_model.dart` -
+/// and each needs its own refusal text and its own page before it moves. Every
+/// other caller is on [designCoverOrNull].
+DesignCover designCover({
+  required double typedMm,
+  required ExposureSection? section,
+  required CoverColumn column,
+  required double fcu,
+  required double largestBarMm,
+  double fireMm = 0,
+  double durabilityMm = 0,
+}) {
+  final DesignCover? raised = designCoverOrNull(
+    typedMm: typedMm,
+    section: section,
+    column: column,
+    fcu: fcu,
+    largestBarMm: largestBarMm,
+    fireMm: fireMm,
+    durabilityMm: durabilityMm,
+  );
+  if (raised != null) return raised;
+  final double fire = fireMm > 0 ? fireMm : 0.0;
+  final double durability = durabilityMm > 0 ? durabilityMm : 0.0;
+  final double floor = math.max(typedMm, math.max(fire, durability));
+  return DesignCover(
+    mm: floor,
+    typedMm: typedMm,
+    table: null,
+    fireMm: fire,
+    durabilityMm: durability,
+    governs: floor == fire
+        ? CoverGoverns.fire
+        : (floor == durability ? CoverGoverns.durability : CoverGoverns.typed),
   );
 }

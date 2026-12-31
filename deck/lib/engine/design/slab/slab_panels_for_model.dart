@@ -15,7 +15,7 @@ import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import 'slab_two_way.dart';
 import '../../input/covers/cover_table.dart'
-    show CoverColumn, designCover;
+    show CoverColumn, designCoverOrNull;
 import '../../input/project/crack_section.dart';
 
 /// One panel's design, with the place it came from.
@@ -300,14 +300,14 @@ double? slabCoverMm(ProjectInputs inputs) {
   final double? typed =
       inputs.project?.value<num>('cover', 'slab')?.toDouble();
   if (typed == null) return null;
-  return designCover(
+  return designCoverOrNull(
     typedMm: typed,
     section: projectExposureSection(inputs.project),
     column: CoverColumn.wallsAndSolidSlabs,
     fcu: inputs.project?.value<num>('slab', 'fcu')?.toDouble() ?? 0,
     largestBarMm: inputs.project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
     fireMm: designFireMm(inputs, 'slab'),
-  ).mm;
+  )?.mm;
 }
 
 /// The bars a slab may be reinforced with, so a screen can say what the design

@@ -8,7 +8,8 @@
 
 import '../../input/project/project_inputs.dart';
 import '../../input/tools/number_input.dart' show finiteNum;
-import '../../input/covers/cover_table.dart' show CoverColumn, designCover;
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, designCoverOrNull;
 import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
@@ -172,16 +173,19 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // says when the typed number is short.
     // A cover typed as a number that is not one is not a cover: it reads as
     // not entered, and the refusal names it rather than raising the design to
-    // a NaN the table below cannot compare.
+    // a NaN the table below cannot compare. And a cover with no exposure
+    // section behind it is not a cover either: designCoverOrNull answers null
+    // where the old read answered the typed number, which the table allows for
+    // section 1 at f_cu > 25 and for nothing else.
     coverMm: typedCoverMm == null
         ? null
-        : designCover(
+        : designCoverOrNull(
             typedMm: typedCoverMm,
             section: projectExposureSection(project),
             column: CoverColumn.wallsAndSolidSlabs,
             fcu: fcu ?? 0,
             largestBarMm: verticalBarMm ?? 0,
-          ).mm,
+          )?.mm,
     exposureSection: projectExposureSection(project),
     verticalBarMm: verticalBarMm,
     verticalSpacingMm:
