@@ -8,6 +8,9 @@ import '../diagnostics/crash_log.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_from_project.dart'
+    show wallsOf, wallsWithTheirSeismicFlag;
+import '../plan_editor/plan_source.dart' show planSourceOf;
 import '../engine/design/model/loads_of_project.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
@@ -753,6 +756,13 @@ class AppState extends ChangeNotifier {
       // the stair then prints a dash and says the plan marks no bay.
       stairI: p.maybeNumber('model', 'stairI')?.round(),
       stairJ: p.maybeNumber('model', 'stairJ')?.round(),
+      // The project's walls, read the same way the plate and the 3D read them:
+      // the rows of `modules['walls']` are the building's walls, and each one
+      // carries the seismic flag its own loads row holds. Without this the app's
+      // model had no walls at all, so every screen that designs from the model
+      // designed a building without them, and a wall the project holds never
+      // reached a design, a schedule or a total.
+      walls: wallsWithTheirSeismicFlag(p, wallsOf(planSourceOf(p))),
       // The crossings the project says carry a column. Absent is every crossing
       // - a project that has not been opened since the key existed - and an
       // empty list is a plan with no columns, which is a different building and
