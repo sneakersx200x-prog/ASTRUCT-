@@ -325,7 +325,7 @@ class PileLayoutPlate {
       ));
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 100, 
       label: 'PILE LAYOUT',
       elementRef: 'S-04',
       notes: <String>[
@@ -339,7 +339,6 @@ class PileLayoutPlate {
               'the row is named on the cap detail, S-03B. The cap is drawn '
               'here so its piles are set out; it is not a cap that closes.',
       ],
-      maxScaleDenominator: 100,
       view: View(
         name: 'PILE LAYOUT',
         title: 'PILE LAYOUT',
@@ -461,7 +460,7 @@ class PileCapPlate {
       heightMm: m(2.6),
       align: HAlign.center,
     ));
-    return PlateView(
+    return PlateView(maxScaleDenominator: 100, 
       label: '$mark - PLAN',
       elementRef: mark,
       notes: notes,
@@ -565,7 +564,7 @@ class PileCapPlate {
       heightMm: m(2.6),
       align: HAlign.center,
     ));
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: '$mark - SECTION',
       elementRef: mark,
       groupKey: mark,

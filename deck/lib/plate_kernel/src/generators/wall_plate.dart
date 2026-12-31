@@ -336,7 +336,7 @@ class WallPlate {
       labelAtFraction: 0.35,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 50, 
       label: 'WALL ${input.mark} - ELEVATION',
       view: View(
         name: 'ELEVATION',
@@ -493,7 +493,7 @@ class WallPlate {
       align: HAlign.right,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'WALL ${input.mark} - SECTION',
       view: View(
         name: 'SECTION',

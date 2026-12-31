@@ -511,7 +511,7 @@ class GeneralPlan {
       ));
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 100, 
       label: input.title,
       view: View(
         name: input.title,

@@ -200,7 +200,7 @@ class ColumnPlate {
       heightMm: t,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'COLUMN ${input.mark} - SECTION',
       view: View(
         name: 'SECTION',
@@ -318,7 +318,7 @@ class ColumnPlate {
       ents.addAll(_mark(b, Pt(_b * 0.5, -small * 6), t));
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 50, 
       label: 'COLUMN ${input.mark} - ELEVATION ($count ties)',
       view: View(
         name: 'ELEVATION',

@@ -386,7 +386,7 @@ class BeamPlate {
       ));
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 50, 
       label: 'BEAM ${input.mark} - ELEVATION ($count stirrups)',
       view: View(
         name: 'ELEVATION',
@@ -556,7 +556,7 @@ class BeamPlate {
       x += 2 * r + small * 6;
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'BEAM ${input.mark} - $name',
       view: View(
         name: name,

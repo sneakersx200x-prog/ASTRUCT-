@@ -217,7 +217,12 @@ class SheetLayout {
     for (final v in views) {
       if (v.smallestPrintedTextMm < m) m = v.smallestPrintedTextMm;
     }
-    return m.isFinite ? m : 0;
+    // A sheet with no views has no word that could be too small: the refusal
+    // sheet is the whole point of that case, and its reasons print at the size
+    // the notes are set in. Returning zero made every readability check read
+    // "the smallest word prints at 0.00 mm" about a sheet that holds no words
+    // at all, and turned a named refusal back into an unnamed one.
+    return m;
   }
 
   /// The scale printed in the block: one number when every view shares it.
@@ -352,6 +357,11 @@ class LayoutEngine {
     // is the tie-break, not the first thing chosen.
     List<SheetLayout>? bestSet;
     List<String> bestWhy = const <String>[];
+    // One sentence per paper size that could not take the set, kept so the
+    // refusal can name the size that came closest instead of saying that none
+    // of them worked. "A2: BEAM SCHEDULE needs 154 mm in a 150 mm box" is a
+    // number an engineer can act on.
+    final Map<String, String> failedOn = <String, String>{};
     for (final size in PaperSize.values.reversed) {
       if (size.index > smallest.index) continue;
       if (size.index < paper.size.index) break;
@@ -367,11 +377,19 @@ class LayoutEngine {
       }
       final sheets = <SheetLayout>[];
       final List<String> why = <String>[];
+      final List<String> noFit = <String>[];
       var allFit = true;
       for (final plate in plates) {
-        final List<SheetLayout> made = _onSize(plate, p);
+        final List<SheetLayout> made = _onSize(plate, p, noFit: noFit);
         if (made.isEmpty) {
           allFit = false;
+          // What this size could not take, named. The walk goes on to a bigger
+          // paper; if none of them works, this is the sentence the reader gets
+          // instead of "no single sheet size holds it".
+          for (final String r in noFit) {
+            failedOn[size.code] = r;
+          }
+          noFit.clear();
           break;
         }
         if (made.length == 1) {
@@ -410,12 +428,18 @@ class LayoutEngine {
         minTextMm: minTextMm,
       );
     }
+    // The largest paper is the closest to fitting: the walk goes down from A0,
+    // so the last size that failed is the smallest, and its shortfall is the
+    // biggest. Name the largest one that has a sentence.
+    final String closest = <String>[
+      for (final size in PaperSize.values)
+        if (failedOn[size.code] != null) failedOn[size.code]!,
+    ].firstOrNull ??
+        'No single sheet size holds every plate of the set with its words at '
+            '${readableTextMm.toStringAsFixed(1)} mm';
     return LayoutResult(
       sheets: const <SheetLayout>[],
-      refusals: <String>[
-        'No single sheet size holds every plate of the set with its words at '
-            '${readableTextMm.toStringAsFixed(1)} mm',
-      ],
+      refusals: <String>[closest],
       minTextMm: minTextMm,
     );
   }
@@ -526,7 +550,7 @@ class LayoutEngine {
   /// A plate that fits one sheet takes the same path it always took and returns
   /// the same sheet, byte for byte: the split below runs only after the whole
   /// plate has been refused on this paper.
-  List<SheetLayout> _onSize(PlateRequest plate, Paper p) {
+  List<SheetLayout> _onSize(PlateRequest plate, Paper p, {List<String>? noFit}) {
     SheetLayout? best;
     for (final d in SheetScale.denominators) {
       final List<PlateView> built =
@@ -598,8 +622,10 @@ class LayoutEngine {
       // read a 1:20 elevation and turn the page for the table; nothing makes
       // a 1:100 elevation readable. The count of views breaks a tie.
       var placedD = double.infinity;
+      var lastD = SheetScale.denominators.last;
       for (var take = pending.length; take >= 1; take--) {
         for (final d in SheetScale.denominators) {
+          lastD = d;
           // The next `take` views from where the last sheet stopped, whatever
           // the plate builds at this scale: the builder may ignore the
           // denominator (a schedule does), and taking the head of the list
@@ -621,9 +647,13 @@ class LayoutEngine {
           final attempt = _tryPlace(
             group,
             p.drawingBox,
-            group.isNotEmpty && group.every((PlateView v) => v.notToScale)
-                ? 1
-                : d,
+            // `d`, not 1. The views in `group` were built by `viewsAt(d)`, so a
+            // table among them is drawn in millimetres times `d`; placing it at
+            // 1 measured it `d` times its size and no sheet in the world holds
+            // a 14412 mm schedule. The single-plate path was fixed for this and
+            // the split path was not, so a plate whose views all have to go on
+            // sheets of their own came back empty.
+            d,
             p,
             plate.block,
             plate.notes,
@@ -656,9 +686,13 @@ class LayoutEngine {
         // sheet size holds every plate of the set". A sheet that is on paper is
         // not made worse by a sheet that is not: the set ships with what it
         // has and says on its face what is missing, by name and by number.
-        if (out.isEmpty) return const <SheetLayout>[];
         final PlateView stuck = pending.first;
-        final double stuckD = _denominatorOf(stuck, 1);
+        // The scale the composer was trying when nothing fitted, not 1: the
+        // view was built at that denominator, and measuring it at 1 reported a
+        // seven-row schedule as needing 28412 mm of height. The number is the
+        // only thing the reader has to judge the refusal by, and a number he
+        // can only disbelieve is worse than none.
+        final double stuckD = _denominatorOf(stuck, lastD);
         final _InkBox stuckInk = _inkOf(stuck, stuckD);
         final double stuckH = stuckInk.h + titleGapMm + _bandMm(stuck, stuckInk.w);
         final String why = '${plate.block.sheetNo}: '
@@ -669,6 +703,16 @@ class LayoutEngine {
             'at 1:${stuckD.toStringAsFixed(0)} and needs '
             '${stuckH.toStringAsFixed(0)} mm of height. Print it on a larger '
             'sheet, or on this one portrait, or split the sections off.';
+        if (out.isEmpty) {
+          // No sheet on this paper, and the sentence that says which view did
+          // not fit and by how much travels out with it. The empty list is not
+          // a result, it is the signal that sends the caller to a bigger paper;
+          // returning a refusal sheet here instead made A4's failure the final
+          // answer to a request for A1. What was missing was the sentence, not
+          // a sheet.
+          noFit?.add(why);
+          return const <SheetLayout>[];
+        }
         final SheetLayout last = out.removeLast();
         out.add(SheetLayout(
           paper: last.paper,
@@ -814,9 +858,31 @@ class LayoutEngine {
     final floor = measured.isEmpty
         ? 5.0
         : measured.map((v) => v.minScaleDenominator).fold<double>(5, math.max);
+    // The coarsest scale the plate may be drawn at. A scaled view that never
+    // declared one stops the plate here, by name: a default of 1:200 let every
+    // drawing print at any scale, and a beam detail at 1:200 puts its bars a
+    // fifth of a millimetre apart. A not-to-scale view has no denominator and
+    // is not asked for one.
+    final List<String> undeclared = <String>[
+      for (final PlateView v in measured)
+        if (!v.notToScale && v.maxScaleDenominator == null) v.label,
+    ];
+    if (undeclared.isNotEmpty) {
+      return LayoutResult(
+        sheets: const <SheetLayout>[],
+        refusals: <String>[
+          '${block.sheetNo}: no maximum scale registered for '
+              '${undeclared.join(', ')}. A drawing that does not say how small '
+              'it may print is a drawing that prints at any scale.',
+        ],
+        minTextMm: readableTextMm,
+      );
+    }
     final ceiling = measured.isEmpty
         ? 5.0
-        : measured.map((v) => v.maxScaleDenominator).fold<double>(5, math.max);
+        : measured
+            .map((v) => v.maxScaleDenominator ?? 5.0)
+            .fold<double>(5, math.max);
     if (LayoutEngine.traceScale) {
       // ignore: avoid_print
       print('COMPOSE(one plate) sheet=${block.sheetNo} views=${views.length} measured=${measured.length} '
@@ -1240,7 +1306,8 @@ class LayoutEngine {
     if (v.notToScale) return sheetD;
     final double own = v.view.scaleDenominator;
     if (own < v.minScaleDenominator - 1e-9) return v.minScaleDenominator;
-    if (own > v.maxScaleDenominator + 1e-9) return v.maxScaleDenominator;
+    final double? coarsest = v.maxScaleDenominator;
+    if (coarsest != null && own > coarsest + 1e-9) return coarsest;
     return own;
   }
 

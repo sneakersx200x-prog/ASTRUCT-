@@ -240,7 +240,13 @@ class PlateRegister {
       // describe - the reader who measures an elevation off the record's
       // "1:10" is right by luck, and the one who measures a section off it is
       // wrong by a factor of two.
-      measuredScale: '1:5, 1:10, 1:20',
+      // Re-measured 31 Dec 2026, after every drawing declared the coarsest
+      // scale it may print at: a beam detail may not go below 1:20, so the
+      // sheet that carried details at 1:100 on A3 is gone, and the schedule now
+      // gets a sheet of its own instead of sharing one with a drawing. Five
+      // sheets still, and one of them is the schedule at NOT TO SCALE - a scale
+      // the record has to hold, because the sheet prints it.
+      measuredScale: '1:5, 1:10, 1:20, NOT TO SCALE',
       measuredSheets: 5,
     ),
     // The beam plates are split by the kind of drawing, not by the section: a

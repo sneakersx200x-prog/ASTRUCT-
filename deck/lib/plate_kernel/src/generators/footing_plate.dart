@@ -187,7 +187,7 @@ class FootingPlate {
       labelAtFraction: 0.35,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 100, 
       groupKey: input.mark,
       label: 'FOOTING ${input.mark} - PLAN',
       view: View(
@@ -286,7 +286,7 @@ class FootingPlate {
       callAt += small * 3;
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       groupKey: input.mark,
       label: 'FOOTING ${input.mark} - SECTION',
       view: View(

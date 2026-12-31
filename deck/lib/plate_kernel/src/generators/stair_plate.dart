@@ -161,7 +161,7 @@ class StairPlate {
     // scale the sheet does not carry.
     const double t = textMm;
     const double small = smallMm;
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'STAIR $mark - NOT DRAWN',
       view: View(
         name: 'NOT DRAWN',
@@ -661,7 +661,7 @@ class StairPlate {
       labelOutside: true,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 50, 
       label: 'STAIR $mark - PLAN',
       view: View(
         name: 'PLAN',
@@ -864,7 +864,7 @@ class StairPlate {
     ents.addAll(_barMark('S2', Pt(f.runMm * 0.62, f.riseMm * 0.62 + small * 9), t));
     ents.addAll(_barMark('N1', Pt(f.goingMm * 0.4, f.riserMm * 3.4), t));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       // In words: "10R / 9G" reads as "10R / 90" at 2.5 mm, and a title that
       // prints a number the drawing does not have is worse than a long one.
       label: 'STAIR $mark - SECTION $letter-$letter  (FLIGHT ${f.index}: '
@@ -1014,7 +1014,7 @@ class StairPlate {
       b: Pt(input.coverMm! * 0.5, input.coverMm! * 0.5 + 0.01),
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'STAIR $mark - SECTION $letter-$letter  (CROSS)',
       view: View(
         name: 'SECTION $letter-$letter',
@@ -1165,6 +1165,12 @@ class StairPlate {
         entities: ents,
       ),
       elementRef: mark,
+      // The table is built at the plate's own denominator, so that is the only
+      // scale it may be drawn at: placed at any other, its 2.5 mm words print at
+      // the ratio between the two. It declared no maximum at all, and a drawing
+      // that does not say how small it may print is a drawing the composer has
+      // to refuse by name - which it did, and the whole stair plate with it.
+      maxScaleDenominator: scaleDenominator,
       layerSet: LayerCatalog.standard,
     );
   }

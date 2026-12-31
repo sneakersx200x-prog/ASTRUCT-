@@ -87,9 +87,36 @@ class ScheduleTable {
   PlateView view() {
     final ents = <Ent>[];
     final t = _model(printedTextMm);
-    final w = _model(widthMm);
     final h = _model(heightMm);
     final rowH = _model(rowHeightMm);
+
+    // A column is at least as wide as the widest word it carries.
+    //
+    // The declared width was a wish, not a measurement: the sheet index's SCALE
+    // column is 26 mm and the register's re-measured value for the beam plates
+    // is "1:5, 1:10, 1:20, NOT TO SCALE", which prints 36 mm wide. The word ran
+    // through the column rule into the next cell, and the plate was refused by
+    // the self-check - correctly, because a word with a line through it is not
+    // a word. Widening the column to hold its own words is the table's job: a
+    // number the register may grow must not decide whether the cover prints.
+    final List<double> colW = <double>[
+      for (final ScheduleColumn c in columns) _model(c.widthMm),
+    ];
+    for (var i = 0; i < columns.length; i++) {
+      var need = TextMetrics.widthMm(columns[i].heading, t);
+      for (var r = 0; r < rows.length; r++) {
+        if (i >= rows[r].length) continue;
+        final ScheduleCell? cell = cells[(r, i)];
+        if (cell != null && cell.isDrawing) continue;
+        final double wordW = TextMetrics.widthMm(cell?.text ?? rows[r][i], t);
+        if (wordW > need) need = wordW;
+      }
+      // The word starts 0.8 text heights inside the cell and must end a third
+      // of one before the rule, so the padding travels with the word.
+      final double wanted = need + t * (0.8 + 0.33);
+      if (wanted > colW[i]) colW[i] = wanted;
+    }
+    final double w = colW.fold<double>(0, (double a, double b) => a + b);
 
     ents.add(Poly(
       id: Ids.next('sch'),
@@ -98,8 +125,8 @@ class ScheduleTable {
       closed: true,
     ));
     var x = 0.0;
-    for (final c in columns) {
-      x += _model(c.widthMm);
+    for (var i = 0; i < columns.length; i++) {
+      x += colW[i];
       if (x >= w - 0.01) break;
       ents.add(Seg(
         id: Ids.next('sch'),
@@ -128,15 +155,15 @@ class ScheduleTable {
     }
 
     var cx = 0.0;
-    for (final c in columns) {
+    for (var i = 0; i < columns.length; i++) {
       ents.add(Txt(
         id: Ids.next('sch'),
         layer: LayerCatalog.text,
-        text: c.heading,
+        text: columns[i].heading,
         at: Pt(cx + t * 0.8, h - rowH + rowH * 0.3),
         heightMm: t,
       ));
-      cx += _model(c.widthMm);
+      cx += colW[i];
     }
     for (var r = 0; r < rows.length; r++) {
       var rx = 0.0;
@@ -165,7 +192,7 @@ class ScheduleTable {
             heightMm: t,
           ));
         }
-        rx += _model(columns[i].widthMm);
+        rx += colW[i];
       }
     }
 
@@ -179,6 +206,12 @@ class ScheduleTable {
       ),
       elementRef: elementRef,
       minScaleDenominator: 1,
+      // A table is not a drawing at a scale, and it says so itself. Every
+      // caller used to have to remember to wrap it with `notToScale: true`,
+      // and the slab's own schedule never did: the table was offered to the
+      // composer as a scaled drawing, had no maximum scale registered, and the
+      // whole slab plate was refused by name.
+      notToScale: true,
       layerSet: LayerCatalog.standard,
     );
   }

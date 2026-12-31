@@ -26,42 +26,8 @@ List<PlateView> stairViewsWithNotes(StairPlate plate) => <PlateView>[
   for (final v in plate.views()) _withNotes(plate, v),
 ];
 
-PlateView _withNotes(StairPlate plate, PlateView v) => PlateView(
-  label: v.label,
-  view: v.view,
-  elementRef: v.elementRef,
-  detailOf: v.detailOf,
-  layerSet: v.layerSet,
-  minScaleDenominator: _finestFor(v.label),
-  maxScaleDenominator: _coarsestFor(v.label),
-  notes: stairNotesFor(plate, v.label),
-);
-
-/// The finest scale a stair view is worth drawing at, and the coarsest.
-///
-/// The generator never set them, so every view carried the constructor's
-/// default 1:5 to 1:5: the composer could only ever try 1:5, the plan came out
-/// 928 mm wide, and the plate was refused on every sheet size with the reason
-/// "cannot be placed at any standard scale" - which reads like a scale problem
-/// and is really a missing property. These are drawing decisions, not code
-/// ones: a plan at 1:100 is a plan, a plan at 1:200 is a diagram; a section is
-/// read closer than a plan; a bar schedule carries no geometry and may go
-/// coarser.
-double _finestFor(String label) {
-  final u = label.toUpperCase();
-  if (u.contains('SCHEDULE')) return 10;
-  if (u.contains('CROSS')) return 5;
-  if (u.contains('SECTION')) return 10;
-  return 20;
-}
-
-double _coarsestFor(String label) {
-  final u = label.toUpperCase();
-  if (u.contains('SCHEDULE')) return 50;
-  if (u.contains('CROSS')) return 25;
-  if (u.contains('SECTION')) return 50;
-  return 100;
-}
+PlateView _withNotes(StairPlate plate, PlateView v) =>
+    v.withNotes(stairNotesFor(plate, v.label));
 
 /// The notes for one view, chosen by what the view draws.
 List<String> stairNotesFor(StairPlate plate, String label) {

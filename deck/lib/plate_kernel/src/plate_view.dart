@@ -51,7 +51,7 @@ class PlateView {
     this.detailOf,
     this.layerSet,
     this.minScaleDenominator = 5,
-    this.maxScaleDenominator = 200,
+    this.maxScaleDenominator,
     this.notToScale = false,
     this.groupKey,
   });
@@ -102,7 +102,13 @@ class PlateView {
   /// placed at 1:5 and nowhere else - and the composer, asked for a sheet,
   /// answered that the plate fitted no standard scale at all. A default that
   /// silently narrows a choice to one value is a decision nobody made.
-  final double maxScaleDenominator;
+  ///
+  /// Null means the view never said. It is not a default of 200: a plate that
+  /// may print at 1:200 is a plate nobody defended, and a beam detail at 1:200
+  /// prints its bars a fifth of a millimetre apart. A scaled view that declares
+  /// nothing is refused by name; a not-to-scale view has no denominator to
+  /// declare and is not asked for one.
+  final double? maxScaleDenominator;
 
   /// The same view with the scales it may be drawn at.
   PlateView withScaleLimits({double? min, double? max}) => PlateView(
@@ -114,6 +120,26 @@ class PlateView {
         layerSet: layerSet,
         minScaleDenominator: min ?? minScaleDenominator,
         maxScaleDenominator: max ?? maxScaleDenominator,
+        notToScale: notToScale,
+        groupKey: groupKey,
+      );
+
+  /// The same view with different notes, and nothing else changed.
+  ///
+  /// A wrap that rebuilds the view field by field loses whichever field it
+  /// forgets: the stair's notes wrapper dropped `notToScale`, so a bar schedule
+  /// came out as a scaled drawing and printed a scale, and dropped `groupKey`,
+  /// so a plan lost the section it is read with. Copying the whole view and
+  /// replacing one field is the only version that cannot lose one.
+  PlateView withNotes(List<String> newNotes) => PlateView(
+        label: label,
+        view: view,
+        elementRef: elementRef,
+        notes: newNotes,
+        detailOf: detailOf,
+        layerSet: layerSet,
+        minScaleDenominator: minScaleDenominator,
+        maxScaleDenominator: maxScaleDenominator,
         notToScale: notToScale,
         groupKey: groupKey,
       );

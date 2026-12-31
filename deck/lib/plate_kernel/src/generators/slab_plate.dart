@@ -459,7 +459,7 @@ class SlabPlate {
       labelAtFraction: 0.3,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 100, 
       label: 'SLAB ${input.mark} - PLAN',
       view: View(
         name: 'PLAN',
@@ -607,7 +607,7 @@ class SlabPlate {
       labelOutside: true,
     ));
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'SLAB ${input.mark} - SECTION A-A',
       view: View(
         name: 'SECTION A-A',
@@ -657,7 +657,7 @@ class SlabPlate {
       ents.addAll(_mark(bar, Pt(size * 0.62, size * 0.72), t));
     }
 
-    return PlateView(
+    return PlateView(maxScaleDenominator: 20, 
       label: 'SLAB ${input.mark} - DETAIL',
       view: View(
         name: 'DETAIL',

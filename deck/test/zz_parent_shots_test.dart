@@ -175,4 +175,24 @@ void main() {
     await tester.pumpAndSettle();
     await _shoot(tester, 'plan-after-tap');
   });
+
+  testWidgets('a wall photographed while the finger is still down', (WidgetTester tester) async {
+    final AppState state = AppState(isAr: true, webFonts: false);
+    state.openProject(referenceProject());
+    await tester.pumpWidget(_app(state, const PlanEditorScreen()));
+    await tester.pumpAndSettle();
+    await _arm(tester);
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    final TestGesture g = await tester.startGesture(canvas.center - const Offset(110, 60));
+    await tester.pump();
+    await g.moveTo(canvas.center - const Offset(40, 30));
+    await tester.pump();
+    await g.moveTo(canvas.center + const Offset(90, 20));
+    await tester.pump();
+    // Photographed here, before the finger lifts: this is the frame that used
+    // to be identical to the one before the drag started.
+    await _shoot(tester, 'plan-mid-drag');
+    await g.up();
+    await tester.pumpAndSettle();
+  });
 }
