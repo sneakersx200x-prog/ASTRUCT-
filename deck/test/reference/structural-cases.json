@@ -266,7 +266,7 @@
      "tol": 1e-09
     },
     {
-     "name": "V",
+     "name": "V_internal",
      "value": 20.0,
      "unit": "kN",
      "tol": 1e-09
@@ -380,7 +380,7 @@
      "tol": 1e-09
     },
     {
-     "name": "V",
+     "name": "V_internal",
      "value": 6.666666666666667,
      "unit": "kN",
      "tol": 1e-09

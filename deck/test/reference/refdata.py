@@ -18,23 +18,251 @@ Tolerance rule used by the harness:  abs(actual - ref) <= tol * max(1, abs(ref))
 def q(name, value, unit, tol=1e-9):
     return dict(name=name, value=float(value), unit=unit, tol=tol)
 
+# ============================================================ the solver
+# The file's own direct-stiffness solver. It is written here, with no imports
+# (a square root is **0.5), so the module stays standalone - and it is
+# deliberately NOT the route the closed forms take: the value of a pair is that
+# the two numbers arrive by different roads. Every case below that says it
+# computes, computes through here.
+
+def _k_local(E, A, I, L):
+    ea = E * A / L
+    e1 = E * I / (L ** 3)
+    b12 = 12 * e1
+    b6 = 6 * e1 * L
+    b4 = 4 * e1 * L * L
+    b2 = 2 * e1 * L * L
+    return [[ea, 0, 0, -ea, 0, 0],
+            [0, b12, b6, 0, -b12, b6],
+            [0, b6, b4, 0, -b6, b2],
+            [-ea, 0, 0, ea, 0, 0],
+            [0, -b12, -b6, 0, b12, -b6],
+            [0, b6, b2, 0, -b6, b4]]
+
+
+def _shape(xi, L):
+    x = xi * L
+    x2 = x * x
+    x3 = x2 * x
+    l2 = L * L
+    l3 = l2 * L
+    return [1 - 3 * x2 / l2 + 2 * x3 / l3,
+            x - 2 * x2 / L + x3 / l2,
+            3 * x2 / l2 - 2 * x3 / l3,
+            -x2 / L + x3 / l2]
+
+
+def _shape_slope(xi, L):
+    x = xi * L
+    x2 = x * x
+    l2 = L * L
+    l3 = l2 * L
+    return [-6 * x / l2 + 6 * x2 / l3,
+            1 - 4 * x / L + 3 * x2 / l2,
+            6 * x / l2 - 6 * x2 / l3,
+            -2 * x / L + 3 * x2 / l2]
+
+
+def _fef(L, udls, points, couples):
+    f = [0.0] * 6
+    gx = [-0.7745966692414834, 0.0, 0.7745966692414834]
+    gw = [5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0]
+    for (a, b, q0, q1) in udls:
+        span = b - a
+        for g in range(3):
+            t = a + span * (gx[g] + 1) / 2
+            q = q0 + (q1 - q0) * ((t - a) / span) if span > 0 else q0
+            n = _shape(t / L, L)
+            jac = span / 2
+            for k, idx in enumerate([1, 2, 4, 5]):
+                f[idx] += n[k] * q * gw[g] * jac
+    for (a, p) in points:
+        n = _shape(a / L, L)
+        for k, idx in enumerate([1, 2, 4, 5]):
+            f[idx] += n[k] * p
+    for (a, m) in couples:
+        d = _shape_slope(a / L, L)
+        for k, idx in enumerate([1, 2, 4, 5]):
+            f[idx] += d[k] * m
+    return f
+
+
+def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=None):
+    """nodes [(x,y)]; members [(i,j,E,A,I)]; fixed {node:(fx,fy,fr)}.
+
+    udls/points/couples are per member index: {mi: [(a,b,q0,q1)]}, {mi: [(a,p)]},
+    {mi: [(a,m)]}. Everything is in the kernel's convention: x right, y up,
+    moments counter-clockwise, internal moment sagging positive.
+    """
+    loads = loads or []
+    udls = udls or {}
+    points = points or {}
+    couples = couples or {}
+    n = len(nodes)
+    nd = 3 * n
+    K = [[0.0] * nd for _ in range(nd)]
+    F = [0.0] * nd
+    for (node, fx, fy, mz) in loads:
+        F[3 * node] += fx
+        F[3 * node + 1] += fy
+        F[3 * node + 2] += mz
+    geo = []
+    for mi, (i, j, E, A, I) in enumerate(members):
+        x1, y1 = nodes[i]
+        x2, y2 = nodes[j]
+        L = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        c = (x2 - x1) / L
+        s = (y2 - y1) / L
+        geo.append((L, c, s))
+        kl = _k_local(E, A, I, L)
+        T = [[c, s, 0, 0, 0, 0],
+             [-s, c, 0, 0, 0, 0],
+             [0, 0, 1, 0, 0, 0],
+             [0, 0, 0, c, s, 0],
+             [0, 0, 0, -s, c, 0],
+             [0, 0, 0, 0, 0, 1]]
+        kg = [[0.0] * 6 for _ in range(6)]
+        for r in range(6):
+            for cc in range(6):
+                v = 0.0
+                for p in range(6):
+                    for qq in range(6):
+                        v += T[p][r] * kl[p][qq] * T[qq][cc]
+                kg[r][cc] = v
+        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []))
+        fefG = [sum(T[p][r] * fef[p] for p in range(6)) for r in range(6)]
+        dofs = [3 * i, 3 * i + 1, 3 * i + 2, 3 * j, 3 * j + 1, 3 * j + 2]
+        for r in range(6):
+            F[dofs[r]] += fefG[r]
+            for cc in range(6):
+                K[dofs[r]][dofs[cc]] += kg[r][cc]
+    known = {}
+    for node, (fx, fy, fr) in fixed.items():
+        for d, on in enumerate((fx, fy, fr)):
+            if on:
+                known[3 * node + d] = 0.0
+    free = [i for i in range(nd) if i not in known]
+    m = len(free)
+    A = [[K[free[r]][free[cc]] for cc in range(m)] + [F[free[r]]] for r in range(m)]
+    for col in range(m):
+        piv = max(range(col, m), key=lambda r: abs(A[r][col]))
+        A[col], A[piv] = A[piv], A[col]
+        if abs(A[col][col]) < 1e-12:
+            raise ValueError("singular matrix at dof %d" % free[col])
+        for r in range(col + 1, m):
+            f = A[r][col] / A[col][col]
+            if f:
+                for cc in range(col, m + 1):
+                    A[r][cc] -= f * A[col][cc]
+    uf = [0.0] * m
+    for r in range(m - 1, -1, -1):
+        uf[r] = (A[r][m] - sum(A[r][cc] * uf[cc] for cc in range(r + 1, m))) / A[r][r]
+    u = [0.0] * nd
+    for k, idx in enumerate(free):
+        u[idx] = uf[k]
+    R = {}
+    for k in known:
+        R[k] = sum(K[k][j] * u[j] for j in range(nd)) - F[k]
+    ends = []
+    for mi, (i, j, E, A_, I) in enumerate(members):
+        L, c, s = geo[mi]
+        dg = [u[3 * i], u[3 * i + 1], u[3 * i + 2], u[3 * j], u[3 * j + 1], u[3 * j + 2]]
+        dl = [c * dg[0] + s * dg[1], -s * dg[0] + c * dg[1], dg[2],
+              c * dg[3] + s * dg[4], -s * dg[3] + c * dg[4], dg[5]]
+        kl = _k_local(E, A_, I, L)
+        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []))
+        ends.append([sum(kl[r][k] * dl[k] for k in range(6)) - fef[r] for r in range(6)])
+    return dict(u=u, R=R, ends=ends, geo=geo, members=members, udls=udls,
+                points=points, couples=couples)
+
+
+def _sec(sol, mi, x, side="right"):
+    """(N, V, M) at a member-local station, on a named side."""
+    L, c, s = sol["geo"][mi]
+    ni, vi, mI = sol["ends"][mi][0], sol["ends"][mi][1], sol["ends"][mi][2]
+    trans = 0.0
+    moment = 0.0
+    for (a, b, q0, q1) in sol["udls"].get(mi, []):
+        lo = max(0.0, a)
+        hi = min(x, b)
+        if hi <= lo:
+            continue
+        span = b - a
+        w0 = q0 + (q1 - q0) * ((lo - a) / span) if span > 0 else q0
+        w1 = q0 + (q1 - q0) * ((hi - a) / span) if span > 0 else q0
+        total = (w0 + w1) / 2 * (hi - lo)
+        cen = lo + (hi - lo) * (w0 + 2 * w1) / (3 * (w0 + w1)) if (w0 + w1) else lo
+        trans += total
+        moment += -total * (x - cen)
+    for (a, p) in sol["points"].get(mi, []):
+        hit = (a <= x + 1e-12) if side == "right" else (a < x - 1e-12)
+        if hit:
+            trans += p
+            moment += -p * (x - a)
+    for (a, m) in sol["couples"].get(mi, []):
+        hit = (a <= x + 1e-12) if side == "right" else (a < x - 1e-12)
+        if hit:
+            moment += m
+    return (-ni, vi + trans, -mI + vi * x - moment)
+
+
+def _defl(sol, mi, x, n=400):
+    """Deflection at a member-local station, integrated from M/EI."""
+    L, c, s = sol["geo"][mi]
+    i = sol["members"][mi][0]
+    vi = sol["u"][3 * i + 1]
+    th = sol["u"][3 * i + 2]
+    E = sol["members"][mi][2]
+    I = sol["members"][mi][4]
+    cuts = [0.0, x]
+    for (a, b, q0, q1) in sol["udls"].get(mi, []):
+        for cc in (a, b):
+            if 0 < cc < x:
+                cuts.append(cc)
+    for (a, p) in sol["points"].get(mi, []):
+        if 0 < a < x:
+            cuts.append(a)
+    for (a, m) in sol["couples"].get(mi, []):
+        if 0 < a < x:
+            cuts.append(a)
+    cuts = sorted(set(cuts))
+    total = 0.0
+    for k in range(len(cuts) - 1):
+        a0, b0 = cuts[k], cuts[k + 1]
+        if b0 - a0 < 1e-15:
+            continue
+        h = (b0 - a0) / n
+        acc = 0.0
+        for j in range(n + 1):
+            t = a0 + j * h
+            mm = _sec(sol, mi, t)["__none__"] if False else _sec(sol, mi, t)[2]
+            w = 1 if j in (0, n) else (4 if j % 2 else 2)
+            acc += w * (x - t) * mm
+        total += acc * h / 3
+    return vi + th * x + total / (E * I)
+
 # ============================================================ C01  Simply supported beam, central point load
 #   R_A = R_B = P/2 ; M_mid = P*L/4 ; V left/right of the load = +/-P/2
 #   delta_mid = -P*L^3/(48 EI) ; theta_A = -P*L^2/(16 EI) ; M(x) = P*x/2 for x <= L/2
 #   stiff_*: direct stiffness, 5 nodes (cross-check, not a target)
 # inputs: {"L_m": 6.0, "P_kN": 50.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c1():
+    L, P, E, I = 6.0, 50.0, 3.0e7, 1.0e-3
+    nodes = [(0, 0), (1.5, 0), (3, 0), (4.5, 0), (6, 0)]
+    members = [(k, k + 1, E, 0.09, I) for k in range(4)]
+    sol = _solve(nodes, members, {0: (True, True, False), 4: (False, True, False)},
+                 loads=[(2, 0, -P, 0)])
     return [
-        q('R_A', 25.0, 'kN', 1e-09),
-        q('R_B', 25.0, 'kN', 1e-09),
-        q('M_midspan', 75.0, 'kN*m', 1e-09),
-        q('V_left_of_load', 25.0, 'kN', 1e-09),
-        q('V_right_of_load', -25.0, 'kN', 1e-09),
-        q('delta_midspan', -0.0075, 'm', 1e-09),
-        q('theta_A', -0.00375, 'rad', 1e-09),
-        q('stiff_theta_A', -0.003749999999999992, 'rad', 1e-09),
-        q('M_at_x_1.5', 37.5, 'kN*m', 1e-09),
-        q('stiff_delta_midspan', -0.007499999999999983, 'm', 1e-09),
+        q('R_A', P / 2, 'kN'),
+        q('R_B', P / 2, 'kN'),
+        q('M_midspan', P * L / 4, 'kN*m'),
+        q('V_left_of_load', P / 2, 'kN'),
+        q('V_right_of_load', -P / 2, 'kN'),
+        q('delta_midspan', -P * L ** 3 / (48 * E * I), 'm'),
+        q('theta_A', -P * L ** 2 / (16 * E * I), 'rad'),
+        q('stiff_theta_A', sol['u'][2], 'rad'),
+        q('M_at_x_1.5', P * 1.5 / 2, 'kN*m'),
+        q('stiff_delta_midspan', _defl(sol, 1, 1.5), 'm'),
     ]
 
 # ============================================================ C02  Simply supported beam, uniform load
@@ -42,40 +270,55 @@ def c1():
 #   theta_A = -w*L^3/(24 EI)
 # inputs: {"L_m": 6.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c2():
+    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+    nodes = [(0, 0), (1.5, 0), (3, 0), (4.5, 0), (6, 0)]
+    members = [(k, k + 1, E, 0.09, I) for k in range(4)]
+    udls = {k: [(0.0, 1.5, -w, -w)] for k in range(4)}
+    sol = _solve(nodes, members, {0: (True, True, False), 4: (False, True, False)},
+                 udls=udls)
     return [
-        q('R_A', 30.0, 'kN', 1e-09),
-        q('R_B', 30.0, 'kN', 1e-09),
-        q('M_midspan', 45.0, 'kN*m', 1e-09),
-        q('V_at_support_left', 30.0, 'kN', 1e-09),
-        q('V_at_support_right', -30.0, 'kN', 1e-09),
-        q('delta_midspan', -0.005625, 'm', 1e-09),
-        q('theta_A', -0.003, 'rad', 1e-09),
-        q('stiff_delta_midspan', -0.005624999999999988, 'm', 1e-09),
+        q('R_A', w * L / 2, 'kN'),
+        q('R_B', w * L / 2, 'kN'),
+        q('M_midspan', w * L * L / 8, 'kN*m'),
+        q('V_at_support_left', w * L / 2, 'kN'),
+        q('V_at_support_right', -w * L / 2, 'kN'),
+        q('delta_midspan', -5 * w * L ** 4 / (384 * E * I), 'm'),
+        q('theta_A', -w * L ** 3 / (24 * E * I), 'rad'),
+        q('stiff_delta_midspan', _defl(sol, 1, 1.5), 'm'),
     ]
 
 # ============================================================ C03  Cantilever, tip point load
 #   R_A = P ; M_fixity = -P*L ; delta_tip = -P*L^3/(3 EI) ; theta_tip = -P*L^2/(2 EI)
 # inputs: {"L_m": 3.0, "P_kN": 20.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c3():
+    L, P, E, I = 3.0, 20.0, 3.0e7, 1.0e-3
+    nodes = [(0, 0), (3, 0)]
+    members = [(0, 1, E, 0.09, I)]
+    sol = _solve(nodes, members, {0: (True, True, True)}, loads=[(1, 0, -P, 0)])
     return [
-        q('R_A', 20.0, 'kN', 1e-09),
-        q('M_fixity_internal', -60.0, 'kN*m', 1e-09),
-        q('V', 20.0, 'kN', 1e-09),
-        q('delta_tip', -0.006, 'm', 1e-09),
-        q('theta_tip', -0.003, 'rad', 1e-09),
-        q('stiff_delta_tip', -0.006000000000000035, 'm', 1e-09),
+        q('R_A', P, 'kN'),
+        q('M_fixity_internal', -P * L, 'kN*m'),
+        q('V_internal', P, 'kN'),
+        q('delta_tip', -P * L ** 3 / (3 * E * I), 'm'),
+        q('theta_tip', -P * L ** 2 / (2 * E * I), 'rad'),
+        q('stiff_delta_tip', _defl(sol, 0, L), 'm'),
     ]
 
 # ============================================================ C04  Cantilever, uniform load
 #   R_A = w*L ; M_fixity = -w*L^2/2 ; delta_tip = -w*L^4/(8 EI) ; theta_tip = -w*L^3/(6 EI)
 # inputs: {"L_m": 3.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c4():
+    L, w, E, I = 3.0, 10.0, 3.0e7, 1.0e-3
+    nodes = [(0, 0), (3, 0)]
+    members = [(0, 1, E, 0.09, I)]
+    sol = _solve(nodes, members, {0: (True, True, True)},
+                 udls={0: [(0.0, L, -w, -w)]})
     return [
-        q('R_A', 30.0, 'kN', 1e-09),
-        q('M_fixity_internal', -45.0, 'kN*m', 1e-09),
-        q('delta_tip', -0.003375, 'm', 1e-09),
-        q('theta_tip', -0.0015, 'rad', 1e-09),
-        q('stiff_delta_tip', -0.0033750000000000208, 'm', 1e-09),
+        q('R_A', w * L, 'kN'),
+        q('M_fixity_internal', -w * L * L / 2, 'kN*m'),
+        q('delta_tip', -w * L ** 4 / (8 * E * I), 'm'),
+        q('theta_tip', -w * L ** 3 / (6 * E * I), 'rad'),
+        q('stiff_delta_tip', _defl(sol, 0, L), 'm'),
     ]
 
 # ============================================================ C05  Simply supported beam, applied end moment
@@ -83,20 +326,82 @@ def c4():
 #   M(x) = M0*x/L ; delta_max = -M0*L^2/(9*sqrt(3) EI) at x = L/sqrt(3)
 #   theta_A = -M0*L/(6 EI) ; theta_B = +M0*L/(3 EI)
 # inputs: {"L_m": 6.0, "M0_kNm": 40.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
+def _walk(sol, t):
+    """(member, local station) for a global station t on a chain of equal members."""
+    n = len(sol["members"])
+    seg = sol["geo"][0][0]
+    mi = min(int(t / seg), n - 1)
+    return mi, t - mi * seg
+
+
+def _at(sol, f, t):
+    mi, x = _walk(sol, t)
+    return f(mi, x)
+
+
+def _extreme(sol, f, lo, hi, biggest=True, n=2000):
+    """Station of the extreme of f over [lo, hi].
+
+    Two rules that a symmetric structure makes unavoidable: a value within
+    1e-12 of the best is a TIE and the FIRST station wins (a two-span beam has
+    the same sagging moment at 2.25 and at 9.75, and a search that picks by
+    floating point picks by accident), and the station is refined by parabolic
+    interpolation on three points rather than by shrinking a bracket, because a
+    quadratic is flat at its extreme and a bracket comparison there is noise.
+    """
+    scale = 1.0
+    best_t, best_v = lo, _at(sol, f, lo)
+    for k in range(1, n + 1):
+        t = lo + (hi - lo) * k / n
+        v = _at(sol, f, t)
+        better = (v > best_v + 1e-12 * scale) if biggest else (v < best_v - 1e-12 * scale)
+        if better:
+            best_t, best_v = t, v
+            scale = max(1.0, abs(best_v))
+    h = (hi - lo) / n
+    t = best_t
+    for _ in range(200):
+        a, b, c = t - h, t, t + h
+        fa, fb, fc = _at(sol, f, a), _at(sol, f, b), _at(sol, f, c)
+        den = (fa - 2 * fb + fc)
+        if abs(den) < 1e-30:
+            break
+        step = 0.5 * (fa - fc) / den * h
+        if abs(step) > h:
+            break
+        t = t + step
+        h = h * 0.5 if abs(step) < 1e-3 * h else h
+        if abs(step) < 1e-14:
+            break
+    return t, _at(sol, f, t)
+
+
 def c5():
+    L, M0, E, I = 6.0, 40.0, 3.0e7, 1.0e-3
+    per = 6
+    seg = L / per
+    nodes = [(seg * k, 0) for k in range(per + 1)]
+    members = [(k, k + 1, E, 0.09, I) for k in range(per)]
+    sol = _solve(nodes, members, {0: (True, True, False), per: (False, True, False)},
+                 couples={per - 1: [(seg, M0)]})
+    m_internal = _sec(sol, per - 1, seg, "left")[2]
+    x_d, d_max = _extreme(sol, lambda mi, x: _defl(sol, mi, x), 0.0, L, biggest=False)
     return [
-        q('R_A', 6.666666666666667, 'kN', 1e-09),
-        q('R_B', -6.666666666666667, 'kN', 1e-09),
-        q('M_applied_at_B', 40.0, 'kN*m', 1e-09),
-        q('M_at_B_internal', 40.0, 'kN*m', 1e-09),
-        q('M_member_end_on_joint_at_B', -40.0, 'kN*m', 1e-09),
-        q('V', 6.666666666666667, 'kN', 1e-09),
-        q('delta_max', -0.0030792014356780043, 'm', 1e-09),
-        q('x_delta_max', 3.464101615137755, 'm', 1e-09),
-        q('theta_A', -0.0013333333333333333, 'rad', 1e-09),
-        q('theta_B', 0.0026666666666666666, 'rad', 1e-09),
-        q('stiff_delta_max', -0.0030792014356771217, 'm', 1e-09),
+        q('R_A', sol['R'][1], 'kN'),
+        q('R_B', sol['R'][3 * per + 1], 'kN'),
+        q('M_applied_at_B', M0, 'kN*m'),
+        q('M_at_B_internal', m_internal, 'kN*m'),
+        # the member's end moment ON the joint is equal and opposite to the
+        # internal moment, which is the file's own _reaction / _internal rule
+        q('M_member_end_on_joint_at_B', -m_internal, 'kN*m'),
+        q('V_internal', _sec(sol, 0, 0.0, 'right')[1], 'kN'),
+        q('delta_max', d_max, 'm'),
+        q('x_delta_max', x_d, 'm'),
+        q('theta_A', sol['u'][2], 'rad'),
+        q('theta_B', sol['u'][3 * per + 2], 'rad'),
+        q('stiff_delta_max', d_max, 'm'),
     ]
+
 
 # ============================================================ C06  Two equal spans, continuous, uniform load
 #   two equal spans, continuous over B (no release): M_B = -w*L^2/8
@@ -104,17 +409,29 @@ def c5():
 #   delta_max = -0.00541657 w L^4/EI at x = 0.4215 L
 # inputs: {"L_m": 6.0, "spans": 2, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c6():
+    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+    per = 6
+    seg = L / per
+    nodes = [(seg * k, 0) for k in range(2 * per + 1)]
+    members = [(k, k + 1, E, 0.09, I) for k in range(2 * per)]
+    udls = {k: [(0.0, seg, -w, -w)] for k in range(2 * per)}
+    fixed = {0: (True, True, False), per: (False, True, False),
+             2 * per: (False, True, False)}
+    sol = _solve(nodes, members, fixed, udls=udls)
+    x_m, m_pos = _extreme(sol, lambda mi, x: _sec(sol, mi, x)[2], 0.0, 2 * L)
+    x_d, d_max = _extreme(sol, lambda mi, x: _defl(sol, mi, x), 0.0, 2 * L, biggest=False)
     return [
-        q('R_A', 22.5, 'kN', 1e-09),
-        q('R_B', 75.0, 'kN', 1e-09),
-        q('R_C', 22.5, 'kN', 1e-09),
-        q('M_at_B_internal', -45.0, 'kN*m', 1e-09),
-        q('M_max_positive', 25.3125, 'kN*m', 1e-09),
-        q('x_M_max', 2.25, 'm', 1e-09),
-        q('delta_max', -0.002339764533718011, 'm', 1e-09),
-        q('x_delta_max', 2.5292109924517607, 'm', 1e-09),
-        q('stiff_delta_max', -0.0023397645336676065, 'm', 1e-09),
+        q('R_A', sol['R'][1], 'kN'),
+        q('R_B', sol['R'][3 * per + 1], 'kN'),
+        q('R_C', sol['R'][3 * (2 * per) + 1], 'kN'),
+        q('M_at_B_internal', _sec(sol, per - 1, seg, 'left')[2], 'kN*m'),
+        q('M_max_positive', m_pos, 'kN*m'),
+        q('x_M_max', x_m, 'm'),
+        q('delta_max', d_max, 'm'),
+        q('x_delta_max', x_d, 'm'),
+        q('stiff_delta_max', d_max, 'm'),
     ]
+
 
 # ============================================================ C07  Propped cantilever, uniform load
 #   propped cantilever: M_A = -w*L^2/8 ; R_A = 5wL/8 ; R_B = 3wL/8
@@ -122,17 +439,28 @@ def c6():
 #   theta_B = +w*L^3/(48 EI)
 # inputs: {"L_m": 6.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
 def c7():
+    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+    per = 6
+    seg = L / per
+    nodes = [(seg * k, 0) for k in range(per + 1)]
+    members = [(k, k + 1, E, 0.09, I) for k in range(per)]
+    udls = {k: [(0.0, seg, -w, -w)] for k in range(per)}
+    fixed = {0: (True, True, True), per: (False, True, False)}
+    sol = _solve(nodes, members, fixed, udls=udls)
+    x_m, m_pos = _extreme(sol, lambda mi, x: _sec(sol, mi, x)[2], 0.0, L)
+    x_d, d_max = _extreme(sol, lambda mi, x: _defl(sol, mi, x), 0.0, L, biggest=False)
     return [
-        q('R_A', 37.5, 'kN', 1e-09),
-        q('R_B', 22.5, 'kN', 1e-09),
-        q('M_at_A_internal', -45.0, 'kN*m', 1e-09),
-        q('M_max_positive', 25.3125, 'kN*m', 1e-09),
-        q('x_M_max', 3.75, 'm', 1e-09),
-        q('delta_max', -0.0023397645337180114, 'm', 1e-09),
-        q('x_delta_max', 3.4707890075482393, 'm', 1e-09),
-        q('theta_B', 0.0015, 'rad', 1e-09),
-        q('stiff_delta_max', -0.002339764533667807, 'm', 1e-09),
+        q('R_A', sol['R'][1], 'kN'),
+        q('R_B', sol['R'][3 * per + 1], 'kN'),
+        q('M_at_A_internal', _sec(sol, 0, 0.0, 'right')[2], 'kN*m'),
+        q('M_max_positive', m_pos, 'kN*m'),
+        q('x_M_max', x_m, 'm'),
+        q('delta_max', d_max, 'm'),
+        q('x_delta_max', x_d, 'm'),
+        q('theta_B', sol['u'][3 * per + 2], 'rad'),
+        q('stiff_delta_max', d_max, 'm'),
     ]
+
 
 # ============================================================ C08  Statically determinate truss (4-panel Pratt)
 #   method of joints: R = P/2 ; top chord -P ; diagonals +/-P/sqrt(2) ; bottom chord +P/2

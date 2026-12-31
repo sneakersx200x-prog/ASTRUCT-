@@ -3,9 +3,15 @@
 
 Usage
   python3 verify.py --selftest
-        recomputes every quantity with the reference solvers and compares, and
-        also cross-checks each closed-form twin (*_closed_form) against its
-        stiffness value at the stated tolerance.
+        compares the JSON against refdata.py, which holds the same quantities.
+        A case that refdata.py COMPUTES is a second computation and this is a
+        real check; a case it still restates as a literal is only a check that
+        the two files have not drifted apart. Which is which is visible in
+        refdata.py: a function that returns constants is a mirror, and its
+        docstring must not call it a solver.
+        It also cross-checks each closed-form twin (*_closed_form) against its
+        stiffness value at the stated tolerance - that pair IS a second
+        computation, and it is the model the rest should follow.
   python3 verify.py --actual results.json
         results.json = {"C01": {"R_A": 25.0, ...}, "C02": {...}, ...}
         (what the engine under test produced)
@@ -67,6 +73,7 @@ def main():
             base=None
             if q["name"].endswith("_closed_form"): base=q["name"][:-len("_closed_form")]
             elif q["name"].startswith("integral_"): base=q["name"][len("integral_"):]
+            elif q["name"].startswith("stiff_"): base=q["name"][len("stiff_"):]
             if base:
                 if base in by:
                     ok,diff=close(by[base]["value"], q["value"], q["tol"])

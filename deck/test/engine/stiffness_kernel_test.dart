@@ -237,7 +237,7 @@ void main() {
       _checkAll(c, <String, double?>{
         'R_A': r.reaction(b.nodes[0], 1),
         'M_fixity_internal': sectionForces(r, 0, 0)[2],
-        'V': sectionForces(r, 0, 0)[1],
+        'V_internal': sectionForces(r, 0, 0)[1],
         'delta_tip': deflectionAt(r, 0, l),
         'stiff_delta_tip': deflectionAt(r, 0, l),
         'theta_tip': r.displacement(b.nodes[1], 2),
@@ -277,7 +277,7 @@ void main() {
         'M_applied_at_B': m0,
         'M_at_B_internal': atB,
         'M_member_end_on_joint_at_B': -atB,
-        'V': sectionForces(r, 0, l / 2)[1],
+        'V_internal': sectionForces(r, 0, l / 2)[1],
         'delta_max': dd.value,
         'x_delta_max': dd.station,
         'stiff_delta_max': dd.value,
