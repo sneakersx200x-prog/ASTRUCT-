@@ -27,6 +27,8 @@ import 'package:astruct/theme/app_theme.dart';
 import 'support/census_project.dart';
 import 'support/census_run.dart';
 
+import 'support/shot_ledger.dart';
+
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -77,6 +79,11 @@ void _noLoading(WidgetTester t, String id) {
 }
 
 void main() {
+  // The runner clears the failure folder before the file runs, and the
+  // comparison then has nowhere to put the picture it differs on: every screen
+  // came back as a PathNotFoundException instead of a percentage. The folder is
+  // made again here, after that clear and before the first shot.
+  setUpAll(() => Directory('test/failures').createSync(recursive: true));
   // The save banner prints the time it saved, so a census run without a
   // fixed clock is a census of the wall clock: every image moved on every run.
   setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
@@ -166,6 +173,7 @@ void main() {
         );
 
         final String folder = withWall ? 'census/wall/' : 'census/';
+
         // The framework fails a test at the first exception a screen throws,
         // and a census that stops at screen two has photographed two screens.
         // So the census listens instead: every error is named with the screen
@@ -181,6 +189,23 @@ void main() {
           print('CENSUS $screenId threw $line');
         };
         addTearDown(() => FlutterError.onError = previousOnError);
+        // Every screen the census photographs is compared, and a difference is
+        // collected rather than thrown: the census exists to photograph the
+        // last screen, and a throw at the second one leaves the rest unlooked
+        // at. A comparison reports its failure to the binding, so the census's
+        // own error listener is lifted for the shot and put back after it.
+        final ShotLedger shots = ShotLedger(
+          tester: t,
+          known: const <String, String>{},
+          prefix: folder.substring(0, folder.length - 1),
+          log: (String m) => print('CENSUS $m'),
+        );
+        Future<void> shot(String name) async {
+          final void Function(FlutterErrorDetails)? listener = FlutterError.onError;
+          FlutterError.onError = previousOnError;
+          await shots.shoot(find.byType(AppShell), name);
+          FlutterError.onError = listener;
+        }
         final List<String> ids = Nav.all.map((NavItem i) => i.id).toList();
         print('CENSUS gaps=${state.modelGaps} model=${state.model != null} '
             'ids=${ids.length} wall=$withWall');
@@ -211,8 +236,7 @@ void main() {
           print('CENSUS $id refusal=$refusal texts=${texts.length} '
               'first=${texts.take(6).join(" | ")} numbers=$numbers');
           await _waitLoaded(t, id);
-          await expectLater(
-              find.byType(AppShell), matchesGoldenFile('$folder$id.png'));
+          await shot(id);
         }
 
         // The end case, chosen on the page, then what follows it.
@@ -234,8 +258,7 @@ void main() {
         screenId = 'the end case';
         print('AFTER endCase=2 columns: ${texts().take(14).join(" | ")}');
         await _waitLoaded(t, 'the end case');
-        await expectLater(find.byType(AppShell),
-            matchesGoldenFile('${folder}after_endcase_columns.png'));
+        await shot('after_endcase_columns');
         for (final String id in <String>['footings', 'checks', 'boq', 'plates']) {
           state.setNav(id);
           await t.pump();
@@ -243,13 +266,13 @@ void main() {
           await realWait(4);
           print('AFTER $id: ${texts().take(10).join(" | ")}');
           await _waitLoaded(t, id);
-          await expectLater(find.byType(AppShell),
-              matchesGoldenFile('${folder}after_endcase_$id.png'));
+          await shot('after_endcase_$id');
         }
 
         // The listener comes off before the verdict, or the verdict itself is
         // the next error it catches.
         FlutterError.onError = previousOnError;
+        shots.report();
         expect(
           thrown,
           isEmpty,

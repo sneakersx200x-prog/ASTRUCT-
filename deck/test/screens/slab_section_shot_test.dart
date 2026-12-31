@@ -61,10 +61,16 @@ Project _project() => Project(
       'live': 2.0,
       'roofLive': 1.5,
     },
+    // The cover is the cover module's, keyed by member: the page reads it from
+    // `cover/slab`, and a `slab.cover` is a key nothing reads.
+    'cover': <String, dynamic>{'slab': 25},
     'slab': <String, dynamic>{
       'fcu': 30,
       'fy': 420,
-      'cover': 25,
+      // The continuous edges are an input the page refuses without: an empty
+      // field read as zero designs a continuous panel as simply supported.
+      'shortContinuity': 0,
+      'longContinuity': 0,
       'barDia': 12,
       'thickness': 140,
       'spanM': 5,

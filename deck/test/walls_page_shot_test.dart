@@ -55,6 +55,13 @@ Future<void> _loadFonts() async {
 Project _fixture() {
   final Project p = Project(name: 'حائط');
   p.modules['slab'] = <String, dynamic>{'fcu': 35.0, 'fy': 400.0};
+  // The cover the wall is designed with, and the exposure section it is raised
+  // from. The walls design reads it through the one cover reader, so a fixture
+  // without it is refused by name ('cover is not entered') and the page has no
+  // design to draw: the drawing, the forces and the checks table all vanish
+  // together, and the picture is of a refusal card. The two values the other
+  // walls fixtures state.
+  p.modules['cover'] = <String, dynamic>{'column': 25.0, 'crackSection': 'first'};
   // The building's own loads. Without them a beam line has no design load, and
   // the frame builder refuses the whole building by name rather than solving
   // columns with no beams in it.
