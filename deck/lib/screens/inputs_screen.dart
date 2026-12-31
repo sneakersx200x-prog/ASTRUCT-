@@ -438,11 +438,25 @@ class _InputsScreenState extends State<InputsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          // The number and its unit on one line, and the number shrinking when
+          // the pair does not fit. At 360 - the width of his phone - a long
+          // value with its unit ran 26 px past the card and the row painted the
+          // overflow stripe over the number the reader came to read. The unit
+          // keeps its size; the number is the part that gives.
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(value, style: ts(context, size: 34, weight: FontWeight.w600)),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    style: ts(context, size: 34, weight: FontWeight.w600),
+                  ),
+                ),
+              ),
               const SizedBox(width: 6),
               Text(unit, style: ts(context, size: 13, color: t.muted)),
             ],

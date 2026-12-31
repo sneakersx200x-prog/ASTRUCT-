@@ -38,12 +38,10 @@ void main() {
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    // A pre-existing overflow on this screen at 360 wide: the big-number row
-    // (inputs_screen.dart:441) is 26 px too wide with its unit. It is on the
-    // base, it is not this test's subject, and it is reported rather than
-    // hidden here - clearing it keeps the frame building so the field below can
-    // be read.
-    tester.takeException();
+    // No overflow at 360: the big-number row is the one that used to run 26 px
+    // past its card, and this is the width it ran past.
+    expect(tester.takeException(), isNull,
+        reason: 'a row overflowed its card at 360 wide');
 
     final Finder thickness = find.byKey(const ValueKey<String>('inputs-slab-plaster'));
     expect(thickness, findsOneWidget);
