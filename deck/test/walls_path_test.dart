@@ -38,6 +38,10 @@ import 'package:astruct/engine/design/walls/walls_for_model.dart';
 Project _project() {
   final Project p = Project(name: 'مسار');
   p.modules['slab'] = <String, dynamic>{'fcu': 35.0, 'fy': 400.0};
+  // The cover the walls design reads, and the exposure section it is raised
+  // against: without both, designCoverOrNull answers null and the page refuses
+  // every wall with 'cover is not entered'.
+  p.modules['cover'] = <String, dynamic>{'column': 25.0, 'crackSection': 'first'};
   p.modules['model'] = <String, dynamic>{
     'xSpans': <double>[4.0, 4.0, 4.0],
     'ySpans': <double>[4.0, 4.0],

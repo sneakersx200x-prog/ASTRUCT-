@@ -28,6 +28,12 @@ import 'package:astruct/engine/design/walls/walls_for_model.dart';
 Project _fixture({bool withLoads = true, bool withDesign = true}) {
   final Project p = Project(name: 'حائط');
   p.modules['slab'] = <String, dynamic>{'fcu': 35.0, 'fy': 400.0};
+  // The walls design reads a cover, and a cover needs the exposure section it
+  // is raised against: designCoverOrNull answers null without one, and the page
+  // then refuses every wall with 'cover is not entered'. The fixture carried
+  // neither, so six rows of this file were red for a missing input rather than
+  // for a wrong verdict.
+  p.modules['cover'] = <String, dynamic>{'column': 25.0, 'crackSection': 'first'};
   p.modules['model'] = <String, dynamic>{
     'xSpans': <double>[4.0, 4.0, 4.0],
     'ySpans': <double>[4.0, 4.0],
