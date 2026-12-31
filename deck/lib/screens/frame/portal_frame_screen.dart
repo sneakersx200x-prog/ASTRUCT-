@@ -487,10 +487,28 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           _card(
             context,
             title: tr('Anchorage'),
-            subtitle: tr('CODE, p.4-50'),
+            subtitle: tr('CODE, p.4-50 and 6-8-2-3-2 on p.6-87'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                // The clause first, because it is the one that governs: the
+                // column's dimension along the beam against 20 phi of the bar
+                // running through the joint.
+                _row(
+                    context,
+                    tr('Column along the beam, 20 phi of the bar'),
+                    '${_k(d.input.columnDepthMm)} / '
+                        '${_k(d.continuity.columnForBarNeededMm)} mm '
+                        '${d.continuity.columnMeetsBarRule ? tr('Met') : tr('Short')}'),
+                const SizedBox(height: 6),
+                // Then the app's own demand, and it says so. The verdict does
+                // not read it: no clause on the 2025 print asks for the beam's
+                // full development length through the column.
+                Text(
+                  tr('The rows below are the app\'s own demand, not a clause: '
+                      'no clause asks for the full L_d through the joint.'),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
                 _row(context, tr('Beam bar L_d, eta 1.30'),
                     '${_k(d.continuity.beamTopLdMm)} mm'),
                 _row(context, tr('After A_s req / A_s prov'),

@@ -437,6 +437,8 @@ class PortalContinuityDesign {
     required this.beamTopLdHookedMm,
     required this.beamTopAnchoredWithHook,
     required this.bendDiameterMm,
+    required this.columnForBarNeededMm,
+    required this.columnMeetsBarRule,
     required this.supportEndMm,
     required this.supportEndOk,
   });
@@ -485,6 +487,14 @@ class PortalContinuityDesign {
   /// The inside bend diameter the print's notes to table (4-7) ask for, mm:
   /// 4 phi for a 240 grade, 6 phi up to 25 mm on a high grade, 8 phi from 25.
   final double bendDiameterMm;
+
+  /// 6-8-2-3-2 item b, printed p.6-87: «يجب ألا يقل بعد قطاع العمود في اتجاه
+  /// طول الكمرة عن ٢٠ مثل قطر أكبر سيخ طولي ممتد من الكمرة عبر الوصلة» - the
+  /// column's dimension along the beam, 20 times the largest beam bar that runs
+  /// through the joint. This is the clause that governs the bar through the
+  /// joint; the full L_d comparison below is the app's own, stricter rule.
+  final double columnForBarNeededMm;
+  final bool columnMeetsBarRule;
 
   /// The distance from the support's axis to the end of the bar, mm, and
   /// whether it clears the 150 mm of 4-2-5-4-1, the overlap-joint clause on
@@ -678,22 +688,45 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
         'the cover is under 2 phi, 4-2-5-4-1: '
         '${input.coverMm.toStringAsFixed(0)} mm against '
         '${(2 * input.topBarMm).toStringAsFixed(0)} mm';
+  } else if (!continuity.columnMeetsBarRule) {
+    // The clause that governs the bar through the joint, 6-8-2-3-2 item b on
+    // printed p.6-87: the column's dimension along the beam is not less than 20
+    // times the largest beam bar running through it. This is a real geometry
+    // the designer can meet, unlike the full L_d below.
+    verdict = 'REVIEW';
+    reason =
+        'the column is ${input.columnDepthMm.toStringAsFixed(0)} mm along the '
+        'beam where 6-8-2-3-2 item b (p.6-87) asks for 20 times the '
+        '${input.topBarMm.toStringAsFixed(0)} mm bar that runs through the '
+        'joint, ${continuity.columnForBarNeededMm.toStringAsFixed(0)} mm';
   } else if (!continuity.anchored) {
-    if (continuity.beamTopAnchoredWithHook) {
-      reason =
-          'the straight bar is short; a 90 degree hook brings it to '
-          '${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm and the joint '
-          'offers ${continuity.beamTopAvailableMm.toStringAsFixed(0)} mm, so '
-          'the hook is what anchors it';
-    } else {
-      verdict = 'REVIEW';
-      reason =
-          'the continuous cage is not anchored through the joint: '
-          '${continuity.beamTopLdReducedMm.toStringAsFixed(0)} mm straight, '
-          '${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm with a 90 '
-          'degree hook, against ${continuity.beamTopAvailableMm.toStringAsFixed(0)} '
-          'mm the joint offers';
-    }
+    // NOT a clause, and it does not decide the verdict. No clause read on the
+    // 2025 print asks for the beam's full development length through the
+    // column: 6-6-2 item 8 (p.6-66) sends the joint to 6-8-2-2-4 and 6-8-2-3-3,
+    // and those two ask for lambda, k_j and the column's hoops continuing - not
+    // this. The rule the code does state is the 20 phi above, and 4-2-5-4-1
+    // with figure (4-27) on p.4-57 details the end of a bar at a simple
+    // support. What is printed here is the app's own demand, kept because a bar
+    // that is not developed through the joint is worth an engineer's eye, and
+    // it says whose demand it is.
+    reason = continuity.beamTopAnchoredWithHook
+        ? 'app policy, not a clause: the full L_d through the joint is '
+              '${continuity.beamTopLdReducedMm.toStringAsFixed(0)} mm and a 90 '
+              'degree hook brings it to '
+              '${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm against the '
+              '${continuity.beamTopAvailableMm.toStringAsFixed(0)} mm the joint '
+              'offers, so the hook is what anchors it; the code asks for 20 phi '
+              'of the bar along the beam, '
+              '${continuity.columnForBarNeededMm.toStringAsFixed(0)} mm, and the '
+              'column meets it'
+        : 'app policy, not a clause: the full L_d through the joint is '
+              '${continuity.beamTopLdReducedMm.toStringAsFixed(0)} mm straight '
+              'and ${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm with a '
+              '90 degree hook, against the '
+              '${continuity.beamTopAvailableMm.toStringAsFixed(0)} mm the joint '
+              'offers; the code asks for 20 phi of the bar along the beam, '
+              '${continuity.columnForBarNeededMm.toStringAsFixed(0)} mm, and the '
+              'column meets it';
   }
   return PortalFrameDesign(
     input: input,
@@ -1162,6 +1195,11 @@ PortalContinuityDesign _designContinuity(
   final barNeeded = beamLd <= 0
       ? input.topBarMm
       : input.topBarMm * beamAvailable / reduced;
+  // The clause's own rule for the bar through the joint, and the one the verdict
+  // reads. It is a length along the beam, not the development length: 20 phi of
+  // the bar that runs through, which a 500 mm column meets for a 16 mm bar with
+  // 180 mm to spare.
+  final double columnForBarNeededMm = 20 * input.topBarMm;
   return PortalContinuityDesign(
     continuous: true,
     beamTopLdMm: beamLd,
@@ -1178,6 +1216,8 @@ PortalContinuityDesign _designContinuity(
     beamTopLdHookedMm: hooked,
     beamTopAnchoredWithHook: beamAvailable >= hooked,
     bendDiameterMm: bend,
+    columnForBarNeededMm: columnForBarNeededMm,
+    columnMeetsBarRule: input.columnDepthMm >= columnForBarNeededMm,
     supportEndMm: supportEnd,
     supportEndOk: supportEnd >= 150,
   );

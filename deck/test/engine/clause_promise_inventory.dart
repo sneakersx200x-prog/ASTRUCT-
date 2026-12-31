@@ -25,7 +25,7 @@
 // `FlatSlabInput.supportNote`, and the note the first one carried left the
 // sources with it. The floor follows the sources down; it does not follow a
 // deleted getter up.
-const int kNoteCountFloor = 404;
+const int kNoteCountFloor = 405;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -846,6 +846,8 @@ const Set<String> kClauseNoteHashes = {
   '1c32aa1faa69',
   // column_checks.dart: Longitudinal steel against the spacing ceiling, 6-4-7 item ب
   '9b9eec7addea',
+  // portal_frame_engine.dart: the column is ${input.columnDepthMm.toStringAsFixed(0)} mm along ...
+  'd41e6caaa510',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
