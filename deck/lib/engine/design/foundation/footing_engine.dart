@@ -756,10 +756,23 @@ class FootingResult {
   /// one the sheet can express: a spacing at least 5 mm tighter than the
   /// uniform one, 5 mm being the step the schedule rounds to. Below that the
   /// two are the same number and the row would be noise.
+  ///
+  /// And the band must not take the whole direction by count: at 0.99 of the
+  /// share the strip's own count came out equal to the direction's total on a
+  /// 14-bar footing, so the edge row was left with zero bars - a row with no
+  /// number, which the plate refuses and cannot be built. A band that leaves
+  /// nothing outside it is not a band; the mesh is uniform and the row above
+  /// prints it.
   bool get hasBandB =>
-      bandShareB > 0 && bandShareB < 0.999 && bandSpacingBMm <= spacingB - 5;
+      bandShareB > 0 &&
+      bandShareB < 0.999 &&
+      bandSpacingBMm <= spacingB - 5 &&
+      bandBarsB < barsB;
   bool get hasBandL =>
-      bandShareL > 0 && bandShareL < 0.999 && bandSpacingLMm <= spacingL - 5;
+      bandShareL > 0 &&
+      bandShareL < 0.999 &&
+      bandSpacingLMm <= spacingL - 5 &&
+      bandBarsL < barsL;
 
   /// What the two edge zones get once the band has taken its share. The clause
   /// moves steel from the edges to the middle; it does not add steel, so the
