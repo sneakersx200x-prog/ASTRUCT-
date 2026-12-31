@@ -25,7 +25,7 @@
 // `FlatSlabInput.supportNote`, and the note the first one carried left the
 // sources with it. The floor follows the sources down; it does not follow a
 // deleted getter up.
-const int kNoteCountFloor = 403;
+const int kNoteCountFloor = 404;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -824,8 +824,6 @@ const Set<String> kClauseNoteHashes = {
   '22aa5e239eee',
   // beam_checks.dart: cl 6-8-2-3-1 is written for a beam of a frame detailed to adequat...
   '782b9388ea28',
-  // beam_deflection_for_line.dart: the part added after the finishes: {8} mm, and its limit is not c...
-  'd5d5b45c513a',
   // footing_seismic.dart: Sliding and overturning at the footing are not computed: the row ...
   '03c73334e20a',
   // ribbed_slab.dart: the clear gap between the rib\'s bars is checked against the bar\...
@@ -844,6 +842,10 @@ const Set<String> kClauseNoteHashes = {
   '3b02294435e3',
   // slab_deflection_check.dart: the deflection of this panel is not calculated: the span/depth ru...
   '6b1df201d430',
+  // beam_deflection_for_line.dart: the part added after the finishes: {8} mm, and its limit is not c...
+  '1c32aa1faa69',
+  // column_checks.dart: Longitudinal steel against the spacing ceiling, 6-4-7 item ب
+  '9b9eec7addea',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

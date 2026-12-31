@@ -292,11 +292,11 @@ String docGap(String lang, String code) {
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
   'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\'s own ceiling still holds, and the answer is a bigger section, not fewer bars.{2}':
-      'الأسياخ اللي بيجبرها تباعد ٢٥٠ مم بتحط {0}٪ على المقطع، مقابل {1}٪ اللي البند بيسمح بها في مكان العمود ده من الإطار. ده سقف الحديد يقدر يعديه والسقف التاني للمقطع لسه سليم، والحل مقطع أكبر مش أسياخ أقل.{2}',
+      'الحديد الذي يفرضه تباعد ٢٥٠ مم يضع {0}٪ على المقطع، مقابل {1}٪ التي يسمح بها البند في موضع هذا العمود من الإطار. هذا سقف يتجاوزه الحديد مع بقاء سقف المقطع سليماً، والحل مقطع أكبر لا أسياخ أقل.{2}',
   'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.':
-      'الشبكة بترسم {0} خط في X، و{1} منهم مقاومين: {2} مش جزء من النظام المقاوم في الاتجاه ده.',
+      'ترسم الشبكة {0} خطاً في X، و{1} منها مقاوم: {2} ليست جزءاً من النظام المقاوم في هذا الاتجاه.',
   'The grid draws {0} lines in Y and {1} of them resist: {2} are not part of the lateral system in this direction.':
-      'الشبكة بترسم {0} خط في Y، و{1} منهم مقاومين: {2} مش جزء من النظام المقاوم في الاتجاه ده.',
+      'ترسم الشبكة {0} خطاً في Y، و{1} منها مقاوم: {2} ليست جزءاً من النظام المقاوم في هذا الاتجاه.',
   'The minimum steel is {0} mm2/m and the moment gives {1} mm2/m: the steel is above the minimum.':
       'الحد الأدنى للحديد {0} مم²/م، والعزم بيدّي {1} مم²/م — فالحديد زيادة على الحد الأدنى.',
   'The minimum steel is {0} mm2/m and it governs: the moment gives {1} mm2/m, which is less. The steel carried is the minimum itself.':
