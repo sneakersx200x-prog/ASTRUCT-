@@ -193,8 +193,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           subtitle: design == null
               ? tr('The two columns and the distance between them. The footing '
                   'is drawn when the soil report and the grades are entered')
-              : tr('The footing the design adopted: its length, its width, the '
-                  'two columns and the pressure at each end'),
+              : tr('The footing is designed in both directions, and the '
+                  'pressure is the same at its two ends'),
           child: SizedBox(
             height: 190,
             child: CustomPaint(
@@ -210,9 +210,10 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                 c2yMm: design?.i.c2yMm ?? _value('c2y'),
                 qMaxKnm2: design?.qMaxKnm2,
                 qMinKnm2: design?.qMinKnm2,
-                bottomBarMm: design?.i.bottomBarMm,
-                barSpacingMm: design?.barSpacingMm,
-                bars: design?.barsLongitudinal,
+                barCall: design == null
+                    ? null
+                    : _barCall(design.barsLongitudinal, design.i.bottomBarMm,
+                        design.barSpacingMm),
                 t: t,
                 labelStyle: ts(context, size: 11),
                 widthNote: (double r) =>
@@ -314,6 +315,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     );
   }
 
+  /// The bar call, written once. The table and the plan both print this
+  /// string: the plan said `@55` and the table said `@56` for the same bar,
+  /// because the spacing was rounded in two places. One string, one number.
+  static String _barCall(int bars, double barMm, double spacingMm) =>
+      '${bars}T${barMm.toStringAsFixed(0)} @${spacingMm.toStringAsFixed(0)}';
+
   Widget _results(
     BuildContext context,
     AppTokens t,
@@ -331,11 +338,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       (tr('Shear ratio, longitudinal'), d.shearRatioLongitudinal.toStringAsFixed(3)),
       (tr('Shear ratio, transverse'), d.shearRatioTransverse.toStringAsFixed(3)),
       (tr('Bottom steel, longitudinal'),
-          '${d.barsLongitudinal}T${d.i.bottomBarMm.toStringAsFixed(0)} '
-              '@${d.barSpacingMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+          '${_barCall(d.barsLongitudinal, d.i.bottomBarMm, d.barSpacingMm)} '
+              '${unitOf('mm')}'),
       (tr('Top steel'),
-          '${d.barsTop}T${d.i.topBarMm.toStringAsFixed(0)} '
-              '@${d.barSpacingTopMm.toStringAsFixed(0)} ${unitOf('mm')}'),
+          '${_barCall(d.barsTop, d.i.topBarMm, d.barSpacingTopMm)} '
+              '${unitOf('mm')}'),
       (tr('Transverse steel per metre'),
           '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} ${unitOf('mm2/m')}'),
     ];

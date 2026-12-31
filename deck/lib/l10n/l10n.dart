@@ -3317,8 +3317,8 @@ const Map<String, String> _ar = {
   'CHECKS': 'الفحوص',
   'DRAWING': 'الرسم',
   'the width is enlarged ×{0}': 'العرض مكبر ×{0}',
-  'The footing the design adopted: its length, its width, the two columns and the pressure at each end':
-      'القاعدة اللي اعتمدها التصميم: طولها وعرضها والعمودين والضغط عند كل طرف',
+  'The footing is designed in both directions, and the pressure is the same at its two ends':
+      'القاعدة متصممة في الاتجاهين، والضغط واحد عند طرفيها',
   'The two columns and the distance between them. The footing is drawn when the soil report and the grades are entered':
       'العمودين والمسافة بينهم. القاعدة بتترسم لما تقرير التربة والرتبة يدخلوا',
   'Cracked stiffness': 'الجساءة المشققة',

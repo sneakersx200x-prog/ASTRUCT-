@@ -25,9 +25,7 @@ class CombinedFootingSketchPainter extends CustomPainter {
     required this.c2yMm,
     required this.qMaxKnm2,
     required this.qMinKnm2,
-    required this.bottomBarMm,
-    required this.barSpacingMm,
-    required this.bars,
+    required this.barCall,
     required this.t,
     this.labelStyle,
     this.widthNote,
@@ -49,8 +47,10 @@ class CombinedFootingSketchPainter extends CustomPainter {
   /// The bearing pressure at the two ends, kN/m2.
   final double? qMaxKnm2, qMinKnm2;
 
-  final double? bottomBarMm, barSpacingMm;
-  final int? bars;
+  /// The bar call, already written by the page: the same string the table
+  /// prints. A number formatted in two places is two numbers, and the drawing
+  /// and the table disagreed by one millimetre on the same bar.
+  final String? barCall;
 
   final AppTokens t;
   final TextStyle? labelStyle;
@@ -224,11 +224,7 @@ class CombinedFootingSketchPainter extends CustomPainter {
     // bottom edge does not cut either - the note that says the width is drawn
     // enlarged. A plan enlarged without saying it reads as a real aspect.
     final List<String> foot = <String>[
-      if (barSpacingMm != null && bottomBarMm != null)
-        // Rounded down: a spacing rounded up puts fewer bars in the same
-        // length, and the bender reads this number, not the engine's.
-        '${bars == null ? '' : '${bars}'}Ø${bottomBarMm!.round()}'
-            ' @ ${barSpacingMm!.floor()}',
+      if (barCall != null && barCall!.isNotEmpty) barCall!,
       if (exaggeration > 1.05 && widthNote != null) widthNote!(exaggeration),
     ];
     if (foot.isNotEmpty) {
@@ -244,6 +240,6 @@ class CombinedFootingSketchPainter extends CustomPainter {
       old.spacingMm != spacingMm ||
       old.qMaxKnm2 != qMaxKnm2 ||
       old.qMinKnm2 != qMinKnm2 ||
-      old.barSpacingMm != barSpacingMm ||
+      old.barCall != barCall ||
       old.t != t;
 }

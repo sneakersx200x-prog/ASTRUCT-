@@ -101,13 +101,46 @@ void main() {
     // ignore: avoid_print
     print('PAINTER L=${p.lengthMm} B=${p.widthMm} a1=${p.a1Mm} '
         's=${p.spacingMm} c1=${p.c1xMm}x${p.c1yMm} q=${p.qMaxKnm2}/${p.qMinKnm2} '
-        'bar=${p.bottomBarMm}@${p.barSpacingMm} n=${p.bars}');
+        'bar=${p.barCall}');
     // ignore: avoid_print
     print('DRAWN ${p.drawnPlan!.width.toStringAsFixed(0)}x'
         '${p.drawnPlan!.height.toStringAsFixed(0)} px');
 
+    // The picture is taken before the page is scrolled: a sweep leaves the
+    // view at the bottom, and the PNG would then be the last card, not the
+    // drawing this test is about.
     final File png = await savePng(t, shot, 'combined_footing_360');
     expect(png.existsSync(), isTrue);
+    // The drawing and the table print the same bar, from the same string. The
+    // plan said @55 and the table said @56 for one bar once; the check is that
+    // the page carries one number, not that two roundings agree.
+    final List<String> printed = <String>[];
+    for (int i = 0; i < 12; i++) {
+      printed.addAll(t
+          .widgetList<Text>(find.byType(Text))
+          .map((Text w) => w.data ?? w.textSpan?.toPlainText() ?? ''));
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await t.pump();
+    }
+    // One bar is one count with one spacing. The page carries a bottom call
+    // and a top call, so the check is per count: 34 bars must not appear at two
+    // different spacings, and the plan's call must be one of the page's.
+    final Map<String, Set<String>> byCount = <String, Set<String>>{};
+    for (final String s in printed) {
+      for (final RegExpMatch m in RegExp(r'(\d+)T16 @(\d+)').allMatches(s)) {
+        byCount.putIfAbsent(m.group(1)!, () => <String>{}).add(m.group(2)!);
+      }
+    }
+    // ignore: avoid_print
+    print('BAR CALLS SEEN: $byCount · painter=${p.barCall}');
+    for (final MapEntry<String, Set<String>> e in byCount.entries) {
+      expect(e.value.length, 1,
+          reason: 'the ${e.key} bars appear at one spacing, not ${e.value}');
+    }
+    expect(byCount['34'], isNotNull, reason: 'the page prints the bottom call');
+    expect(p.barCall, '34T16 @${byCount['34']!.single}',
+        reason: 'the drawing prints the table\'s number, not its own');
+
   });
 
   testWidgets('with nothing entered the two columns are still drawn',
