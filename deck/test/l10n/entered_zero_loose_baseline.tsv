@@ -174,3 +174,4 @@ screens/slab/slab_screen.dart	slab
 screens/tools/tools_screen.dart	—
 theme/field_text.dart	
 plate_kernel/bridge/plate_bridge.dart	ارتفاع الدور مش مدخل، فمفيش سلم يتصمم
+screens/geotech/geotech_screen.dart	diameterMm

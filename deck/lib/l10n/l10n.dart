@@ -8073,7 +8073,7 @@ const Map<String, String> _ar = {
   'Pile {0}': 'خازوق {0}',
   'type': 'النوع',
   'the layers give {0} kN allowable, {1} kN ultimate, at a safety factor of {2}':
-      'الطبقات بتدي {0} kN مسموح، و{1} kN حد أقصى، بمعامل أمان {2}',
+      'الطبقات بتدي {0} ⁦kN⁩ مسموح، و{1} ⁦kN⁩ حد أقصى، بمعامل أمان {2}',
   'the number is held up by an input the report has and this page does not: read it as incomplete':
       'الرقم واقف على مدخل التقرير فيه والصفحة دي مابتسألش عنه: اقراه ناقص',
   'no capacity: the type, the diameter and the length are needed, and the layers above':
