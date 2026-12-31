@@ -53,6 +53,29 @@ String ar(String en) => translations[en] ?? en;
 
 void log(String s) => print('UITAP $s');
 
+/// The pictures this file draws that are known to differ from their reference,
+/// by name, with the difference measured on the day each line was written.
+///
+/// The set may only shrink. A picture here that starts matching fails the file
+/// until its line is taken out, and a picture that starts differing and is not
+/// here fails the file, so a new difference cannot hide behind these. A name is
+/// not regenerated before the reason it differs is known: regenerating one
+/// writes the difference into the reference and the next reader calls it
+/// correct.
+const Map<String, String> kKnownReds = <String, String>{
+  'uitap/03_after_create.png': '7.32% 20564px',
+  'uitap/04_after_open.png': '10.47% 29392px',
+  'uitap/08_quantities.png': '0.00% 11px',
+  'uitap/10_slab_page.png': '0.86% 2401px',
+  'uitap/11_slab_typed.png': '0.24% 686px',
+  'uitap/12_results_after_grades.png': '0.43% 1212px',
+  'uitap/12b_results_board.png': '10.18% 28588px',
+  'uitap/13_quantities_after_grades.png': '23.35% 65564px',
+  'uitap/14b_columns_braced.png': '39.09% 109769px',
+  'uitap/16_results_board_filled.png': '11.38% 31968px',
+  'uitap/17_footings.png': '0.01% 38px',
+};
+
 void main() {
   setUpAll(_fonts);
   // A picture of a clock is not a picture of the app: the save banner prints
@@ -107,10 +130,36 @@ void main() {
         .where((String s) => s.trim().isNotEmpty)
         .toList();
 
+    // A known red is compared and logged, and does not fail this file while it
+    // is named in [kKnownReds]; anything else that differs does.
+    final Set<String> matchedAgain = <String>{};
+    addTearDown(() {
+      expect(matchedAgain, isEmpty,
+          reason: 'a picture in kKnownReds matches again: take its line out, '
+              'the set only shrinks');
+    });
+
     Future<void> shoot(String name) async {
       await t.pump(const Duration(milliseconds: 150));
-      await expectLater(
-          find.byType(MaterialApp), matchesGoldenFile('uitap/$name.png'));
+      final String file = 'uitap/$name.png';
+      final String? known = kKnownReds[file];
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile(file));
+      // The comparison leaves its failure in the binding's pending exceptions
+      // rather than throwing out of expectLater, so it is read here, where the
+      // picture's name is known, instead of being handed to the next tap that
+      // asks - which is how a wrong picture used to reach a log line about a
+      // button.
+      final Object? differs = t.takeException();
+      if (known == null) {
+        if (differs != null) throw differs;
+        return;
+      }
+      if (differs == null) {
+        matchedAgain.add(file);
+        log('KNOWN RED $file now matches (was $known)');
+      } else {
+        log('KNOWN RED $file: $known');
+      }
     }
 
     Future<void> tapLabel(String label, String step) async {
@@ -134,6 +183,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       final Object? ex = t.takeException();
       log('$step: tapped "$label" (found $n) exception=$ex');
+      expect(ex, isNull, reason: '$step: tapping "$label" threw');
       log('$step texts: ${texts().take(18).join(" | ")}');
     }
 
@@ -314,7 +364,9 @@ void main() {
       await t.tap(endCase.first);
       await t.pump();
       await realWait(10);
-      log('end-case-2 tapped, exception=${t.takeException()}');
+      final Object? endCaseEx = t.takeException();
+      log('end-case-2 tapped, exception=$endCaseEx');
+      expect(endCaseEx, isNull, reason: 'the end-case tap throws');
       await shoot('15_columns_after_end_case');
     }
     // 8a. The bracing card. 'Braced' is a claim about the walls and the four
