@@ -42,6 +42,10 @@ Widget _app(AppState state) => AppScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+    builder: (BuildContext c, Widget? child) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: child ?? const SizedBox.shrink(),
+    ),
     home: const Scaffold(body: PlanEditorScreen()),
   ),
 );

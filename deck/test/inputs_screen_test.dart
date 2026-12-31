@@ -89,6 +89,12 @@ Future<void> _pump(WidgetTester tester, ProjectInputs i) async {
       state: AppState(),
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+        // The app lays every page out in the language's direction
+        // (lib/app.dart); a host that does not is not the page the user sees.
+        builder: (BuildContext c, Widget? child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: Scaffold(body: InputsScreen(inputs: i)),
       ),
     ),

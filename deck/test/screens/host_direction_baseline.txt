@@ -1,5 +1,4 @@
 test/engine/checks_for_model_test.dart
-test/inputs_screen_test.dart
 test/perf/cold_open_test.dart
 test/perf/columns_median_test.dart
 test/perf/computing_guard_test.dart
@@ -10,7 +9,6 @@ test/screens/beam_section_drawing_test.dart
 test/screens/beam_section_print_test.dart
 test/screens/bill_blocker_go_test.dart
 test/screens/column_sketch_not_after_design_test.dart
-test/screens/combined_footing_screen_test.dart
 test/screens/figures_shot_test.dart
 test/screens/footings_persist_test.dart
 test/screens/frame_joints_stored_test.dart
@@ -18,7 +16,6 @@ test/screens/frame_last_row_test.dart
 test/screens/loads_combinations_shot_test.dart
 test/screens/model_3d_screen_test.dart
 test/screens/pile_cap_cover_test.dart
-test/screens/plan_editor_screen_test.dart
 test/screens/plan_editor_shot_test.dart
 test/screens/reference_isolation_test.dart
 test/screens/reports_tables_shot_test.dart
