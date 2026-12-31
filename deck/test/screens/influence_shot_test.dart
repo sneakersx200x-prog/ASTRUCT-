@@ -68,7 +68,13 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: ar, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const Scaffold(body: InfluenceScreen()),
+        // The load stands where the train's response is largest, which is the
+        // engine's own answer for this beam and this train (maxAtM = 1.80 m on
+        // the 6 m beam with two 50 kN axles 2 m apart). The picture is of the
+        // worst case, not of whatever position the page happens to open on.
+        home: const Scaffold(
+          body: InfluenceScreen(initialLoadM: 1.8),
+        ),
       ),
     ));
     await t.pump(const Duration(milliseconds: 300));

@@ -41,12 +41,21 @@ import '../../widgets/section_card.dart';
 
 /// The internal forces and the influence lines of one member.
 class InfluenceScreen extends StatefulWidget {
-  const InfluenceScreen({super.key, this.initialSpan, this.initialSection});
+  const InfluenceScreen({
+    super.key,
+    this.initialSpan,
+    this.initialSection,
+    this.initialLoadM,
+  });
 
   /// The span the page opens on, in metres. Given in a test, so a render is a
   /// stated member and not whatever the last default was.
   final double? initialSpan;
   final double? initialSection;
+
+  /// Where the load stands when the page opens, in metres. Given in a test, so a
+  /// picture can be the picture of the worst case rather than of the default.
+  final double? initialLoadM;
 
   @override
   State<InfluenceScreen> createState() => _InfluenceScreenState();
@@ -58,7 +67,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     'span': TextEditingController(text: _n(widget.initialSpan ?? 6)),
     'spans': TextEditingController(text: '1'),
     'section': TextEditingController(text: _n(widget.initialSection ?? 3)),
-    'load': TextEditingController(text: _n((widget.initialSpan ?? 6) / 3)),
+    'load': TextEditingController(
+      text: _n(widget.initialLoadM ?? (widget.initialSpan ?? 6) / 3),
+    ),
     'magnitude': TextEditingController(text: '10'),
     'width': TextEditingController(text: '2'),
     'axles': TextEditingController(text: '2'),
