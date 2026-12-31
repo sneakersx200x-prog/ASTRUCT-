@@ -205,8 +205,9 @@ void main() {
       reason: 'a per-wall input is read without the finite rule',
     );
     // And the model's own thickness default is read off the row, not the model.
-    final String bridge =
-        File('lib/plate_kernel/bridge/wall_rows.dart').readAsStringSync();
-    expect(bridge.contains('_unstatedWallFields'), isTrue);
+    // The builders moved to the engine; the default is still read off the row.
+    final String builders =
+        File('lib/engine/design/walls/walls_for_model.dart').readAsStringSync();
+    expect(builders.contains('_unstatedWallFields'), isTrue);
   });
 }
