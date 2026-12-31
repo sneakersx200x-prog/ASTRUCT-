@@ -753,9 +753,16 @@ class ResultsData {
           kind: FamilyKind.check,
           label: tr('Stair crack width'),
           unit: 'mm',
+          // A width of 0.000 is a measurement: it says the crack was computed
+          // and came out nil. On a project with no stair in the plan nothing was
+          // computed, and the row printed 0.000 beside a "Stairs - no quantity"
+          // row three lines above it. A zero standing in for "not measured" is
+          // the defect this page exists to remove.
           value: stairCrack?.width?.wkMm,
           decimals: 3,
-          state: stairCrack?.width == null ? FamilyState.noInput : FamilyState.none,
+          state: stairCrack?.width == null
+              ? (stairCrack == null ? FamilyState.notComputed : FamilyState.noInput)
+              : FamilyState.none,
           missing: stairCrack?.width == null
               ? (stairCrack?.refusal != null
                   ? tr(stairCrack!.refusal!.key)
@@ -827,7 +834,13 @@ class ResultsData {
               kind: FamilyKind.check,
               label: tr('Slab thickness'),
               unit: 'mm',
-              value: marginMm,
+              // The row is called "Slab thickness" and it printed the margin:
+              // 15.0 mm under that title on a slab entered at 140, with the note
+              // beside it saying 140. A number under a label that does not
+              // describe it is worse than no number - an engineer reading 15 mm
+              // concludes his thickness is wrong when it is the allowance that
+              // is 15. The value is the thickness; the note carries the rest.
+              value: thinnest.design.thickness,
               // A thickness nobody entered is not the designed one. The
               // sheet said «entered 250 mm» on a project where nothing was
               // entered: the number was the engine's, printed as the man's.
