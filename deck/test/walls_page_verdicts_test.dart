@@ -353,10 +353,23 @@ void main() {
     // what the reader sees, so they are stripped before comparing.
     String clean(String s) =>
         s.replaceAll(RegExp('[\u2066-\u2069]'), '').trim();
-    final List<String> texts = <String>[
+    List<String> onScreen() => <String>[
       for (final Element e in find.byType(Text).evaluate())
         clean((e.widget as Text).data ?? ''),
     ];
+    // The page is a ListView, and a ListView builds only what is on screen: a
+    // single pass read the top of the page and called everything below it
+    // missing. The tie-beam card sat at the bottom and was never built, which
+    // is how a wall with tie beams came to say nothing about the six fields it
+    // was waiting for. The card is at the top now, and the test reads the page
+    // in two passes so neither end of it can go unseen.
+    final Set<String> collected = <String>{...onScreen()};
+    for (int i = 0; i < 8; i++) {
+      await t.drag(find.byType(ListView).first, const Offset(0, -700));
+      await t.pump(const Duration(milliseconds: 120));
+      collected.addAll(onScreen());
+    }
+    final List<String> texts = collected.toList();
     // The names are on the page, in Arabic.
     expect(texts, contains('القص، 6-8-3-5'));
     expect(texts, contains('النحافة مقابل حد الجدول 6-13'));
