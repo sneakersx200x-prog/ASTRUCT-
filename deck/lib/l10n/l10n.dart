@@ -19,6 +19,14 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // The storey-weight page: what the weight leaves out, and which storeys carry
+  // a number the engineer typed over the model's. The engine carries the fact
+  // (wallsNotCounted, notCountedBillParts) so these are the words only.
+  'the walls: the material takeoff has no inputs for this building, so their weight is not in this number':
+      'الحوائط مش في الوزن ده: الحصر مالوش مدخلات للمبنى ده، فوزنها مش داخل الرقم',
+  'the bill did not count {0}': 'الحصر ماعدّش {0}',
+  'written by hand on this screen: storey {0}': 'مكتوب بالإيد على الشاشة: الدور {0}',
+
   // The dashboard's own words, and the frame's row: three of them were
   // printed in English inside an Arabic page because they were never keys.
   'The lateral cases': 'حالات القوى الجانبية',

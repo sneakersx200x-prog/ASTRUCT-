@@ -15,6 +15,8 @@ import '../../engine/input/site/place_table.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
+import '../../engine/design/model/model_from_project.dart';
+import '../../engine/design/quantities/storey_weights.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/results/wind_base.dart';
 import '../../engine/input/project/seismic_project.dart';
@@ -27,6 +29,7 @@ import '../../theme/tokens.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
+import '../../widgets/storey_weight_notes.dart';
 import '../../painters/seismic_elevation_painter.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/site_gate_card.dart';
@@ -99,6 +102,17 @@ class _SeismicScreenState extends State<SeismicScreen> {
   /// flag, so a page opened before the project exists loads when it arrives.
   Project? _loadedFor;
 
+  /// The storey weights the model gives this building, or null when the model
+  /// cannot give them. The page asked for these numbers as typed input, and a
+  /// weight typed from the slab alone is a weight 30% short of the building -
+  /// the beams, the columns and the stair were never in it.
+  StoreyWeights? _weights;
+
+  /// The storey numbers whose dead or live weight was typed over the model's
+  /// number. The line under the table names them, so a weight that is not the
+  /// model's is a weight the reader can see is not the model's.
+  final Set<int> _overridden = <int>{};
+
   @override
   void initState() {
     super.initState();
@@ -126,6 +140,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final String? raw = p.modules[_module]?[kSeismicInputKey] as String?;
     final SeismicInput? saved = decodeSeismicInput(raw);
     if (saved != null) _apply(saved);
+    _refreshWeights();
+    _seedFromModel();
     // The site page is the one record of the place, so this page does not ask
     // the same question a second time: a project whose site was read there
     // opens here on that place, and the line under the field says where it
@@ -205,6 +221,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
   AppState? _app;
 
   void _valuesChanged() {
+    _refreshWeights();
     if (mounted) setState(() {});
   }
 
@@ -231,6 +248,56 @@ class _SeismicScreenState extends State<SeismicScreen> {
   }
 
   double? _n(TextEditingController c) => parseNumber(c.text);
+
+  /// The model's numbers, read when the project changes rather than on every
+  /// build: the reading walks the bill.
+  void _refreshWeights() {
+    final Project? p = context.app.project;
+    if (p == null) {
+      _weights = null;
+      return;
+    }
+    final BuildingModel? m = modelFor3D(p);
+    if (m == null) {
+      _weights = null;
+      return;
+    }
+    _weights = storeyWeightsOf(
+      project: p,
+      model: m,
+      reading: ProjectReading.read(project: p, model: m),
+    );
+  }
+
+  /// A project that has never held a storey weight opens with the model's: the
+  /// page asks the engineer to overrule a number, not to invent one.
+  void _seedFromModel() {
+    final StoreyWeights? w = _weights;
+    if (w == null || w.storeys.isEmpty) return;
+    final bool typed = _storeys.any(
+      (_StoreyRow r) =>
+          parseNumber(r.dead.text) != null || parseNumber(r.live.text) != null,
+    );
+    final Project? p = context.app.project;
+    final BuildingModel? m = p == null ? null : modelFor3D(p);
+    final List<StoreySeed> seeds = storeySeedsFrom(
+      w,
+      storeyHeights: m?.storeyHeights,
+      alreadyTyped: typed,
+    );
+    if (seeds.isEmpty) return;
+    for (final _StoreyRow r in _storeys) {
+      r.dispose();
+    }
+    _storeys.clear();
+    for (final StoreySeed s in seeds) {
+      final _StoreyRow r = _StoreyRow();
+      if (s.heightM != null) r.height.text = fieldText(s.heightM);
+      r.dead.text = fieldText(s.deadKN);
+      r.live.text = fieldText(s.liveKN);
+      _storeys.add(r);
+    }
+  }
 
   SeismicInput get _input {
     final _StoreysRead rows = _readStoreys(_storeys);
@@ -266,6 +333,16 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final AppState app = context.app;
     app.writeValue(_module, kSeismicInputKey, encodeSeismicInput(_input));
     app.writeValue(_module, kFramesInDirectionKey, _n(_frames)?.round());
+    // A weight that is not the model's is recorded as one, storey by storey,
+    // in the project the report is read from.
+    for (final int k in _overridden) {
+      if (k >= _storeys.length) continue;
+      app.writeValue(
+        _module,
+        'storeyOverride/${k + 1}',
+        '${parseNumber(_storeys[k].dead.text) ?? ''}|${parseNumber(_storeys[k].live.text) ?? ''}',
+      );
+    }
   }
 
   @override
@@ -1239,7 +1316,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 child: TextField(
                   controller: _storeys[k].dead,
                   decoration: const InputDecoration(isDense: true),
-                  onChanged: (_) => _changed(),
+                  onChanged: (_) {
+                    _overridden.add(k);
+                    _changed();
+                  },
                 ),
               ),
               const SizedBox(width: 6),
@@ -1247,7 +1327,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 child: TextField(
                   controller: _storeys[k].live,
                   decoration: const InputDecoration(isDense: true),
-                  onChanged: (_) => _changed(),
+                  onChanged: (_) {
+                    _overridden.add(k);
+                    _changed();
+                  },
                 ),
               ),
               const SizedBox(width: 6),
@@ -1273,6 +1356,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
             ],
           ),
         ),
+      StoreyWeightNotes(weights: _weights, overridden: _overridden),
       TextButton.icon(
         onPressed: () {
           setState(() => _storeys.add(_StoreyRow()));
