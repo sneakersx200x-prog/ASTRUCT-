@@ -95,8 +95,26 @@ void main() {
       bad,
       isEmpty,
       reason: 'a painter takes a style from its caller and uses it as it '
-          'stands; an Arabic label set in a Latin face prints empty boxes:\n'
+          'stands; an Arabic label set in a Latin face prints empty boxes. '
+          'The fix is one line at the top of paint(): '
+          'arabicReady(labelStyle) instead of (labelStyle ?? TextStyle()), '
+          'and an import of drawing_words.dart:\n'
           '${bad.join('\n')}',
     );
+  });
+
+  // A guard that reads nothing passes. The painters folder is where a new
+  // drawing lands, and a drawing is exactly what arrives without its author
+  // knowing this rule exists - so the number of files read is checked, and a
+  // file that arrives is read by the test above without anyone adding it to a
+  // list.
+  test('the guard is reading the painters folder, not an empty list', () {
+    final List<String> painters = <String>[
+      for (final FileSystemEntity e in Directory('lib/painters').listSync())
+        if (e is File && e.path.endsWith('.dart')) e.path,
+    ];
+    expect(painters.length, greaterThanOrEqualTo(40),
+        reason: 'lib/painters holds ${painters.length} files: either the folder '
+            'moved and this guard reads nothing, or a whole drawing was deleted');
   });
 }

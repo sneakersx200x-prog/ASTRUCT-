@@ -3,6 +3,8 @@
 // count, and which storeys carry a weight the engineer typed over the model's.
 import 'package:flutter/material.dart';
 
+import '../painters/drawing_words.dart';
+
 import '../engine/design/quantities/storey_weights.dart';
 import '../l10n/l10n.dart';
 
@@ -22,7 +24,11 @@ class StoreyWeightNotes extends StatelessWidget {
   Widget build(BuildContext context) {
     final StoreyWeights? w = weights;
     if (w == null) return const SizedBox.shrink();
-    final TextStyle? style = Theme.of(context).textTheme.labelSmall;
+    // The theme's own style carries no Arabic face, and the notes are Arabic:
+    // passed through the same helper the painters use, so a sentence here cannot
+    // print as boxes while the drawing beside it reads.
+    final TextStyle? style =
+        arabicReady(Theme.of(context).textTheme.labelSmall);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[

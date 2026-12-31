@@ -11,6 +11,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'drawing_words.dart';
+
 import '../theme/tokens.dart';
 
 class CombinedFootingSketchPainter extends CustomPainter {
@@ -67,7 +69,7 @@ class CombinedFootingSketchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final TextStyle style = (labelStyle ?? const TextStyle())
+    final TextStyle style = arabicReady(labelStyle)
         .copyWith(fontSize: 11, color: t.muted);
     final double padL = 34, padR = 46, padT = 42, padB = 32;
     final double availW = math.max(size.width - padL - padR, 10);

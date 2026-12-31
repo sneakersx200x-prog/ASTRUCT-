@@ -14,6 +14,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'drawing_words.dart';
+
 import '../theme/tokens.dart';
 
 class TieBeamSketchPainter extends CustomPainter {
@@ -35,7 +37,7 @@ class TieBeamSketchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final TextStyle style = (labelStyle ?? const TextStyle()).copyWith(
+    final TextStyle style = arabicReady(labelStyle).copyWith(
       fontSize: 11,
       color: t.muted,
     );

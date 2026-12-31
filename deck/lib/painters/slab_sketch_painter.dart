@@ -12,6 +12,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'drawing_words.dart';
+
 import '../theme/tokens.dart';
 
 class SlabSketchPainter extends CustomPainter {
@@ -34,7 +36,7 @@ class SlabSketchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final TextStyle style = (labelStyle ?? const TextStyle())
+    final TextStyle style = arabicReady(labelStyle)
         .copyWith(fontSize: 11, color: t.muted);
     final double padX = 26, padTop = 34, padBottom = 30;
     final double availW = math.max(size.width - padX * 2, 10);

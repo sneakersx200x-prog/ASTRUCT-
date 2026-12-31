@@ -8,6 +8,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'drawing_words.dart';
+
 import '../theme/tokens.dart';
 
 class PanelledSketchPainter extends CustomPainter {
@@ -34,7 +36,7 @@ class PanelledSketchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final TextStyle style = (labelStyle ?? const TextStyle())
+    final TextStyle style = arabicReady(labelStyle)
         .copyWith(fontSize: 11, color: t.muted);
     const double padL = 34, padR = 34, padT = 26, padB = 30;
     final double availW = math.max(size.width - padL - padR, 10);
