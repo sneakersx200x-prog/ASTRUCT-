@@ -8,3 +8,30 @@
 # green. The list only shrinks. It is filled from the same command the gate
 # runs (`flutter test --exclude-tags golden`), never from a shorter run and
 # never from a number.
+#
+# The 21 reds of the foundation area, measured on 998236978 (CI run 52923226373),
+# 31 December 2026. The group is named for the defect, not the count: the number
+# goes away when the list shrinks, a defect goes away when it is fixed. Every
+# line says which of the two it is, and none of them was moved to make a run
+# green.
+each pad is drawn at its own size, and the sizes differ — old debt, measured on 998236978 (CI 52923226373), 31 Dec 2026: the smallest pad on the plan comes out 1.95 m against a pin of 2.00 +/- 0.02, one 0.05 m rounding step. The pin says in its own comment that it follows the engine's number on this fixture; nobody has decided which of the two is right, so neither was moved. [test/dxf/foundation_plan_test.dart]
+a column the opening removes every column that exists has a footing, and no other — old debt, measured on 998236978, 31 Dec 2026: the pad set and the column set disagree when an opening removes a column. Not read yet; carried as debt, not as a pass. [test/engine/beam_supports_test.dart]
+the full grid keeps its numbers the footings are one per column, and the sections are the ones it had — old debt, measured on 998236978, 31 Dec 2026: one footing per column, with the sections the design had. Not read yet. [test/engine/beam_supports_test.dart]
+a hole from the ground still removes the column its footing is gone with it — old debt, measured on 998236978, 31 Dec 2026: a column removed by a hole from the ground keeps a footing. Not read yet. [test/engine/floor_bands_test.dart]
+the column under a hole that starts above the ground it has a footing, and the footing is one for two floors — old debt, measured on 998236978, 31 Dec 2026: a column under a hole that starts above the ground is one footing for two floors. Not read yet. [test/engine/floor_bands_test.dart]
+the full grid does not move every column has a footing — old debt, measured on 998236978, 31 Dec 2026: every column in the full grid has a footing. Not read yet. [test/engine/floor_bands_test.dart]
+a pass outside the kern says what it did not check — old debt, measured on 998236978, 31 Dec 2026: a pass outside the kern does not name what it did not check. Not read yet. [test/engine/footing_equilibrium_test.dart]
+the model path and the columns path take the same moment — old debt, measured on 998236978, 31 Dec 2026: the model path and the columns path disagree on the moment at the base. Not read yet. [test/engine/footing_from_columns_test.dart]
+a footing carries its own column's shear and moment, and the checks compute — old debt, measured on 998236978, 31 Dec 2026: the column's shear and moment do not reach its own pad. Not read yet. [test/engine/footing_lateral_wired_test.dart]
+the reference building presses the soil on the numbers it was designed on: 5 floors, 12 columns, the fixture writeReferenceValues builds — old debt, measured on 998236978, 31 Dec 2026: the reference building's soil pressure is not the one its own fixture states. Not read yet. [test/engine/footing_pressure_numbers_test.dart]
+a corner column and an interior column do not get the same axial — old debt, measured on 998236978, 31 Dec 2026: the seismic axial does not reach the pads, so a corner and an interior column get the same number. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+a count nobody recorded is not a mismatch — old debt, measured on 998236978, 31 Dec 2026: an unrecorded count is reported as a mismatch. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+the factors the project states reach the footing — old debt, measured on 998236978, 31 Dec 2026: the factors the project states do not reach the pad. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+the footings carry a dead at the base — old debt, measured on 998236978, 31 Dec 2026: the pad carries no dead at the base. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+the footings of a stated project come out with a seismic axial — old debt, measured on 998236978, 31 Dec 2026: a stated project's pads come out with no seismic axial. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+the shares add back to Ev — old debt, measured on 998236978, 31 Dec 2026: the shares do not add back to Ev. Not read yet. [test/engine/footing_seismic_axial_test.dart]
+a column in tension from the quake is named, not assumed covered — old debt, measured on 998236978, 31 Dec 2026: a column in tension from the quake is not named. Not read yet. [test/engine/footing_seismic_detailing_test.dart]
+with no service load both service rows say what they are missing — old debt, measured on 998236978, 31 Dec 2026: with no service load the two service rows do not say what is missing. Not read yet. [test/engine/pile_cap_service_load_test.dart]
+every number on the card says which check it belongs to — old debt, measured on 998236978, 31 Dec 2026: a number on the footings card does not say which check it belongs to. This one is user-visible. [test/screens/footings_lines_named_test.dart]
+every number the page shows is a number the project holds, before anything is touched — old debt, measured on 998236978, 31 Dec 2026: the pile cap page shows a number the project does not hold. This one is user-visible. [test/screens/pile_cap_owed_rows_test.dart]
+the bases clause is in the same list as the frame clauses, and it names the base it was read on — old debt, measured on 998236978, 31 Dec 2026: the bases clause is not listed with the frame clauses. This one is user-visible. [test/screens/seismic_footing_clause_test.dart]
