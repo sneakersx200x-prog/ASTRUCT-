@@ -2540,7 +2540,7 @@ const Map<String, String> _ar = {
   'Design load': 'حمل التصميم',
   'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.': 'الشيت بينصف العزم لمجموعة مش الأخيرة: ⁦Mx⁩ {0}، ⁦My⁩ {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
   'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
-      'بحور {0} م  ·  حمل {1} ⁦kN/m⁩  ·  ⁦As⁩ {2}\⁦u00A0⁩سفلي، {3}\⁦u00A0⁩علوي مم²',
+      'بحور {0} م  ·  حمل {1} ⁦kN/m⁩  ·  ⁦As⁩ {2} سفلي، {3} علوي مم²',
   'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so':
       'لا قطاع يناسب ارتفاع {0} م: أقل قطاع يعمل يترك {1} م، والكارت يقول ذلك',
   'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm':
@@ -7723,15 +7723,15 @@ const Map<String, String> _ar = {
   // The two-way panel's printed coefficient table, the route that produced
   // each moment, the concentrated load of cl. 6-2-1-5-2, and the two
   // conditions of the yield-line method.
-  'Moment coefficients \u03b1, \u03b2 \u00b7 table {0}': 'المعاملات \⁦u03b1⁩ و \⁦u03b2⁩ \⁦u00b7⁩ جدول {0}',
-  'table (6-1), p.6-8: a solid slab cast with beams at a live load of 5 kN/m\u00b2 or less': 'جدول (6-1)، ص.6-8: بلاطة مصمتة مصوبة مع الكمرات، حمل حي 5 ⁦kN/⁩م\⁦u00b2⁩ أو أقل',
-  'table (6-2-b), p.6-15: the live load is above 5 kN/m\u00b2, and the paragraph on p.6-9 sends it there': 'جدول (6-2-ب)، ص.6-15: الحمل الحي أكبر من 5 ⁦kN/⁩م\⁦u00b2⁩، والفقرة على ص.6-9 بتحول له',
+  'Moment coefficients \u03b1, \u03b2 \u00b7 table {0}': 'المعاملات α و β · جدول {0}',
+  'table (6-1), p.6-8: a solid slab cast with beams at a live load of 5 kN/m\u00b2 or less': 'جدول (6-1)، ص.6-8: بلاطة مصمتة مصوبة مع الكمرات، حمل حي 5 ⁦kN/⁩م² أو أقل',
+  'table (6-2-b), p.6-15: the live load is above 5 kN/m\u00b2, and the paragraph on p.6-9 sends it there': 'جدول (6-2-ب)، ص.6-15: الحمل الحي أكبر من 5 ⁦kN/⁩م²، والفقرة على ص.6-9 بتحول له',
   "the code route governed here at {0}; the sheet's table gave {1}, which is lower": 'طريق الكود حكم هنا ب{0}؛ وجدول الشيت أعطى {1} وهو أقل',
   'the shared-edge moment of 6-9 needs the neighbouring panel, and this engine designs one bay at a time': 'عزم الحد المشترك في معادلة 6-9 محتاج البلاطة المجاورة، والمحرك بيمشي باكية واحدة',
-  'Concentrated load \u00b7 6-2-1-5-2': 'حمل مركز \⁦u00b7⁩ 6-2-1-5-2',
+  'Concentrated load \u00b7 6-2-1-5-2': 'حمل مركز · 6-2-1-5-2',
   'Concentrated load P_a1 / P_b1': 'الحمل المركز ⁦P_a1⁩ / ⁦P_b1⁩',
   'Eq 6-13a / 6-13b': 'معادلة 6-13-أ / 6-13-ب',
-  'Distribution width, short / long \u00b7 Eq 6-14 / 6-15': 'عرض التوزيع، قصير / طويل \⁦u00b7⁩ معادلة 6-14 / 6-15',
+  'Distribution width, short / long \u00b7 Eq 6-14 / 6-15': 'عرض التوزيع، قصير / طويل · معادلة 6-14 / 6-15',
   'S1 and S2 from the contact area plus 2c + t, figure 6-3': '⁦S1⁩ و⁦S2⁩ من مساحة التلامس زائد ⁦2c⁩ + t، شكل 6-3',
   'Extra moment from the point load, short / long': 'العزم الإضافي من الحمل المركز، قصير / طويل',
   "the share over its own printed width, on the panel's own span denominator": 'النصيب على عرض التوزيع المطبوع، وعلى مقام البحر الخاص بالبلاطة',
@@ -8238,8 +8238,8 @@ const Map<String, String> _units = {
   // is pulled onto the letter beside it without the mark, so «م²» prints as a
   // digit run inside the Arabic.
   'kN/m2': 'kN/م\u200E\u200E²',
-  'N/mm2': 'ن/مم\⁦u200E⁩\u200E²',
-  'N/mm²': 'ن/مم\⁦u200E⁩\u200E²',
+  'N/mm2': 'ن/مم²',
+  'N/mm²': 'ن/مم²',
   'MPa': 'م.ب',
   'no.': '',
   'brick': 'طوبة',
