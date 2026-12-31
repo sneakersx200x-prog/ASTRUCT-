@@ -112,6 +112,14 @@ case "${1:-all}" in
   *) run_analyze ;;
 esac
 
+# Every generator in tool/ that writes a file the tree commits gets its --check
+# here, and the reason is this file's own history: gen_pending_clauses and
+# gen_clause_readings both drifted from what they generate, both had a --check
+# that would have said so, and neither was called by anything. A generator with
+# no check in the gate is a generator that drifts quietly.
+python3 tool/gen_pending_clauses.py --check
+python3 tool/gen_clause_readings.py --check
+
 # The Arabic guards' baselines, both ways: a line the tree gained and a line the
 # tree lost. The test in test/l10n only sees one direction - new Arabic that is
 # not in the baseline - so a baseline carrying lines the tree no longer has
