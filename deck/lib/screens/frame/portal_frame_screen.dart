@@ -526,10 +526,20 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           ),
           const SizedBox(height: 12),
           SectionCard(
-            // Every row of 6-8-2-3-2 that the engine builds, not the failures:
-            // the count in the corner is the clause's own list, and a row that
+            // Every row the engine builds for this frame, not the failures:
+            // the count in the corner is the list's own length, and a row that
             // is not asked still takes a line.
-            title: tr('6-8-2-3-2 · THE COLUMN AT THE JOINT'),
+            //
+            // The heading is the clauses of the rows under it, not one of
+            // them. A limited-ductility frame puts rows of 6-8-2-1 here, and a
+            // heading that named 6-8-2-3-2 alone claimed a clause those rows
+            // never read - the same defect this screen's citations are being
+            // cleared of, one heading up. The words that say what the clauses
+            // are about sit under it: three clause numbers and a sentence do
+            // not fit one line of a 360 mm page, and a heading that overflows
+            // is not read at all.
+            title: tr('THE COLUMN AT THE JOINT'),
+            subtitle: frameChecksCardTitle(rows),
             trailing: Text('${rows.length}'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,8 +646,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     child: Row(
       children: <Widget>[
         Expanded(child: Text(ltrLine(name))),
-        Text('\u2068$value\u2069',
-            style: Theme.of(context).textTheme.bodyMedium),
+        // A value is not always one word: '500 / 320 mm met' is a number, a
+        // number and a verdict, and an unbounded Text put it 41 pixels past the
+        // edge of a 360 mm page instead of wrapping it.
+        Flexible(
+          child: Text('\u2068$value\u2069',
+              style: Theme.of(context).textTheme.bodyMedium),
+        ),
       ],
     ),
   );
@@ -691,4 +706,21 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         ? (input.columnWidthMm / 1000, input.columnDepthMm / 1000)
         : (input.beamWidthMm / 1000, input.beamDepthMm / 1000);
   }
+}
+
+/// The heading over a list of clause checks: the clauses the rows actually
+/// carry, in the order they first appear, and the section's own words after
+/// them.
+///
+/// A list can hold rows of more than one clause - the joint card holds the two
+/// geometry rows of 6-8-2-1 beside the column rows of 6-8-2-3-2 - and a title
+/// that named only one of them would be a citation the rows do not support.
+/// A clause with no row is not named: the title is read off the rows, so it
+/// cannot drift from them.
+String frameChecksCardTitle(List<FrameJointCheck> rows) {
+  final List<String> clauses = <String>[];
+  for (final FrameJointCheck c in rows) {
+    if (!clauses.contains(c.clause)) clauses.add(c.clause);
+  }
+  return clauses.join(' + ');
 }

@@ -1836,8 +1836,9 @@ const Map<String, String> _ar = {
   'Dimensions and cover': 'الأبعاد والغطاء',
   '6-8-2-2-3 · THE COLUMN AT THE JOINT':
       '\u20666-8-2-2-3\u2069 · العمود عند الوصلة',
-  '6-8-2-3-2 · THE COLUMN AT THE JOINT':
-      '\u20666-8-2-3-2\u2069 · العمود عند الوصلة',
+  // The heading alone: the clauses in front of it are read off the rows the
+  // card holds, so a frame that shows 6-8-2-1 rows under it is titled 6-8-2-1.
+  'THE COLUMN AT THE JOINT': 'العمود عند الوصلة',
   'CODE, p.6-66': 'الكود، ص. \u20666-66\u2069',
   'CODE, p.6-84': 'الكود، ص. \u20666-84\u2069',
   'CODE, p.6-87': 'الكود، ص. \u20666-87\u2069',
