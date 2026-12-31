@@ -604,6 +604,11 @@ class AppState extends ChangeNotifier {
     double? extraDeadKnm2,
     double? roofFinishesKnm2,
     double? gConcKnm3,
+    // The roof's three answers, which together pick table (4-1)'s roof row. A
+    // roof load is not one question: accessible, rigid or flexible, and the
+    // slope band. Answered, the table states the load; unanswered, the load
+    // stays blank and the card names it.
+    RoofAnswers? roof,
   }) async {
     final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
@@ -654,6 +659,13 @@ class AppState extends ChangeNotifier {
     ]) {
       if (v != null) {
         p.setValue('loads', key, v);
+        wrote = true;
+      }
+    }
+    if (roof != null) {
+      final double? roofLive = roof.liveKnm2;
+      if (roofLive != null) {
+        p.setValue('loads', 'roofLive', roofLive);
         wrote = true;
       }
     }

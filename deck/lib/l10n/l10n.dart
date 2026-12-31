@@ -8301,6 +8301,17 @@ const Map<String, String> _ar = {
   'with the use': 'مع الاستخدام',
   'blank - the card names it': 'فاضل فاضي — الكارت بيسميه',
   'the live load the table gives for the use': 'الحمل الحي اللي الجدول بيديه للاستخدام',
+  'three answers pick the roof load from table 4-1': 'تلات إجابات بيختاروا حمل السطح من جدول 4-1',
+  'Can it be reached?': 'هل يمكن الوصول إليه؟',
+  'Rigid or flexible?': 'جاسئ ولا مرن؟',
+  'flat': 'أفقي',
+  'up to tan a = 0.60': 'لحد ظا α = 0.60',
+  'over tan a = 0.60': 'أكتر من ظا α = 0.60',
+  'answer whether the roof can be reached': 'جاوب إذا كان السطح ممكن توصله ولا لأ',
+  'answer whether the roof is rigid or flexible': 'جاوب إذا كان السطح جاسئ ولا مرن',
+  'answer the slope band of the roof': 'جاوب ميل السطح',
+  'table 4-1 has no row for these three answers': 'جدول 4-1 مفيهوش صف للإجابات التلاتة دي',
+  'table 4-1 gives a range here, not a number: the loads page takes the value ({0})': 'جدول 4-1 بيدي مدى هنا مش رقم: صفحة الأحمال هي اللي بتاخد القيمة ({0})',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

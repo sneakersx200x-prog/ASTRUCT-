@@ -27,6 +27,7 @@ import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import '../widgets/gap_name.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/loads/live_load_table.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/loads/occupancy.dart';
 import '../engine/input/project/crack_section.dart';
@@ -92,6 +93,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// not with the floor's loads. Normal-weight concrete is 25 kN/m3, and the
   /// field is his to change for a lightweight mix.
   final TextEditingController _gConc = TextEditingController(text: '25');
+  /// The roof's three answers. Null until he answers them: a roof nobody
+  /// described is not a flat roof, and the table's row changes with each one.
+  bool? _roofAccessible;
+  bool? _roofRigid;
+  RoofSlope? _roofSlope;
+
+  RoofAnswers? get _roof => (_roofAccessible == null ||
+          _roofRigid == null ||
+          _roofSlope == null)
+      ? null
+      : RoofAnswers(
+          accessible: _roofAccessible!,
+          rigid: _roofRigid!,
+          slope: _roofSlope!,
+        );
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -199,6 +215,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       extraDeadKnm2: _num(_dead['extra']!),
       roofFinishesKnm2: _num(_dead['roofFinishes']!),
       gConcKnm3: _num(_gConc),
+      roof: _roof,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -278,6 +295,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 onChanged: (Occupancy? v) => setState(() => _use = v),
                 dead: _dead,
                 onDeadChanged: () => setState(() {}),
+                t: tokens,
+              ),
+              const SizedBox(height: 12),
+              _NewProjectRoof(
+                accessible: _roofAccessible,
+                rigid: _roofRigid,
+                slope: _roofSlope,
+                onAccessible: (bool? v) => setState(() => _roofAccessible = v),
+                onRigid: (bool? v) => setState(() => _roofRigid = v),
+                onSlope: (RoofSlope? v) => setState(() => _roofSlope = v),
+                answers: _roof,
                 t: tokens,
               ),
               const SizedBox(height: 12),
@@ -1106,6 +1134,132 @@ class _NewProjectUse extends StatelessWidget {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The roof: three answers, and the row of table (4-1) they pick.
+///
+/// The roof's live load is not one question. The table divides by whether the
+/// roof can be reached, whether it is rigid or flexible, and its slope - and a
+/// roof nobody described is not a flat roof, so the three are asked together and
+/// the row is shown as it is picked. Where the table gives a range instead of a
+/// number, the form says so: the engineer chooses inside it, on the loads page.
+class _NewProjectRoof extends StatelessWidget {
+  const _NewProjectRoof({
+    required this.accessible,
+    required this.rigid,
+    required this.slope,
+    required this.onAccessible,
+    required this.onRigid,
+    required this.onSlope,
+    required this.answers,
+    required this.t,
+  });
+
+  final bool? accessible;
+  final bool? rigid;
+  final RoofSlope? slope;
+  final ValueChanged<bool?> onAccessible;
+  final ValueChanged<bool?> onRigid;
+  final ValueChanged<RoofSlope?> onSlope;
+  final RoofAnswers? answers;
+  final AppTokens t;
+
+  Widget _chips<T>({
+    required String label,
+    required List<(T, String, String)> options,
+    required T? value,
+    required ValueChanged<T?> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          SizedBox(
+            width: 96,
+            child: Text(label, style: TextStyle(fontSize: 11.5, color: t.text)),
+          ),
+          for (final (T v, String key, String chip) in options)
+            ChoiceChip(
+              key: ValueKey<String>('new-roof-$key'),
+              label: Text(tr(chip), style: TextStyle(fontSize: 11)),
+              selected: value == v,
+              onSelected: (_) => onChanged(v),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final LiveLoadRow? row = answers?.row;
+    final double? live = answers?.liveKnm2;
+    // What the three answers give, said before he presses Create: the row, its
+    // page and its figure - or the answer that is still missing, named.
+    final String state;
+    if (accessible == null) {
+      state = tr('answer whether the roof can be reached');
+    } else if (rigid == null) {
+      state = tr('answer whether the roof is rigid or flexible');
+    } else if (slope == null) {
+      state = tr('answer the slope band of the roof');
+    } else if (row == null) {
+      state = tr('table 4-1 has no row for these three answers');
+    } else if (live == null) {
+      state = trf('table 4-1 gives a range here, not a number: the loads page '
+          'takes the value ({0})', <String>['${row.en} · ${row.page}']);
+    } else {
+      state = trf('{0} kN/m2 · {1} · {2}',
+          <String>['${live.toStringAsFixed(1)}', row.en, row.page]);
+    }
+
+    return SectionCard(
+      title: tr('The roof'),
+      subtitle: tr('three answers pick the roof load from table 4-1'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _chips<bool>(
+            label: tr('Can it be reached?'),
+            options: <(bool, String, String)>[
+              (true, 'accessible-yes', 'yes'),
+              (false, 'accessible-no', 'no'),
+            ],
+            value: accessible,
+            onChanged: onAccessible,
+          ),
+          _chips<bool>(
+            label: tr('Rigid or flexible?'),
+            options: <(bool, String, String)>[
+              (true, 'rigid', 'rigid'),
+              (false, 'flexible', 'flexible'),
+            ],
+            value: rigid,
+            onChanged: onRigid,
+          ),
+          _chips<RoofSlope>(
+            label: tr('Slope'),
+            options: <(RoofSlope, String, String)>[
+              (RoofSlope.flat, 'flat', 'flat'),
+              (RoofSlope.upTo06, 'to06', 'up to tan a = 0.60'),
+              (RoofSlope.over06, 'over06', 'over tan a = 0.60'),
+            ],
+            value: slope,
+            onChanged: onSlope,
+          ),
+          const SizedBox(height: 2),
+          Text(state,
+              style: TextStyle(
+                  fontSize: 10.5,
+                  color: live == null ? t.warn : t.muted,
+                  height: 1.3)),
         ],
       ),
     );

@@ -51,3 +51,60 @@ enum Occupancy {
       ? ''
       : '${floorRow!.en} · ${floorRow!.page}';
 }
+
+/// The roof's slope, as table (4-1) divides it.
+///
+/// The table's break is tan(alpha) = 0.60 and it prints three cases. The band is
+/// what the engineer answers; the number itself stays on the wind page, where
+/// the slope is a fact about the building rather than a choice about a load.
+enum RoofSlope {
+  flat('Flat', 0.0),
+  upTo06('Slope up to tan a = 0.60', 0.60),
+  over06('Slope over tan a = 0.60', 0.75);
+
+  const RoofSlope(this.labelKey, this.representativeTan);
+
+  final String labelKey;
+
+  /// A value inside the band, used only to pick the table's row. It is never
+  /// written into the project: the slope is the wind page's number.
+  final double representativeTan;
+}
+
+/// The roof's three answers, and the row of table (4-1) they pick.
+///
+/// A roof load is not one question: the table divides by whether the roof can
+/// be reached, whether it is rigid or flexible, and its slope. Answered
+/// together, they pick a row; answered partly, they pick nothing - and the form
+/// says which answer is missing rather than creating a project with no roof
+/// load in it.
+class RoofAnswers {
+  const RoofAnswers({
+    required this.accessible,
+    required this.rigid,
+    required this.slope,
+  });
+
+  final bool accessible;
+  final bool rigid;
+  final RoofSlope slope;
+
+  /// The row these three pick, or null when the table has none for them.
+  LiveLoadRow? get row => LiveLoadTable.roofRow(
+        tanSlope: slope.representativeTan,
+        accessible: accessible,
+        rigid: rigid,
+      );
+
+  /// The roof's live load the table states, or null when the row gives a range
+  /// or per-metre figure: the table then leaves the number to the engineer, and
+  /// the app does not choose it.
+  double? get liveKnm2 {
+    final LiveLoadRow? r = row;
+    if (r == null) return null;
+    if (r.kind == LiveLoadKind.single || r.kind == LiveLoadKind.atLeast) {
+      return r.value;
+    }
+    return null;
+  }
+}

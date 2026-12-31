@@ -46,6 +46,8 @@ void main() {
       plasterKnm2: 0.4,
       roofFinishesKnm2: 2.0,
       gConcKnm3: 25,
+      roof: const RoofAnswers(
+          accessible: false, rigid: true, slope: RoofSlope.flat),
     );
 
     // The use answers the floor's live load from table (4-1): the office row is
@@ -61,6 +63,11 @@ void main() {
     expect(p.maybeNumber('loads', 'extra'), isNull);
     expect(p.maybeNumber('loads', 'roofFinishes'), 2.0);
     expect(p.maybeNumber('loads', 'gConc'), 25);
+    // The roof's three answers pick table (4-1)'s row, and its figure is what
+    // is written: a horizontal roof that cannot be reached and is rigid is
+    // 1.0 kN/m2, p.31.
+    expect(p.maybeNumber('loads', 'roofLive'), 1.0,
+        reason: 'the roof answers did not pick the table row');
 
     // The building and the materials are complete: no page refuses for them.
     expect(app.modelGaps, isEmpty,
@@ -137,6 +144,13 @@ void main() {
     expect(find.text(tr('What the building is used for')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('new-grade-Concrete unit weight')),
         findsOneWidget);
+    for (final String key in <String>[
+      'accessible-yes', 'accessible-no', 'rigid', 'flexible',
+      'flat', 'to06', 'over06',
+    ]) {
+      expect(find.byKey(ValueKey<String>('new-roof-$key')), findsOneWidget,
+          reason: 'the roof question is missing its "$key" answer');
+    }
     for (final String key in <String>[
       'finishes', 'plaster', 'partitions', 'extra', 'roofFinishes',
     ]) {
