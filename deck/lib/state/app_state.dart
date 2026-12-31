@@ -595,6 +595,13 @@ class AppState extends ChangeNotifier {
     // answers the floor's live load from it; the rest of the chain stays blank
     // and the card names it, because the table states no dead load.
     Occupancy? occupancy,
+    // The four dead-load components of his floor, each blank until he types it
+    // and never filled by the app: a load nobody entered is not a load, and a
+    // number chosen at creation is a number he would never see again.
+    double? finishesKnm2,
+    double? plasterKnm2,
+    double? partitionsKnm2,
+    double? extraDeadKnm2,
   }) async {
     final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
@@ -634,6 +641,17 @@ class AppState extends ChangeNotifier {
     if (fyMpa != null && fyMpa > 0) {
       p.setValue('slab', 'fy', fyMpa);
       wrote = true;
+    }
+    for (final (String key, double? v) in <(String, double?)>[
+      ('finishes', finishesKnm2),
+      ('plaster', plasterKnm2),
+      ('partitions', partitionsKnm2),
+      ('extra', extraDeadKnm2),
+    ]) {
+      if (v != null) {
+        p.setValue('loads', key, v);
+        wrote = true;
+      }
     }
     if (occupancy != null) {
       final double? live = occupancy.floorKnm2;

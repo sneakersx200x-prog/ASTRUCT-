@@ -42,12 +42,21 @@ void main() {
       fyMpa: 420,
       exposureSection: 'second',
       occupancy: Occupancy.office,
+      finishesKnm2: 1.5,
+      plasterKnm2: 0.4,
     );
 
     // The use answers the floor's live load from table (4-1): the office row is
     // 2.5 kN/m2, and it is written through the same key the loads page writes.
     expect(p.maybeNumber('loads', 'live'), 2.5,
         reason: 'the use did not write the live load the table states');
+    // The dead loads he typed are his, and the two he did not type are not
+    // written at all: a blank is a gap, and the card names it.
+    expect(p.maybeNumber('loads', 'finishes'), 1.5);
+    expect(p.maybeNumber('loads', 'plaster'), 0.4);
+    expect(p.maybeNumber('loads', 'partitions'), isNull,
+        reason: 'a dead load he did not enter was written anyway');
+    expect(p.maybeNumber('loads', 'extra'), isNull);
 
     // The building and the materials are complete: no page refuses for them.
     expect(app.modelGaps, isEmpty,
@@ -71,6 +80,19 @@ void main() {
     ];
     expect(coverGaps, isEmpty,
         reason: 'a row still waits for a cover after the section was chosen');
+  });
+
+  test('every label the form prints has its Arabic', () {
+    // A display label used as a dictionary key prints English on an Arabic form
+    // when the entry is missing, and nothing in the build says so. The labels
+    // are checked against the dictionary here, one per value of the enum, so a
+    // new use without its Arabic fails here instead of on his phone.
+    useLanguageForSession('ar');
+    addTearDown(clearLanguageOverride);
+    for (final Occupancy o in Occupancy.values) {
+      expect(tr(o.labelKey), isNot(o.labelKey),
+          reason: 'the use "${o.labelKey}" has no Arabic entry');
+    }
   });
 
   testWidgets('the new-project sheet asks them in one place', (WidgetTester t) async {
@@ -109,5 +131,11 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey<String>('new-occupancy')), findsOneWidget);
     expect(find.text(tr('What the building is used for')), findsOneWidget);
+    for (final String key in <String>['finishes', 'plaster', 'partitions', 'extra']) {
+      expect(find.byKey(ValueKey<String>('new-dead-$key')), findsOneWidget,
+          reason: 'the form does not ask for the $key load');
+    }
+    // The sheet's own cell beside the field, from the one map that holds it.
+    expect(find.text('Loads!C23'), findsOneWidget);
   });
 }

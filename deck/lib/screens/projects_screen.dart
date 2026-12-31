@@ -27,6 +27,7 @@ import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import '../widgets/gap_name.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/loads/occupancy.dart';
 import '../engine/input/project/crack_section.dart';
 import '../engine/input/project/project_inputs.dart';
@@ -77,6 +78,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// What the building is used for: one question, and the code's table (4-1)
   /// answers the floor's live load from it.
   Occupancy? _use;
+  /// The four dead-load components of the floor, blank on purpose. Each is his
+  /// own number, and the sheet's cell is printed beside it so he recognises the
+  /// field as the one he already fills.
+  final Map<String, TextEditingController> _dead = <String, TextEditingController>{
+    'finishes': TextEditingController(),
+    'plaster': TextEditingController(),
+    'partitions': TextEditingController(),
+    'extra': TextEditingController(),
+  };
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -99,6 +109,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     for (final TextEditingController c in <TextEditingController>[
       _name, _xBays, _xBay, _yBays, _yBay, _floors, _storeyH,
       _columnSide, _beamWidth, _slabT, _fcu, _fy,
+      ..._dead.values,
     ]) {
       c.dispose();
     }
@@ -177,6 +188,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       fyMpa: _num(_fy),
       exposureSection: _section,
       occupancy: _use,
+      finishesKnm2: _num(_dead['finishes']!),
+      plasterKnm2: _num(_dead['plaster']!),
+      partitionsKnm2: _num(_dead['partitions']!),
+      extraDeadKnm2: _num(_dead['extra']!),
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -254,6 +269,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               _NewProjectUse(
                 use: _use,
                 onChanged: (Occupancy? v) => setState(() => _use = v),
+                dead: _dead,
+                onDeadChanged: () => setState(() {}),
                 t: tokens,
               ),
               const SizedBox(height: 12),
@@ -906,12 +923,26 @@ class _NewProjectUse extends StatelessWidget {
   const _NewProjectUse({
     required this.use,
     required this.onChanged,
+    required this.dead,
+    required this.onDeadChanged,
     required this.t,
   });
 
   final Occupancy? use;
   final ValueChanged<Occupancy?> onChanged;
+
+  /// The four dead-load components, by the key the loads page writes. Blank
+  /// until he types them: the app does not choose a load for his building.
+  final Map<String, TextEditingController> dead;
+  final VoidCallback onDeadChanged;
   final AppTokens t;
+
+  static const List<(String, String)> kDead = <(String, String)>[
+    ('finishes', 'Floor finishes'),
+    ('plaster', 'Soffit plaster'),
+    ('partitions', 'Partitions'),
+    ('extra', 'Other dead load'),
+  ];
 
   /// The eight loads the chain is made of, in the loads page's own order.
   static const List<(String, String)> kLoads = <(String, String)>[
@@ -961,6 +992,55 @@ class _NewProjectUse extends StatelessWidget {
             Text(use!.source,
                 style: TextStyle(fontSize: 10.5, color: t.muted, height: 1.3)),
           ],
+          const SizedBox(height: 10),
+          // The four the code's table does not state, as his own numbers. The
+          // cell is printed beside each one: it is the field he already fills
+          // in the sheet, and he should recognise it before he types in it.
+          for (final (String key, String label) in kDead)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(tr(label),
+                            style: TextStyle(fontSize: 11.5, color: t.text)),
+                        Text('Loads!${LoadsInputs.cells[key]}',
+                            style: TextStyle(fontSize: 9.5, color: t.faint)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 84,
+                    child: TextField(
+                      key: ValueKey<String>('new-dead-$key'),
+                      controller: dead[key],
+                      textAlign: TextAlign.end,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: t.text),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: tr('not stated'),
+                        hintStyle: TextStyle(fontSize: 10, color: t.faint),
+                      ),
+                      onChanged: (_) => onDeadChanged(),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Text('kN/m2',
+                        style: TextStyle(fontSize: 9.5, color: t.muted)),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 8),
           for (final (String key, String label) in kLoads)
             Padding(
@@ -980,7 +1060,11 @@ class _NewProjectUse extends StatelessWidget {
                           ? (live == null
                               ? tr('with the use')
                               : '${live.toStringAsFixed(1)} kN/m2')
-                          : tr('blank - the card names it'),
+                          : (dead[key] != null
+                              ? (dead[key]!.text.trim().isEmpty
+                                  ? tr('blank - the card names it')
+                                  : '${dead[key]!.text.trim()} kN/m2')
+                              : tr('blank - the card names it')),
                       textAlign: TextAlign.end,
                       style: TextStyle(
                           fontSize: 10.5,
