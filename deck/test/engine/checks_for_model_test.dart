@@ -37,6 +37,8 @@ import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/design/frame/frame_joint_checks.dart';
+import 'package:astruct/engine/design/frame/frame_joints_result.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/results/check.dart';
@@ -193,6 +195,25 @@ FootingsConfig _footings() => const FootingsConfig(
   concreteDensity: 25,
 );
 
+
+
+List<ElementCheck> _frameRows(AppState s) => checksForModel(
+  ProjectReading.read(project: s.project!, model: s.model!),
+).where((ElementCheck e) => e.elementId == 'frame').toList();
+
+FrameJointCheck _joint(String key, FrameJointCheckState state, {double? value, double? limit}) =>
+    FrameJointCheck(
+      key: key,
+      item: 'أ',
+      text: 'The least side of the column section is not less than 300 mm',
+      state: state,
+      note: 'الحد 300 مم.',
+      noteEn: 'the limit is 300 mm',
+      value: value,
+      limit: limit,
+      unit: 'mm',
+      atMost: false,
+    );
 
 void main() {
   test('every element is on the list, and the ones with no check say so', () {
@@ -401,5 +422,75 @@ void main() {
     // own decode of its blob agrees.
     expect(written.requiredOverturningFactor, 1.5);
     expect(written.requiredSlidingFactor, 1.5);
+  });
+
+  // The frame's joint rows on the board.
+  //
+  // The board printed three lateral rows for the frame and none of the nine its
+  // page makes, so the element with the most clauses in the code had the fewest
+  // rows on the board. These hold both ends of that.
+
+  test('the frame joint rows say the page has not run, and name it', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    expect(FrameJointsResult.read(s.project), isNull);
+    final List<ElementCheck> joint =
+        _frameRows(s).where((ElementCheck e) => e.check.id == 'joint_rows').toList();
+    expect(joint, hasLength(1));
+    expect(joint.single.check.verdict, CheckVerdict.notComputed);
+    // The row is a step and not a complaint: it says which page makes them.
+    expect(joint.single.check.fillInEn, contains('frame page'));
+    expect(joint.single.check.hasFillIn, isTrue);
+  });
+
+  test('the page\'s nine joint rows reach the board, and the total goes up', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    final int before =
+        checksForModel(ProjectReading.read(project: s.project!, model: s.model!)).length;
+    expect(_frameRows(s), hasLength(4)); // three lateral rows and the one above
+    FrameJointsResult.of(<FrameJointCheck>[
+      for (int i = 1; i <= 9; i++)
+        _joint('c$i', FrameJointCheckState.passed, value: 350, limit: 300),
+    ]).saveTo(s.project!);
+    final List<ElementCheck> after =
+        checksForModel(ProjectReading.read(project: s.project!, model: s.model!));
+    // Nine rows arrive and the one that said "not made" leaves: +8.
+    expect(after.length, before + 8);
+    final List<ElementCheck> frame =
+        after.where((ElementCheck e) => e.elementId == 'frame').toList();
+    expect(frame, hasLength(12));
+    expect(
+      frame.where((ElementCheck e) => e.check.id.startsWith('joint_')).length,
+      9,
+    );
+    // The row the page made is not re-decided here: it arrives as it was made.
+    expect(
+      frame.firstWhere((ElementCheck e) => e.check.id == 'joint_c1').check.value,
+      350,
+    );
+  });
+
+  test('a failed joint row is a failed row on the board, and the states keep '
+      'their meaning', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    FrameJointsResult.of(<FrameJointCheck>[
+      _joint('a1', FrameJointCheckState.failed, value: 250, limit: 300),
+      _joint('a2', FrameJointCheckState.advisory, value: 0.38, limit: 0.4),
+      _joint('b1', FrameJointCheckState.notAsked),
+      _joint('c1', FrameJointCheckState.notComputed),
+    ]).saveTo(s.project!);
+    final List<ElementCheck> frame = _frameRows(s);
+    Check rowOf(String id) => frame.firstWhere((ElementCheck e) => e.check.id == id).check;
+    expect(rowOf('joint_a1').verdict, CheckVerdict.fail);
+    // A recommendation is computed and printed, and it does not fail a design.
+    expect(rowOf('joint_a2').verdict, CheckVerdict.review);
+    // Not asked is not passed.
+    expect(rowOf('joint_b1').verdict, CheckVerdict.notApplicable);
+    expect(rowOf('joint_c1').verdict, CheckVerdict.notComputed);
+    // The clause travels with the row, so a row cannot be printed under
+    // another clause's number.
+    expect(rowOf('joint_a1').source.reference, '6-8-2-3-2');
   });
 }

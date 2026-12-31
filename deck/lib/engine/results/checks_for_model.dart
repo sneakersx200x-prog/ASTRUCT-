@@ -41,6 +41,8 @@ import '../design/stair/stair_detailing.dart';
 import '../design/slab/slab_panels_for_model.dart';
 import '../design/foundation/footing_seismic.dart';
 import 'check.dart';
+import 'frame_checks.dart';
+import '../design/frame/frame_joints_result.dart';
 import 'source_ref.dart';
 import 'project_reading.dart';
 
@@ -449,6 +451,61 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           ],
         ),
       ));
+    }
+  }
+
+  // The frame's joint rows: the nine of 6-8-2-1, 6-8-2-3-2 and 6-8-2-2-3.
+  //
+  // The frame sat on this list as three lateral rows and nothing else, so the
+  // clauses its page checks - the geometry of the frame, the four conditions on
+  // the column of the joint, the nine of the limited grade - were nowhere here.
+  // The rows are the page's own, stored when the page designed the frame: not a
+  // second design run inside a board, and not a second verdict. The state is
+  // the state the page gave the row.
+  //
+  // A frame page that has not been opened stores nothing, and the row says so
+  // and names the page. Absent is not zero and it is not a pass.
+  if (pr != null) {
+    final FrameJointsResult? stored = FrameJointsResult.read(pr);
+    if (stored == null || stored.rows.isEmpty) {
+      final bool stale = FrameJointsResult.hasStaleResult(pr);
+      out.add(ElementCheck(
+        elementId: 'frame',
+        elementName: 'Frame',
+        elementKey: 'Frame {0}',
+        elementCode: 'frame',
+        check: Check(
+          id: 'joint_rows',
+          elementId: 'frame',
+          nameKey: 'The frame joints, the clauses of 6-8-2',
+          verdict: CheckVerdict.notComputed,
+          source: const SourceRef.code('6-8-2', page: 'p.6-81'),
+          fillInEn: 'the frame page, which designs the frame and its joints',
+          fillInAr: tr('the frame page, which designs the frame and its joints'),
+          noteEn: stale
+              ? 'the frame has changed since its joints were checked: rows kept '
+                    'from the frame it was would describe a frame that is not '
+                    'this one, so they are not printed'
+              : 'the frame has not been designed on its page, and its joint rows '
+                    'are made there',
+          noteAr: stale
+              ? tr('the frame has changed since its joints were checked: rows '
+                    'kept from the frame it was would describe a frame that is '
+                    'not this one, so they are not printed')
+              : tr('the frame has not been designed on its page, and its joint '
+                    'rows are made there'),
+        ),
+      ));
+    } else {
+      for (final Check c in frameChecks(stored.rows, elementId: 'frame')) {
+        out.add(ElementCheck(
+          elementId: 'frame',
+          elementName: 'Frame',
+          elementKey: 'Frame {0}',
+          elementCode: 'frame',
+          check: c,
+        ));
+      }
     }
   }
 
