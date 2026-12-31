@@ -45,6 +45,7 @@ class AppState extends ChangeNotifier {
     this.computeOffMain = false,
     ProjectStore? store,
     this.settings,
+    this.units = 'm',
   }) : store = store ?? ProjectStore() {
     // The engine's own words read the language from the input layer, not from
     // this object: every tr() in the app would answer in English while the
@@ -79,6 +80,7 @@ class AppState extends ChangeNotifier {
     }
     return AppState(
       isAr: kept.isAr,
+      units: kept.units,
       themeMode: kept.dark ? ThemeMode.dark : ThemeMode.light,
       webFonts: webFonts,
       store: store,
@@ -108,7 +110,8 @@ class AppState extends ChangeNotifier {
     final SettingsStore? s = settings;
     if (s == null) return Future<void>.value();
     final Future<void> next = (_writing ?? Future<void>.value())
-        .then((_) => s.write(AppSettings(isAr: isAr, dark: isDark)))
+        .then((_) => s.write(
+            AppSettings(isAr: isAr, dark: isDark, units: units)))
         .then((_) {})
         .catchError((Object _) {});
     _writing = next;
@@ -124,6 +127,19 @@ class AppState extends ChangeNotifier {
   final bool computeOffMain;
 
   ThemeMode themeMode;
+
+  /// The length unit the pages print: 'm' or 'mm'. One value, kept with the
+  /// language and the theme, so a page that prints a length asks it and the
+  /// next launch opens with the answer.
+  String units;
+
+  void setUnits(String value) {
+    final String next = value == 'mm' ? 'mm' : 'm';
+    if (units == next) return;
+    units = next;
+    notifyListeners();
+    keepSettings();
+  }
   bool isAr;
   String navId = 'dashboard';
   DonutMode donutMode = DonutMode.concrete;

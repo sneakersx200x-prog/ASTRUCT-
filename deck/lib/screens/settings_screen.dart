@@ -56,6 +56,28 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              // The two symbols, Latin: mm and m are symbols, not words, and a
+              // translated symbol is a unit the reader has to decode.
+              _Row(
+                label: tr('unit'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _Choice(
+                      label: 'mm',
+                      selected: app.units == 'mm',
+                      onTap: () => app.setUnits('mm'),
+                    ),
+                    const SizedBox(width: 8),
+                    _Choice(
+                      label: 'm',
+                      selected: app.units != 'mm',
+                      onTap: () => app.setUnits('m'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               _Row(
                 label: tr('Theme'),
                 trailing: Row(

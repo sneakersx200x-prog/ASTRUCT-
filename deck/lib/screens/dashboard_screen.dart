@@ -7,6 +7,7 @@ import 'dart:math' as math;
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../engine/design/model/building_model.dart';
@@ -16,6 +17,7 @@ import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import 'results/results_panel.dart';
 import 'required_inputs_card.dart';
@@ -89,6 +91,12 @@ class DashboardScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         Text(tr('Project dashboard'), style: ts(context, size: 20, weight: FontWeight.w600)),
+        const SizedBox(height: 14),
+        // Every page in the app, drawn with its own icon, on the first screen a
+        // reader opens. He asked for a home that leads to everything and said
+        // there was none: the tabs carry five, the sidebar carries the rest,
+        // and neither is on the phone in front of him.
+        _EveryPage(app: app, t: t),
         const SizedBox(height: 14),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -193,9 +201,17 @@ class _ProjectDataState extends State<_ProjectData> {
     final double? floors = p.maybeNumber('model', 'floors');
     final bool hasPlan = xs.isNotEmpty && ys.isNotEmpty;
 
+    // The unit the reader chose, asked of the state that owns it. The metres
+    // the project stores are printed as millimetres when that is the answer,
+    // so the field is read and not only written - a setting nothing reads is
+    // the defect this page was opened for.
+    final bool inMm = app.units == 'mm';
     Widget span(String label, List<double> spans) {
-      final String value =
-          spans.isEmpty ? tr('Not computed') : spans.first.toStringAsFixed(1);
+      final String value = spans.isEmpty
+          ? tr('Not computed')
+          : inMm
+              ? (spans.first * 1000).round().toString()
+              : spans.first.toStringAsFixed(1);
       final String under =
           spans.isEmpty ? tr('Not computed') : '${spans.length} x ${tr('Span')}';
       return Expanded(
@@ -226,7 +242,8 @@ class _ProjectDataState extends State<_ProjectData> {
                 ),
                 if (spans.isNotEmpty) ...<Widget>[
                   const SizedBox(width: 4),
-                  Text(tr('m'), style: ts(context, size: 13, color: t.muted)),
+                  Text(inMm ? 'mm' : 'm',
+                      style: ts(context, size: 13, color: t.muted)),
                 ],
               ],
             ),
@@ -358,4 +375,60 @@ class _Wireframe extends CustomPainter {
 
   @override
   bool shouldRepaint(_Wireframe old) => old.xs != xs || old.ys != ys;
+}
+
+/// The app's own rows, as tiles.
+///
+/// The list is [Nav.all] and not a list written here: a page added to the
+/// sidebar is on this screen the moment it has a row, and a page removed leaves
+/// with its row. A hand-written grid would be the third list of screens in this
+/// file, and the first two already drifted from the router.
+class _EveryPage extends StatelessWidget {
+  const _EveryPage({required this.app, required this.t});
+
+  final AppState app;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool ar = context.isAr;
+    return SectionCard(
+      // The dictionary's own word: a key that is not in it prints English on an
+      // Arabic page, which is the defect this screen was opened for.
+      title: tr('Screens'),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final NavItem item in Nav.all)
+            Pressable(
+              onTap: () => app.setNav(item.id),
+              radius: 12,
+              color: app.navId == item.id ? t.surfaceAlt : t.surface,
+              border: Border.all(
+                  color: app.navId == item.id ? t.blue : t.border),
+              child: SizedBox(
+                width: 92,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Column(
+                    children: <Widget>[
+                      Icon(item.icon, size: 20, color: t.muted),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.label(ar),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: ts(context, size: 11, color: t.text),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

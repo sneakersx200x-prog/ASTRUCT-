@@ -22,7 +22,7 @@ const String kSettingsFile = 'settings.prefs';
 
 /// What the app keeps between launches.
 class AppSettings {
-  const AppSettings({this.isAr = false, this.dark = true});
+  const AppSettings({this.isAr = false, this.dark = true, this.units = 'm'});
 
   /// The language the app opens in.
   final bool isAr;
@@ -30,9 +30,17 @@ class AppSettings {
   /// The theme the app opens in.
   final bool dark;
 
+  /// The length unit the app prints: 'm' or 'mm'.
+  ///
+  /// A unit is a value the app holds and the pages read, not a word in a
+  /// settings file: the field is here so the next launch keeps the answer, and
+  /// the reader is [AppState.units] and the pages that ask it.
+  final String units;
+
   Map<String, Object?> toJson() => <String, Object?>{
         'language': isAr ? 'ar' : 'en',
         'theme': dark ? 'dark' : 'light',
+        'units': units == 'mm' ? 'mm' : 'm',
       };
 
   /// What a file holds. A missing or unreadable field is the app's own default
@@ -42,11 +50,15 @@ class AppSettings {
   static AppSettings fromJson(Map<String, Object?> j) => AppSettings(
         isAr: j['language'] == 'ar',
         dark: j['theme'] != 'light',
+        units: j['units'] == 'mm' ? 'mm' : 'm',
       );
 
   @override
   bool operator ==(Object other) =>
-      other is AppSettings && other.isAr == isAr && other.dark == dark;
+      other is AppSettings &&
+      other.isAr == isAr &&
+      other.dark == dark &&
+      other.units == units;
 
   @override
   int get hashCode => Object.hash(isAr, dark);
