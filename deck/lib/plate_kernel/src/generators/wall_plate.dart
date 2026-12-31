@@ -315,7 +315,15 @@ class WallPlate {
       p2: Pt(0, _h),
       // Clear of the face it measures: at -small*4 the number sat on the
       // vertical bar of the face, which the sheet's own check refuses.
-      offsetMm: -small * 8,
+      //
+      // And -small*8 put it inside the wall. The dimension is measured on the
+      // left edge and `offsetMm` is a distance along the edge's normal, so a
+      // negative offset walks INTO the elevation: measured at 1:20 the number
+      // stood at paper x 84.35 with the wall's own edge at 66, and its rotated
+      // glyphs crossed the horizontal mesh line at y 126.3 - the sheet refused
+      // it with `1 words crossed by a line`. Positive walks out, which is what
+      // the comment above always said it did.
+      offsetMm: small * 8,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
