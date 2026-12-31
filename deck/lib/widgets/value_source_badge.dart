@@ -16,6 +16,11 @@ enum ValueSource {
 
   /// The engineer wrote it, and the design uses it.
   typed,
+
+  /// The engineer wrote nothing, and the app is designing on the value the
+  /// engine declares. It is printed, not hidden: a default that looks like a
+  /// typed number is a number nobody stands behind.
+  engineDefault,
 }
 
 /// The badge itself. One widget for every screen, so a typed number looks the
@@ -29,6 +34,11 @@ class ValueSourceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final bool typed = source == ValueSource.typed;
+    final String label = switch (source) {
+      ValueSource.typed => tr('typed by hand'),
+      ValueSource.computed => tr('computed'),
+      ValueSource.engineDefault => tr('default'),
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
@@ -36,8 +46,15 @@ class ValueSourceBadge extends StatelessWidget {
         border: Border.all(color: t.muted),
       ),
       child: Text(
-        typed ? tr('typed by hand') : tr('computed'),
-        style: TextStyle(color: typed ? t.warn : t.faint, fontSize: 10),
+        label,
+        style: TextStyle(
+          color: source == ValueSource.engineDefault
+              ? t.amber
+              : typed
+                  ? t.warn
+                  : t.faint,
+          fontSize: 10,
+        ),
       ),
     );
   }
