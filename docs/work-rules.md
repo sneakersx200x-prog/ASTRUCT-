@@ -48,6 +48,10 @@ preferences.
    held 221 after a row was removed, and the number had to be deleted, not
    edited._
 
+A guard that is read for more than it measures is worse than no guard.
+   _31 Dec: a `contains('_unstatedWallFields')` check was read as "the default
+   is read off the row" — it only said a name was in a file._
+
 ## Reporting
 
 7. A measurement that disagrees with a claim is the truth.
