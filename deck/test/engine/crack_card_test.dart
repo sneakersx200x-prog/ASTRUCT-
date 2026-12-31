@@ -30,6 +30,8 @@ CrackWidthResult _width({
       k2: 0.50,
       notes: const [],
       assumedFromScan: false,
+      fSMpa: 250,
+      fSRawMpa: 250,
     );
 
 void main() {

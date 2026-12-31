@@ -28,13 +28,15 @@ import 'concrete_strength.dart' show fctrNmm2;
 //      read off the printed page at 300 dpi (PDF 150 = printed 4-70). The note
 //      here used to say Table 4-11 - wrong, and wrong in the direction that
 //      makes a reader believe the reference was checked. Table (4-1) is
-//      printed on p.4-6 and its own title is "R_max and mu_max": the flexural
-//      coefficient and the maximum steel ratio, with no stress in N/mm2 in it.
-//      So the reference does not resolve to a stress value in this printing -
-//      either the edition's cross-reference is a slip or the intended table is
-//      in another section - and NO stress cap is applied. What the row may say
-//      is that the code names a cap this app cannot read; it may not say the
-//      cap was met.
+//      printed on p.4-6 (PDF 86) and carries four columns: R_max, mu_max,
+//      c_max/d, and the steel grade. The grade column prints 240, 350, 400,
+//      420, 500, 600 and 700, and the table's own footnote reads it as "the
+//      yield stress or the proof stress of the steel, per Tables (7-1) and
+//      (8-1) of chapter two, in N/mm2". So the value the clause sends f_s to
+//      is the grade of the steel in the section, and the cap is f_s <= f_y.
+//      An earlier note here read the table's title only - "R_max and mu_max" -
+//      and concluded the table held no stress, which is why the cap went
+//      unapplied. The title is not the table.
 //
 // Nothing here picks a default: the exposure section is an argument, and a
 // caller that has not set one cannot get a number.
@@ -142,8 +144,15 @@ class CrackWidthResult {
     required this.k2,
     required this.notes,
     required this.assumedFromScan,
+    required this.fSMpa,
+    required this.fSRawMpa,
   });
   final double wkMm, wMaxMm, sRmMm, epsSm, rhoR, rhoRho, beta, k1, k2;
+
+  /// The steel stress the width was computed with, after the cap of Table
+  /// (4-1), and the stress the caller handed in. The two differ only where the
+  /// cap binds, and the row prints both when they do.
+  final double fSMpa, fSRawMpa;
   final List<String> notes;
 
   /// True when a value in this result rests on a reading the scan does not
@@ -191,7 +200,15 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
       ? 0.0
       : i.crackingMomentKnm / i.serviceMomentKnm;
   final bracket = 1 - beta1 * beta2 * mCrRatio * mCrRatio;
-  final epsSm = bracket * i.steelStressMpa / 200000;
+  // cl. 4-3-2-3, p.4-70: f_s shall not exceed the value given in Table (4-1),
+  // and the only stress that table prints is the grade of the steel. The
+  // formula divides by the capped stress: leaving it open makes the width
+  // smaller than the section will actually crack, and the steel lighter than
+  // the clause asks for.
+  final double fSRaw = i.steelStressMpa;
+  final bool capped = i.fy > 0 && fSRaw > i.fy;
+  final double fS = capped ? i.fy : fSRaw;
+  final epsSm = bracket * fS / 200000;
   if (bracket <= 0) {
     notes.add(
       'M_cr/M >= 1: the service moment is at or below the cracking moment, so '
@@ -203,11 +220,13 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
 
   notes.add(
-    'f_s cap: p.4-70 says f_s shall not exceed the value in Table (4-1). Table '
-    '(4-1), p.4-6, is R_max and mu_max - flexural coefficients with no stress '
-    'in it - so this printing gives no steel-stress limit to apply. The cap is '
-    'not met and not missed: it is not in the code as printed, and this row '
-    'does not claim it',
+    capped
+        ? 'f_s = ${fSRaw.toStringAsFixed(0)} N/mm2 is above the steel grade '
+            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6, so the width is '
+            'computed with the capped stress f_s = ${fS.toStringAsFixed(0)}'
+        : 'f_s = ${fS.toStringAsFixed(0)} N/mm2 is inside the steel grade '
+            '${i.fy.toStringAsFixed(0)} of Table (4-1), p.4-6, so the cap does '
+            'not bind here',
   );
   notes.add(
     'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '
@@ -227,6 +246,8 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
     k2: k2,
     notes: notes,
     assumedFromScan: true,
+    fSMpa: fS,
+    fSRawMpa: fSRaw,
   );
 }
 
