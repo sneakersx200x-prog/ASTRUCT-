@@ -28,7 +28,7 @@ PlateView _box(String label, double wMm, double hMm, double d) => PlateView(
       maxScaleDenominator: 20,
     );
 
-const TitleBlock _block = TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a');
+const TitleBlock _block = TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03A');
 
 void main() {
   // The orientation is the caller's instruction, and a search that was meant to

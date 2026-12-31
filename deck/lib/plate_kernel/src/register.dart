@@ -76,12 +76,23 @@ class PlateEntry {
       0;
 
   /// The part letter, or '' when the plate is whole.
-  String get part => RegExp(r'[a-z]$').firstMatch(number)?.group(0) ?? '';
+  String get part => RegExp(r'[A-Z]$').firstMatch(number)?.group(0) ?? '';
 }
 
 /// The set.
 class PlateRegister {
   const PlateRegister._();
+
+  /// The numbers a caller names, spelled once.
+  ///
+  /// A lettered number typed into a screen, a dxf writer and a generator is the
+  /// same name written in three places, and the three drift: the composer's own
+  /// lettering (S-01A) and these (S-03A) were lower case in some files and
+  /// upper in others, and a set printed two spellings of one plate. Callers
+  /// take the number from here.
+  static const String footingDetails = 'S-03A';
+  static const String footingSchedule = 'S-03A-C';
+  static const String pileCapDetail = 'S-03B';
 
   static const List<PlateEntry> plates = <PlateEntry>[
     PlateEntry(
@@ -113,7 +124,7 @@ class PlateRegister {
       measuredScale: '1:50',
     ),
     PlateEntry(
-      number: 'S-03a',
+      number: 'S-03A',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
       // The pads design (12 on the reference building). The detail refused on
@@ -125,7 +136,7 @@ class PlateRegister {
       measuredScale: '1:20',
     ),
     PlateEntry(
-      number: 'S-03a-c',
+      number: 'S-03A-C',
       title: 'Footing schedule - follows S-03a',
       titleAr: 'جدول القواعد - تابع لـ⁦S-03a⁩',
       // The schedule composes (A4, not to scale, 28 per cent) and the detail it
@@ -135,7 +146,7 @@ class PlateRegister {
       measuredScale: 'NTS',
     ),
     PlateEntry(
-      number: 'S-03b',
+      number: 'S-03B',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
       // The caps engine designs a cap per column on the soil's own capacity,
@@ -238,22 +249,6 @@ class PlateRegister {
     // A sheet per section was eight sheets for the same steel, and a man
     // comparing two sections had to turn a page between them.
     PlateEntry(
-      number: 'S-08A',
-      title: 'Beam elevations',
-      titleAr: 'منظورات الكمرات',
-      state: PlateState.built,
-      measuredPaper: 'A2',
-      measuredScale: '1:20',
-    ),
-    PlateEntry(
-      number: 'S-08B',
-      title: 'Beam typical details',
-      titleAr: 'تفاصيل الكمرات النمطية',
-      state: PlateState.built,
-      measuredPaper: 'A2',
-      measuredScale: '1:5',
-    ),
-    PlateEntry(
       number: 'S-09',
       title: 'Slab plan',
       titleAr: 'مخطط البلاطات',
@@ -277,7 +272,7 @@ class PlateRegister {
     // four views (plan, section, detail, bar schedule) on one sheet. A2 holds
     // the same views on two sheets at 49 per cent, A3 on two at 25 per cent.
     PlateEntry(
-      number: 'S-09b',
+      number: 'S-09B',
       title: 'Slab plate - one panel',
       titleAr: 'لوحة بلاطة - بلاطة واحدة',
       state: PlateState.built,
@@ -334,6 +329,17 @@ class PlateRegister {
     final n = number.trim();
     for (final p in plates) {
       if (p.number == n) return p;
+    }
+    // A plate that needs more than one sheet takes a letter - S-08A, S-03A-C -
+    // counted from the sheets it took, so it cannot be registered in advance: a
+    // plate that takes five sheets today takes three tomorrow. A lettered
+    // number inherits its base plate's entry; the part is the plate, printed in
+    // parts.
+    final m = RegExp(r'^(S-\d+)(?:-?[A-Z])+$').firstMatch(n);
+    if (m != null) {
+      for (final p in plates) {
+        if (p.number == m.group(1)) return p;
+      }
     }
     return null;
   }

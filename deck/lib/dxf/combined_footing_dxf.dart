@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'dxf_document.dart';
 import 'plate_paper.dart';
 import 'sheet_frame.dart' show SheetLanguage;
+import '../plate_kernel/src/register.dart';
 
 // The layers this drawing uses, named as the slab and stair sheets name them:
 // the drawer owns the vocabulary in this folder, and a writer takes a name
@@ -74,8 +75,8 @@ class CombinedFootingDxf {
     final doc = DxfDocument(
       title: 'Combined footing $mark',
       // The paper is the register's, not the writer's default.
-      paperWidthMm: paperForSheet('S-03a').widthMm,
-      paperHeightMm: paperForSheet('S-03a').heightMm,
+      paperWidthMm: paperForSheet(PlateRegister.footingDetails).widthMm,
+      paperHeightMm: paperForSheet(PlateRegister.footingDetails).heightMm,
     );
     _addLayers(doc);
 

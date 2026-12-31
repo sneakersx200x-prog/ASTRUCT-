@@ -2,7 +2,7 @@
 //
 // The kernel composes a plate from views; the caps engine designs caps from the
 // columns and the ground. This is the one place the two meet, so a mark on S-04
-// and the cap S-03b details are the same cap - not two lists that look alike.
+// and the cap S-03B details are the same cap - not two lists that look alike.
 //
 // Nothing here decides a number: the count, the diameter, the centres and the
 // bars are the design's own, and a cap the model has no column for is left out
@@ -54,7 +54,7 @@ List<double> pileAxisYmm(BuildingModel model) =>
   return (caps: caps, unplaced: unplaced);
 }
 
-/// One cap's detail, as S-03b prints it.
+/// One cap's detail, as S-03B prints it.
 PileCapPlate pileCapPlateOf(PileCapAtColumn c) => PileCapPlate(
   mark: c.column,
   lengthMm: c.lengthMm,

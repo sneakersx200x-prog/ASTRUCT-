@@ -45,7 +45,7 @@ void main() {
       frame: SheetFrame(
         paper: SheetPaper.a1,
         title: 'PILE CAP DETAILS',
-        number: 'S-03b',
+        number: 'S-03B',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),

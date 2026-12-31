@@ -225,7 +225,7 @@ void main() {
     final capResult = designPileCap(capInput);
     expect(capResult, isNotNull);
     plate(
-      number: 'S-03b',
+      number: 'S-03B',
       title: 'PILE CAP DETAILS',
       level: 'FOUNDATION -1.500',
       view: PileCapDxf(
@@ -267,7 +267,7 @@ void main() {
     );
     expect(cf, isNotNull);
     plate(
-      number: 'S-03a',
+      number: 'S-03A',
       title: 'COMBINED FOOTING DETAILS',
       level: 'FOUNDATION -1.500',
       view: CombinedFootingDxf(

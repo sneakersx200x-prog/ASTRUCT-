@@ -141,7 +141,7 @@ void main() {
 
   });
 
-  test('S-03b draws the cap, its column, its piles and its bottom mat', () {
+  test('S-03B draws the cap, its column, its piles and its bottom mat', () {
     final plate = pileCapPlateOf(caps.caps.first);
     final List<Ent> plan = plate.plan(20).view.entities;
     final List<Ent> section = plate.section(20).view.entities;
@@ -264,7 +264,7 @@ void main() {
         block: const TitleBlock(
           project: 'ASTRUCT',
           title: 'PILE CAP C1',
-          sheetNo: 'S-03b',
+          sheetNo: 'S-03B',
         ),
       ),
     ]);
@@ -290,7 +290,7 @@ void main() {
           block: const TitleBlock(
             project: 'ASTRUCT',
             title: 'PILE CAP C1',
-            sheetNo: 'S-03b',
+            sheetNo: 'S-03B',
           ),
         ),
       ],
@@ -303,6 +303,6 @@ void main() {
           if (p.text != null) p.text!,
     ];
     expect(words, contains('S-04 (1 OF 2)'));
-    expect(words, contains('S-03b (2 OF 2)'));
+    expect(words, contains('S-03B (2 OF 2)'));
   });
 }

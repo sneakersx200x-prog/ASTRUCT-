@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('S-09b is in the register and S-09 is unchanged', () {
-    final PlateEntry? single = PlateRegister.byNumber('S-09b');
+    final PlateEntry? single = PlateRegister.byNumber('S-09B');
     expect(single, isNotNull);
     expect(single!.title, isNotEmpty);
     expect(single.measuredPaper, isNotEmpty);
@@ -29,7 +29,7 @@ void main() {
 
   test('a number the register does not hold is refused, and S-09b is not', () {
     expect(PlateRegister.refusalFor('S-99'), isNotNull);
-    expect(PlateRegister.refusalFor('S-09b'), isNull);
+    expect(PlateRegister.refusalFor('S-09B'), isNull);
     // The refusal is what the plate bridge returns, not only what the register
     // says: a bridge that composes an unregistered number prints a sheet no
     // index can point at.
@@ -61,9 +61,9 @@ void main() {
               mark: '1', diameterMm: 12, spacingMm: 150, direction: 'x', role: 'bottom main'),
         ],
       ),
-      sheetNo: 'S-09b',
+      sheetNo: 'S-09B',
     );
     expect(held.ok, isTrue, reason: held.refusals.join('\n'));
-    expect(held.plates.single.block.sheetNo, 'S-09b');
+    expect(held.plates.single.block.sheetNo, 'S-09B');
   });
 }

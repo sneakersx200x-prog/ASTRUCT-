@@ -9,7 +9,7 @@
 // Two rules are guarded here, both written into the test rather than read from
 // the code it guards:
 //   1. A plate too big for the paper comes out as several sheets, numbered with
-//      a letter in the order the views were given (S-01a, S-01b, ...).
+//      a letter in the order the views were given (S-01A, S-01B, ...).
 //   2. A plate that fits one sheet stays one sheet, even when a smaller paper
 //      would hold the same views as several smaller sheets. Fewest sheets wins;
 //      the paper only breaks a tie between sets of the same size.
@@ -74,7 +74,7 @@ void main() {
         reason: 'the plate was refused rather than split');
     for (var i = 0; i < r.sheets.length; i++) {
       final SheetLayout s = r.sheets[i];
-      expect(s.sheetLabel, 'S-01${String.fromCharCode(97 + i)}',
+      expect(s.sheetLabel, 'S-01${String.fromCharCode(65 + i)}',
           reason: 'sheet ${i + 1} of the split plate carries the wrong number');
       expect(s.smallestPrintedTextMm, greaterThanOrEqualTo(2.5 - 1e-6),
           reason: 'sheet ${s.sheetLabel} prints its smallest word under 2.5 mm');
@@ -104,7 +104,7 @@ void main() {
       'order the set was given', () {
     final LayoutResult r = const LayoutEngine().composeSet(
       plates: <PlateRequest>[
-        _plate('S-03a', 2000, 1500, 2),
+        _plate('S-03A', 2000, 1500, 2),
         _plate('S-05', 2000, 1500, 1),
       ],
       paper: const Paper(size: PaperSize.a2),
@@ -112,7 +112,7 @@ void main() {
     expect(r.refusals, isEmpty, reason: r.refusals.join('\n'));
     expect(r.sheets.length, 2);
     expect(<String>[for (final s in r.sheets) s.sheetLabel], <String>[
-      'S-03a',
+      'S-03A',
       'S-05',
     ]);
     expect(<int>[for (final s in r.sheets) s.sheetNumber], <int>[1, 2]);

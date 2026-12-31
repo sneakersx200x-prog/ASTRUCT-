@@ -46,7 +46,7 @@ void main() {
     final LayoutResult r = const LayoutEngine().compose(
       views: <PlateView>[_box('A PAD', 1500, 1500, 20)],
       paper: const Paper(size: PaperSize.a4),
-      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03A'),
     );
     expect(r.refusals, isEmpty, reason: r.refusals.join('\n'));
     expect(r.sheets.length, 1);
@@ -64,7 +64,7 @@ void main() {
         _box('ITS SECTION', 1500, 900, 20),
       ],
       paper: const Paper(size: PaperSize.a4),
-      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03A'),
     );
     expect(r.refusals, isEmpty, reason: r.refusals.join('\n'));
     expect(r.sheets.length, 1);
@@ -120,7 +120,7 @@ void main() {
     final LayoutResult r = const LayoutEngine().compose(
       views: <PlateView>[withNotes],
       paper: const Paper(size: PaperSize.a4),
-      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03A'),
     );
     expect(r.sheets, isNotEmpty, reason: r.refusals.join('\n'));
     final sheet = r.sheets.first;
@@ -184,7 +184,7 @@ void main() {
         ),
       ],
       paper: const Paper(size: PaperSize.a4),
-      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03A'),
     );
     expect(r.sheets, isEmpty);
     expect(r.refusals, isNotEmpty);

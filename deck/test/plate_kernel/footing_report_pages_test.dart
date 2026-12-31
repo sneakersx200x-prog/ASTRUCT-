@@ -45,7 +45,7 @@ void main() {
 
     final BridgeResult built = const PlateBridge().footingSheet(
       footings: inputs,
-      sheetNo: 'S-03a',
+      sheetNo: 'S-03A',
       project: project.name,
     );
     expect(built.ok, isTrue, reason: built.message);
@@ -67,7 +67,7 @@ void main() {
     ];
     final BridgeResult built = const PlateBridge().footingSheet(
       footings: inputs,
-      sheetNo: 'S-03a',
+      sheetNo: 'S-03A',
       project: project.name,
     );
     expect(built.ok, isTrue, reason: built.message);

@@ -51,7 +51,7 @@ List<pw.Page> footingPlatePages({
   required pw.Font latin,
   required pw.Font arabic,
   List<String>? refusals,
-  String sheetNo = 'S-03a',
+  String sheetNo = PlateRegister.footingDetails,
   Paper paper = const Paper(size: PaperSize.a2),
 }) {
   final List<FootingPlateInput> footings =

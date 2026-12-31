@@ -20,6 +20,7 @@ import 'stair_dxf.dart';
 import 'wall_dxf.dart';
 import 'sheet_compose.dart';
 import 'sheet_frame.dart';
+import '../plate_kernel/src/register.dart';
 
 /// A plate built from the model, before anything is written: the document the
 /// DXF and the PDF are both made from, and what the composer said about it.
@@ -373,7 +374,7 @@ BuiltPlate wallPlate({
   );
 }
 
-/// S-03a, one combined footing: the plan with both columns on it, a section
+/// S-03A, one combined footing: the plan with both columns on it, a section
 /// along the length, and the numbers the engine answers.
 BuiltPlate combinedFootingPlate({
   required CombinedFootingDesign design,
@@ -390,12 +391,12 @@ BuiltPlate combinedFootingPlate({
     language: language,
   ).build();
   return BuiltPlate(
-    number: 'S-03a',
+    number: PlateRegister.footingDetails,
     title: 'COMBINED FOOTING $mark',
     doc: doc,
     problems: <String>[
-      ..._registerPaperCheck('S-03a', doc),
-      ..._scaleProblems('S-03a', doc),
+      ..._registerPaperCheck(PlateRegister.footingDetails, doc),
+      ..._scaleProblems(PlateRegister.footingDetails, doc),
     ],
     layoutProblems: const <String>[],
   );

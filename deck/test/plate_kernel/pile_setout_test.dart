@@ -98,7 +98,7 @@ void main() {
       expect(mark.trim(), 'OVER LIMIT');
       final String notes = plan.notes.join(' ');
       expect(notes, contains('C9'));
-      expect(notes, contains('S-03b'));
+      expect(notes, contains('S-03B'));
     });
 
     test('the mark is off the cap and off its own count line', () {

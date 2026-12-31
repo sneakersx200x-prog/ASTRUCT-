@@ -1,6 +1,6 @@
-// S-04 and S-03b: the pile layout and one cap's detail, as kernel plates.
+// S-04 and S-03B: the pile layout and one cap's detail, as kernel plates.
 //
-// The set's own register said S-04 and S-03b were not applicable because the
+// The set's own register said S-04 and S-03B were not applicable because the
 // building had no pile-classified footing. It has them now - the caps engine
 // designs one per column on the soil's own capacity - so both plates exist, and
 // they exist together: a layout with no cap detail is a sheet a fixer cannot
@@ -17,6 +17,7 @@ import '../entity.dart';
 import '../geom.dart';
 import '../plate_view.dart';
 import 'schedule_table.dart';
+import '../register.dart';
 
 /// One cap as S-04 draws it: where it stands and what it holds.
 class PilePlanCap {
@@ -335,7 +336,7 @@ class PileLayoutPlate {
         if (caps.any((PilePlanCap c) => c.overLimit))
           'A row of the section is over its limit on '
               '${caps.where((PilePlanCap c) => c.overLimit).map((PilePlanCap c) => c.mark).join(', ')}: '
-              'the row is named on the cap detail, S-03b. The cap is drawn '
+              'the row is named on the cap detail, S-03B. The cap is drawn '
               'here so its piles are set out; it is not a cap that closes.',
       ],
       maxScaleDenominator: 100,
@@ -378,11 +379,11 @@ class PileLayoutPlate {
   ).view();
 }
 
-/// One cap as S-03b details it: the plan a fixer sets the piles out from, and
+/// One cap as S-03B details it: the plan a fixer sets the piles out from, and
 /// the section that gives the thickness, the cover and the steel.
 class PileCapPlate {
   /// The number this plate is: the cap's detail sheet.
-  static const String plateNumber = 'S-03b';
+  static const String plateNumber = PlateRegister.pileCapDetail;
 
   const PileCapPlate({
     required this.mark,

@@ -26,7 +26,7 @@ class PlateEntry {
     this.composed = false,
   });
 
-  /// S-00, S-03a, S-11: the number on the sheet.
+  /// S-00, S-03A, S-11: the number on the sheet.
   final String number;
   final String title;
   final String titleAr;
@@ -47,9 +47,9 @@ class PlateEntry {
   /// the plate is a plan rather than a sheet.
   ///
   /// The register is the one place these are decided. A writer that prints its
-  /// own sheet is a second place, and two places drift: S-03b stood at 1:20 here
+  /// own sheet is a second place, and two places drift: S-03B stood at 1:20 here
   /// and at 1:50 in its writer. The five writers that still print their own
-  /// sheet - S-03a, S-03b, S-09, S-10, S-11 - are marked [composed] false, and
+  /// sheet - S-03A, S-03B, S-09, S-10, S-11 - are marked [composed] false, and
   /// the values below are what their own sheet says until each is composed on
   /// the sheet this register names.
   final String paper;
@@ -108,7 +108,7 @@ class SheetRegister {
       scaleActual: '1:50',
     ),
     PlateEntry(
-      number: 'S-03a',
+      number: 'S-03A',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
       state: PlateState.done,
@@ -119,7 +119,7 @@ class SheetRegister {
       scaleActual: '1:50',
     ),
     PlateEntry(
-      number: 'S-03b',
+      number: 'S-03B',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
       state: PlateState.done,
@@ -334,7 +334,7 @@ class SheetRegister {
   ///
   /// The register is the one place a plate's paper and scale are decided: a
   /// writer that prints its own sheet is a second place, and two places drift -
-  /// S-03b stood at 1:20 in the register and 1:50 in its writer. A caller that
+  /// S-03B stood at 1:20 in the register and 1:50 in its writer. A caller that
   /// composes a plate asks here.
   static SheetPaper? sheetPaperOf(String number) {
     final p = byNumber(number);

@@ -82,7 +82,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     return rows;
   }
 
-  /// S-04 and S-03b, from the caps the engine designs for this project.
+  /// S-04 and S-03B, from the caps the engine designs for this project.
   ///
   /// Null project or null model is no plates and no complaint: the beam sheet
   /// already says the project is not open. A project whose ground has no
@@ -240,7 +240,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       }
       footings = const PlateBridge().footingSheet(
         footings: footingInputsForModel(openModel, openProject, refusals: refusals),
-        sheetNo: 'S-03a',
+        sheetNo: PlateRegister.footingDetails,
         project: openProject.name,
       );
       columns = const PlateBridge().columnSheet(

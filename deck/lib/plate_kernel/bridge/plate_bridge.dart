@@ -199,7 +199,7 @@ class PlateBridge {
     //
     // The numbers follow the register's convention for a plate with parts: the
     // first section keeps the plate's number, the rest take it with a letter
-    // (S-08, S-08b, S-08c), the way S-03a and S-03b name two footings plates.
+    // (S-08, S-08b, S-08c), the way S-03A and S-03B name two footings plates.
     // A number the register does not hold is refused here rather than printed
     // on an empty sheet.
     final Map<String, List<BeamRow>> bySection = <String, List<BeamRow>>{};
@@ -757,7 +757,7 @@ class PlateBridge {
   /// them under a schedule listing all three is a sheet a fixer sets out the
   /// wrong pad from. So the pads are grouped by the size the design gave them
   /// and each group is drawn on its own sheet, numbered the way a plate in parts
-  /// is numbered (S-03a, S-03a-b, S-03a-c).
+  /// is numbered (S-03A, S-03A-b, S-03A-c).
   BridgeResult footingSheet({
     required List<FootingPlateInput> footings,
     required String sheetNo,
@@ -821,7 +821,7 @@ class PlateBridge {
     //
     // The schedule takes the letter after the sizes, and its title says which
     // plate it belongs to, so a reader opening the set finds the two together.
-    final String scheduleNumber = '$sheetNo-c';
+    final String scheduleNumber = '$sheetNo-C';
     final String? scheduleRefusal = PlateRegister.refusalFor(scheduleNumber);
     if (scheduleRefusal != null) {
       return BridgeResult(refusals: <String>[scheduleRefusal]);

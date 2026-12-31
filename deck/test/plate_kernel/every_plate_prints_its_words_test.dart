@@ -135,19 +135,19 @@ void main() {
   test('the footing plate prints its words', () {
     final BridgeResult built = const PlateBridge().footingSheet(
       footings: footingInputsForModel(model, project, refusals: <String>[]),
-      sheetNo: 'S-03a',
+      sheetNo: 'S-03A',
       project: project.name,
     );
-    checkPlate('S-03a', built.plates);
+    checkPlate('S-03A', built.plates);
   });
 
   test('the slab plates print their words', () {
     final List<BridgeResult> slabs = <BridgeResult>[
       for (final SlabRow row in slabRowsFromModel(model))
-        const PlateBridge().slabPlate(row: row, sheetNo: 'S-09b'),
+        const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B'),
     ];
     for (final BridgeResult b in slabs) {
-      checkPlate('S-09b', b.plates);
+      checkPlate('S-09B', b.plates);
     }
   });
 
@@ -171,7 +171,7 @@ void main() {
         sheetNo: 'S-08',
       ).plates,
       for (final SlabRow row in slabRowsFromModel(model))
-        ...const PlateBridge().slabPlate(row: row, sheetNo: 'S-09b').plates,
+        ...const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B').plates,
     ];
     final ExportResult out =
         const PlateExporter().write(plates, size: PaperSize.a2);

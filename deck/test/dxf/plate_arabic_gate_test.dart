@@ -306,7 +306,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'COMBINED FOOTING DETAILS',
-        number: 'S-03a',
+        number: 'S-03A',
         scale: 'as noted',
         project: kProjectName,
         date: DateTime(2026, 12, 27),
@@ -319,7 +319,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'COMBINED FOOTING DETAILS',
-        number: 'S-03a',
+        number: 'S-03A',
         scale: scale.label,
         project: kProjectName,
         date: DateTime(2026, 12, 27),
@@ -417,7 +417,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'PILE CAP DETAILS',
-        number: 'S-03b',
+        number: 'S-03B',
         scale: 'as noted',
         project: kProjectName,
         date: DateTime(2026, 12, 27),
@@ -430,7 +430,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'PILE CAP DETAILS',
-        number: 'S-03b',
+        number: 'S-03B',
         scale: scale.label,
         project: kProjectName,
         date: DateTime(2026, 12, 27),

@@ -26,12 +26,12 @@ void main() {
         if (e.path.endsWith('dxf/sheet_register.dart')) continue;
         final String source = e.readAsStringSync();
         for (final PlateEntry p in PlateRegister.plates) {
-          // A plate in parts is named by its base: S-08b is built by the code
+          // A plate in parts is named by its base: S-08B is built by the code
           // that builds S-08 and numbers the sheets after it, so the base being
           // named is the code drawing both.
           final String base = p.number
-              .replaceAll(RegExp(r'(-[a-z])+$'), '')
-              .replaceAll(RegExp(r'[a-z]+$'), '');
+              .replaceAll(RegExp(r'(-[A-Z])+$'), '')
+              .replaceAll(RegExp(r'[A-Z]+$'), '');
           if (source.contains("'${p.number}") || source.contains("'$base")) {
             (hits[p.number] ??= <String>[]).add(e.path);
           }
@@ -51,8 +51,8 @@ void main() {
     // to come, while a generator draws it, lies to the reader who opens it.
     for (final String n in <String>[
       'S-05', 'S-06', 'S-08', 'S-08A', 'S-08B', 'S-09', 'S-10',
-      'S-12', 'S-03a', 'S-03a-c', 'S-07', 'S-00', 'S-01', 'S-02', 'S-11',
-      'S-03b', 'S-04',
+      'S-12', 'S-03A', 'S-03A-C', 'S-07', 'S-00', 'S-01', 'S-02', 'S-11',
+      'S-03B', 'S-04',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.built,
           reason: '$n has a generator in this kernel');
@@ -66,22 +66,22 @@ void main() {
     // The two pile plates are built now, and they agree: the layout draws the
     // caps the design made and the detail draws one of them.
     expect(PlateRegister.byNumber('S-04')!.state, PlateState.built);
-    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.built);
+    expect(PlateRegister.byNumber('S-03B')!.state, PlateState.built);
   });
 
   test('the register holds the set, in the order a reader reads it', () {
     final List<String> numbers =
         PlateRegister.plates.map((p) => p.number).toList();
-    expect(numbers.length, 18);
+    expect(numbers.length, 16);
     expect(numbers.first, 'S-00');
     expect(numbers.last, 'S-12');
-    expect(numbers, contains('S-03a'));
-    expect(numbers, contains('S-03b'));
+    expect(numbers, contains('S-03A'));
+    expect(numbers, contains('S-03B'));
     // Nineteen, and the nineteenth is not a repeat: S-03a is the combined
     // footing details (A1 at 1:20) and S-03a-c is the footing schedule that
     // follows it (A4, not to scale). Two sheets with two jobs, not one plate
     // counted twice - which is what the count was raised to say.
-    expect(numbers, contains('S-03a-c'));
+    expect(numbers, contains('S-03A-C'));
     // Nothing repeats, and nothing is out of order: the ordinals only go up.
     expect(numbers.toSet().length, numbers.length);
     var last = -1;
@@ -97,25 +97,61 @@ void main() {
     }
   });
 
+  // One case, one spelling, and one place that spells it. The register carried
+  // S-03a and S-09b beside S-08A; the composer now letters a split plate in
+  // upper case, and a hand-written lettered number anywhere else is the second
+  // place the same name is written - which is how two spellings of one plate
+  // get printed in one set.
+  test('every number in the register is upper case', () {
+    for (final PlateEntry e in PlateRegister.plates) {
+      expect(e.number, e.number.toUpperCase(),
+          reason: '${e.number} is registered in lower case');
+    }
+  });
+
+  test('no lettered plate number is written by hand in lib', () {
+    // S-03A and S-03A-C are the register's; S-01A and S-08A are the composer's,
+    // counted from the sheets a plate took. A lettered number typed into any
+    // other file is a name that will drift from both.
+    final RegExp handWritten = RegExp(r"'S-\d{2}-?[A-Za-z]");
+    final List<String> offenders = <String>[];
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      if (e.path.endsWith('src/register.dart')) continue;
+      if (e.path.endsWith('dxf/sheet_register.dart')) continue;
+      final List<String> lines = e.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final String line = lines[i];
+        if (line.trimLeft().startsWith('//')) continue;
+        if (handWritten.hasMatch(line)) {
+          offenders.add('${e.path}:${i + 1}: ${line.trim()}');
+        }
+      }
+    }
+    expect(offenders, isEmpty,
+        reason: 'a lettered plate number is written by hand:\n'
+            '${offenders.join('\n')}');
+  });
+
   test('a plate in two parts is one ordinal with two letters', () {
-    final PlateEntry a = PlateRegister.byNumber('S-03a')!;
-    final PlateEntry b = PlateRegister.byNumber('S-03b')!;
+    final PlateEntry a = PlateRegister.byNumber('S-03A')!;
+    final PlateEntry b = PlateRegister.byNumber('S-03B')!;
     expect(a.ordinal, 3);
     expect(b.ordinal, 3);
-    expect(a.part, 'a');
-    expect(b.part, 'b');
+    expect(a.part, 'A');
+    expect(b.part, 'B');
     expect(PlateRegister.byNumber('S-04')!.part, '');
   });
 
   test('a sheet carries the number it was given, not its place in the list', () {
     // The second sheet of a two-sheet plate: same number, letter b.
-    expect(LayoutEngine.sheetLabelFor('S-03', 0, 2), 'S-03a');
-    expect(LayoutEngine.sheetLabelFor('S-03', 1, 2), 'S-03b');
+    expect(LayoutEngine.sheetLabelFor('S-03', 0, 2), 'S-03A');
+    expect(LayoutEngine.sheetLabelFor('S-03', 1, 2), 'S-03B');
     // A whole plate keeps its own number whatever its position.
     expect(LayoutEngine.sheetLabelFor('S-08', 0, 1), 'S-08');
     expect(LayoutEngine.sheetLabelFor('S-10', 3, 1), 'S-10');
     // A number that already carries a letter is not lettered again.
-    expect(LayoutEngine.sheetLabelFor('S-03a', 0, 2), 'S-03a');
+    expect(LayoutEngine.sheetLabelFor('S-03A', 0, 2), 'S-03A');
     // A sheet with no number stays without one rather than inventing one.
     expect(LayoutEngine.sheetLabelFor('', 0, 3), '');
   });
@@ -140,11 +176,11 @@ void main() {
       block: const TitleBlock(
         project: '',
         title: 'BEAM DETAILS',
-        sheetNo: 'S-03a',
+        sheetNo: 'S-03A',
       ),
     );
     expect(laid.sheets, isNotEmpty);
-    expect(laid.sheets.first.sheetLabel, 'S-03a');
+    expect(laid.sheets.first.sheetLabel, 'S-03A');
     // And it is on the paper, in the block, not only in the layout object.
     final List<Prim> prims = const Emitter().sheet(
       laid.sheets.first,
@@ -154,7 +190,7 @@ void main() {
       for (final Prim p in prims)
         if (p.text != null) p.text!,
     ];
-    expect(words, contains('S-03a'),
+    expect(words, contains('S-03A'),
         reason: 'the sheet number is not printed on the sheet');
   });
 
@@ -171,7 +207,7 @@ void main() {
     expect(PlateRegister.byNumber('S-07')!.state, PlateState.built);
     // S-03b and S-04 are both built: the cap detail and the layout that names
     // the caps it details, and neither refuses.
-    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.built);
+    expect(PlateRegister.byNumber('S-03B')!.state, PlateState.built);
     expect(PlateRegister.byNumber('S-04')!.state, PlateState.built);
     // A plate the kernel draws is not refused: S-08 is the beam details, and
     // the beam generator draws it.
@@ -188,7 +224,7 @@ void main() {
   test('every number a note mentions is a plate in the register', () {
     const List<String> notes = <String>[
       'The column schedule is on S-06; the beam details wait on S-08.',
-      'Pile cap detail: S-03b. Footing plan: S-02.',
+      'Pile cap detail: S-03B. Footing plan: S-02.',
       'Nothing here points at S-04 yet.',
     ];
     for (final String note in notes) {

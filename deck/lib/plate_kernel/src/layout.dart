@@ -136,7 +136,7 @@ class SheetLayout {
   final int sheetNumber;
   final int sheetCount;
 
-  /// The number printed on the sheet: S-03a, S-10. It comes from the register,
+  /// The number printed on the sheet: S-03A, S-10. It comes from the register,
   /// through the plate's own title block, and never from this sheet's position
   /// in the list - a plate regenerated in a different order keeps its number.
   final String sheetLabel;
@@ -466,13 +466,16 @@ class LayoutEngine {
   /// The number a plate's k-th sheet carries.
   ///
   /// A plate that needs more than one sheet keeps its own number and takes a
-  /// letter: S-03a and S-03b are one plate in two parts, not the third and the
+  /// letter: S-03A and S-03B are one plate in two parts, not the third and the
   /// fourth plate of the set. A number that already ends in a letter is left
   /// alone - it was split before it reached here.
   static String sheetLabelFor(String number, int index, int count) {
     if (count <= 1 || number.isEmpty) return number;
-    if (RegExp(r'[a-z]$').hasMatch(number)) return number;
-    return '$number${String.fromCharCode(97 + index)}';
+    // Upper case: S-08A, not S-08a. The register writes its parts in upper
+    // case and two cases for one letter means an index that sorts or matches by
+    // the number gets two answers for the same plate.
+    if (RegExp(r'[A-Z]$').hasMatch(number)) return number;
+    return '$number${String.fromCharCode(65 + index)}';
   }
 
   /// The sheet a plate gets when nothing on it can be drawn.

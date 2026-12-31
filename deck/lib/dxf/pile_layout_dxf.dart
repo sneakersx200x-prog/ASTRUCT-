@@ -1,6 +1,6 @@
 // S-04, the pile layout: where every pile under every cap stands.
 //
-// The plate the set was missing. A pile cap detail (S-03b) gives the cap's
+// The plate the set was missing. A pile cap detail (S-03B) gives the cap's
 // thickness, its steel and its cover; it does not say how many piles stand
 // under which column or where their centres are, and a piling rig reads the
 // centres. So this plate is the one the site sets out from, and the tag on each

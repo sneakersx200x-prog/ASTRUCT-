@@ -490,7 +490,7 @@ void main() {
   // cap at two scales is not a drift as long as each says its own scale and
   // each is right for what it prints.
   test("the register's S-03b is the scale the kernel plate composes at", () {
-    final entry = PlateRegister.byNumber('S-03b')!;
+    final entry = PlateRegister.byNumber('S-03B')!;
     expect(entry.state, PlateState.built);
     // C1, the cap the register was measured on: 790 square, 450 thick, one
     // pile of 600 on a 450 column. The plate carries the cap's final size -
@@ -517,7 +517,7 @@ void main() {
       block: const TitleBlock(
         project: 'Building A',
         title: 'PILE CAP C1',
-        sheetNo: 'S-03b',
+        sheetNo: 'S-03B',
       ),
     );
     expect(laid.sheets, isNotEmpty, reason: laid.refusals.join('; '));
@@ -550,7 +550,7 @@ void main() {
       frame: SheetFrame(
         paper: SheetPaper.a3,
         title: 'PILE CAP DETAILS',
-        number: 'S-03b',
+        number: 'S-03B',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 29),
