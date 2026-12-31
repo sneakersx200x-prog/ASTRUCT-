@@ -8238,8 +8238,8 @@ const Map<String, String> _units = {
   // is pulled onto the letter beside it without the mark, so «م²» prints as a
   // digit run inside the Arabic.
   'kN/m2': 'kN/م\u200E\u200E²',
-  'N/mm2': 'ن/مم²',
-  'N/mm²': 'ن/مم²',
+  'N/mm2': 'ن/مم\u2066\u2069\u200E²',
+  'N/mm²': 'ن/مم\u2066\u2069\u200E²',
   'MPa': 'م.ب',
   'no.': '',
   'brick': 'طوبة',
