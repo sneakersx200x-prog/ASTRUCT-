@@ -460,9 +460,14 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           const SizedBox(height: 4),
           Row(
             children: <Widget>[
-              Text(
-                '${tr('Where the load stands')} · ${_n(loadAt)} m',
-                style: ts(context, size: 12.5, color: t.muted),
+              // A label and a number in a row that owns the width: on a 360
+              // phone the sentence ran past the edge and took the number with
+              // it. The text takes what is left and wraps inside it.
+              Expanded(
+                child: Text(
+                  '${tr('Where the load stands')} · ${_n(loadAt)} m',
+                  style: ts(context, size: 12.5, color: t.muted),
+                ),
               ),
             ],
           ),
