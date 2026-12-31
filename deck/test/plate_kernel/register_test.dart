@@ -167,7 +167,11 @@ void main() {
         rows: <List<String>>[
           <String>['B1', '3Ø16'],
         ],
-        scaleDenominator: 50,
+        // A schedule says it is not to scale, and the composer places it at
+        // printed size. Built at 1:50 it was 50 times the paper it prints on:
+        // the table declared itself scale-less and handed over geometry drawn
+        // at a scale, and the sheet was refused for the contradiction.
+        scaleDenominator: 1,
       ).view(),
     ];
     final LayoutResult laid = const LayoutEngine().compose(
