@@ -345,6 +345,7 @@ class LayoutEngine {
     // fits A1 at 1:20, and the 1:20 is the sheet a reader can read. The paper
     // is the tie-break, not the first thing chosen.
     List<SheetLayout>? bestSet;
+    List<String> bestWhy = const <String>[];
     for (final size in PaperSize.values.reversed) {
       if (size.index > smallest.index) continue;
       if (size.index < paper.size.index) break;
@@ -359,6 +360,7 @@ class LayoutEngine {
         print('SET(composeSet) size=${size.code} for ${plates.length} plate(s)');
       }
       final sheets = <SheetLayout>[];
+      final List<String> why = <String>[];
       var allFit = true;
       for (final plate in plates) {
         final List<SheetLayout> made = _onSize(plate, p);
@@ -368,6 +370,7 @@ class LayoutEngine {
         }
         if (made.length == 1) {
           sheets.add(made.first);
+          why.addAll(made.first.refusals);
           continue;
         }
         // A plate that needed more than one sheet is numbered with a letter,
@@ -375,6 +378,7 @@ class LayoutEngine {
         // S-01b. The sheet count the block prints is the set's, set below.
         final String base = made.first.block.sheetNo;
         for (var i = 0; i < made.length; i++) {
+          why.addAll(made[i].refusals);
           sheets.add(_labelled(
             made[i],
             sheetLabelFor(base, i, made.length),
@@ -387,12 +391,16 @@ class LayoutEngine {
       final List<SheetLayout> candidate = _asSet(sheets, paper, plates);
       if (bestSet == null || _betterSet(candidate, bestSet)) {
         bestSet = candidate;
+        bestWhy = why;
       }
     }
     if (bestSet != null) {
       return LayoutResult(
         sheets: bestSet,
-        refusals: const <String>[],
+        // A set can be published and still be short: the sheets that came out
+        // are kept, and what did not fit travels with them instead of being
+        // swallowed here.
+        refusals: bestWhy,
         minTextMm: minTextMm,
       );
     }
@@ -522,15 +530,30 @@ class LayoutEngine {
       final bool printedSize =
           built.isNotEmpty && built.every((PlateView v) => v.notToScale);
       final List<String> failed = <String>[];
-      final sheet = _tryPlace(
-        built,
-        p.drawingBox,
-        printedSize ? 1 : d,
-        p,
-        plate.block,
-        plate.notes,
-        checkFailure: failed,
-      );
+      // The arrangements [compose] already tries, tried here too. This path is
+      // the one a whole plate takes, and it placed the views in one greedy
+      // pass: a sheet of one elevation, one table and two sections came out as
+      // three rows, the elevation sharing a row with a section, and the plate
+      // dropped from 1:10 to 1:20 for room it did not need. The widest view
+      // alone on the first row and the small ones filling the row under it
+      // needs no extra height and keeps the larger scale.
+      SheetLayout? sheet;
+      for (var pass = 0; pass < 2 && sheet == null; pass++) {
+        for (final int? cols in const <int?>[null, 2, 1]) {
+          sheet = _tryPlace(
+            built,
+            p.drawingBox,
+            printedSize ? 1 : d,
+            p,
+            plate.block,
+            plate.notes,
+            maxCols: cols,
+            widestFirst: pass == 1,
+            checkFailure: failed,
+          );
+          if (sheet != null) break;
+        }
+      }
       // Every attempt, including the ones that came back with nothing: a
       // trace that only reports success is silent in exactly the case worth
       // tracing.
@@ -559,6 +582,13 @@ class LayoutEngine {
     while (pending.isNotEmpty) {
       SheetLayout? placedHere;
       var placedCount = 0;
+      // The finest scale wins, not the fullest sheet. Taking the first fit
+      // filled each sheet with as many views as it could hold and paid for it
+      // with a scale: the elevation and the table shared one A4 sheet at
+      // 1:100, where the elevation alone would have been 1:20. A reader can
+      // read a 1:20 elevation and turn the page for the table; nothing makes
+      // a 1:100 elevation readable. The count of views breaks a tie.
+      var placedD = double.infinity;
       for (var take = pending.length; take >= 1; take--) {
         for (final d in SheetScale.denominators) {
           // The next `take` views from where the last sheet stopped, whatever
@@ -600,13 +630,52 @@ class LayoutEngine {
           }
           if (attempt == null) continue;
           if (attempt.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
-          placedHere = attempt;
-          placedCount = take;
-          break;
+          final bool finer = d < placedD - 1e-9;
+          final bool sameFiner = (d - placedD).abs() <= 1e-9 && take > placedCount;
+          if (placedHere == null || finer || sameFiner) {
+            placedHere = attempt;
+            placedCount = take;
+            placedD = d;
+          }
         }
-        if (placedHere != null) break;
       }
-      if (placedHere == null) return const <SheetLayout>[];
+      if (placedHere == null) {
+        // What was placed stays placed. The plate was split because it did not
+        // fit one sheet, the first sheets came out, and then one group that
+        // would not fit anywhere threw the whole plate away - two sheets of
+        // work deleted by a return statement, and the caller told "no single
+        // sheet size holds every plate of the set". A sheet that is on paper is
+        // not made worse by a sheet that is not: the set ships with what it
+        // has and says on its face what is missing, by name and by number.
+        if (out.isEmpty) return const <SheetLayout>[];
+        final PlateView stuck = pending.first;
+        final double stuckD = _denominatorOf(stuck, 1);
+        final _InkBox stuckInk = _inkOf(stuck, stuckD);
+        final double stuckH = stuckInk.h + titleGapMm + _bandMm(stuck, stuckInk.w);
+        final String why = '${plate.block.sheetNo}: '
+            '${pending.map((PlateView v) => v.label).join(', ')} did not fit '
+            '${p.size.code} (drawing area '
+            '${p.drawingBox.w.toStringAsFixed(0)} x '
+            '${p.drawingBox.h.toStringAsFixed(0)} mm). ${stuck.label} is drawn '
+            'at 1:${stuckD.toStringAsFixed(0)} and needs '
+            '${stuckH.toStringAsFixed(0)} mm of height. Print it on a larger '
+            'sheet, or on this one portrait, or split the sections off.';
+        final SheetLayout last = out.removeLast();
+        out.add(SheetLayout(
+          paper: last.paper,
+          block: last.block,
+          views: last.views,
+          sheetNumber: last.sheetNumber,
+          sheetCount: last.sheetCount,
+          sheetLabel: last.sheetLabel,
+          notes: last.notes,
+          refusals: <String>[...last.refusals, why],
+          reason: why,
+          notToScale: last.notToScale,
+          scaleText: last.scaleText,
+        ));
+        return out;
+      }
       out.add(placedHere);
       pending.removeRange(0, placedCount);
     }
@@ -809,11 +878,15 @@ class LayoutEngine {
           // half empty; a plate of five views wants two columns or one, and
           // which one it wants is a property of the paper it is on, not of the
           // code. The first arrangement that fits, at the largest scale, wins.
-          final List<int?> arrangements = <int?>[
+          const List<int?> arrangements = <int?>[
             null,
             2,
             1,
           ];
+          // Each arrangement in the order given, then the same set with the
+          // widest view first: the widest-first pass is the one that keeps a
+          // sheet at the largest scale when one drawing is over half the field.
+          for (var pass = 0; pass < 2; pass++) {
           for (final int? cols in arrangements) {
             final sheet = _tryPlace(
               at,
@@ -823,6 +896,7 @@ class LayoutEngine {
               block,
               notes,
               maxCols: cols,
+              widestFirst: pass == 1,
             );
             // The trace prints every attempt, including the ones that came
             // back with nothing: a trace that only reports success is silent in
@@ -840,6 +914,7 @@ class LayoutEngine {
               sheetHere = sheet;
             }
             break;
+          }
           }
         }
       }
@@ -1244,6 +1319,7 @@ class LayoutEngine {
     TitleBlock block,
     List<String> notes, {
     int? maxCols,
+    bool widestFirst = false,
     bool retryForBlock = true,
     List<String>? checkFailure,
   }) {
@@ -1310,6 +1386,37 @@ class LayoutEngine {
       }
       groupW.add(w);
       groupH.add(h);
+    }
+
+    // Widest first. The order the plate hands the views over is the order it
+    // wants them read, and for a sheet of one elevation, one table and two
+    // sections that order puts the elevation second: the greedy row takes the
+    // table, cannot fit the elevation beside it, and the elevation then shares
+    // its row with a section - three rows where two would do, and the sheet
+    // drops a scale for room it did not need. Sorting by width puts the widest
+    // drawing alone on the first row and lets the small ones fill the row
+    // under it. Only when one view is over half the field: a plan with many
+    // like-sized views reads better in the order it was given.
+    if (widestFirst && groups.length > 1 && groupW.any((double w) => w > area.w * 0.5)) {
+      final List<int> order = List<int>.generate(groups.length, (int i) => i)
+        ..sort((int a, int b) => groupW[b].compareTo(groupW[a]));
+      final List<List<PlateView>> g2 = <List<PlateView>>[];
+      final List<double> w2 = <double>[];
+      final List<double> h2 = <double>[];
+      for (final int i in order) {
+        g2.add(groups[i]);
+        w2.add(groupW[i]);
+        h2.add(groupH[i]);
+      }
+      groups
+        ..clear()
+        ..addAll(g2);
+      groupW
+        ..clear()
+        ..addAll(w2);
+      groupH
+        ..clear()
+        ..addAll(h2);
     }
 
     // Rows: as many groups as fit side by side, in the order they were given.

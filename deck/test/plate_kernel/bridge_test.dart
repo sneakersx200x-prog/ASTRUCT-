@@ -78,11 +78,11 @@ void main() {
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
-    // Three sheets, one per kind of drawing: the schedule (S-08), the
-    // elevations (S-08A) and the typical details (S-08B). The exporter writes
-    // one PDF per composed sheet, so the count is the number of plates.
+    // One sheet: the schedule, the elevation and the two sections are one
+    // plate, S-08, because they describe one beam and a reader who wants the
+    // steel wants all three. The exporter writes one PDF per composed sheet.
     expect(out.pdfs.length, r.plates.length);
-    expect(out.pdfs.length, 3);
+    expect(out.pdfs.length, 1);
     for (final Uint8List pdf in out.pdfs) {
       expect(pdf.length, greaterThan(2000));
     }

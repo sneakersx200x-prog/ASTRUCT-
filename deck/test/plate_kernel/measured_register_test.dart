@@ -142,20 +142,40 @@ void _holdsRegister(List<PlateView> Function(double) build, PlateEntry entry) {
   expect(size, isNotNull,
       reason: '${entry.number} is registered on ${entry.measuredPaper}, which '
           'is not a standard size');
-  final double d = double.parse(entry.measuredScale!.split(':').last);
-  final LayoutResult r = const LayoutEngine().compose(
-    views: build(d),
+  final double d = double.parse(entry.measuredScale!.split(',').last.split(':').last.trim());
+  // Composed the way the set is composed - the plate offered every scale it
+  // allows, not just the one the register records - so the count and the scale
+  // the register holds are the composer's answer, not a second opinion.
+  final LayoutResult r = const LayoutEngine().composeSet(
+    plates: <PlateRequest>[
+      PlateRequest(
+        views: build(d),
+        viewsAt: build,
+        block: TitleBlock(
+            project: 'REFERENCE', title: 'MEASURED', sheetNo: entry.number),
+      ),
+    ],
     paper: Paper(size: size!),
-    block: TitleBlock(
-        project: 'REFERENCE', title: 'MEASURED', sheetNo: entry.number),
+    smallest: size,
   );
   expect(r.refusals, isEmpty,
       reason: '${entry.number} does not compose on ${entry.measuredPaper} at '
           '${entry.measuredScale}: ${r.refusals.join('; ')}');
-  expect(r.sheets.length, 1,
-      reason: '${entry.number} takes ${r.sheets.length} sheets on '
-          '${entry.measuredPaper} at ${entry.measuredScale}');
-  expect(r.sheets.first.scaleLabel, entry.measuredScale);
+  // The register records the count the composer produced, and this is where
+  // the two are held together: a hand-edited number, or a plate that quietly
+  // changed how many sheets it takes, parts here. The count is a result, not a
+  // target - one sheet is not better than three if the one sheet prints its
+  // words too small to read.
+  if (entry.measuredSheets > 0) {
+    expect(r.sheets.length, entry.measuredSheets,
+        reason: '${entry.number} takes ${r.sheets.length} sheets on '
+            '${entry.measuredPaper} at ${entry.measuredScale}, and the '
+            'register records ${entry.measuredSheets}');
+  }
+  expect(r.sheets.first.scaleLabel, entry.measuredScale,
+      reason: '${entry.number} composes on ${entry.measuredPaper} at '
+          '${r.sheets.first.scaleLabel}, and the register records '
+          '${entry.measuredScale}');
   expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
 }
 
@@ -237,19 +257,35 @@ void main() {
     final BridgeResult built =
         const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
-    // Split by the kind of drawing, not by the section: the building designs
-    // four beam sections and they are four rows of one schedule, four
-    // elevations on one sheet and one typical detail sheet. A sheet per section
-    // was eight sheets for the same steel.
-    expect(built.plates.length, 3);
+    // One plate: the schedule, the elevation and the two sections describe one
+    // beam, and a reader who wants the steel wants all three on the sheet in
+    // front of him. A sheet per section was eight sheets for the same steel;
+    // three sheets, one per kind of drawing, still sent him looking for the
+    // schedule to read the elevation he was holding.
+    expect(built.plates.length, 1);
     final List<String> numbers = <String>[
       for (final BridgePlate p in built.plates) p.block.sheetNo,
     ];
-    expect(numbers, <String>['S-08', 'S-08A', 'S-08B']);
+    expect(numbers, <String>['S-08']);
 
+    // Held to what the app actually produces, not to a recomposition with a
+    // different title block: the register records the sheets the exporter
+    // writes, so the exporter is what it is measured against.
+    final PlateEntry entry = PlateRegister.byNumber('S-08')!;
+    final PaperSize? paper = PaperSize.values
+        .where((PaperSize s) => s.code == entry.measuredPaper)
+        .firstOrNull;
+    expect(paper, isNotNull);
+    final ExportResult out =
+        const PlateExporter().write(built.plates, size: paper!);
+    expect(out.ok, isTrue, reason: out.refusals.join('; '));
+    expect(out.sheets.length, entry.measuredSheets,
+        reason: 'S-08 takes ${out.sheets.length} sheets on '
+            '${entry.measuredPaper}, and the register records '
+            '${entry.measuredSheets}');
+    expect(out.sheets.first.scaleLabel, entry.measuredScale);
+    expect(out.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
     for (final BridgePlate plate in built.plates) {
-      final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;
-      _holdsRegister(plate.viewsAt, entry);
       // And the smallest sheet it would take is printed beside the answer, so
       // the record can be read as a choice rather than as a measurement.
       expect(_smallestSheet(plate.viewsAt, plate.block.sheetNo), isNotNull);

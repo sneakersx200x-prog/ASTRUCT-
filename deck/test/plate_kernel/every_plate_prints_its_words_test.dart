@@ -194,6 +194,58 @@ void main() {
       }
     }
   });
+
+  // A plate that does not fit one sheet is split, not refused. A4 is the paper
+  // an engineer with a small printer has, and S-08 - a table, one elevation and
+  // two sections - does not fit it whole. The split composed the sheets and
+  // then threw them away when the last group would not fit anywhere, and the
+  // exporter reported "no single sheet size holds every plate of the set": two
+  // sheets of work deleted by a return statement, and a message that says
+  // nothing can be done when two thirds of it already was. This holds the
+  // split, so restoring the single-sheet protection breaks it here instead of
+  // on a site.
+  test('A4 splits the beam plate into sheets instead of refusing it', () {
+    final Project pr = _project();
+    final AppState st = AppState(isAr: false, webFonts: false);
+    st.openProject(pr);
+    final List<BeamRow> rows = beamRowsFromModel(
+      st.model!,
+      section: (BeamLine l) => const BeamSection(
+        widthMm: 300,
+        depthMm: 600,
+        coverMm: 40,
+        bottomBarMm: 16,
+        bottomCount: 4,
+        topBarMm: 16,
+        topCount: 3,
+        stirrupMm: 8,
+        stirrupSpacingMm: 150,
+        stirrupLegs: 2,
+      ),
+    );
+    final BridgeResult b = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+    final ExportResult out = const PlateExporter().write(b.plates, size: PaperSize.a4);
+    expect(
+      out.sheets.length,
+      greaterThanOrEqualTo(2),
+      reason: 'A4 holds S-08 in parts; a set that comes back with no sheet is a '
+          'plate the engineer cannot print at all',
+    );
+    // Every sheet that came out prints its own scale, and none of them is the
+    // 1:100 a greedy split reached for to fit two views on one page.
+    for (final SheetLayout sh in out.sheets) {
+      expect(sh.views, isNotEmpty);
+      expect(sh.smallestPrintedTextMm, greaterThanOrEqualTo(kReadableMm - 1e-6));
+    }
+    // What did not fit is named, with a number and a way out - not "no single
+    // sheet size holds every plate of the set".
+    if (out.refusals.isNotEmpty) {
+      final String why = out.refusals.first;
+      expect(why, contains('S-08'));
+      expect(why, contains('SECTION'));
+      expect(why, matches(RegExp(r'\d+ mm')));
+    }
+  });
 }
 
 PaperSize _paperOf(String? code) {

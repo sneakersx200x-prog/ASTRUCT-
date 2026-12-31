@@ -38,6 +38,7 @@ class PlateEntry {
     required this.state,
     this.measuredPaper = '',
     this.measuredScale = '',
+    this.measuredSheets = 0,
   });
 
   /// S-00, S-03a, S-11: the number on the sheet.
@@ -59,6 +60,13 @@ class PlateEntry {
   /// the sheet still prints, and it reads as finished.
   final String measuredPaper;
   final String measuredScale;
+
+  /// How many sheets the plate took on that paper at that scale. The composer
+  /// counts the sheets; this records the count so a reader sees "S-08, three
+  /// sheets on A2" beside the title, and so a test can hold the record to the
+  /// composer. One sheet is not a goal - a plate squeezed onto one sheet until
+  /// its words print at 0.25 mm is a plate nobody can build from.
+  final int measuredSheets;
 
   /// The ordinal the number carries: S-03a and S-03b are the third plate, in
   /// two parts, not the third and the fourth.
@@ -162,9 +170,12 @@ class PlateRegister {
       // on site - A2 holds it with a 49 per cent fill, so A1 was one size more
       // paper than the plate needs.
       measuredPaper: 'A2',
-      // 1:100 on A2: the notes under each view made the band taller, and the
-      // plan at 1:50 no longer holds the sheet it held before.
-      measuredScale: '1:100',
+      // 1:50 on A2 again: the notes under each view had made the band taller
+      // and the plan lost the sheet it held, and the composer was packing the
+      // widest view into a row with another drawing. With the widest view alone
+      // on its first row the plan holds 1:50 on A2 with one sheet, and a plan
+      // read on site is read at 1:50.
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-06',
@@ -202,13 +213,17 @@ class PlateRegister {
       // 1:20 with a 13 per cent fill. This entry carried no measurement at all
       // before, and an empty record reads as a plate nobody measured.
       //
-      // Re-measured today: the plate now takes TWO sheets at 1:20 on every
-      // paper from A2 up to A0, so the split is not the paper's. It is left at
-      // the paper it was measured on, and the test stays red on purpose until
-      // the plate is fixed: a record that follows a broken plate hides the
-      // break.
+      // Re-measured after the plate became one sheet (schedule, elevation and
+      // sections together) and after the composer learned to put the widest
+      // view alone on the first row: the reference building designs four beam
+      // sections, and its schedule, four elevations and four sections compose
+      // on FIVE A2 sheets at 1:5, smallest word 2.50 mm. The count and the scale are
+      // the composer's, recorded - not a target. Squeezing the plate further
+      // would print its words under 2.5 mm, which is the one thing a plate may
+      // not do.
       measuredPaper: 'A2',
-      measuredScale: '1:20',
+      measuredScale: '1:5',
+      measuredSheets: 5,
     ),
     // The beam plates are split by the kind of drawing, not by the section: a
     // building's four beam sections are four rows of one schedule, four

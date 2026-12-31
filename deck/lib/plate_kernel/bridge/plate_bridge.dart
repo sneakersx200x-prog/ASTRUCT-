@@ -257,27 +257,49 @@ class PlateBridge {
         _beamInput(bySection[section]!, typicalMark),
     ];
 
+    // One sheet, not three: the schedule, the elevations and the typical
+    // details are read in the same hand, and three plates came out as three A1
+    // sheets at 9, 6 and 15 per cent fill.
+    final BridgePlate schedulePlate = _beamSchedulePlate(
+      number: sheetNo,
+      table: table,
+      revision: revision,
+      language: language,
+    );
+    final BridgePlate elevationsPlate = _beamElevationsPlate(
+      number: sheetNo,
+      sections: sections,
+      inputs: inputs,
+      revision: revision,
+      language: language,
+    );
+    final BridgePlate detailsPlate = _beamDetailsPlate(
+      number: sheetNo,
+      sections: sections,
+      inputs: inputs,
+      revision: revision,
+      language: language,
+    );
     return BridgeResult(
       plates: <BridgePlate>[
-        _beamSchedulePlate(
-          number: numbers[0],
-          table: table,
-          revision: revision,
-          language: language,
-        ),
-        _beamElevationsPlate(
-          number: numbers[1],
-          sections: sections,
-          inputs: inputs,
-          revision: revision,
-          language: language,
-        ),
-        _beamDetailsPlate(
-          number: numbers[2],
-          sections: sections,
-          inputs: inputs,
-          revision: revision,
-          language: language,
+        BridgePlate(
+          viewsAt: (double d) => <PlateView>[
+            ...schedulePlate.at(d).views,
+            ...elevationsPlate.at(d).views,
+            ...detailsPlate.at(d).views,
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'BEAMS - DETAILS',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            ...schedulePlate.notes,
+            ...elevationsPlate.notes,
+            ...detailsPlate.notes,
+          ],
         ),
       ],
     );
@@ -1541,7 +1563,12 @@ class PlateExporter {
         pdfs: pdfs,
         dxfs: dxfs,
         lines: lines,
-        refusals: unprintable,
+        // What the layout refused travels with the sheets it did produce. A
+        // set that is short - a plate whose sections did not fit this paper -
+        // used to come back clean because only the print failures were
+        // collected here, so the file looked complete and one sheet was
+        // missing.
+        refusals: <String>[...result.refusals, ...unprintable],
         sheets: result.sheets,
       );
     }
