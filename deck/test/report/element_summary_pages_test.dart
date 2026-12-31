@@ -124,6 +124,15 @@ Project _project() {
   p.setValue('footings', 'concreteDensity', 25.0);
   p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 20.0);
+  // The exposure class is what the column's cover is read from, Table 4-13:
+  // without it the column design refuses before it produces a group, and every
+  // family that stands on a column - the columns, the pads, the ties - leaves
+  // the bill. A fixture without it is a building with no columns in it, and a
+  // sheet that prints its totals on one is a sheet that proves nothing about
+  // the columns.
+  p.setValue('cover', 'exposure', 'carbonation');
+  p.setValue('cover', 'column', 25.0);
+  p.setValue('cover', 'beam', 25.0);
   p.setValue('slab', 'fcu', 30.0);
   p.setValue('slab', 'fy', 400.0);
   p.setValue('slab', 'barDia', 12.0);
@@ -260,19 +269,6 @@ void main() {
     // old design in place for a reader to print.
     expect(identical(after, before), isFalse);
   });
-}
-
-/// The pages a member prints, from the saved bytes: the same count the set's
-/// own cover uses.
-Future<int> _pages(SetMember m, ReportFonts f) async {
-  final pw.Document doc = pw.Document();
-  for (final pw.Page page in m.pages(f, 1, 1)) {
-    doc.addPage(page);
-  }
-  final List<int> bytes = await doc.save();
-  return RegExp(r'/Type\s*/Page[^s]')
-      .allMatches(String.fromCharCodes(bytes))
-      .length;
 
   testWidgets('a refused stair is a sheet that says why, not four dashes', (
     WidgetTester tester,
@@ -604,7 +600,7 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
       ElementFamily.tieBeams: 'Tie beams',
     };
 
-    int familiesWithConcrete = 0;
+    final Set<ElementFamily> printedConcrete = <ElementFamily>{};
     for (final ElementFamily family in ElementFamily.values) {
       if (!family.presentIn(r)) continue;
       final FamilySheet sheet = family.sheetOf(r, p, 'en');
@@ -642,7 +638,7 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
         for (final String? k in sheet.keys) q.of(k).concreteM3,
       ];
       if (concrete.every((double? v) => v != null)) {
-        familiesWithConcrete++;
+        printedConcrete.add(family);
         expect(
           concrete.fold<double>(0.0, (double a, double? v) => a + v!),
           closeTo(q.concreteM3!, 0.01),
@@ -665,13 +661,28 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
       }
     }
     // A loop that skipped every family would pass without measuring anything,
-    // which is the failure this whole file is about.
+    // which is the failure this whole file is about. And the columns are named
+    // rather than counted: the fixture this test used to build declared no
+    // exposure class, so the column design refused, the columns family was not
+    // on the sheet at all, and a count of three passed on the slabs, the beams
+    // and the pads - the three that do not stand on a column.
     expect(
-      familiesWithConcrete,
-      greaterThan(2),
+      printedConcrete,
+      contains(ElementFamily.columns),
       reason:
-          'no family on this building printed its members\' concrete, so '
-          'nothing above measured a column of numbers',
+          'the columns are not among the families that printed their members\' '
+          'concrete: ${printedConcrete.map((ElementFamily f) => f.name).join(', ')}',
+    );
+    expect(
+      printedConcrete,
+      containsAll(<ElementFamily>[
+        ElementFamily.slab,
+        ElementFamily.beams,
+        ElementFamily.footings,
+      ]),
+      reason:
+          'a family that is designed and measured is missing from the sheet: '
+          '${printedConcrete.map((ElementFamily f) => f.name).join(', ')}',
     );
   });
 
@@ -804,4 +815,23 @@ String? _textLayer(Uint8List pdf) {
   final ProcessResult r = Process.runSync('pdftotext', <String>[tmp.path, '-']);
   if (r.exitCode != 0) return null;
   return r.stdout as String;
+}
+
+/// The pages a member prints, from the saved bytes: the same count the set's
+/// own cover uses.
+///
+/// It sits after `main` and not inside it: this function was once opened where
+/// `main` closed, and the nine tests written under it - five of them older than
+/// this patch - became statements after its `return`, so they never registered
+/// and never ran. `--plain-name` could not find them by name, which is how the
+/// file was caught: a test that does not exist cannot be filtered for.
+Future<int> _pages(SetMember m, ReportFonts f) async {
+  final pw.Document doc = pw.Document();
+  for (final pw.Page page in m.pages(f, 1, 1)) {
+    doc.addPage(page);
+  }
+  final List<int> bytes = await doc.save();
+  return RegExp(r'/Type\s*/Page[^s]')
+      .allMatches(String.fromCharCodes(bytes))
+      .length;
 }
