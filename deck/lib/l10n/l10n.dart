@@ -322,12 +322,13 @@ const Map<String, String> _ar = {
   'the part added after the finishes: {8} mm against {9} mm (L/{10}, Eq {11})':
       'الجزء اللي بيتضاف بعد التشطيبات: {8} مم مقابل {9} مم، حد \u2066L/{10}\u2069، '
       'معادلة \u2066{11}\u2069',
-  'the part added after the finishes: {8} mm, and its limit is not chosen: cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63':
+  'the part added after the finishes: {8} mm, and its limit is not chosen: cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63 - the answer is on the slab page':
       'الجزء اللي بيتضاف بعد التشطيبات: {8} مم، وحدّه لسه ماتحددش: بند \u20664-3-1-2\u2069 '
       'بيطبع \u2066L/480\u2069 معادلة \u20664-78\u2069 لما العناصر المجاورة تكون متأثرة بالترخيم، '
-      'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لما ماتكونش، ص.4-63',
-  'whether the adjoining elements are affected by the deflection: L/480 (Eq 4-78) if they are, L/240 (Eq 4-79) if they are not, p.4-63':
-      'هل العناصر المجاورة متأثرة بالترخيم: \u2066L/480\u2069 معادلة \u20664-78\u2069 لو متأثرة، '
+      'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لما ماتكونش، ص.4-63 — والاختيار في شاشة البلاطة',
+  'whether the adjoining elements are affected by the deflection - answered on the slab page: L/480 (Eq 4-78) if they are, L/240 (Eq 4-79) if they are not, p.4-63':
+      'هل العناصر المجاورة متأثرة بالترخيم — الاختيار في شاشة البلاطة: '
+      '\u2066L/480\u2069 معادلة \u20664-78\u2069 لو متأثرة، '
       'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لو مش متأثرة، ص.4-63',
   'The limit after the finishes, cl 4-3-1-2':
       'حدّ ما بعد التشطيبات، بند \u20664-3-1-2\u2069',

@@ -178,10 +178,13 @@ BeamSpanDeflection beamSpanDeflection({
   );
 }
 
-/// The field the row waits for when cl. 4-3-1-2's limb has not been answered.
+/// The field the row waits for when cl. 4-3-1-2's limb has not been answered,
+/// with the page that asks it: a reader who sees a beam line waiting and does
+/// not know where the answer lives has a name and no door.
 const String kBeamAdjoiningFillIn =
-    'whether the adjoining elements are affected by the deflection: L/480 '
-    '(Eq 4-78) if they are, L/240 (Eq 4-79) if they are not, p.4-63';
+    'whether the adjoining elements are affected by the deflection - answered '
+    'on the slab page: L/480 (Eq 4-78) if they are, L/240 (Eq 4-79) if they '
+    'are not, p.4-63';
 
 /// The row's last line when the limb has been answered: {8} the part added
 /// after the finishes, {9} its limit, {10} the divisor, {11} the equation.
@@ -194,7 +197,8 @@ const String kBeamAfterFinishesAnswered =
 const String kBeamAfterFinishesOpen =
     'the part added after the finishes: {8} mm, and its limit is not chosen: '
     'cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are '
-    'affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63';
+    'affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63 '
+    '- the answer is on the slab page';
 
 /// The line's row: the span that deflects most, against its own limit.
 ///
