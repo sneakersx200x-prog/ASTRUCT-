@@ -292,6 +292,35 @@ List<ColumnCheck> columnChecks(
       ],
       atMost: true,
     ),
+    // The ceiling the bars can pass without the ratio passing. cl 6-4-7 item
+    // ب holds the steel the 250 mm spacing forces to 4 % / 5 % / 6 % / 8 % by
+    // the column's place in the frame, and a section whose spacing needs more
+    // than that is over the clause while it is inside its own section ceiling.
+    // The engine knew it and nothing printed it: `steelOverClauseCeiling` had
+    // no reader, so a column the clause refuses read as a column that passes.
+    ColumnCheck(
+      id: 'steel_clause_ceiling',
+      nameEn: 'Longitudinal steel against the spacing ceiling, 6-4-7 item ب',
+      value: g.steelPct,
+      limit: g.steelClauseCeilingPct,
+      unit: '%',
+      verdict:
+          verdictAgainst(value: g.steelPct, limit: g.steelClauseCeilingPct),
+      source: const SourceRef.code('6-4-7-ب', page: '6-55'),
+      noteKey: 'The bars the 250 mm spacing forces put {0} % on the section, '
+          'against the {1} % the clause allows at this column\'s place in the '
+          'frame. This is a ceiling the bars can pass while the section\'s own '
+          'ceiling still holds, and the answer is a bigger section, not fewer '
+          'bars.{2}',
+      noteArgs: <String>[
+        g.steelPct.toStringAsFixed(2),
+        g.steelClauseCeilingPct.toStringAsFixed(1),
+        g.steelPct > g.steelClauseCeilingPct + 1e-9 && advice.isNotEmpty
+            ? ' $advice'
+            : '',
+      ],
+      atMost: true,
+    ),
     if (!g.settled || !g.sizeSettled)
       ColumnCheck(
         id: 'convergence',

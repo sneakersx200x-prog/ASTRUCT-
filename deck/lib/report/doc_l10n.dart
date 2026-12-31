@@ -291,6 +291,8 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\'s own ceiling still holds, and the answer is a bigger section, not fewer bars.{2}':
+      'الأسياخ اللي بيجبرها تباعد ٢٥٠ مم بتحط {0}٪ على المقطع، مقابل {1}٪ اللي البند بيسمح بها في مكان العمود ده من الإطار. ده سقف الحديد يقدر يعديه والسقف التاني للمقطع لسه سليم، والحل مقطع أكبر مش أسياخ أقل.{2}',
   'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.':
       'الشبكة بترسم {0} خط في X، و{1} منهم مقاومين: {2} مش جزء من النظام المقاوم في الاتجاه ده.',
   'The grid draws {0} lines in Y and {1} of them resist: {2} are not part of the lateral system in this direction.':
