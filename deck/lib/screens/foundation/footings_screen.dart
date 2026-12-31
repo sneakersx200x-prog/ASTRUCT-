@@ -1074,7 +1074,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
       spacingBMm: r.spacingB,
       spacingLMm: r.spacingL,
       coverMm: cover,
-      barDiaMm: _config?.footingBarMm ?? 16,
+      // The bar the design used, not a page setting: nothing on this page ever
+      // wrote `footingBarMm`, so the fallback was the only value this line
+      // could read and the plan would have stayed Ø16 the day the design used
+      // another bar. The result carries the one the engine counted on.
+      barDiaMm: r.barDiaMm,
       bandWidthMm: r.bandWidthBMm,
       // The call a fixer reads off the plan: the cover, the bar and its two
       // spacings, and the depth the footing was designed at. The same four
@@ -1084,7 +1088,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // both directions" and as "200 in two layers", and a man reading a
       // bar call off a drawing does not stop to ask which.
       callLabel: '${tr('Cover')} ${cover.toStringAsFixed(0)} · '
-          'Ø${(_config?.footingBarMm ?? 16).toStringAsFixed(0)}@'
+          'Ø${r.barDiaMm.toStringAsFixed(0)}@'
           '${r.spacingB.round()}'
           '${r.spacingB.round() == r.spacingL.round() ? ' ${tr('each way')}' : ' / ${r.spacingL.round()}'}'
           ' · ${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}',

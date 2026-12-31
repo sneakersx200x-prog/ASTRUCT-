@@ -1377,6 +1377,11 @@ class _SlabScreenState extends State<SlabScreen> {
             height: 170,
             child: CustomPaint(
               size: Size.infinite,
+              // Two units on one call, and they are the fields': the
+              // thickness is millimetres and the two spans are metres, and the
+              // painter multiplies the spans by 1000 itself. Handing it metres
+              // where it wants millimetres draws a 4.7 mm panel that still
+              // looks like a panel.
               painter: SlabSketchPainter(
                 thicknessMm: _byKey('thickness'),
                 shortSpanM: _byKey('spanM'),
