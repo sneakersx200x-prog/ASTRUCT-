@@ -29,7 +29,11 @@ def failing(path):
     for raw in open(path, encoding='utf-8', errors='replace'):
         m = FAIL.match(raw.rstrip('\n'))
         if m:
-            out.append(m.group(1).strip())
+            # The expanded reporter prints the path in front of the name:
+            #   16:17 +4017 ~1 -184: .../deck/test/shell/routes_test.dart: a name [E]
+            # The list is keyed by the name alone, so the path is not part of it.
+            name = re.sub(r'^.*?\.dart: ', '', m.group(1).strip())
+            out.append(name)
     return out
 
 
