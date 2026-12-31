@@ -1134,7 +1134,22 @@ class PlateBridge {
     // schedule then runs to more sheets, which is a cost, not a wrong drawing.
     // The number travels with the paper instead of sitting in this line, so a
     // set printed on another size does not need the code opened.
-    const int rowsPerBlock = 48;
+    // How many rows a block holds, measured on the paper instead of written
+    // here. One row's block is the block's fixed height - header, band, rules -
+    // and every row after it adds exactly one row height, so the number a
+    // drawing box holds is (field - fixed) / row. On A1 that is 79 rows: a
+    // block of 79 prints 531 mm against the 534 mm the drawing box gives, and
+    // 80 prints 537 and does not fit. The 48 this line used to carry was a
+    // guess that left a third of the sheet empty, and 40 before it was another.
+    final double oneRowMm =
+        GeneralSchedulePlate.blockMm(rows.take(1).toList()).heightMm;
+    final double rowMm = rows.length < 2
+        ? 0
+        : GeneralSchedulePlate.blockMm(rows.take(2).toList()).heightMm - oneRowMm;
+    final double fieldH0 = Paper(size: paper).drawingBox.h;
+    final int rowsPerBlock = rowMm <= 0
+        ? rows.length
+        : ((fieldH0 - (oneRowMm - rowMm)) / rowMm).floor().clamp(1, rows.length);
     // How many blocks the paper takes, computed from the block's own printed
     // size and the paper's field rather than read off a table of numbers
     // somebody measured one paper at a time. A table of numbers is the thing

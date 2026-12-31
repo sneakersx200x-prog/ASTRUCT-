@@ -345,6 +345,36 @@ void main() {
       // screens were measured: the thinnest page that draws a building is the
       // 3D model at 11,206 edges, and the thickest page that draws nothing but
       // a paragraph is the assistant at 7,094. A blank page is under 100.
+      // A settings page is controls, not prose. The floor below asks whether a
+      // page says enough, and a page of switches says little on purpose: the
+      // settings screen paints eleven labels and seventy-one characters, and
+      // that is the whole of it. So it is measured by the other half of "not a
+      // stub" - each control has to change the app it sits on - and a page of
+      // dead switches fails here by name instead of passing on its captions.
+      //
+      // The three controls are the three the page exists for, and they are
+      // read from the state the page writes: the theme, the unit and the
+      // language. Tapped in that order because the last one turns the page
+      // Arabic, and the two before it are found by their Latin labels.
+      if (id == 'settings') {
+        final ThemeMode themeBefore = state.themeMode;
+        final String unitsBefore = state.units;
+        final bool arBefore = state.isAr;
+        await tester.tap(find.text('Light').first);
+        await tester.pump();
+        await tester.tap(find.text('mm').first);
+        await tester.pump();
+        await tester.tap(find.text('ع').first);
+        await tester.pump();
+        expect(state.themeMode, isNot(themeBefore),
+            reason: 'settings: the theme control changes nothing');
+        expect(state.units, isNot(unitsBefore),
+            reason: 'settings: the unit control changes nothing');
+        expect(state.isAr, isNot(arBefore),
+            reason: 'settings: the language control changes nothing');
+        fine.add(id);
+        return;
+      }
       final bool draws = ink >= 10000;
       if (!draws && (strings.length < minStrings || chars < minChars || !hasNumber)) {
         empty.add('$id: ${strings.length} strings, $chars chars, number=$hasNumber');

@@ -10,6 +10,7 @@
 // buttons in the bar and the two rows on this page cannot disagree.
 import 'package:flutter/material.dart';
 
+import '../app_version.dart';
 import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
@@ -114,6 +115,16 @@ class SettingsScreen extends StatelessWidget {
             children: <Widget>[
               Text('ASTRUCT · ECP 203 / 2025',
                   style: ts(context, size: 13, color: t.text)),
+              const SizedBox(height: 4),
+              // The build he is running, on the screen he was sent to for it.
+              // It lived in app_version.dart and was printed by the update
+              // notice alone, so on 31 December he went to settings to answer
+              // "which build?" and found no number - and said there was no
+              // settings screen. The screen was there; the number was not.
+              // One expression, the same one the notice prints, so the two
+              // cannot disagree about which build he has.
+              Text(installedStamp,
+                  style: ts(context, size: 12, color: t.muted)),
               const SizedBox(height: 4),
               Text('© ${DateTime.now().year}',
                   style: ts(context, size: 12, color: t.muted)),

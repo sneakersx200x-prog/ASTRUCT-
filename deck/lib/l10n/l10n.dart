@@ -19,6 +19,20 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // Three sentences the census found by rendering the Arabic page: the pages
+  // asked the dictionary through tr() and the dictionary had no entry, so each
+  // printed English. A guard that reads call sites saw the literal and could
+  // not see that the entry was missing; the page itself could.
+  'one verdict for every row it is checked on':
+      'حكم واحد على كل صف بيتفحص عليه',
+  'the width of a tie is not less than 1/20 of its clear span, subject to the slenderness limit of 6-7-1-3, and it need not exceed 450 mm. The design takes the tie as part of the resisting system, under 6-8':
+      'عرض كمرة الربط مش أقل من 1/20 من بحرها الخالص، بشرط حد النحافة في '
+          '6-7-1-3، ومش لازم يزيد عن 450 مم. والتصميم بياخد كمرة الربط جزء من '
+          'النظام المقاوم، تحت 6-8',
+  'the row-by-row arrangement of the bars is not computed in the engine yet: the schedule prints each bar as text, and the clear spacing is a distance between rows':
+      'ترتيب الأسياخ صف ورا صف مش محسوب في المحرك لسه: الجدول بيطبع كل سيخ '
+          'كنص، والمسافة الصافية مسافة بين صفوف',
+
   // The seismic run's own reasons, printed on the dashboard when there is no
   // run to read.
   'the seismic run produced no numbers': 'الرن الزلزالي ماطلعش أرقام',
