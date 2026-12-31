@@ -358,6 +358,23 @@ const String kEffectiveLengthBracingUnstated =
     'and neither is read on a guess. Answer the direction, or state the factor '
     'by hand.';
 
+/// The sentence a direction earns when it IS stated braced and the five
+/// conditions of cl 6-4-2 are not confirmed. The direction is not the missing
+/// answer - the conditions are, and they are confirmed one row each on the
+/// columns page. The sentence that named the direction sent the reader back to
+/// a question he had already answered.
+const String kEffectiveLengthBracingConditionsOne =
+    'The bracing in {0} is stated braced, and the five conditions of cl 6-4-2 '
+    '(p.6-41) are not confirmed: a direction is not read as braced until they '
+    'are. Confirm them on the columns page, or state the factor by hand.';
+
+/// The same sentence when both directions are stated braced: {0} and {1}.
+const String kEffectiveLengthBracingConditionsBoth =
+    'The bracing in {0} and {1} is stated braced, and the five conditions of '
+    'cl 6-4-2 (p.6-41) are not confirmed: a direction is not read as braced '
+    'until they are. Confirm them on the columns page, or state the factor by '
+    'hand.';
+
 const String kEffectiveLengthDash =
     '— no H0/H for this pair: table 6-10-1-b prints a dash for top end case '
     '{0} with bottom end case {1}, so the column is refused rather than '

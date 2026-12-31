@@ -8085,6 +8085,14 @@ const Map<String, String> _ar = {
       'الحمل محتاج {0} م² قواعد على الضغط ده، {1}٪ من المسقط',
   'Why not the others': 'ليه مش التانيين',
   'the frame analysis did not reach them: {0}': 'تحليل الإطار ماأوصلهومش: {0}',
+  'The bracing in {0} is stated braced, and the five conditions of cl 6-4-2 (p.6-41) are not confirmed: a direction is not read as braced until they are. Confirm them on the columns page, or state the factor by hand.':
+      'التقييد في {0} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكّدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
+  'The bracing in {0} and {1} is stated braced, and the five conditions of cl 6-4-2 (p.6-41) are not confirmed: a direction is not read as braced until they are. Confirm them on the columns page, or state the factor by hand.':
+      'التقييد في {0} و{1} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكّدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
+  'braced in {0}: the five conditions of cl 6-4-2, p.6-41 are not confirmed, so the direction is not read as braced - confirm them on the columns page':
+      'مربوط في {0}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فالاتجاه مابيتقريش مربوط — أكّدهم في صفحة الأعمدة',
+  'braced in {0} and {1}: the five conditions of cl 6-4-2, p.6-41 are not confirmed, so neither direction is read as braced - confirm them on the columns page':
+      'مربوط في {0} و{1}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فمفيش اتجاه بيتقري مربوط — أكّدهم في صفحة الأعمدة',
   'the water level is not entered, so the recommendation says nothing about dewatering':
       'منسوب المياه مش مدخل، فالتوصية مابتقولش حاجة عن النزح',
   'the area checks (the raft and the combined footing) need the total service load, which this page does not ask for: the recommendation reads the ground alone':

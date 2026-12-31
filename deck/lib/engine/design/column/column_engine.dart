@@ -136,6 +136,19 @@ const String kBraceNoteUnstatedBoth =
     'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
     'until you do';
 
+/// The row's sentence when a direction is stated braced and the checklist is
+/// what holds it back: the direction is answered, the conditions are not.
+const String kBraceNoteConditionsOne =
+    'braced in {0}: the five conditions of cl 6-4-2, p.6-41 are not confirmed, '
+    'so the direction is not read as braced - confirm them on the columns '
+    'page';
+
+/// The same sentence for two directions: {0} and {1}.
+const String kBraceNoteConditionsBoth =
+    'braced in {0} and {1}: the five conditions of cl 6-4-2, p.6-41 are not '
+    'confirmed, so neither direction is read as braced - confirm them on the '
+    'columns page';
+
 /// The sentence a column row carries when the two directions disagree. {0} and
 /// {1} are the two states as keys ('braced', 'unbraced'), {2} the one the
 /// column was designed on.
@@ -483,6 +496,33 @@ class ColumnsConfig {
   /// which is the state the checklist exists to keep it in. Unbraced needs no
   /// checklist - a building without the walls is unbraced whether or not
   /// anyone has looked at the four conditions.
+  /// The directions the project stated braced, in clause order, before the
+  /// checklist is read. A direction in here was answered; what is missing is
+  /// the five conditions, and a sentence that names the direction instead
+  /// sends the reader back to the question he already answered.
+  List<String> get braceStatedBracedDirections => <String>[
+    if (brace == BraceState.braced || braceX == BraceState.braced) 'X',
+    if (brace == BraceState.braced || braceY == BraceState.braced) 'Y',
+  ];
+
+  /// True where the checklist is what holds a stated braced direction back.
+  bool get braceConditionsHoldBack =>
+      braceStatedBracedDirections.isNotEmpty && !braceAllConfirmed;
+
+  /// The refusal the slenderness cap earns: the conditions when they are the
+  /// missing answer, the direction when the direction is.
+  String get bracingRefusalKey {
+    if (!braceConditionsHoldBack) return kEffectiveLengthBracingUnstated;
+    return braceStatedBracedDirections.length == 1
+        ? kEffectiveLengthBracingConditionsOne
+        : kEffectiveLengthBracingConditionsBoth;
+  }
+
+  /// The slots [bracingRefusalKey] takes.
+  List<String> get bracingRefusalArgs => braceConditionsHoldBack
+      ? braceStatedBracedDirections
+      : braceNoteArgs;
+
   BraceState get braceXResolved => _direction(brace, braceX);
 
   /// The bracing in Y, the same way.
@@ -693,6 +733,13 @@ class ColumnsConfig {
   /// state are keys too ('braced', 'unbraced'), and the screen translates them
   /// before it fills them.
   String? get braceNoteKey {
+    // A stated braced direction held back by the checklist is not an
+    // unanswered direction: the row names the conditions, not the direction.
+    if (braceConditionsHoldBack) {
+      return braceStatedBracedDirections.length == 1
+          ? kBraceNoteConditionsOne
+          : kBraceNoteConditionsBoth;
+    }
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
     if (x == BraceState.unknown && y == BraceState.unknown) {
@@ -707,6 +754,7 @@ class ColumnsConfig {
 
   /// The slots [braceNoteKey] takes.
   List<String> get braceNoteArgs {
+    if (braceConditionsHoldBack) return braceStatedBracedDirections;
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
     if (x == BraceState.unknown || y == BraceState.unknown) {
@@ -822,8 +870,10 @@ class ColumnsConfig {
       // on 1.20 whatever the frame was. The end-case pair is refused the same
       // way, one function above.
       return EffectiveLength(
-        refusalKey: kEffectiveLengthBracingUnstated,
-        refusalArgs: <String>[axis],
+        refusalKey: bracingRefusalKey,
+        refusalArgs: braceConditionsHoldBack
+            ? braceStatedBracedDirections
+            : <String>[axis],
       );
     }
     if (ke != null) {
@@ -894,7 +944,7 @@ class ColumnsConfig {
     if (!e.belowTable || ke == null) return null;
     // No table is named when the bracing is unstated: the card prints the
     // refusal key with [braceNoteArgs] instead.
-    if (isBraced == null) return kEffectiveLengthBracingUnstated;
+    if (isBraced == null) return bracingRefusalKey;
     return kEffectiveLengthBelowTable;
   }
 
@@ -913,7 +963,7 @@ class ColumnsConfig {
     final bool? bracedNow = isBraced;
     // Unstated bracing prints the refusal key, whose one argument is the
     // directions the project has not answered.
-    if (bracedNow == null) return braceNoteArgs;
+    if (bracedNow == null) return bracingRefusalArgs;
     return <String>[
       ke.toStringAsFixed(2),
       bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
@@ -2044,10 +2094,10 @@ class ColumnsDesign {
 
   /// The sentence that goes with [slendernessCapUnstated], with the directions
   /// the project has not answered.
-  String get slendernessCapRefusal => kEffectiveLengthBracingUnstated;
+  String get slendernessCapRefusal => config.bracingRefusalKey;
 
   /// The directions [slendernessCapRefusal] asks about.
-  List<String> get slendernessCapArgs => config.braceNoteArgs;
+  List<String> get slendernessCapArgs => config.bracingRefusalArgs;
 
   /// The refusal a screen prints when a group's section did not meet its own
   /// demand: the code the outcome type already carries, with the two numbers it
