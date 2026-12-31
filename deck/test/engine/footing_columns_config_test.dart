@@ -213,7 +213,7 @@ void main() {
         fy: 400,
       );
       final Map<String, (double, double)> screen =
-          _sectionsOf(modelColumnDesign(m, const [], config));
+          _sectionsOf(modelColumnDesignSettled(m, const [], config));
       final FootingsDesign pads = footingsForModel(lateralCases: const [], 
         m,
         config: _soil,
@@ -245,7 +245,7 @@ void main() {
         fy: 400,
       );
       final Map<String, (double, double)> screen =
-          _sectionsOf(modelColumnDesign(m, const [], config));
+          _sectionsOf(modelColumnDesignSettled(m, const [], config));
       final FootingsDesign pads = footingsForModel(
         lateralCases: const [],
         m,

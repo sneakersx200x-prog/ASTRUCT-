@@ -303,8 +303,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       // whole chain on the frame that is drawing the page.
       designWith: (model == null || design == null)
           ? null
-          : (Map<String, double> overrides) =>
-              modelColumnDesign(model, lateralCases, sectionConfig, overrides),
+          // The settled door, the same one the table above is printed from: a
+          // section the engineer types is checked against the design the page
+          // shows, not against one pass of a frame that was never re-solved.
+          : (Map<String, double> overrides) => modelColumnDesignSettled(
+                model,
+                lateralCases,
+                sectionConfig,
+                overrides: overrides,
+              ),
     );
 
     final List<Widget> body = <Widget>[];
