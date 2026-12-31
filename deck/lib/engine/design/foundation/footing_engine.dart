@@ -136,6 +136,19 @@ class FootingsConfig {
     this.serviceRatioCapped = false,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
+    // The three numbers a sliding or overturning check is compared with, and
+    // they are the footings' own inputs: a base that carries wind and no
+    // earthquake still has to be checked for sliding, and a friction
+    // coefficient that can only be stated on the seismic page made that check
+    // impossible for exactly that building. Null is not a number: the row says
+    // which one it is waiting for.
+    //
+    // ECP 203-2025 asks for the check (8-8-2-4 p.151) and prints no mu; the
+    // acceptance factors are not printed either. They are the engineer's, and
+    // the screen marks a reference value as a reference value.
+    this.frictionCoefficient,
+    this.requiredSlidingFactor,
+    this.requiredOverturningFactor,
   });
 
   /// The allowable bearing pressure, kN/m². Null when the project has not
@@ -159,6 +172,18 @@ class FootingsConfig {
   /// The reinforced concrete density, kN/m3. Null when it is not entered:
   /// the net pressure and the pad weight both come from it.
   final double? concreteDensity;
+
+  /// The friction coefficient between the base and the soil, the engineer's
+  /// number: ECP 203-2025 asks for the sliding check (8-8-2-4 p.151) and
+  /// prints no value for mu. It is a footing input, not a seismic one - a
+  /// building carrying wind and no earthquake slides like any other.
+  final double? frictionCoefficient;
+
+  /// The acceptance factors the check is compared with. The code requires
+  /// equilibrium and prints no factor in the pages read, so a factor is the
+  /// engineer's, and a check without one is not a pass.
+  final double? requiredSlidingFactor;
+  final double? requiredOverturningFactor;
 
   /// The project's exposure section, جدول (٤-١١) p.4-68, read from the one
   /// field every element reads (`cover/crackSection`). The section is 4-11's;
@@ -1722,7 +1747,15 @@ class FootingsDesign {
     return FootingResult(
       barDiaMm: c.footingBarMm,
       equilibrium: footingEquilibrium(
-        axialKN: f.seismicAxialKN,
+        // The axial the two equilibrium checks are compared with. The seismic
+        // run's own combination when there is one (0.90 D + S, eq (3-9) p.3-4);
+        // and when the building carries wind and no earthquake there is no
+        // such run, so the stabilising gravity load is the one the clause names
+        // for the same purpose: 0.90 D. A sliding check that could not be made
+        // on a wind-only building was a check that only existed for buildings
+        // with a seismic page.
+        axialKN: f.seismicAxialKN ??
+            (f.deadKN == null ? null : 0.9 * f.deadKN!),
         padWeightKN: padWeightKN,
         soilWeightKN: soilWeightKN,
         horizontalKN: f.horizontalKN,
@@ -2634,9 +2667,16 @@ FootingsDesign footingsForModel(
         horizontalKN: lateralByLoc[r.loc.id]?.shearKN,
         overturningMomentKNm: lateralByLoc[r.loc.id]?.overturningKNm,
         lateralCaseName: lateralCaseByLoc[r.loc.id],
-        frictionCoefficient: seismic?.frictionCoefficient,
-        requiredSlidingFactor: seismic?.requiredSlidingFactor,
-        requiredOverturningFactor: seismic?.requiredOverturningFactor,
+        // The footings' own inputs first, the seismic page's as the fallback a
+        // project saved before they moved still reads. A pad checked against a
+        // coefficient the engine found in another module is the arrangement
+        // that made a wind-only building unable to check sliding at all.
+        frictionCoefficient:
+            config.frictionCoefficient ?? seismic?.frictionCoefficient,
+        requiredSlidingFactor:
+            config.requiredSlidingFactor ?? seismic?.requiredSlidingFactor,
+        requiredOverturningFactor: config.requiredOverturningFactor ??
+            seismic?.requiredOverturningFactor,
         columnBMm: r.group.bMm,
         columnHMm: r.group.hMm,
         // The moment at the base, not the column's envelope. The footing stands

@@ -9,6 +9,8 @@
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
 import '../../input/project/geotech_project.dart';
+import '../../input/project/seismic_inputs.dart' show SeismicInput;
+import '../../input/project/seismic_project.dart';
 import '../../input/project/soil_inputs.dart' show foundingDepthOf, soilDensityOf;
 import '../../input/project/project.dart';
 import '../../input/project/crack_section.dart';
@@ -112,7 +114,32 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       // than a pad weighed on someone else's concrete.
       soilDensity: soilDensityOf(p).value,
       concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
+      // The equilibrium check's three inputs. Read from the footings module,
+      // where a footing input belongs, and from the seismic page only as the
+      // fallback a project saved before the move still holds.
+      frictionCoefficient: p.maybeNumber(kFootingsModule, 'frictionCoefficient') ??
+          _seismicNumber(p, 'friction'),
+      requiredSlidingFactor:
+          p.maybeNumber(kFootingsModule, 'requiredSlidingFactor') ??
+              _seismicNumber(p, 'requiredSlidingFactor'),
+      requiredOverturningFactor:
+          p.maybeNumber(kFootingsModule, 'requiredOverturningFactor') ??
+              _seismicNumber(p, 'requiredOverturningFactor'),
     );
+
+/// A number from the seismic page's own blob, for the fallback above.
+double? _seismicNumber(Project p, String key) {
+  final SeismicInput? input = decodeSeismicInput(
+    p.value<String>(kSeismicModule, kSeismicInputKey),
+  );
+  if (input == null) return null;
+  return switch (key) {
+    'friction' => input.frictionCoefficient,
+    'requiredSlidingFactor' => input.requiredSlidingFactor,
+    'requiredOverturningFactor' => input.requiredOverturningFactor,
+    _ => null,
+  };
+}
 
 /// The pads for this model, or none with the reason.
 PadsFor3D footingsFor3D(BuildingModel model, Project? p) {

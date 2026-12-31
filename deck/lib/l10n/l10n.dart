@@ -1193,6 +1193,21 @@ const Map<String, String> _ar = {
   'ECP 201-2012 8-8-2-4, p.151': 'كود 201-2012، 8-8-2-4، ص151',
   'Sliding and overturning at the footing are computed on the horizontal load distributed over the lateral elements by their stiffness, with the torsional amplification of 8-7-3-2-4, p.138-139.': 'الانزلاق والانقلاب عند القاعدة محسوبين على الحمل الأفقي الموزع على العناصر الجانبية بجساءتها، مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
   'Sliding and overturning at the footing are not computed yet: they need the horizontal load, distributed over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.137) with the torsional amplification of 8-7-3-2-4, p.138-139, and that load is not wired to the footing.': 'الانزلاق والانقلاب عند القاعدة مش محسوبين لسه: محتاجين الحمل الأفقي موزع على العناصر الجانبية بجساءتها (8-7-3-2-3 بند 5، ص137) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139، والحمل ده مش موصل بالقاعدة.',
+  'Sliding and overturning at the footing are not computed: the project has '
+          'no wind run and no seismic run, so no lateral case reaches the '
+          'footing and there is no horizontal load to check against. Run the '
+          'wind page or the seismic page and the two rows fill themselves.':
+      'الانزلاق والانقلاب عند القاعدة مش محسوبين: المشروع ملهوش تشغيل رياح ولا '
+          'تشغيل زلازل، فمفيش حالة أفقية بتوصل للقاعدة ومفيش حمل أفقي يتحقق عليه. '
+          'شغّل صفحة الرياح أو صفحة الزلازل والصفين يتملّوا.',
+  'Sliding and overturning at the footing are not computed: the row names the '
+          'input it is waiting for, and the horizontal load is the one '
+          'distributed over the lateral elements by their stiffness '
+          '(8-7-3-2-3 item 5, p.137) with the torsional amplification of '
+          '8-7-3-2-4, p.138-139.':
+      'الانزلاق والانقلاب عند القاعدة مش محسوبين: الصف بيسمّي المدخل اللي '
+          'مستنيه، والحمل الأفقي هو الموزع على العناصر الجانبية بجساءتها '
+          '(8-7-3-2-3 بند 5، ص137) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
   'The footings are not measured from the columns':
       'القواعد مش مقاسة من الأعمدة',
   'A field the design needs is empty': 'فيه حقل التصميم محتاجه فاضي',
@@ -6911,11 +6926,16 @@ const Map<String, String> _ar = {
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',
   'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
+  'no lateral case reached this footing: the project has no wind run and '
+          'no seismic run, so there is no horizontal force to check against':
+      'مفيش حالة أفقية وصلت للقاعدة: المشروع ملهوش تشغيل رياح ولا تشغيل زلازل، '
+          'فمفيش قوة أفقية تتحقق عليها',
   'the horizontal load': 'الحمل الأفقي',
   'the horizontal load (by stiffness, 8-7-3-2-3 p.137, with the torsion of '
       '8-7-3-2-4 p.138-139)':
       'الحمل الأفقي (بالجساءة، \u20668-7-3-2-3\u2069 ص137، مع التواء \u20668-7-3-2-4\u2069 ص\u2066138-139\u2069)',
   'the friction coefficient': 'معامل الاحتكاك',
+  'Friction coefficient': 'معامل الاحتكاك',
   'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
   'the overturning moment': 'عزم الإقلاب',
   'the footing dimension': 'بعد القاعدة',

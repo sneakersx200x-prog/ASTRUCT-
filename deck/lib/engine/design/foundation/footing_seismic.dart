@@ -132,6 +132,15 @@ FootingEquilibrium footingEquilibrium({
   // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
   // equal share drops the torsion and is on the unsafe side, so the row says
   // what is missing and why it is not there yet.
+  /// True when the footing has no horizontal force AND no overturning moment:
+  /// nobody ran a wind case or a seismic case for the building. That is not an
+  /// input the engineer is missing - it is a run nobody made - and the two send
+  /// a reader to different places.
+  final bool noLateralCase = horizontalKN == null && overturningMomentKNm == null;
+  const String noCaseKey =
+      'no lateral case reached this footing: the project has no wind run and '
+      'no seismic run, so there is no horizontal force to check against';
+
   Check notComputed(String key, List<String> missing, String id) => Check(
         id: id,
         nameKey: key,
@@ -142,9 +151,12 @@ FootingEquilibrium footingEquilibrium({
         // is a row the reader can act on, and the other three appear as the
         // list shortens.
         needsInput: inputFor(missing),
-        noteEn:
-            enf('not computed: {0} not stated', <String>[missing.join(', ')]),
-        noteAr: arf('not computed: {0} not stated', <String>[
+        noteEn: noLateralCase
+            ? enf(noCaseKey, const <String>[])
+            : enf('not computed: {0} not stated', <String>[missing.join(', ')]),
+        noteAr: noLateralCase
+            ? arf(noCaseKey, const <String>[])
+            : arf('not computed: {0} not stated', <String>[
           missing.map((String k) => arf(k, const <String>[])).join(
                 arf(' and ', const <String>[]),
               ),
@@ -346,9 +358,11 @@ Check _check({
 /// in the sentence because they decide how the horizontal load is distributed,
 /// and that distribution is the whole reason an equal share was refused.
 String footingEquilibriumLine(Iterable<FootingEquilibrium?> rows) {
-  final bool computed = rows.any(
-    (FootingEquilibrium? e) => e != null && e.computed,
-  );
+  final List<FootingEquilibrium> all = <FootingEquilibrium>[
+    for (final FootingEquilibrium? e in rows)
+      if (e != null) e,
+  ];
+  final bool computed = all.any((FootingEquilibrium e) => e.computed);
   if (computed) {
     return enf(
       'Sliding and overturning at the footing are computed on the horizontal '
@@ -357,11 +371,29 @@ String footingEquilibriumLine(Iterable<FootingEquilibrium?> rows) {
       const <String>[],
     );
   }
+  // Two different instructions, and one sentence cannot carry both: "there is
+  // no horizontal case" sends the reader to a run, "an input is missing" sends
+  // him to a field. The sentence that said the load "is not wired to the
+  // footing" was true once and became false the day it was wired - a page that
+  // tells a reader to wait for work that is already done is worse than a page
+  // that says nothing.
+  final bool noCase = all.isNotEmpty &&
+      all.every((FootingEquilibrium e) =>
+          e.horizontalKN == null && e.momentKNm == null);
+  if (noCase) {
+    return enf(
+      'Sliding and overturning at the footing are not computed: the project has '
+      'no wind run and no seismic run, so no lateral case reaches the footing '
+      'and there is no horizontal load to check against. Run the wind page or '
+      'the seismic page and the two rows fill themselves.',
+      const <String>[],
+    );
+  }
   return enf(
-    'Sliding and overturning at the footing are not computed yet: they need the '
-    'horizontal load, distributed over the lateral elements by their stiffness '
-    '(8-7-3-2-3 item 5, p.137) with the torsional amplification of 8-7-3-2-4, '
-    'p.138-139, and that load is not wired to the footing.',
+    'Sliding and overturning at the footing are not computed: the row names the '
+    'input it is waiting for, and the horizontal load is the one distributed '
+    'over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.137) '
+    'with the torsional amplification of 8-7-3-2-4, p.138-139.',
     const <String>[],
   );
 }

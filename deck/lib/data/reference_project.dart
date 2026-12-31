@@ -16,6 +16,10 @@
 library;
 
 import '../engine/input/project/crack_section.dart' show kCrackSectionKey;
+import '../engine/input/project/wind_inputs.dart';
+import '../engine/input/tools/wind_tables.dart'
+    show WindSite, WindTerrain, WindExposure, WindOpenings;
+import '../engine/input/project/wind_project.dart';
 import '../engine/input/project/geotech_project.dart';
 import '../engine/input/project/soil_layers.dart' show SoilKind;
 import '../engine/input/project/project.dart';
@@ -168,4 +172,69 @@ void writeReferenceValues(Project p) {
   // The concrete's own weight is the project's own unit weight, not a second
   // number: the loads and the pad are the same concrete.
   p.setValue('footings', 'concreteDensity', 25.0);
+
+  // The three numbers the sliding and overturning rows are compared with. They
+  // are **sample entries**, and they say so:
+  //
+  //   mu = 0.55   the reference site's soil is the sand this file already
+  //               describes (18 kN/m3). ECP 203-2025 asks for the sliding
+  //               check, 8-8-2-4 p.151, and prints no mu. 0.55 is the
+  //               friction of sand under a footing - tan of about 29 degrees -
+  //               written here as an example's number, not as a code value.
+  //   factors 1.5 the acceptance factors. The code requires equilibrium under
+  //               the 8-5 combinations and prints no factor in the pages read,
+  //               so the factor is the engineer's; 1.5 is this example's.
+  //
+  // A real project gets none of this from here: the footings screen asks for
+  // them, and a project that has not entered them says which one it is waiting
+  // for instead of printing a verdict it did not reach.
+  p.setValue('footings', 'frictionCoefficient', 0.55);
+  p.setValue('footings', 'requiredSlidingFactor', 1.5);
+  p.setValue('footings', 'requiredOverturningFactor', 1.5);
+
+  // The wind, so the building has a horizontal case and its footings can be
+  // checked for sliding and overturning. Without it every footing prints
+  // "not computed" on those two rows - and that is not an input the engineer
+  // is missing, it is a case nobody ran, which reads the same on the page.
+  //
+  // Every number below is read off the code, not chosen:
+  //   V       table (7-1), Cairo, 33 m/s
+  //   terrain table (7-2), flat, slope not over 5 per cent, k = 1.00
+  //   exposure table (7-3), C - the centres of large cities, z0 = 1.00
+  //   the plan and the height are this building's own: 15 x 12 m, five storeys
+  //   of 3.1 m, and the wind strikes the long face, which pushes along the
+  //   short dimension.
+  p.setValue(
+    kWindModule,
+    kWindInputKey,
+    encodeWindPage(
+      const WindPage(
+        inputs: WindInputs(
+          route: WindRoute.ordinary,
+          site: WindSite.cairo,
+          terrain: WindTerrain.flat,
+          exposure: WindExposure.c,
+          heightM: 15.5,
+          lengthM: 15.0,
+          widthM: 12.0,
+          direction: WindDirection.onLongFace,
+          buildingKind: WindBuildingKind.rectangular,
+          roofSlopeDeg: 0,
+          // table (7-4) case 4: a residential building with openings on all
+          // four faces, C_i = +0.30 / -0.30, both computed.
+          openings: WindOpenings.allFour,
+          // Annex 7-A prints C_s = 1.00 for a building under 60 m, and this
+          // one is 15.5 m. Entered, not computed: the app prints it as entered.
+          csEntered: 1.00,
+          // Eq. (7-5), cl. 7-5-5: the internal k is read at the mean height of
+          // the openings. This building is symmetric, so its mean opening
+          // height is half its height: 15.5 / 2 = 7.75 m.
+          internalHeightM: 7.75,
+          // Five storeys of 3.1 m: the levels the wind is distributed over, and
+          // the same height the columns are designed at.
+          storeyLevelsM: <double>[3.1, 6.2, 9.3, 12.4, 15.5],
+        ),
+      ),
+    ),
+  );
 }

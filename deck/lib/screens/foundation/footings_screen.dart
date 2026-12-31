@@ -51,6 +51,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/source_mark.dart';
 import '../../widgets/gap_name.dart';
 import '../../engine/input/tools/number_input.dart';
 
@@ -314,6 +315,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
       serviceRatio: serviceRatioReadOf(_app?.project).ratio,
       soilDensity: _valueOf('soilDensity'),
       concreteDensity: _valueOf('concreteDensity'),
+      // The equilibrium check's three inputs, read from the project the way
+      // `footingsConfigOf` reads them: they are footing inputs, and a page that
+      // built its own config without them left the sliding and overturning rows
+      // not computed on a building whose lateral case was already there.
+      frictionCoefficient:
+          _app?.project?.maybeNumber(kFootingsModule, 'frictionCoefficient'),
+      requiredSlidingFactor:
+          _app?.project?.maybeNumber(kFootingsModule, 'requiredSlidingFactor'),
+      requiredOverturningFactor: _app?.project
+          ?.maybeNumber(kFootingsModule, 'requiredOverturningFactor'),
     );
   }
 
@@ -481,6 +492,29 @@ class _FootingsScreenState extends State<FootingsScreen> {
               _bearingRow(context, t),
               for (int i = 0; i < kFootingFields.length; i++)
                 _field(context, i, t),
+              // The three numbers the sliding and overturning rows are
+              // compared with. They are the project's, so the card prints where
+              // they came from: a value with no mark is read as the app's, and
+              // a value the engineer wrote read as the app's is the same defect
+              // as a default that never leaves.
+              _equilibriumInput(
+                context,
+                t,
+                label: 'Friction coefficient',
+                value: project?.maybeNumber(kFootingsModule, 'frictionCoefficient'),
+              ),
+              _equilibriumInput(
+                context,
+                t,
+                label: 'Required sliding factor',
+                value: project?.maybeNumber(kFootingsModule, 'requiredSlidingFactor'),
+              ),
+              _equilibriumInput(
+                context,
+                t,
+                label: 'Required overturning factor',
+                value: project?.maybeNumber(kFootingsModule, 'requiredOverturningFactor'),
+              ),
             ],
           ),
         ),
@@ -831,8 +865,13 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ],
             ),
           ),
-          if (f.hasDefault)
-            Text(tr('default'), style: ts(context, size: 9.5, color: t.faint)),
+          // The mark says "the engine's number, not yours", so it may not
+          // outlive the number: a field the engineer typed reads `default`
+          // while it holds 35, and the next reader takes 35 for a value the
+          // app chose. It shows only while the field still holds the number the
+          // engine started it on.
+          if (f.hasDefault && _value(i) == f.start)
+            const SourceMark(source: ValueSource.engineDefault),
           const SizedBox(width: 8),
           SizedBox(
             width: 96,
@@ -1130,6 +1169,43 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   style: ts(context, size: 12, color: t.rose),
                 ),
               ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// One of the equilibrium check's three inputs, with where it came from.
+  ///
+  /// A row, not a field: these are the project's numbers and this page does not
+  /// edit them yet. `not entered` is the state that matters - the check says
+  /// which input it is waiting for, and the card says the same thing in the
+  /// place the reader looks first.
+  Widget _equilibriumInput(
+    BuildContext context,
+    AppTokens t, {
+    required String label,
+    required double? value,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(tr(label), style: ts(context, size: 13))),
+          if (value == null)
+            Text(tr('not entered'), style: ts(context, size: 12, color: t.amber))
+          else ...<Widget>[
+            Text(
+              value.toStringAsFixed(2),
+              style: ts(context, size: 13, weight: FontWeight.w600),
+            ),
+            const SizedBox(width: 6),
+            // `default`, not `from the project`: nothing in the app writes
+            // these three yet, so the number came from the engine's own
+            // reference building - and a mark that says "you entered this" on a
+            // number he cannot enter is the same lie as a default that stays on
+            // a number he did. It becomes `project` the day the fields exist.
+            const SourceMark(source: ValueSource.engineDefault),
           ],
         ],
       ),
