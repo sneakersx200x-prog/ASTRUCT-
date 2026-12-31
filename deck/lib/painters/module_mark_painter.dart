@@ -29,6 +29,20 @@ enum _Mark {
   wallGuide,
   quake,
   frame,
+  // The element modules that had an icon while their neighbours had a drawing:
+  // two of them are elements the engine designs (a combined footing and a
+  // crossed-beam slab), and the rest are pages whose subject is a shape.
+  combined,
+  panelled,
+  influence,
+  tank,
+  wind,
+  geotech,
+  site,
+  mix,
+  loads,
+  model3d,
+  plan,
 }
 
 _Mark _kind(String id) {
@@ -57,6 +71,28 @@ _Mark _kind(String id) {
       return _Mark.frame;
     case 'seismic':
       return _Mark.quake;
+    case 'combined_footing':
+      return _Mark.combined;
+    case 'panelled':
+      return _Mark.panelled;
+    case 'influence':
+      return _Mark.influence;
+    case 'tank':
+      return _Mark.tank;
+    case 'wind':
+      return _Mark.wind;
+    case 'geotech':
+      return _Mark.geotech;
+    case 'site':
+      return _Mark.site;
+    case 'mix':
+      return _Mark.mix;
+    case 'loads':
+      return _Mark.loads;
+    case 'model3d':
+      return _Mark.model3d;
+    case 'plan':
+      return _Mark.plan;
     default:
       return _Mark.none;
   }
@@ -86,6 +122,9 @@ class ModuleMarkPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     final Paint bar = Paint()
       ..color = steel
+      ..style = PaintingStyle.fill;
+    final Paint solid = Paint()
+      ..color = ink
       ..style = PaintingStyle.fill;
     void dot(double x, double y, [double r = 1.1]) =>
         canvas.drawCircle(Offset(x, y), r, bar);
@@ -198,6 +237,158 @@ class ModuleMarkPainter extends CustomPainter {
             ..lineTo(s - 2, 16),
           line,
         );
+      case _Mark.combined:
+        // Two columns on one footing: the shape that is not a pad. The footing
+        // and the cap have their own marks, so this element having an icon was
+        // the one difference a reader could see and not explain.
+        rect(1.5, 12.5, 22.5, 18);
+        rect(4.5, 4, 9.5, 12.5);
+        rect(14.5, 4, 19.5, 12.5);
+        canvas.drawLine(const Offset(1, 20.5), const Offset(23, 20.5), line);
+      case _Mark.panelled:
+        // Crossed beams: the bay, and two members crossing it. One runs
+        // through and the other stops well clear of its face, which is what
+        // "crossed" means - they meet at two levels, they do not join at one.
+        // The gap is wider than the band: a break narrower than the member it
+        // breaks reads as a joint, and at 24 pixels it disappears.
+        rect(2.5, 2.5, 21.5, 21.5);
+        canvas.drawRect(const Rect.fromLTRB(2.5, 10.7, 21.5, 13.3), solid);
+        rect(10.7, 2.5, 13.3, 7.6);
+        rect(10.7, 16.4, 13.3, 21.5);
+      case _Mark.influence:
+        // The influence line of a simple span is a TRIANGLE: the reaction rises
+        // in a straight line from zero at one support to one at the other. An
+        // arch reads as a bending moment or a deflection, which is a different
+        // diagram about a different question.
+        //
+        // The member runs past both supports, and the supports stand under it:
+        // a triangle alone reads as the letter delta, and the point of the mark
+        // is that the triangle belongs to a beam.
+        canvas.drawLine(const Offset(1.5, 20), const Offset(22.5, 20), line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(5, 20)
+            ..lineTo(12, 5)
+            ..lineTo(19, 20),
+          line,
+        );
+        for (final double x in <double>[5, 19]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(x - 2.4, 23)
+              ..lineTo(x, 20)
+              ..lineTo(x + 2.4, 23),
+            line,
+          );
+        }
+      case _Mark.tank:
+        // The section: the walls, the water in them, and its level.
+        rect(4, 4, 20, 20.5);
+        canvas.drawPath(
+          Path()
+            ..moveTo(4, 11)
+            ..lineTo(7.5, 9.8)
+            ..lineTo(11.5, 11.4)
+            ..lineTo(15.5, 9.8)
+            ..lineTo(20, 11.2),
+          line,
+        );
+        for (double x = 7; x < 18; x += 4.5) {
+          canvas.drawLine(Offset(x, 14.5), Offset(x, 19), line);
+        }
+      case _Mark.wind:
+        // Pressure on a face: arrows into a wall, which is what the page reads.
+        rect(14.5, 3, 20, 21);
+        for (final double y in <double>[7, 12, 17]) {
+          canvas.drawLine(Offset(2.5, y), Offset(11.5, y), line);
+          canvas.drawPath(
+            Path()
+              ..moveTo(9.4, y - 1.7)
+              ..lineTo(11.6, y)
+              ..lineTo(9.4, y + 1.7),
+            line,
+          );
+        }
+      case _Mark.geotech:
+        // Two layers and one borehole: the ground, and the hole the report is
+        // read from. The hatch went with the third layer - at 24 pixels a
+        // hatch is a texture, and a texture is not information.
+        canvas.drawLine(const Offset(3, 11), const Offset(21, 11), line);
+        canvas.drawLine(const Offset(3, 17.5), const Offset(21, 17.5), line);
+        canvas.drawLine(const Offset(12, 4), const Offset(12, 21.5), line);
+        canvas.drawLine(const Offset(9.6, 4), const Offset(14.4, 4), line);
+      case _Mark.site:
+        // The plot with its boundary, and the pin that says where it is.
+        // A plot with its two dimensions, and the pin on it: the ground the
+        // wind and the seismic chapters are read from.
+        rect(3, 9.5, 21, 21);
+        canvas.drawCircle(const Offset(12, 4.5), 2.2, line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(9.9, 4.5)
+            ..lineTo(12, 9.5)
+            ..lineTo(14.1, 4.5),
+          line,
+        );
+      case _Mark.mix:
+        // The cubic metre, and the aggregate in it.
+        rect(3.5, 5.5, 20.5, 20.5);
+        for (final List<double> p in <List<double>>[
+          <double>[6.5, 9],
+          <double>[11, 8],
+          <double>[15.5, 10.5],
+          <double>[8, 14.5],
+          <double>[13, 15],
+          <double>[17.5, 17.5],
+          <double>[9.5, 18],
+        ]) {
+          dot(p[0], p[1], 1.2);
+        }
+      case _Mark.loads:
+        // The member, and the load coming down on it.
+        canvas.drawLine(const Offset(2.5, 18), const Offset(21.5, 18), line);
+        for (final double x in <double>[5.5, 10, 14.5, 19]) {
+          canvas.drawLine(Offset(x, 4), Offset(x, 16), line);
+          canvas.drawPath(
+            Path()
+              ..moveTo(x - 1.7, 14)
+              ..lineTo(x, 16.2)
+              ..lineTo(x + 1.7, 14),
+            line,
+          );
+        }
+      case _Mark.model3d:
+        // The building seen from a corner: a box in axonometric, not a cube
+        // symbol.
+        rect(3.5, 8, 16, 20.5);
+        canvas.drawPath(
+          Path()
+            ..moveTo(3.5, 8)
+            ..lineTo(8, 3.5)
+            ..lineTo(20.5, 3.5)
+            ..lineTo(16, 8),
+          line,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(16, 8)
+            ..lineTo(20.5, 3.5)
+            ..lineTo(20.5, 16)
+            ..lineTo(16, 20.5),
+          line,
+        );
+      case _Mark.plan:
+        // The plan: bays, and the columns where they meet.
+        rect(2.5, 3, 21.5, 21);
+        canvas.drawLine(const Offset(8.8, 3), const Offset(8.8, 21), line);
+        canvas.drawLine(const Offset(15.2, 3), const Offset(15.2, 21), line);
+        canvas.drawLine(const Offset(2.5, 8.8), const Offset(21.5, 8.8), line);
+        canvas.drawLine(const Offset(2.5, 15.2), const Offset(21.5, 15.2), line);
+        for (final double x in <double>[8.8, 15.2]) {
+          for (final double y in <double>[8.8, 15.2]) {
+            dot(x, y, 1.3);
+          }
+        }
       case _Mark.none:
         break;
     }

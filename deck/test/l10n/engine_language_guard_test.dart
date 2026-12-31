@@ -72,7 +72,6 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // down, and it came down to zero.
   'lib/engine/design/frame/frame_joint_checks.dart': 75,
   'lib/engine/design/frame/joint_shear.dart': 24,
-  'lib/engine/design/frame/load_cases.dart': 3,
   'lib/engine/design/frame/load_path.dart': 2,
 
   'lib/engine/design/frame/seismic_frame_geometry.dart': 1,

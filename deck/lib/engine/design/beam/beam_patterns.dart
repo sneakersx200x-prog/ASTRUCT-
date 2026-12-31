@@ -95,6 +95,19 @@ List<List<bool>> livePatterns(int spanCount) {
 }
 
 /// The envelope of dead plus every live pattern.
+///
+/// **This is the beam's approved envelope**, and the only one. It is read by
+/// `designBeamLineWithLoads` (loads/beam_loads.dart) on the three-moment solve
+/// in continuous_beam.dart, and its four numbers are what the section design
+/// consumes.
+///
+/// Two other files computed a beam envelope and were deleted on 31 December
+/// rather than kept: `frame/load_cases.dart` (a different solver, a narrower
+/// pattern list with no odd/even spans, and per-station max/min instead of the
+/// four numbers the design reads) and `analysis/line_envelope.dart` (not a beam
+/// envelope at all: a member-path model with moving loads). Neither was ever
+/// wired, and a second envelope for one member is a second answer waiting to be
+/// believed.
 BeamPatternEnvelope envelopeBeam({
   required List<double> lengthsM,
   required List<double> wDeadKnm,

@@ -13,6 +13,7 @@ import '../engine/input/project/project.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/results/checks_for_model.dart';
 import '../l10n/l10n.dart';
+import '../painters/module_mark_painter.dart';
 import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
@@ -415,7 +416,26 @@ class _EveryPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Column(
                     children: <Widget>[
-                      Icon(item.icon, size: 20, color: t.muted),
+                      // The element the module designs, drawn at 24, where the
+                      // module has one: a slab is a strip with two layers of
+                      // steel, a column is a square with four bars. The rest
+                      // keep their icon - a mark invented for a page whose
+                      // element is not known is a picture of nothing - and the
+                      // list of which ones those are is in the report, not in a
+                      // drawing nobody can check.
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: hasModuleMark(item.id)
+                            ? CustomPaint(
+                                painter: ModuleMarkPainter(
+                                  id: item.id,
+                                  ink: navIdRouted(item.id) ? t.blue : t.faint,
+                                  steel: navIdRouted(item.id) ? t.rose : t.faint,
+                                ),
+                              )
+                            : Icon(item.icon, size: 20, color: t.muted),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         item.label(ar),

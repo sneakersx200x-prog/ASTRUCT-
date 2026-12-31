@@ -89,25 +89,47 @@ void main() {
     expect(find.text('5.0'), findsWidgets, reason: 'SPAN Y, in large numbers');
   });
 
-  // The card lists the rows the sidebar carries, and counts them.
+  // The grid on this page is the home, and its number is the app's.
   //
-  // It listed `kScreens` - the old tree's twenty-one names - and printed
-  // "13 / 21 connected - 8 Not in this build" on the first screen a reader
-  // opens, while the sidebar beside it held rows that all open a page. The words
-  // "Not in this build" were true of a name this app has no row for ('settings',
-  // 'design_system') and false of a page that exists ('footings', printed
-  // missing because the old list spells it 'footing'). The card asks the nav
-  // now, so a row that opens nothing is a row that is not in the nav at all.
-  testWidgets('the dashboard carries the project, not a list of the modules',
+  // This assertion used to say `find.text('Screens')` finds nothing: the page
+  // was the project's numbers, and the modules were a page of their own. On 31
+  // December he said there is no home page - the tabs carry five doors and the
+  // sidebar carries the rest, and neither is on the phone in front of him - so
+  // the grid became the home's front door, and the sentence that said it is
+  // absent now says the opposite.
+  //
+  // The number is not typed here. It is `Nav.all`, the list the shell itself
+  // draws and routes, so a row added to the nav is a tile on this page with no
+  // second edit, and a row deleted from it leaves with its tile. The grid used
+  // to be measured against `kScreens` - the old tree's twenty-one names - and
+  // printed "13 / 21 connected - 8 Not in this build" while the sidebar beside
+  // it held rows that all open a page; that is why the count is asked of the
+  // nav and of nothing else.
+  testWidgets('the dashboard carries the project, and a door to every page',
       (WidgetTester tester) async {
     final AppState app = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
     await tester.pumpWidget(_host(app));
     await tester.pump();
+    // The grid sits under the project card: bring it into the viewport so the
+    // list has built every tile before they are counted.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pump();
 
-    // The modules are a page of their own. A grid of every screen on the page
-    // the reader opens first is the nav printed twice, and the spec for this
-    // page is the project's numbers above and its results below.
-    expect(find.text('Screens'), findsNothing);
+    expect(find.text('Screens'), findsOneWidget,
+        reason: 'the home page has no grid: the door to the other pages is gone');
+
+    // One tile per row the app registers. `Nav.all` is that list; the page
+    // draws it, so the two cannot disagree about how many pages there are.
+    final Set<String> drawn = <String>{};
+    for (final NavItem item in Nav.all) {
+      if (find.text(item.label(false)).evaluate().isNotEmpty) drawn.add(item.id);
+    }
+    expect(drawn.length, Nav.all.length,
+        reason: 'the grid draws ${drawn.length} of the ${Nav.all.length} rows '
+            'the app registers: ${Nav.all.map((NavItem i) => i.id).toSet().difference(drawn)}');
+
+    // The words the old counter printed are still gone: a row that opens
+    // nothing is a row that is not in the nav at all.
     expect(find.text('Not in this build'), findsNothing);
     expect(find.text('Connected'), findsNothing);
   });

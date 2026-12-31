@@ -13,7 +13,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/frame/beam_model.dart';
-import 'package:astruct/engine/design/frame/load_cases.dart';
+import 'package:astruct/engine/design/frame/beam_solver.dart';
 import 'package:astruct/engine/design/loads/cases_for_line.dart';
 import 'package:astruct/engine/design/loads/combination_engine.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
@@ -149,10 +149,14 @@ void main() {
   });
 }
 
-/// The mid-span moment of a simply supported span under [loads]: the solver's
-/// own station, taken from the envelope the beam module already builds.
+/// The moment and the shear at [x] under [loads], from the beam solver.
+///
+/// These two helpers used to read them out of `buildEnvelope` in
+/// `frame/load_cases.dart`, at station 30 - a station, not the `x` the caller
+/// passed, and an envelope built over cases this test does not run. The solver
+/// answers the question that was asked, at the place that was asked for.
 double _midMoment(BeamModel m, List<BeamLoad> loads, double x) =>
-    buildEnvelope(m, dead: loads, live: const <BeamLoad>[]).maxM[30];
+    solveBeam(m.withLoads(loads), extraNodes: <double>[x]).momentAt(x);
 
 double _shear(BeamModel m, List<BeamLoad> loads, double x) =>
-    buildEnvelope(m, dead: loads, live: const <BeamLoad>[]).maxQ[30];
+    solveBeam(m.withLoads(loads), extraNodes: <double>[x]).shearAt(x);

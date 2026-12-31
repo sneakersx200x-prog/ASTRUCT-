@@ -1,8 +1,9 @@
 // The beam solver against closed-form answers, by hand.
 //
-// beam_solver (572 lines) had no numeric test and no screen: the only two files
-// that import it, influence_line.dart and load_cases.dart, are themselves not
-// reached from any screen. Method: direct stiffness on Euler-Bernoulli elements
+// beam_solver (572 lines) had no numeric test and no screen. It is reached now
+// by influence_line.dart and, through it, by the internal-force screen; the
+// other file that imported it, load_cases.dart, was deleted on 31 December as a
+// strictly weaker second beam envelope. Method: direct stiffness on Euler-Bernoulli elements
 // with EI taken as 1, then Q and M read by statics from the left free body.
 //
 //   simply supported, span L, uniform w:  R = wL/2,  M(mid) = wL^2/8

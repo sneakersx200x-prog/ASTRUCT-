@@ -1,6 +1,6 @@
 # مكتوب ومش موصول — written, and no live path reaches it
 
-93 files under `deck/lib` are not reached from `lib/main.dart`: 64 that should be wired, 29 that a live file has replaced, 0 that can go. 27890 lines of code.
+91 files under `deck/lib` are not reached from `lib/main.dart`: 62 that should be wired, 29 that a live file has replaced, 0 that can go. 27375 lines of code.
 
 This page is generated from `test/wiring/unwired.txt`, which is the source of truth, and `test/wiring/unwired_from_lib_test.dart` is the guard: a file under lib that nothing reaches and this register does not name fails the build, and so does a line here whose file is reached again. The list only shrinks by wiring or deleting, never by editing the number in this paragraph.
 
@@ -8,7 +8,7 @@ This page is generated from `test/wiring/unwired.txt`, which is the source of tr
 
 ## What each decision means
 
-- **wire** (64) — مكتوب ومش موصول: the code is there and no live path calls it. The reason names what would call it.
+- **wire** (62) — مكتوب ومش موصول: the code is there and no live path calls it. The reason names what would call it.
 - **superseded** (29) — a live file does this job now. It can go when the owner of the drawing line says so; until then it stays, and the register says why.
 - **remove** (0) — nothing needs it and nothing holds a clause in it.
 
@@ -40,16 +40,16 @@ This page is generated from `test/wiring/unwired.txt`, which is the source of tr
 | `dxf/foundation_plan_dxf.dart` | 419 | superseded | the foundation plan on the building grid; the kernel's general_plan.dart and the footing bridge draw it; imported by plate_build.dart and a test |
 | `dxf/pile_cap_dxf.dart` | 708 | superseded | a pile cap as a shop drawing, replaced by plate_kernel/src/generators/pile_plates.dart; eight tests import this file and no screen does |
 | `dxf/pile_layout_dxf.dart` | 369 | superseded | S-04, the pile layout, and the note it prints is now the kernel's pile plate; imported only by its own test |
-| `dxf/plate_build.dart` | 488 | superseded | builds a plate from the model before anything is written; the kernel's bridge/plate_bridge.dart is that builder now, and this file is imported only by tests |
+| `dxf/plate_build.dart` | 492 | superseded | builds a plate from the model before anything is written; the kernel's bridge/plate_bridge.dart is that builder now, and this file is imported only by tests |
 | `dxf/plate_paper.dart` | 67 | superseded | the paper a sheet is printed on, read from the old register; the kernel's src/paper.dart and register.dart carry the paper and the scale |
 | `dxf/ribbed_slab_dxf.dart` | 227 | superseded | the ribbed panel as a DXF; the kernel's slab_plate.dart draws the slab plates; its clause note has to be checked against the kernel's plate before this file goes |
 | `dxf/sheet_compose.dart` | 1085 | superseded | composes one element's drawing into a sheet frame at a standard scale; plate_kernel/src/plate_view.dart and bridge/plate_bridge.dart compose the sheets the app exports, so this 1085-line composer is the retired one |
 | `dxf/sheet_register.dart` | 358 | superseded | the set's plates in reading order with their S numbers; the register moved to plate_kernel/src/register.dart, whose own header says it left this file because nothing imported it |
 | `dxf/slab_dxf.dart` | 213 | superseded | the slab's shop drawing as DXF; the kernel's slab_plate.dart and slab_plan_plate.dart draw them; imported only by tests |
 | `dxf/stair_dxf.dart` | 585 | superseded | one stair flight as a shop drawing; the kernel's stair_plate.dart draws the flight the plates page exports; its clause note has to be checked against the kernel's plate first |
-| `dxf/wall_dxf.dart` | 530 | superseded | a wall as elevation and plan; the kernel's wall_plate.dart draws it and bridge/wall_rows.dart feeds it; nothing imports this one but a test |
+| `dxf/wall_dxf.dart` | 549 | superseded | a wall as elevation and plan; the kernel's wall_plate.dart draws it and bridge/wall_rows.dart feeds it; nothing imports this one but a test |
 
-## `lib/engine/design/analysis/` — 7
+## `lib/engine/design/analysis/` — 6
 
 | file | lines | decision | what it holds and why it is not reached |
 |---|---:|---|---|
@@ -57,7 +57,6 @@ This page is generated from `test/wiring/unwired.txt`, which is the source of tr
 | `engine/design/analysis/axial_convention.dart` | 30 | wire | which way an axial force points, written once for the frame and the truss; the internal-forces screen does not read it, so the convention is only asserted in a test |
 | `engine/design/analysis/closed_form.dart` | 472 | wire | the closed-form answers the screen checks itself against; the frame screen compares nothing against them today |
 | `engine/design/analysis/free_shape.dart` | 250 | wire | a line the engineer draws: nodes, members, supports; the line editor screens that would hold it are on the line-free-* branches and none of them has landed |
-| `engine/design/analysis/line_envelope.dart` | 310 | wire | the envelope of N, Q and M a section can see; it has no importer at all and the branch line-envelope exists for it |
 | `engine/design/analysis/line_shapes.dart` | 322 | wire | the load shapes the screen offers; it is the table free_shape.dart and the solver read, and it reaches neither |
 | `engine/design/analysis/line_solver.dart` | 1106 | wire | the 2D direct-stiffness solver for a line of nodes and members (1106 lines); the internal-forces screen solves elsewhere, so this solver is the one the line editor is meant to call |
 
@@ -84,12 +83,11 @@ This page is generated from `test/wiring/unwired.txt`, which is the source of tr
 | `engine/design/foundation/combined_footing_rigidity.dart` | 168 | wire | rigid-or-flexible: the test of 6-7-3-2 read off ص.6-74, six clause references; the combined footing screen designs the footing without asking this question |
 | `engine/design/foundation/fence_pad_engine.dart` | 178 | wire | a fence post's pad: soil pressure and the plain-concrete check, six clause references; no screen offers a fence pad |
 
-## `lib/engine/design/frame/` — 3
+## `lib/engine/design/frame/` — 2
 
 | file | lines | decision | what it holds and why it is not reached |
 |---|---:|---|---|
 | `engine/design/frame/joint_design.dart` | 269 | wire | one beam-column joint designed: shear, confinement, anchorage; the joint screen work is on deck/frame-joint and has not landed |
-| `engine/design/frame/load_cases.dart` | 229 | wire | the design envelope of the worst and least load case; imported only by its own tests, so the envelope the screen shows is built elsewhere |
 | `engine/design/frame/member_graph.dart` | 134 | wire | which columns a drawn member actually reaches; only a test reads it, so the drawn member and the model are not joined anywhere in the app |
 
 ## `lib/engine/design/loads/` — 1
@@ -184,7 +182,7 @@ This page is generated from `test/wiring/unwired.txt`, which is the source of tr
 
 | file | lines | decision | what it holds and why it is not reached |
 |---|---:|---|---|
-| `engine/results/pending_clauses.dart` | 93 | wire | generated by tool/gen_pending_clauses.py from tool/citations.txt: the clause numbers that are cited but not yet read on the scan; the live citation column (report/citation.dart) reads its own clause and page, so this list never reaches a page |
+| `engine/results/pending_clauses.dart` | 94 | wire | generated by tool/gen_pending_clauses.py from tool/citations.txt: the clause numbers that are cited but not yet read on the scan; the live citation column (report/citation.dart) reads its own clause and page, so this list never reaches a page |
 | `engine/results/pending_clauses_mark.dart` | 22 | wire | text with every pending clause marked, so a reader can see what is not read yet; only pending_clauses.dart imports it and branch marks-pdf holds the work |
 | `engine/results/site_test.dart` | 105 | wire | a site test: what the engineer does on site, in the shape of a test; only a test imports it |
 

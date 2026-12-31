@@ -41,7 +41,6 @@ lib/engine/design/analysis/arch_kernel.dart|wire|the three-hinged and two-hinged
 lib/engine/design/analysis/axial_convention.dart|wire|which way an axial force points, written once for the frame and the truss; the internal-forces screen does not read it, so the convention is only asserted in a test
 lib/engine/design/analysis/closed_form.dart|wire|the closed-form answers the screen checks itself against; the frame screen compares nothing against them today
 lib/engine/design/analysis/free_shape.dart|wire|a line the engineer draws: nodes, members, supports; the line editor screens that would hold it are on the line-free-* branches and none of them has landed
-lib/engine/design/analysis/line_envelope.dart|wire|the envelope of N, Q and M a section can see; it has no importer at all and the branch line-envelope exists for it
 lib/engine/design/analysis/line_shapes.dart|wire|the load shapes the screen offers; it is the table free_shape.dart and the solver read, and it reaches neither
 lib/engine/design/analysis/line_solver.dart|wire|the 2D direct-stiffness solver for a line of nodes and members (1106 lines); the internal-forces screen solves elsewhere, so this solver is the one the line editor is meant to call
 lib/engine/design/beam/beam_interaction.dart|wire|the beam's flexure and shear charts from the beam engine's own arithmetic; the beams screen draws no chart, so the charts exist only for a test
@@ -53,7 +52,6 @@ lib/engine/design/column/column_seismic_detail.dart|wire|the column's seismic de
 lib/engine/design/foundation/combined_footing_rigidity.dart|wire|rigid-or-flexible: the test of 6-7-3-2 read off ص.6-74, six clause references; the combined footing screen designs the footing without asking this question
 lib/engine/design/foundation/fence_pad_engine.dart|wire|a fence post's pad: soil pressure and the plain-concrete check, six clause references; no screen offers a fence pad
 lib/engine/design/frame/joint_design.dart|wire|one beam-column joint designed: shear, confinement, anchorage; the joint screen work is on deck/frame-joint and has not landed
-lib/engine/design/frame/load_cases.dart|wire|the design envelope of the worst and least load case; imported only by its own tests, so the envelope the screen shows is built elsewhere
 lib/engine/design/frame/member_graph.dart|wire|which columns a drawn member actually reaches; only a test reads it, so the drawn member and the model are not joined anywhere in the app
 lib/engine/design/loads/cases_for_line.dart|wire|the cases one line is designed on, split out of the load it carries; imported only by its closed-form test, so the line design runs on another path
 lib/engine/design/misc/frame_beam_pass.dart|wire|the frame and the beams in one loop, the widths iterating with the frame; only a width-iteration test calls it
