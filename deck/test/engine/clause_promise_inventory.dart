@@ -21,7 +21,11 @@
 // the inventory on 48bc2771d (the shrinkage sentences) are the same defect
 // seen from the other side. Nothing was dropped: 376 sentences, each one
 // whole.
-const int kNoteCountFloor = 397;
+// 396, not 397: dead-text-two-getters deleted `SteelLimit.minSentence` and
+// `FlatSlabInput.supportNote`, and the note the first one carried left the
+// sources with it. The floor follows the sources down; it does not follow a
+// deleted getter up.
+const int kNoteCountFloor = 396;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
