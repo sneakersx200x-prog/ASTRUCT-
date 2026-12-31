@@ -22,8 +22,13 @@ Every pair is written down in docs/references/citation-waivers.tsv with a verdic
 `--check` fails when a pair is not in that file. A waiver whose pair is gone is
 dormant, printed and not fatal: the register moves under it as pages get read, and
 a line that outlived its pair waives nothing. Pairs are keyed canonically, so one
-line covers the pair whichever side the register happens to hold. A `suspect` verdict is printed on
-every run: it is debt somebody has to settle against a page, not a pass.
+line covers the pair whichever side the register happens to hold. A near miss is a prompt for a page, not a verdict. On the first run of this
+guard four pairs were marked `suspect` on the reading "one of the two spellings is
+wrong". One was: 4-2-2-1-4 against the page's 4-2-1-2-4, a real reversal. The other
+three were not - 6-1-7 is clause 6-1 item ي, the letter read as the digit 7, and
+renaming it to 6-7-1 would have moved a correct row onto a different clause. So the
+verdicts name the shape the pair turned out to have, and `unresolved` is a shape
+too. Every one of them is printed on each run.
 
 Usage, from inside deck/:
     python3 tool/gen_cited_addresses.py            # report
@@ -124,8 +129,8 @@ def main():
     waived = waivers()
     unwaived = [p for p in found if tuple(sorted(p)) not in waived]
     dormant = [k for k in waived if k not in {tuple(sorted(p)) for p in found}]
-    suspects = [p for p in found
-                if waived.get(tuple(sorted(p)), ('',))[0] == 'suspect']
+    open_pairs = [p for p in found
+                  if waived.get(tuple(sorted(p)), ('',))[0] == 'unresolved']
 
     print(f'register addresses: {len(reg)}')
     print(f'addresses cited in lib: {len(cited)}')
@@ -139,7 +144,7 @@ def main():
               f'{len(cited[u]):4d}x {where[0]}:{where[1]}  {verdict}')
         if why:
             print(f'      {why}')
-    print(f'suspect: {len(suspects)}')
+    print(f'unresolved: {len(open_pairs)}')
     print(f'dormant waivers: {len(dormant)}')
 
     if '--check' not in sys.argv:
