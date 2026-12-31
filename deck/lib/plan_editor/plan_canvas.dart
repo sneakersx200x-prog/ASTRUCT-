@@ -158,6 +158,7 @@ class PlanCanvas extends StatefulWidget {
     this.columnLoadsNote,
     this.onPenArmed,
     this.onDrawingChanged,
+    this.onDrawDropped,
     this.penArmed = false,
     this.onCleared,
     this.sections = const <String, MemberSection>{},
@@ -188,6 +189,12 @@ class PlanCanvas extends StatefulWidget {
   /// sheet how to start sat in the middle of the drawing and printed itself
   /// over the wall being drawn in that same middle.
   final ValueChanged<bool>? onDrawingChanged;
+
+  /// A drag that drew a preview and then ended without a wall, with the gate
+  /// that stopped it. A drag the page showed him and then silently dropped is
+  /// the failure he filmed: the line was on the sheet, the finger lifted, and
+  /// nothing was said. The reason is reported so the page can say it.
+  final ValueChanged<String>? onDrawDropped;
 
   /// Whether the pen is up. The page owns this: the Add menu picks the pen up
   /// and the double tap toggles it, and both write the one value the page
@@ -331,6 +338,11 @@ class PlanCanvas extends StatefulWidget {
 
 class PlanCanvasState extends State<PlanCanvas> {
   final Map<int, Offset> _pointers = <int, Offset>{};
+
+  /// The finger the drawing belongs to: the first one down. Every other
+  /// pointer is a palm, a resting thumb or a second finger looking around, and
+  /// while a wall is being drawn it is ignored rather than obeyed.
+  int? _primary;
 
   /// True when the drawing tool is armed. A drag on the sheet moves it; the
   /// pen is picked up by a double tap, because a page that draws on every
@@ -685,6 +697,7 @@ class PlanCanvasState extends State<PlanCanvas> {
   void _onDown(PointerDownEvent e) {
     _pointers[e.pointer] = e.localPosition;
     if (_pointers.length == 1) {
+      _primary = e.pointer;
       _downScreen = e.localPosition;
       _dragging = false;
       _panned = false;
@@ -720,6 +733,14 @@ class PlanCanvasState extends State<PlanCanvas> {
       });
       if (_dragFrom != null) widget.onDrawingChanged?.call(true);
     } else if (_pointers.length == 2) {
+      // A hand holding a phone rests on the glass, and a long thumb reaches
+      // past the line it is drawing: on a real phone a second contact during a
+      // drag is the rule, not the exception. While the pen is down and a line
+      // is running, that contact is ignored outright - it does not zoom, it
+      // does not take the preview away, and it does not end the draw. Looking
+      // around with two fingers stays what two fingers do when nothing is
+      // being drawn.
+      if (_armed && _dragFrom != null) return;
       final List<Offset> p = _pointers.values.toList();
       _pinchStart = (p[0] - p[1]).distance;
       _pinchFocal = (p[0] + p[1]) / 2;
@@ -738,7 +759,9 @@ class PlanCanvasState extends State<PlanCanvas> {
     final Offset before = _pointers[e.pointer]!;
     _pointers[e.pointer] = e.localPosition;
 
-    if (_pointers.length >= 2) {
+    final bool drawing = _armed && _dragFrom != null;
+    if (drawing && _primary != null && e.pointer != _primary) return;
+    if (_pointers.length >= 2 && !drawing) {
       final List<Offset> p = _pointers.values.toList();
       final double d = (p[0] - p[1]).distance;
       final Offset focal = (p[0] + p[1]) / 2;
@@ -812,8 +835,16 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   void _onUp(PointerUpEvent e) {
     final bool wasSingle = _pointers.length == 1;
+    final bool primary = _primary == null || e.pointer == _primary;
     _pointers.remove(e.pointer);
-    if (_pointers.isNotEmpty) return;
+    if (e.pointer == _primary) _primary = null;
+    // A palm lifting is not the end of anything: the line is still being
+    // drawn by the finger that started it.
+    if (!primary) return;
+    // The finger that owns the gesture lifted while a palm was still down. The
+    // gesture ends here, and the palm's entries go with it, or the next drag
+    // would start as a two-finger one and never draw again.
+    if (_pointers.isNotEmpty) _pointers.clear();
 
     // One tap, decided once: the finger went down, stayed within 8 px, and did
     // not pan. Everything a tap means below is gated on it, because a gesture
@@ -998,14 +1029,23 @@ class PlanCanvasState extends State<PlanCanvas> {
       }
     }
     if (_held) {
-      setState(() {
+      // A long press on a wall holds it - but a press that turned into a drag
+      // with the pen down has drawn a line, and the line is what the man asked
+      // for. Ending it here left the preview on the sheet and the wall nowhere,
+      // which is the same silent drop the page is being taught to name.
+      final bool drew = _armed && _dragging && _dragFrom != null;
+      if (drew) {
         _held = false;
-        _dragging = false;
-        _downScreen = null;
-        _moving = null;
-        _moveTo = null;
-      });
-      return;
+      } else {
+        setState(() {
+          _held = false;
+          _dragging = false;
+          _downScreen = null;
+          _moving = null;
+          _moveTo = null;
+        });
+        return;
+      }
     }
     final String? movingItem = _movingItem;
     final Offset? itemTo = _itemTo;
@@ -1070,7 +1110,15 @@ class PlanCanvasState extends State<PlanCanvas> {
     final Offset? dragFrom = _dragFrom;
     _dragFrom = null;
     if (dragFrom != null) widget.onDrawingChanged?.call(false);
-    if (wasSingle && _armed && _dragging && dragFrom != null) {
+    if (dragFrom != null && !(_armed && _dragging)) {
+      // The preview was on the sheet and this lift did not make a wall. Say
+      // which gate stopped it: a page that drops a line without a word is the
+      // page he filmed.
+      widget.onDrawDropped?.call(!_armed
+          ? tr('the pen went up mid-drag')
+          : tr('the finger moved less than 8 px'));
+    }
+    if (_armed && _dragging && dragFrom != null) {
       // A drag with the pen up is a wall: the finger went down at one point and
       // lifted at another, and that is the line. The chain carries on from the
       // point the finger left, so a room is four drags and no extra taps.

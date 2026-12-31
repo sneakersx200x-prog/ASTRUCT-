@@ -1140,6 +1140,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 onDrawingChanged: (bool v) {
                   if (v != _drawing) setState(() => _drawing = v);
                 },
+                // The canvas drew a line and the lift did not make a wall: the
+                // gate that stopped it goes in the bar, in words, so the next
+                // attempt names its own cause instead of going quiet.
+                onDrawDropped: (String why) => setState(() => _fault = why),
                 // A hold on bare sheet: nothing is held any more.
                 onCleared: () => setState(() {
                   _selected = null;

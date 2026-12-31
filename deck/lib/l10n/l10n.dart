@@ -7398,6 +7398,8 @@ const Map<String, String> _ar = {
   'Drawing on: two taps stop it': 'الرسم شغال · اضغط مرتين تقفله',
   'no rows yet: tap + and pick Wall, then drag on the sheet': 'مفيش صف لسه: دوس + واختار «حيطة»، وبعدين اسحب على اللوحة',
   'the pen is down: drag on the sheet to draw a wall': 'القلم شغال: اسحب على اللوحة عشان ترسم حيطة',
+  'the pen went up mid-drag': 'القلم اتقفل والسحب شغال، فالسحب اتلغى',
+  'the finger moved less than 8 px': 'الصباع اتحرك أقل من 8 بكسل — ده مش سحب',
   'Column sections: show the strip': 'مقاطع الأعمدة: اعرض الشريط',
   'Column sections: hide the strip': 'مقاطع الأعمدة: اخفي الشريط',
   'this member is not a beam of the model': 'العنصر ده مش كمرة في الموديل',
