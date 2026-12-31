@@ -26,6 +26,10 @@ import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import '../widgets/gap_name.dart';
+import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/project/crack_section.dart';
+import '../engine/input/project/project_inputs.dart';
+import '../engine/input/tools/crack_width.dart';
 import '../engine/input/tools/number_input.dart';
 
 class ProjectsScreen extends StatefulWidget {
@@ -59,6 +63,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   // no sheet ever showed. A field with no value is a gap the screens name; a
   // field with a value nobody wrote is a decision taken in his name.
   final TextEditingController _slabT = TextEditingController();
+  // The two grades. The concrete's is the one the sheet prints on every design
+  // page and the steel's is the one the bars are chosen against; both are his,
+  // and a project without them refuses at the first slab.
+  final TextEditingController _fcu = TextEditingController(text: '30');
+  final TextEditingController _fy = TextEditingController(text: '420');
+  /// The exposure section of table 4-11: a property of the environment, and the
+  /// one answer the cover is read through. Null until he chooses, because a
+  /// section is a claim about where the building stands and the app does not
+  /// choose one for him.
+  String? _section;
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -80,7 +94,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   void dispose() {
     for (final TextEditingController c in <TextEditingController>[
       _name, _xBays, _xBay, _yBays, _yBay, _floors, _storeyH,
-      _columnSide, _beamWidth, _slabT,
+      _columnSide, _beamWidth, _slabT, _fcu, _fy,
     ]) {
       c.dispose();
     }
@@ -155,6 +169,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       columnSideM: _num(_columnSide),
       beamWidthM: _num(_beamWidth),
       slabThicknessM: _num(_slabT),
+      fcuMpa: _num(_fcu),
+      fyMpa: _num(_fy),
+      exposureSection: _section,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -207,6 +224,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 t: tokens,
               ),
               const SizedBox(height: 12),
+              // Three questions, in the order he answers them: the building he
+              // is holding, then what it is made of, then where it stands. The
+              // first two are his before he opens the app; the third is what the
+              // cover is read through, and it is the one nobody thinks to look
+              // for on a page of inputs.
               _NewProjectBuilding(
                 fields: <_NumField>[
                   _NumField('X bays', _xBays, ''),
@@ -219,6 +241,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   _NumField('Beam width', _beamWidth, 'm'),
                   _NumField('Slab thickness', _slabT, 'm'),
                 ],
+                t: tokens,
+              ),
+              const SizedBox(height: 12),
+              _NewProjectMaterials(fcu: _fcu, fy: _fy, t: tokens),
+              const SizedBox(height: 12),
+              _NewProjectPlace(
+                section: _section,
+                fcu: _fcu,
+                fy: _fy,
+                onChanged: (String? v) => setState(() => _section = v),
                 t: tokens,
               ),
             ],
@@ -716,6 +748,135 @@ class _ReferenceButton extends StatelessWidget {
                   fontSize: 12.5, fontWeight: FontWeight.w600, color: t.text),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The second question: what the building is made of.
+class _NewProjectMaterials extends StatelessWidget {
+  const _NewProjectMaterials({
+    required this.fcu,
+    required this.fy,
+    required this.t,
+  });
+
+  final TextEditingController fcu;
+  final TextEditingController fy;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: tr('The concrete and the steel'),
+      subtitle: tr('the two grades every design below is held to'),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: _box(context, 'Concrete fcu', 'MPa', fcu)),
+          const SizedBox(width: 8),
+          Expanded(child: _box(context, 'Steel fy', 'MPa', fy)),
+        ],
+      ),
+    );
+  }
+
+  Widget _box(
+      BuildContext context, String label, String unit, TextEditingController c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('${tr(label)} ($unit)',
+            style: TextStyle(fontSize: 11, color: t.muted)),
+        const SizedBox(height: 2),
+        TextField(
+          key: ValueKey<String>('new-grade-$label'),
+          controller: c,
+          textAlign: TextAlign.center,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: TextStyle(
+              fontSize: 14, fontWeight: FontWeight.w600, color: t.text),
+          decoration: const InputDecoration(isDense: true),
+        ),
+      ],
+    );
+  }
+}
+
+/// The third question: where it stands, which is what the cover is read through.
+///
+/// The cover the tables give for this section and these grades is printed under
+/// the list before anything is written, so the number the project starts with is
+/// a number he has seen and can change on the inputs page - not one the app
+/// chose in the dark.
+class _NewProjectPlace extends StatelessWidget {
+  const _NewProjectPlace({
+    required this.section,
+    required this.fcu,
+    required this.fy,
+    required this.onChanged,
+    required this.t,
+  });
+
+  final String? section;
+  final TextEditingController fcu;
+  final TextEditingController fy;
+  final ValueChanged<String?> onChanged;
+  final AppTokens t;
+
+  CoverInputs? get _covers {
+    final double? g = parseFinite(fcu.text.trim().replaceAll(',', '.'));
+    final double? s = parseFinite(fy.text.trim().replaceAll(',', '.'));
+    if (section == null || g == null || s == null) return null;
+    final Project probe = Project(name: '_', modules: <String, Map<String, dynamic>>{
+      'cover': <String, dynamic>{kCrackSectionKey: section},
+      'slab': <String, dynamic>{'fcu': g, 'fy': s, 'barDia': 12.0},
+    });
+    return coverReadiness(ProjectInputs(project: probe)).covers;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CoverInputs? covers = _covers;
+    return SectionCard(
+      title: tr('Where it stands'),
+      subtitle: tr('the section of table 4-11 the building stands in: the '
+          'cover is read through it'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DropdownButtonFormField<String>(
+            key: const ValueKey<String>('new-exposure-section'),
+            initialValue: section ?? '',
+            isDense: true,
+            decoration: InputDecoration(
+              labelText: tr('Exposure section'),
+              isDense: true,
+            ),
+            items: <DropdownMenuItem<String>>[
+              DropdownMenuItem<String>(
+                  value: '', child: Text(tr('not set'))),
+              for (final ExposureSection e in ExposureSection.values)
+                DropdownMenuItem<String>(
+                    value: e.name,
+                    child: Text(
+                        tr('Section {0}').replaceAll('{0}', '${e.number}'))),
+            ],
+            onChanged: (String? v) => onChanged((v ?? '').isEmpty ? null : v),
+          ),
+          if (covers != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              trf('the cover this section gives: column {0} · beam {1} · '
+                  'slab {2} · footing {3} mm', <String>[
+                '${covers.columnMm.round()}',
+                '${covers.beamMm.round()}',
+                '${covers.slabMm.round()}',
+                '${covers.footingMm.round()}',
+              ]),
+              style: TextStyle(fontSize: 11, color: t.muted, height: 1.35),
+            ),
+          ],
         ],
       ),
     );

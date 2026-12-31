@@ -7163,6 +7163,14 @@ const Map<String, String> _ar = {
       'cl 6-4-2 hold':
       'الحوائط شايلة كل قوة أفقية، وبنود 6-4-2 الخمسة متحققة',
   'the cover the column is designed at': 'الغطا اللي العمود بيتصمم بيه',
+  'The concrete and the steel': 'الخرسانة والحديد',
+  'the two grades every design below is held to':
+      'الرتبتين اللي كل تصميم تحتهم محسوب عليهم',
+  'Where it stands': 'البيئة اللي بيتبني فيها',
+  'the section of table 4-11 the building stands in: the cover is read through it':
+      'قطاع جدول 4-11 اللي المبنى واقف فيه: الغطا بيتقرأ من خلاله',
+  'the cover this section gives: column {0} · beam {1} · slab {2} · footing {3} mm':
+      'الغطا اللي القطاع ده بيديه: عمود {0} · كمرة {1} · بلاطة {2} · قاعدة {3} مم',
   'the cover the beam is designed at': 'الغطا اللي الكمرة بتتصمم بيه',
   'the cover the slab is designed at': 'الغطا اللي البلاطة بتتصمم بيه',
   'the cover the footing is designed at': 'الغطا اللي القاعدة بتتصمم بيه',

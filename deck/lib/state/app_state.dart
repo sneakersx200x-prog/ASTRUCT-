@@ -15,6 +15,8 @@ import '../engine/design/model/loads_of_project.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/project/crack_section.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/results/checks_for_model.dart';
 import '../engine/design/misc/line_frame.dart';
@@ -581,6 +583,13 @@ class AppState extends ChangeNotifier {
     double? columnSideM,
     double? beamWidthM,
     double? slabThicknessM,
+    // The three the first screen cannot compute without, asked before the
+    // project opens: the two grades, and the exposure section the cover is read
+    // through. A project made without them is a project whose every page
+    // refuses, which is what a new user saw first.
+    double? fcuMpa,
+    double? fyMpa,
+    String? exposureSection,
   }) async {
     final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
@@ -612,6 +621,30 @@ class AppState extends ChangeNotifier {
     if (slabThicknessM != null) {
       p.setValue('model', 'slabThicknessM', slabThicknessM);
       wrote = true;
+    }
+    if (fcuMpa != null && fcuMpa > 0) {
+      p.setValue('slab', 'fcu', fcuMpa);
+      wrote = true;
+    }
+    if (fyMpa != null && fyMpa > 0) {
+      p.setValue('slab', 'fy', fyMpa);
+      wrote = true;
+    }
+    if (exposureSection != null && exposureSection.isNotEmpty) {
+      p.setValue('cover', kCrackSectionKey, exposureSection);
+      wrote = true;
+      // The cover the tables give for this section and these grades, written
+      // as the project's starting cover. It is the code's number for the
+      // environment he chose, printed on the form before it is written, and
+      // the inputs page holds the fields that change it - a starting value with
+      // a source, not a default nobody entered. Without it the columns refuse
+      // for a cover the form never asked for.
+      final CoverInputs covers =
+          coverReadiness(ProjectInputs(project: p)).covers;
+      p.setValue('cover', 'column', covers.columnMm);
+      p.setValue('cover', 'beam', covers.beamMm);
+      p.setValue('cover', 'slab', covers.slabMm);
+      p.setValue('cover', 'footing', covers.footingMm);
     }
     // The file the store wrote held the empty project. The geometry is on the
     // phone only after this write, so this is the answer the caller shows.
