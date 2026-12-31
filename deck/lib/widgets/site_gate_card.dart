@@ -36,7 +36,12 @@ class SiteGateCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            gate.refusal ?? '',
+            // The engine's refusal is a sentence, and it was printed raw: this
+            // card sits on every page the site gate shuts, so one English line
+            // in the engine reached all of them. Looked up here like every
+            // other word on the page; a sentence with no entry prints as it is
+            // rather than disappearing.
+            tr(gate.refusal ?? ''),
             style: ts(context, size: 12, color: t.text),
           ),
           const SizedBox(height: 8),

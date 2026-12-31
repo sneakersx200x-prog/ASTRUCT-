@@ -19,6 +19,11 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
 
+  // The site gate's refusal: one sentence the engine writes and every shut
+  // page prints, so it lives here with the page's other words.
+  'no place is recorded for this project: the wind speed, the exposure and the seismic zone all come from the place, and without one there is nothing to read them from':
+      'مفيش مكان مسجّل للمشروع ده: سرعة الرياح والتعرّض والنطاق الزلزالي كلهم جايين من المكان، ومن غير مكان مفيش حاجة تتقرا منها',
+
   // The storey-weight page: what the weight leaves out, and which storeys carry
   // a number the engineer typed over the model's. The engine carries the fact
   // (wallsNotCounted, notCountedBillParts) so these are the words only.
