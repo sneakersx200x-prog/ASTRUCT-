@@ -179,3 +179,22 @@ on `65465d53b`, same number and same comment. The first command of any round is
 `git log -1`, not `ls`: a diagnosis on a base nobody named is an hour that may
 already have been spent. When a report says a defect is present, it says the
 commit it was seen on.
+
+## A file that leaves for the user is verified by the tool that would install it
+
+Two builds were sent to him as ready and neither one would install. The check
+that passed them was `unzip -l app.apk | grep -c META-INF`, which answered 32 -
+`androidx.*.version`, `kotlinx_*.version`, `app-metadata.properties`. Library
+metadata lives in the same folder as certificates, and the count was 32 on the
+signed file as well, so the number could not tell the two apart. The workflow
+had already printed the answer, in its own log: `this APK is unsigned: there is
+no release key in this repository`. Nobody read it, and the artifact went out.
+
+What Android reads is the signature block and the certificate inside it.
+`deck/tool/apk_is_signed.sh app.apk` asks the file the same question with the
+same tool: it passes the file signed by the release key, and it fails on an
+unsigned file and on a file signed by a different key - the second one matters
+as much as the first, because a file under another key does not install over
+the app already on his phone, it asks him to remove it first and lose his
+projects. A check whose answer cannot come out wrong is not a check: it is a
+number that agrees with whatever you hoped for.

@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/dashboard_screen.dart';
@@ -29,22 +30,7 @@ Future<void> _load(String family, String path) async {
   await l.load();
 }
 
-Project _project() => Project(
-  name: 'مبنى مرجعي',
-  modules: <String, Map<String, dynamic>>{
-    'model': <String, dynamic>{
-      'xSpans': <double>[5, 5, 5],
-      'ySpans': <double>[4, 4],
-      'floors': 3,
-      'storeyHeights': <double>[3, 3, 3],
-      'columnSideM': 0.4,
-      'beamWidthM': 0.25,
-      'slabThicknessM': 0.14,
-    },
-    'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0},
-    'cover': <String, dynamic>{'crackSection': 'first'},
-  },
-);
+Project _project() => referenceProject();
 
 Widget _app(AppState state, Widget page) => AppScope(
   state: state,
