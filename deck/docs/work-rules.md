@@ -141,3 +141,14 @@ does the same, and with the integrator's own edit an hour earlier. The entry is
 sent as the one line to append, with the test's name as the reporter prints it,
 and the integrator places it. A file every change touches cannot be merged by
 whoever got there first.
+
+## A regenerated golden is a reviewed picture, not a command
+
+Goldens are tied to the machine and to the Flutter version that rasterised them.
+A change in either flips all of them at once, and the usual answer - one
+`--update-goldens` across the set - throws away every one of them in a second
+without anyone looking. So: when the whole set fails together, that is not a
+change in the drawing and the report says so; the pictures are regenerated one
+at a time, each one looked at before it is kept, and a golden that arrives from
+another box is checked against the test that compares it before it enters the
+tree.
