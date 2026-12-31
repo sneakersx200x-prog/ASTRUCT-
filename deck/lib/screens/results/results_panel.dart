@@ -51,7 +51,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
     final BuildingModel? model = app.model;
     if (project == null || model == null) {
       _rows = const <ElementCheck>[];
-      final ({String? why, String? next}) empty = verificationEmpty(
+      final ({String? why, String? next, String? nav}) empty = verificationEmpty(
         hasProject: project != null,
         hasModel: model != null,
         hasRows: false,
@@ -65,7 +65,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
     final ProjectReading? reading = app.reading();
     if (reading == null) {
       _rows = const <ElementCheck>[];
-      final ({String? why, String? next}) empty = verificationEmpty(
+      final ({String? why, String? next, String? nav}) empty = verificationEmpty(
         hasProject: true,
         hasModel: true,
         hasRows: false,
@@ -77,7 +77,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
       return _rows!;
     }
     _rows = verificationOrder(checksForModel(reading));
-    final ({String? why, String? next}) empty = verificationEmpty(
+    final ({String? why, String? next, String? nav}) empty = verificationEmpty(
       hasProject: true,
       hasModel: true,
       hasRows: _rows!.isNotEmpty,

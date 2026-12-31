@@ -8110,6 +8110,8 @@ const Map<String, String> _ar = {
   // the wind page says where a typed speed lives
   'the speed is typed by you on the site page, not the table\'s: it is kept in the site record, and the site row above is the place it was typed for': 'السرعة مكتوبة بإيدك على صفحة الموقع، مش من الجدول: محفوظة في سجل الموقع، وصف الموقع اللي فوق هو المكان اللي اتكتبت له',
 
+  'Open the page that holds it':
+      'افتح الصفحة اللي فيها',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

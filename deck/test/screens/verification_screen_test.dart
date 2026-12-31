@@ -306,7 +306,7 @@ void main() {
     // three states are all covered, and each is held to two lines: the reason,
     // and the step that fixes it.
     useLanguageForSession('ar');
-    final ({String? why, String? next}) third = verificationEmpty(
+    final ({String? why, String? next, String? nav}) third = verificationEmpty(
       hasProject: true,
       hasModel: true,
       hasRows: false,
@@ -317,7 +317,7 @@ void main() {
     expect(third.next, contains('شغل تصميمه'));
     // A page with rows says nothing: the two lines are for the empty page, and
     // a reason printed over a list of rows is a page contradicting itself.
-    final ({String? why, String? next}) full = verificationEmpty(
+    final ({String? why, String? next, String? nav}) full = verificationEmpty(
       hasProject: true,
       hasModel: true,
       hasRows: true,
@@ -329,7 +329,7 @@ void main() {
   test('every empty state has two lines: the reason, and the step', () {
     useLanguageForSession('ar');
     for (final (bool p, bool m) in <(bool, bool)>[(false, false), (true, false)]) {
-      final ({String? why, String? next}) e =
+      final ({String? why, String? next, String? nav}) e =
           verificationEmpty(hasProject: p, hasModel: m, hasRows: false);
       expect(e.why, isNotNull, reason: 'project=$p model=$m has a reason');
       expect(e.next, isNotNull,

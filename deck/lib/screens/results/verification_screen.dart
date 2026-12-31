@@ -74,7 +74,7 @@ class VerificationScreen extends StatefulWidget {
 /// two of them a fixture reaches, and the third - a project whose design has
 /// not run - is a state no small fixture lands in, which is exactly the state
 /// that would otherwise ship untested.
-({String? why, String? next}) verificationEmpty({
+({String? why, String? next, String? nav}) verificationEmpty({
   required bool hasProject,
   required bool hasModel,
   required bool hasRows,
@@ -89,6 +89,7 @@ class VerificationScreen extends StatefulWidget {
 }) {
   if (hasProject && hasModel && computing && !hasRows) {
     return (
+      nav: null,
       why: tr('the design is being computed'),
       next: tr(
         'the numbers fill this page when the run finishes; there is nothing to '
@@ -98,6 +99,7 @@ class VerificationScreen extends StatefulWidget {
   }
   if (!hasProject) {
     return (
+      nav: null,
       why: tr('no project is open'),
       next: tr(
         'open a project, or make one, and this page is made from its own '
@@ -117,9 +119,13 @@ class VerificationScreen extends StatefulWidget {
           'enter the spans on the model screen, and the grid the checks run on '
           'exists',
         ),
+        // The sentence names a screen and gives no way to reach it. The door
+        // is the button: one tap to the page that holds the spans.
+        nav: 'project',
       );
     }
     return (
+      nav: null,
       why: trf('the building is not built yet: {0} is not entered', <String>[
         modelGaps.map(gapName).join(' · '),
       ]),
@@ -131,6 +137,7 @@ class VerificationScreen extends StatefulWidget {
   }
   if (!hasRows) {
     return (
+      nav: null,
       why: tr('no element design has run: nothing has been checked yet'),
       next: tr(
         'open the element you are designing and run its design, and its rows '
@@ -138,7 +145,7 @@ class VerificationScreen extends StatefulWidget {
       ),
     );
   }
-  return (why: null, next: null);
+  return (why: null, next: null, nav: null);
 }
 
 class _VerificationScreenState extends State<VerificationScreen> {
@@ -157,6 +164,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
   /// there is nothing to see yet. Each state here names the next step.
   String? _next;
 
+  /// The screen that holds what this page is missing, when one does. The
+  /// sentence names it; the button is the way there.
+  String? _nav;
+
   /// The rows, read once per change of the project's values: the column design
   /// and the footings chain are what this page costs, and a theme or a scroll
   /// must not pay for them again.
@@ -168,12 +179,14 @@ class _VerificationScreenState extends State<VerificationScreen> {
     final model = app.model;
     if (project == null || model == null) {
       _rows = const <ElementCheck>[];
-      final ({String? why, String? next}) empty = verificationEmpty(
+      final ({String? why, String? next, String? nav}) empty = verificationEmpty(
         hasProject: project != null,
         hasModel: model != null,
         hasRows: false,
       );
       _why = empty.why;
+    _nav = empty.nav;
+      _nav = empty.nav;
       _next = empty.next;
       _door = project == null;
       return _rows!;
@@ -181,24 +194,27 @@ class _VerificationScreenState extends State<VerificationScreen> {
     final ProjectReading? reading = app.reading();
     if (reading == null) {
       _rows = const <ElementCheck>[];
-      final ({String? why, String? next}) empty = verificationEmpty(
+      final ({String? why, String? next, String? nav}) empty = verificationEmpty(
         hasProject: true,
         hasModel: true,
         hasRows: false,
         computing: app.computing,
       );
       _why = empty.why;
+    _nav = empty.nav;
+      _nav = empty.nav;
       _next = empty.next;
       _door = false;
       return _rows!;
     }
     _rows = verificationOrder(checksForModel(reading));
-    final ({String? why, String? next}) empty = verificationEmpty(
+    final ({String? why, String? next, String? nav}) empty = verificationEmpty(
       hasProject: true,
       hasModel: true,
       hasRows: _rows!.isNotEmpty,
     );
     _why = empty.why;
+    _nav = empty.nav;
     _next = empty.next;
     _door = false;
     return _rows!;
@@ -241,6 +257,14 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         child: Text(
                           _next!,
                           style: ts(context, size: 12.5, color: t.muted),
+                        ),
+                      ),
+                    if (_nav != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: FilledButton.tonal(
+                          onPressed: () => context.app.setNav(_nav!),
+                          child: Text(tr('Open the page that holds it')),
                         ),
                       ),
                   ],

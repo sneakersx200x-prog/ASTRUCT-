@@ -169,6 +169,16 @@ A guard that is read for more than it measures is worse than no guard.
     `footing_engine.dart` within the hour, both adding a field to the same
     class, and one of them had to wait for the owner to unify them._
 
+24. `git stash` is shared by every worktree in the repository.
+    It is not a per-checkout shelf. A `stash pop` in one worktree can drop
+    another agent's three files into a tree they were never meant for, in
+    conflict, with nothing recording where they came from. To prove a test
+    fails on the base: `git diff > /tmp/x.patch`, `git checkout HEAD -- <the
+    files>`, run it, then `git apply /tmp/x.patch`.
+    _31 Dec: a failed `stash push` with a bad path was followed by a
+    `stash pop` that took another agent's `stash@{0}` and put three files in
+    conflict in a tree that did not own them._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
