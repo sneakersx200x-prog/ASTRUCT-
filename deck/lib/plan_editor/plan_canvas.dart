@@ -1213,12 +1213,15 @@ class PlanCanvasState extends State<PlanCanvas> {
           children: <Widget>[
             Positioned.fill(child: painted),
             if (_armed)
+              // The badge sat centred across the top, and the column cards
+              // sit at the top-start: on an Arabic page the two landed on top
+              // of each other and the card's 500x500 / 10Ø16 / cover 25 were
+              // half covered by a mode hint. A hint that hides a number is
+              // worse than no hint - the number is what he came for.
               Positioned(
                 top: 14,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
+                left: 12,
+                child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: t.amber.withValues(alpha: 0.16),
@@ -1230,7 +1233,6 @@ class PlanCanvasState extends State<PlanCanvas> {
                       style: TextStyle(fontSize: 11, color: t.amber),
                     ),
                   ),
-                ),
               ),
           ],
         );
