@@ -60,6 +60,39 @@ Project _project({
 );
 
 void main() {
+  // The ground block's own copy of the founding level. Nothing in `lib` writes
+  // it, so it cannot be the current level of any project this app saved: it is
+  // a level an older build left in the block, and left there it answers the
+  // read order's second entry in silence. It is moved to the card at open, by
+  // the same rule as the footings copies, and the block keeps none.
+  Project opened(Map<String, Map<String, dynamic>> modules) =>
+      Project.fromJson(<String, dynamic>{
+        'schema': 1,
+        'name': 'an older project',
+        'modules': modules,
+      });
+
+  test('the ground block\'s level is moved to the card when the project is '
+      'opened, and the block keeps none', () {
+    final Project p = opened(<String, Map<String, dynamic>>{
+      'geotech': <String, dynamic>{'foundingDepth': 2.2},
+    });
+    expect(p.modules[kGeotechModule]!.containsKey('foundingDepth'), isFalse,
+        reason: 'the block still holds a second level');
+    expect(p.maybeNumber(kSoilModule, kSoilFoundingDepthKey), 2.2);
+    expect(foundingDepthOf(p).source, SoilSource.card);
+  });
+
+  test('the card\'s own level wins over the block\'s when a project has both',
+      () {
+    final Project p = opened(<String, Map<String, dynamic>>{
+      'soil': <String, dynamic>{'foundingDepth': 1.5},
+      'geotech': <String, dynamic>{'foundingDepth': 2.2},
+    });
+    expect(p.maybeNumber(kSoilModule, kSoilFoundingDepthKey), 1.5);
+    expect(p.modules[kGeotechModule]!.containsKey('foundingDepth'), isFalse);
+  });
+
   test('the founding level and the density are the soil card\'s, and the '
       'engine designs on them', () {
     // The defect, as a project: 1.5 m and 18 on the card, 2.0 m and 20 in the

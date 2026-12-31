@@ -32,6 +32,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/tools/bar_schedule.dart'
+    as engine_bars show barCountFor;
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 
 BeamRow beam({String mark = 'B1'}) => BeamRow(
@@ -80,14 +82,14 @@ const SlabRow slab = SlabRow(
   return (input: input, detail: detail, space: space);
 }
 
-/// Bars as the section allows: the area the design chose over the area of one
-/// bar of the diameter the inputs name. The same count the beams page draws.
-int barCount(double areaMm2, double barMm) {
-  final double one = 3.141592653589793 * barMm * barMm / 4;
-  if (one <= 0) return 1;
-  final int n = (areaMm2 / one).round();
-  return n < 1 ? 1 : n;
-}
+/// Bars as the section allows: the count the engine itself would draw, from the
+/// one rule it keeps - `barCountFor`, `max(2, ceil())`.
+///
+/// This was a copy of that arithmetic with `.round()` and a floor of one, which
+/// under-counts every area that is not a whole number of bars: 3.4 bars is 4 on
+/// the drawing and was 3 here. A measuring tool with its own copy of a design
+/// rule measures its own arithmetic, not the design.
+int barCount(double areaMm2, double barMm) => engine_bars.barCountFor(areaMm2, barMm);
 
 /// Every plate, at every standard size, with the number the register needs.
 ///

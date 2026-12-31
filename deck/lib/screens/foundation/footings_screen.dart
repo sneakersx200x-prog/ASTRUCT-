@@ -46,6 +46,7 @@ import '../../engine/results/service_ratio_read.dart'
     show ServiceRatioRead, serviceRatioReadOf;
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../widgets/pressable.dart';
 import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -962,6 +963,37 @@ class _FootingsScreenState extends State<FootingsScreen> {
                         size: 9.5,
                         color: b.known ? t.faint : t.warn,
                         height: 1.3,
+                      ),
+                    ),
+                    // The row above is read-only, and this is the line that says
+                    // so and says where to go: the number is the soil card's,
+                    // and a row that shows it without a door reads as a field
+                    // that ignores what is typed into it.
+                    Pressable(
+                      onTap: () => context.app.setNav('inputs'),
+                      tooltip: tr('open the soil card'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              tr('from the soil card'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ts(context, size: 9.5, color: t.muted),
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          Icon(
+                            Icons.arrow_outward,
+                            size: 11,
+                            color: t.muted,
+                          ),
+                        ],
                       ),
                     ),
                   ],

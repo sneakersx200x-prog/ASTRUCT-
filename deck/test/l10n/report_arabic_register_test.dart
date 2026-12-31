@@ -20,6 +20,10 @@ import 'package:astruct/report/doc_l10n.dart';
 /// cover printed once («وفت» for «وقت»).
 const List<String> banned = <String>[
   'اللي',
+  // The same word with a prefix: «واللي» is one token, so the word list above
+  // read past it and a sheet printed «الحريق، واللي حكم القطاع».
+  'واللي',
+  'فاللي',
   'مش',
   'بيتقرا',
   'بيقرا',

@@ -347,19 +347,33 @@ void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
 /// the one moment the file is opened. The soil card's number wins when a
 /// project carries both - it is the one the engineer saw.
 void _moveLegacySoilKeys(Map<String, Map<String, dynamic>> modules) {
+  Map<String, dynamic> card() =>
+      modules.putIfAbsent('soil', () => <String, dynamic>{});
   final footings = modules['footings'];
-  if (footings == null) return;
-  const Map<String, String> moves = <String, String>{
-    'qAllow': 'bearing',
-    'foundingDepth': 'foundingDepth',
-    'soilDensity': 'unitWeight',
-  };
-  Map<String, dynamic>? soil;
-  for (final MapEntry<String, String> e in moves.entries) {
-    final value = footings.remove(e.key);
-    if (value == null) continue;
-    soil ??= modules.putIfAbsent('soil', () => <String, dynamic>{});
-    soil.putIfAbsent(e.value, () => value);
+  if (footings != null) {
+    const Map<String, String> moves = <String, String>{
+      'qAllow': 'bearing',
+      'foundingDepth': 'foundingDepth',
+      'soilDensity': 'unitWeight',
+    };
+    for (final MapEntry<String, String> e in moves.entries) {
+      final value = footings.remove(e.key);
+      if (value == null) continue;
+      card().putIfAbsent(e.value, () => value);
+    }
+  }
+  // The ground block's own copy of the founding level, moved for the same
+  // reason and by the same rule. Nothing in `lib` writes it - the two writers
+  // under `tool/` are drawing tools - so it cannot be the current level of any
+  // project this app saved: it is a level an older build left in the block.
+  // Left in place it answers the read order's second entry, so a project that
+  // also has the soil card's level carries two numbers and the one nobody can
+  // see decides when the card's is cleared. Moved here, the block holds no
+  // level at all and the card's number is the only one there is.
+  final geotech = modules['geotech'];
+  final blockLevel = geotech?.remove('foundingDepth');
+  if (blockLevel != null) {
+    card().putIfAbsent('foundingDepth', () => blockLevel);
   }
 }
 

@@ -25,6 +25,8 @@
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
+import 'package:astruct/engine/input/tools/bar_schedule.dart'
+    as engine_bars show barCountFor;
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
@@ -39,12 +41,14 @@ const List<PaperSize> _sizes = <PaperSize>[
   PaperSize.a0,
 ];
 
-int _barCount(double areaMm2, double barMm) {
-  final double one = 3.141592653589793 * barMm * barMm / 4;
-  if (one <= 0) return 1;
-  final int n = (areaMm2 / one).round();
-  return n < 1 ? 1 : n;
-}
+// The count the DRAWING carries, not a count of this file's own making.
+//
+// This used to be `(area / (pi d^2 / 4)).round()` with a floor of one, while the
+// engine's own rule is `max(2, ceil())`. The two disagree wherever the area is
+// not a whole number of bars: a requirement of 3.4 bars is 4 on the drawing and
+// was 3 here, and half a bar is 2 on the drawing and was 1 here. A register that
+// measures less steel than the sheet carries is worse than no register.
+int _barCount(double areaMm2, double barMm) => engine_bars.barCountFor(areaMm2, barMm);
 
 /// Every span of every beam line, from the building's own design.
 List<BeamRow> _beamRows(BuildingModel model, List<String> refusals) =>

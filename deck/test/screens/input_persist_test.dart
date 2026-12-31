@@ -7,6 +7,7 @@
 // the project, then builds the page again from nothing and expects the number
 // to be on it.
 import 'package:flutter/material.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
@@ -105,7 +106,7 @@ void main() {
       // The four numbers live on the engineer's-section side of the page now:
       // the engine side reads the building's grades and has no fields.
       before: (WidgetTester tester) async {
-        await tester.tap(find.text('I have a section').first);
+        await tester.tap(find.text(tr('I have a section')).first);
       },
     );
   });

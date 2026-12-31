@@ -14,6 +14,8 @@
 /// default the app fills in for a project that holds none.
 library;
 
+import '../../engine/input/tools/bar_schedule.dart' as engineBars
+    show barCountFor;
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
@@ -157,12 +159,8 @@ BuildingModel plannedReferenceBuilding(Project p) {
 /// that names no steel at all is a row the bender cannot read. Callers that can
 /// distinguish "none required" from "the minimum" pass the minimum here - the
 /// beams rows do, and the star says so.
-int barCountFor(double areaMm2, double barMm) {
-  final double one = 3.141592653589793 * barMm * barMm / 4;
-  if (one <= 0) return 1;
-  final int n = (areaMm2 / one).ceil();
-  return n < 1 ? 1 : n;
-}
+int barCountFor(double areaMm2, double barMm) =>
+    engineBars.barCountFor(areaMm2, barMm);
 
 /// The columns the design reached, one row per column per storey group.
 ///

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/nav_items.dart';
 import 'package:astruct/engine/design/wind/wind_engine.dart';
+import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/wind_project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -37,6 +38,21 @@ const WindInputs _stated = WindInputs(
   internalHeightM: 6,
 );
 
+/// The page designs nothing until the project has a place, so every test that
+/// wants the chain past the gate opens one here.
+Project _placed() => Project(
+  name: 'W',
+  modules: <String, Map<String, dynamic>>{
+    kClimateModule: <String, dynamic>{
+      kClimateInputKey: encodeClimateInput(const ClimateInput(
+        placeId: 'cairo',
+        windSite: 'cairo',
+        seismicPlace: 'القاهرة',
+      )),
+    },
+  },
+);
+
 Widget _host(AppState state, Widget screen) => AppScope(
   state: state,
   child: MaterialApp(
@@ -59,17 +75,21 @@ void main() {
     await tester.pumpWidget(_host(state, const WindScreen()));
     await tester.pump();
 
-    // The first refusal is the method, and it is printed twice: once in the
-    // chain's waiting list and once as a refusal with its code.
+    // The page has a gate in front of it now: a project with no place is not
+    // designed for, because the speed, the exposure and the zone are read from
+    // the place and from nothing else. The gate is what an empty page says.
     expect(
-      find.textContaining('the design method is not chosen'),
+      find.textContaining('This page designs nothing until the project has a '
+          'place'),
       findsWidgets,
+      reason: 'an empty project must open on the site gate, not on a chain',
     );
+    // And the method refusal is what the gate is holding back, not a number.
+    expect(find.textContaining('the design method is not chosen'), findsNothing);
     // The refusal is a sentence, not the engine's code: a code broken over two
     // lines is not a word an engineer reads.
     expect(find.textContaining('WIND_ROUTE_NOT_SET'), findsNothing);
-    expect(find.text('not computed'), findsWidgets);
-    // Nothing computed: the strip carries the dash, not a zero.
+    // Nothing computed: the gate carries no strip at all, and no zero.
     expect(find.text('0.00'), findsNothing);
     expect(find.text('0.0'), findsNothing);
   });
@@ -80,6 +100,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(webFonts: false);
     addTearDown(state.dispose);
+    state.openProject(_placed());
     await tester.pumpWidget(
       _host(state, const WindScreen(initial: WindPage(inputs: _stated))),
     );
@@ -99,7 +120,7 @@ void main() {
   testWidgets('a choice is written into the project', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 4000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final Project project = Project(name: 'W');
+    final Project project = _placed();
     final AppState state = AppState(webFonts: false);
     addTearDown(state.dispose);
     state.openProject(project);

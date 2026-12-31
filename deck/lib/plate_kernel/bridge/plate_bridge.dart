@@ -1167,6 +1167,22 @@ class PlateBridge {
                   view: v.view,
                   elementRef: v.elementRef,
                   notes: v.notes,
+                  // 1:20 and nothing else: the smallest word in the wall's own
+                  // view is 50 mm in the model, which prints at exactly 2.50 mm
+                  // at 1:20 - the composer's readable floor, to the hundredth.
+                  //
+                  // The plate sits ON the limit, and that is recorded here
+                  // because it is not visible anywhere else: the composer
+                  // refuses a word below 2.5 mm, and 2.50 passes only because
+                  // the test is `below`, not `at or below`. Any change to the
+                  // wall's text size - one size up - makes the plate refuse on
+                  // every paper, and the next person to touch a font will find
+                  // a refusal with no cause printed on it. Measured 31 Dec 2026
+                  // on the sample wall: the elevation's ink at 1:20 is
+                  // 506.3 x 276.3 mm with a 31.6 mm band under it, against a
+                  // drawing box of 811 x 534 on A1 (fits), 574 x 360 on A2 (the
+                  // elevation alone fits, the pair splits), 400 x 237 on A3 and
+                  // 277 x 150 on A4 (neither fits).
                   minScaleDenominator: 20,
                   maxScaleDenominator: 20,
                   groupKey: w.mark,

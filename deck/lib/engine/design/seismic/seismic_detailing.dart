@@ -92,6 +92,7 @@ class DetailingClause {
     required this.page,
     required this.title,
     required this.items,
+    this.printedItems = 0,
   });
 
   final String clause;
@@ -102,6 +103,17 @@ class DetailingClause {
 
   final String title;
   final List<DetailingItem> items;
+
+  /// How many items the clause prints on its pages, the ones this build has not
+  /// transcribed included. The count the page shows is out of this number, not
+  /// out of [items]: a denominator that counts only what we carry makes the gap
+  /// look smaller than the clause, and the reader who opens the print finds
+  /// items missing from a number he was told was the clause.
+  final int printedItems;
+
+  /// The clause's own item count: the printed one when it has been counted, and
+  /// what this build carries when it has not.
+  int get printed => printedItems > items.length ? printedItems : items.length;
 
   /// True only when every item is applied. A partial item is not a requirement
   /// that half exists: the clause asks for the whole of it.
@@ -181,6 +193,8 @@ const DetailingClause adequateBeamClause = DetailingClause(
   clause: '6-8-2-3-1',
   page: 'p.6-86, p.6-87',
   title: 'كمرات الإطارات ذات المطاولية الكافية',
+  // Six items on the print, أ to و, all six carried below.
+  printedItems: 6,
   items: [
     DetailingItem(
       item: 'أ',
@@ -232,12 +246,15 @@ const DetailingClause adequateBeamClause = DetailingClause(
 /// it named a clause of the neighbouring sub-section that the chapter does not
 /// contain at all. The clause read here runs from printed p.6-86 to p.6-89, and
 /// the shear walls' sub-section starts on p.6-90. The items below are the ones
-/// read on p.6-87; the clause carries more on p.6-88, which are not transcribed
-/// yet.
+/// read on p.6-87; the clause runs on to p.6-88 and p.6-89 and prints eleven
+/// items there, أ to ك. Three are carried below, eight are not: the smallest
+/// dimension and the 0.40 ratio of أ, then د to ك.
 const DetailingClause adequateColumnClause = DetailingClause(
   clause: '6-8-2-3-2',
-  page: 'p.6-87',
+  page: 'p.6-87, p.6-88, p.6-89',
   title: 'أعمدة الإطارات ذات المطاولية الكافية',
+  // Eleven items on the print: أ, ب, ج on p.6-87, د on p.6-88, ه to ك on p.6-89.
+  printedItems: 11,
   items: [
     DetailingItem(
       item: 'أ',
@@ -299,12 +316,21 @@ List<DetailingItem> detailingOpen(DuctilityLevel level) => [
 /// The pair is printed beside R, because a number without its count reads as a
 /// verdict and a count reads as a list of work.
 ({int applied, int all}) detailingCount(DuctilityLevel level) {
-  final items = [for (final c in detailingClauses(level)) ...c.items];
+  final clauses = detailingClauses(level);
+  final items = [for (final c in clauses) ...c.items];
   return (
     applied: items.where((i) => i.state == DetailingState.applied).length,
-    all: items.length,
+    // Out of the clauses' own printed items, not out of what we transcribed: the
+    // gap the reader has to close includes the items no row names yet.
+    all: clauses.fold<int>(0, (sum, c) => sum + c.printed),
   );
 }
+
+/// How many items the grade's clauses print and this build has no row for. Zero
+/// on a grade whose pages have all been transcribed; the count the page shows is
+/// the number of rows, and this is the number of rows missing from it.
+int detailingNotTranscribed(DuctilityLevel level) =>
+    detailingClauses(level).fold<int>(0, (sum, c) => sum + (c.printed - c.items.length));
 
 /// The sentence the page prints for a grade: the number, and the reason it is
 /// that number rather than the table's.

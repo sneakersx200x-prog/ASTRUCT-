@@ -5,6 +5,7 @@
 // f_cu > 25 and for nothing else. The rows are dashes now, and the card says
 // what is missing and gives the reader the list that answers it.
 import 'package:flutter/material.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
@@ -50,11 +51,11 @@ void main() {
     await _settle(tester);
 
     expect(
-      find.textContaining('no exposure section is defined'),
+      find.textContaining(tr('no exposure section is defined: the cover is read from table 4-13 through it, and the app does not choose one')),
       findsWidgets,
       reason: 'the card printed covers with no section behind them',
     );
-    expect(find.text('Choose the section'), findsWidgets);
+    expect(find.text(tr('Choose the section')), findsWidgets);
   });
 
   testWidgets('a section set: no complaint', (WidgetTester tester) async {
@@ -64,6 +65,6 @@ void main() {
     await tester.pumpWidget(_page(s));
     await _settle(tester);
 
-    expect(find.textContaining('no exposure section is defined'), findsNothing);
+    expect(find.textContaining(tr('no exposure section is defined: the cover is read from table 4-13 through it, and the app does not choose one')), findsNothing);
   });
 }

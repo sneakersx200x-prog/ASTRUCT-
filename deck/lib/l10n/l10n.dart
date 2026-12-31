@@ -4517,6 +4517,8 @@ const Map<String, String> _ar = {
   'Every item of this grade is applied in this build.':
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
+  '{0} of these items are printed in the clause and not transcribed yet.':
+      '{0} من البنود دي مطبوع في البند ومش متحوّل لسه.',
   'Adequate': 'كافية',
   '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش درجة يطبعها الكود: صفوف الحديد فيه 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش صف بينهم. غير الدرجة من مواد المشروع.',
   'Set it above, 6-8-2-1: Ductility.':
@@ -8094,6 +8096,8 @@ const Map<String, String> _ar = {
   'SOIL REPORT': 'تقرير التربة',
   // The nav row's label, the same page under the name the sidebar gives it.
   'Soil report': 'تقرير التربة',
+  'from the soil card': 'من كارت التربة',
+  'open the soil card': 'افتح كارت التربة',
   'the boreholes, their layers, the water, and the foundation the ground supports':
       'الجسات وطبقاتها ومنسوب المياه، والأساس اللي الأرض شايلاه',
   'the level the layers are read at, and the level the design reads: Inputs!C91':

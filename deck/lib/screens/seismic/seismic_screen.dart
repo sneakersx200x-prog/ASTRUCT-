@@ -835,6 +835,19 @@ class _SeismicScreenState extends State<SeismicScreen> {
           ]),
           style: Theme.of(context).textTheme.titleSmall,
         ),
+        // The count is out of the clause's printed items. Say how many of those
+        // have no row below, so a list shorter than the number is not read as a
+        // clause that asks for less than it does.
+        if (detailingNotTranscribed(level ?? DuctilityLevel.limited) > 0)
+          Text(
+            trf(
+              '{0} of these items are printed in the clause and not transcribed yet.',
+              <String>[
+                '${detailingNotTranscribed(level ?? DuctilityLevel.limited)}',
+              ],
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         const SizedBox(height: 8),
         for (final DetailingClause c in clauses) ...<Widget>[
           Text(

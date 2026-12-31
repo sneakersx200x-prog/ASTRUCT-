@@ -1177,7 +1177,7 @@ const Map<String, String> docAr = {
   'NOT A DESIGN': 'ليس تصميما',
   'Maximum spacing': 'أقصى تباعد',
   'his own cap on the spacing': 'سقف التباعد الخاص به',
-  'FIRE, AND WHAT GOVERNED THE SECTION': 'الحريق، واللي حكم القطاع',
+  'FIRE, AND WHAT GOVERNED THE SECTION': 'الحريق، والذي حكم القطاع',
   "HIS SHEET · the sheet's own fire line, quoted":
       'ورقته · سطر الحريق في ورقته، منقول',
   'ARITHMETIC ONLY · what governed the section': 'حساب فقط · ما حكم القطاع',
