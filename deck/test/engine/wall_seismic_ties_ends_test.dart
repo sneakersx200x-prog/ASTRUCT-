@@ -151,7 +151,7 @@ void main() {
   // sheet and no row on the schedule is a tie nobody bends.
   test('the schedule carries the tie and the end bars as steel', () {
     final w = designWall(_wall(rho: 1.2, endBarCount: 8, endBarDiaMm: 16), _cfg);
-    final rows = wallElementSchedule(w).rows;
+    final rows = wallElementSchedule(w, fcu: 30, fy: 400).rows;
     final t = rows.firstWhere((r) => r.mark.endsWith('-T'));
     expect(t.diameterMm, w.tieDiaMm);
     expect(t.spacingMm, w.tieSpacingMm);
@@ -163,14 +163,14 @@ void main() {
 
   test('a wall with no ties carries no tie row, and says nothing false', () {
     final w = designWall(_wall(rho: 0.25), _cfg);
-    final rows = wallElementSchedule(w).rows;
+    final rows = wallElementSchedule(w, fcu: 30, fy: 400).rows;
     expect(w.tieDiaMm, isNull);
     expect(rows.where((r) => r.mark.endsWith('-T')), isEmpty);
   });
 
   test('the end row is the computed bundle: 12 mm, fifteen a side', () {
     final w = designWall(_wall(), _cfg);
-    final e = wallElementSchedule(w).rows
+    final e = wallElementSchedule(w, fcu: 30, fy: 400).rows
         .firstWhere((r) => r.mark.endsWith('-E'));
     expect(e.diameterMm, 12);
     expect(e.count, 30, reason: 'fifteen at each of the two ends');

@@ -325,12 +325,16 @@ void main() {
       view: WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).build(sheet: false, numbers: false),
       panel: WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).numbersBlock(),
@@ -338,6 +342,8 @@ void main() {
       viewAr: WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
         language: SheetLanguage.arabic,
@@ -345,11 +351,13 @@ void main() {
       panelAr: WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
         language: SheetLanguage.arabic,
       ).numbersBlock(),
-      schedule: wallElementSchedule(wall),
+      schedule: wallElementSchedule(wall, fcu: 30, fy: 400),
       // The wall engine chooses its bars now (wall_bars.dart), so the plate is
       // a plate of the set: vertical and horizontal, both faces, at the engine's
       // own diameter and spacing.

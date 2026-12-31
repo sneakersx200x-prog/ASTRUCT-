@@ -108,6 +108,8 @@ void main() {
     WallDxf wallIn(SheetLanguage language) => WallDxf(
           wall: wall,
           coverMm: wallConfig.cover,
+          fcu: 30,
+          fy: 400,
           projectName: kProjectName,
           date: DateTime(2026, 12, 27),
           language: language,
@@ -149,7 +151,7 @@ void main() {
         language: SheetLanguage.arabic,
       ),
     )..place(view, label: 'WALL W1', scale: scale);
-    composer.schedule(wallElementSchedule(wall));
+    composer.schedule(wallElementSchedule(wall, fcu: 30, fy: 400));
     composer.panel(wallIn(SheetLanguage.arabic).numbersBlock());
     expect(composer.problems, isEmpty,
         reason: 'S-11: ${composer.problems.join('; ')}');

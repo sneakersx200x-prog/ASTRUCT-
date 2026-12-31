@@ -159,7 +159,7 @@ void main() {
         label: SheetFrame.arabicOf('COLUMN PLAN') ?? 'COLUMN PLAN',
         scale: chosen);
     for (final g in design.groups.take(3)) {
-      composer.schedule(columnElementSchedule(g));
+      composer.schedule(columnElementSchedule(g, fcu: 30, fy: 400));
     }
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));

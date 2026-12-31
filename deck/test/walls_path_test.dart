@@ -160,7 +160,7 @@ void main() {
 
     double totalKg = 0;
     for (final WallDesign d in ds) {
-      final List<BarScheduleRow> rows = wallElementSchedule(d).rows;
+      final List<BarScheduleRow> rows = wallElementSchedule(d, fcu: 30, fy: 400).rows;
       totalKg += _kg(rows);
 
       // 1. the input the card wrote arrived, and it is the card's number.

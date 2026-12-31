@@ -131,7 +131,7 @@ WallDesign _design(Project p) {
 /// and steel is 7.85 g a cubic centimetre.
 double _kg(WallDesign d) {
   double kg = 0;
-  for (final BarScheduleRow r in wallElementSchedule(d).rows) {
+  for (final BarScheduleRow r in wallElementSchedule(d, fcu: 30, fy: 400).rows) {
     kg += r.count *
         (r.cutMm / 1000.0) *
         (math.pi * r.diameterMm * r.diameterMm / 4.0) *
@@ -141,7 +141,7 @@ double _kg(WallDesign d) {
 }
 
 /// One schedule row, by its role.
-BarScheduleRow _row(WallDesign d, String role) => wallElementSchedule(d)
+BarScheduleRow _row(WallDesign d, String role) => wallElementSchedule(d, fcu: 30, fy: 400)
     .rows
     .firstWhere((BarScheduleRow r) => r.role == role);
 
@@ -191,7 +191,7 @@ void main() {
     final WallDesign withSeismic = _design(_project(seismic: true));
     final WallDesign without = _design(_project(seismic: false));
     expect(
-      wallElementSchedule(without)
+      wallElementSchedule(without, fcu: 30, fy: 400)
           .rows
           .where((BarScheduleRow r) => r.role.contains('concentrated')),
       isEmpty,

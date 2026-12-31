@@ -103,6 +103,8 @@ void main() {
       WallDxf(
         wall: designWall(wallInput, wallConfig),
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: project.name,
         date: DateTime(2026, 12, 27),
       ).build().toDxf(),

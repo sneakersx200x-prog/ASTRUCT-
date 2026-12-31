@@ -31,7 +31,7 @@ void main() {
   );
   final m = BuildingModel.forTests(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
   final design = modelColumnDesign(m, const [], config);
-  final schedules = [for (final g in design.groups) columnElementSchedule(g)];
+  final schedules = [for (final g in design.groups) columnElementSchedule(g, fcu: 30, fy: 400)];
 
   test('every bar the engine designed is a row in the table', () {
     final doc = BarScheduleDxf(schedules: schedules).build();

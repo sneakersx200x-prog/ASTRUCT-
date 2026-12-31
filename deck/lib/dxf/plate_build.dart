@@ -354,10 +354,14 @@ BuiltPlate wallPlate({
   required String project,
   DateTime? date,
   SheetLanguage language = SheetLanguage.english,
+  double? fcu,
+  double? fy,
 }) {
   final doc = WallDxf(
     wall: wall,
     coverMm: coverMm,
+    fcu: fcu,
+    fy: fy,
     projectName: project,
     date: date,
     language: language,

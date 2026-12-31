@@ -82,16 +82,16 @@ void main() {
 
   test('4-2-5-4-1 item c: the splice is 1.3 L_d at the bar own diameter', () {
     for (final phi in <double>[10, 12, 16, 20, 25]) {
-      final splice = columnSpliceMm(phi);
+      final splice = columnSpliceMm(phi, fcu: 30, fy: 400)!;
       expect(splice, closeTo(1.3 * ld(phi), 1e-9),
           reason: 'Ø$phi: 1.3 x L_d is ${(1.3 * ld(phi)).toStringAsFixed(0)} mm, '
               'the schedule says ${splice.toStringAsFixed(0)} mm');
     }
     // The note's own claim: his sheet carries one 1040 mm for every diameter,
     // and 1040 is this rule at Ø16 only.
-    expect(columnSpliceMm(16), 1040);
-    expect(columnSpliceMm(10), 650);
-    expect(columnSpliceMm(16), isNot(closeTo(columnSpliceMm(20), 1e-9)),
+    expect(columnSpliceMm(16, fcu: 30, fy: 400)!, 1040);
+    expect(columnSpliceMm(10, fcu: 30, fy: 400)!, 650);
+    expect(columnSpliceMm(16, fcu: 30, fy: 400)!, isNot(closeTo(columnSpliceMm(20, fcu: 30, fy: 400)!, 1e-9)),
         reason: 'a fixed length for every diameter is the defect the note '
             'describes; the rule has to move with the bar');
   });

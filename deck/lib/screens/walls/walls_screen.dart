@@ -861,7 +861,11 @@ class _WallsScreenState extends State<WallsScreen> {
   }
 
   Widget _schedule(BuildContext context, AppTokens t, WallDesign d) {
-    final rows = wallElementSchedule(d).rows;
+    final rows = wallElementSchedule(
+      d,
+      fcu: context.app.project?.maybeNumber('slab', 'fcu'),
+      fy: context.app.project?.maybeNumber('slab', 'fy'),
+    ).rows;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(

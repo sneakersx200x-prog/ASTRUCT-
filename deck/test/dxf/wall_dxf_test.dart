@@ -42,6 +42,8 @@ void main() {
   final text = WallDxf(
     wall: design,
     coverMm: config.cover,
+    fcu: 30,
+    fy: 400,
     projectName: 'Test project',
     date: DateTime(2026, 12, 27),
   ).build().toDxf();
@@ -101,6 +103,8 @@ void main() {
     final bareText = WallDxf(
       wall: designWall(bare, config),
       coverMm: config.cover,
+      fcu: 30,
+      fy: 400,
       projectName: 'Test project',
       date: DateTime(2026, 12, 27),
     ).build().toDxf();
@@ -213,6 +217,8 @@ void main() {
     final dxf2 = WallDxf(
       wall: design2,
       coverMm: config.cover,
+      fcu: 30,
+      fy: 400,
       projectName: 'Test project',
       date: DateTime(2026, 12, 27),
     ).build().toDxf();
@@ -262,7 +268,7 @@ void main() {
     // the bars the schedule counts, and the cut length is the run less a cover
     // at each end. The S-12 plate drew 33 vertical bars a face and its own
     // schedule said 35, at 3200 mm cut for a 3200 mm wall.
-    final schedule = wallElementSchedule(design2);
+    final schedule = wallElementSchedule(design2, fcu: 30, fy: 400);
     final vRow = schedule.rows.firstWhere((r) => r.mark == 'W2-V');
     final hRow = schedule.rows.firstWhere((r) => r.mark == 'W2-H');
     final horizontals = doc.lines
@@ -279,7 +285,7 @@ void main() {
     // A wall on a typical floor is cast in lifts, so its vertical bar carries a
     // splice at the casting joint: 1.3 L_d, 4-2-5-4-1 item c. The cut is the
     // height less the covers plus the two laps, and the row says so.
-    final lap = columnSpliceMm(design2.barDiaMm!);
+    final lap = columnSpliceMm(design2.barDiaMm!, fcu: 30, fy: 400)!;
     expect(vRow.cutMm, 3200 - 2 * config.cover + 2 * lap,
         reason: 'a vertical bar is the height less two covers plus two laps of '
             '${lap.toStringAsFixed(0)} mm at the casting joints');

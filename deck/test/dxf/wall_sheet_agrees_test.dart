@@ -43,7 +43,7 @@ void main() {
     cover: 25,
   );
   final wall = designWall(wallInput, wallConfig);
-  final schedule = wallElementSchedule(wall);
+  final schedule = wallElementSchedule(wall, fcu: 30, fy: 400);
 
   /// The plate as it is written, composed here so the guard reads the file the
   /// site gets and not the pieces it was built from.
@@ -51,6 +51,8 @@ void main() {
     final view = WallDxf(
       wall: wall,
       coverMm: wallConfig.cover,
+      fcu: 30,
+      fy: 400,
       projectName: 'Building A',
       date: DateTime(2026, 12, 27),
     ).build(sheet: false, numbers: false);
@@ -94,6 +96,8 @@ void main() {
       WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
+        fcu: 30,
+        fy: 400,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).numbersBlock(),

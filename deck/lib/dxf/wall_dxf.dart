@@ -48,6 +48,13 @@ class WallDxf {
     required this.wall,
     required this.projectName,
     required this.coverMm,
+    // The project's two grades. The wall's vertical bars lap at the casting
+    // joints, and that lap is 1.3 L_d read from both of them: a sheet that drew
+    // it at the app's 30/400 drew a lap the clause does not ask for on a
+    // project at 25/400. Null when the project has not entered them, and the
+    // sheet then says what it is waiting for instead of drawing it.
+    this.fcu,
+    this.fy,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
@@ -65,6 +72,10 @@ class WallDxf {
   /// default: a bar drawn at a cover nobody chose is a bar placed by the
   /// drawing, and the cover is the design's.
   final double coverMm;
+
+  /// The project's concrete and steel grades, or null when it has not entered
+  /// them.
+  final double? fcu, fy;
   final String projectName;
   final String revision;
   final DateTime? date;
@@ -95,6 +106,8 @@ class WallDxf {
       if (t == null) language.say('the wall thickness t'),
       if (l == null) language.say('the wall length'),
       if (h == null) language.say('the wall height'),
+      if (fcu == null) language.say('the concrete grade f_cu'),
+      if (fy == null) language.say('the steel grade f_y'),
     ];
     if (missing.isNotEmpty) {
       _missing(doc, missing);
@@ -103,7 +116,7 @@ class WallDxf {
     }
 
     final tMm = t!, lMm = l!, hMm = h!;
-    _elevation(doc, l: lMm, h: hMm);
+    _elevation(doc, l: lMm, h: hMm, fcu: fcu!, fy: fy!);
     // The plan under the elevation, then the numbers under the plan, then the
     // strip: one column, read downwards, the way a wall sheet is read.
     // The plan sits a clear gap under the elevation's dimension line, and the
@@ -137,7 +150,13 @@ class WallDxf {
 
   /// The wall seen from its face: outline, the steel requirement as a grid, and
   /// the two dimensions.
-  void _elevation(DxfDocument doc, {required double l, required double h}) {
+  void _elevation(
+    DxfDocument doc, {
+    required double l,
+    required double h,
+    required double fcu,
+    required double fy,
+  }) {
     doc.text(
       language.say('ELEVATION'),
       x: 0,
@@ -169,7 +188,7 @@ class WallDxf {
       // starts a lap below it, and the two sets are staggered half a spacing so
       // no two laps sit on the same level. The joint's own level is the site's;
       // the drawing puts it at mid-height and says so.
-      final lap = columnSpliceMm(vDia);
+      final lap = columnSpliceMm(vDia, fcu: fcu, fy: fy)!;
       final jointY = h / 2;
       final upperFrom = math.max(edge, jointY - lap);
       for (var i = 0; i < n; i++) {

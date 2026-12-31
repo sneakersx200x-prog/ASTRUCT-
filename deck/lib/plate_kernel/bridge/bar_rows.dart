@@ -159,7 +159,16 @@ List<BarRow> barRowsForModel(
   } else {
     for (final ColumnGroupResult g in columns.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
-      rows.addAll(_rowsOf(columnElementSchedule(g), refusals: refusals));
+      rows.addAll(
+        _rowsOf(
+          columnElementSchedule(
+            g,
+            fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+            fy: project.value<num>('slab', 'fy')?.toDouble(),
+          ),
+          refusals: refusals,
+        ),
+      );
     }
   }
 
@@ -250,7 +259,16 @@ List<BarRow> barRowsForModel(
     addRefusal('Wall', 'WALL-REFUSED-${i + 1}', wallRefusals[i]);
   }
   for (final WallDesign d in wallDesigns) {
-    rows.addAll(_rowsOf(wallElementSchedule(d), refusals: refusals));
+    rows.addAll(
+      _rowsOf(
+        wallElementSchedule(
+          d,
+          fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+          fy: project.value<num>('slab', 'fy')?.toDouble(),
+        ),
+        refusals: refusals,
+      ),
+    );
   }
 
   // Pile caps may be generated from the model and soil path, so absence from

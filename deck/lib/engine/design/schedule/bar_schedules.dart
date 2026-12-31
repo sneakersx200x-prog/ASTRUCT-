@@ -44,30 +44,34 @@ import '../../input/project/crack_section.dart';
 /// there. Named once so the schedule and the quantity cannot drift.
 const double columnLapMm = 1040;
 
-/// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساويا ١,٣ طول التماسك"). L_d for
-/// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
-/// 1011 mm, and the engine's own 1040 mm lap clears it.
-final double columnTensionSpliceMm =
-    1.3 *
-    developmentLengthMm(
-      phiMm: hisColumnBarMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
-
 /// The same splice at any diameter. L_d moves with the bar, so the splice does:
 /// a column's bars are not all φ16, and a fixed 1040 mm would be the sheet's
 /// defect carried over rather than the code's answer.
-double columnSpliceMm(double barMm) =>
-    1.3 *
-    developmentLengthMm(
-      phiMm: barMm,
-      fy: 400,
-      fcu: 30,
-      surface: BarSurface.deformed,
-    );
+/// The splice a column bar carries at a casting joint: 1.3 L_d in tension,
+/// item ج on printed 4-58, at the project's own grades.
+///
+/// It was computed at `fy: 400, fcu: 30` written into this file, while the rows
+/// beside it read `c.fcu` and `c.fy` from the project: one schedule printed at
+/// two grades, and the lap - the number the bar is cut to on site - was the one
+/// on the app's. A project at f_cu 25 got a splice computed at 30, which is
+/// shorter than the clause asks, and nothing on the sheet said so.
+///
+/// Null when a grade is not entered: a length computed at a grade nobody stated
+/// is the same defect with a different number in it.
+double? columnSpliceMm(
+  double barMm, {
+  required double? fcu,
+  required double? fy,
+}) {
+  if (fcu == null || fy == null) return null;
+  return 1.3 *
+      developmentLengthMm(
+        phiMm: barMm,
+        fy: fy,
+        fcu: fcu,
+        surface: BarSurface.deformed,
+      );
+}
 
 /// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
 /// 6 phi for high-grade steel from 6 to 25 mm, 8 phi at 25 mm and above. All the
@@ -739,7 +743,13 @@ int crosstiesPerPosition(ColumnGroupResult g) =>
     (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
 
 /// One column group: its main bars and its links, per column of the group.
-ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
+ElementSchedule columnElementSchedule(
+  ColumnGroupResult g, {
+  required double? fcu,
+  required double? fy,
+}) {
+  final double? splice = columnSpliceMm(g.barDiaMm, fcu: fcu, fy: fy);
+  return ElementSchedule(
   code: g.code,
   kind: 'Column',
   basis: trf('per column, {0} × {1} mm, {2} m of height', [
@@ -792,19 +802,29 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       mark: '${g.code}-LP',
       role: 'column splice',
       diameterMm: g.barDiaMm,
-      cutMm: 2 * columnSpliceMm(g.barDiaMm),
+      cutMm: splice == null ? 0 : 2 * splice,
       count: g.barCount,
       shape: ScheduleShape.straight,
-      rule: trf(
+      // A row that stays and says it is not computed, not a row that leaves:
+      // the sheet is complete and this bar has no splice on it yet, which is
+      // a different thing from a schedule with nothing to say about it.
+      rule: splice == null
+          ? tr(
+              'the splice is not computed: the concrete and the steel grade are '
+              'not entered, and 1.3 L_d is read from both',
+            )
+          : trf(
         'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
-        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
+        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu {1} and fy {2} is '
         '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
         'one 1040 mm for every diameter, which is this same rule at φ16 only',
         [
           sym(g.barDiaMm.toStringAsFixed(0)),
-          sym((columnSpliceMm(g.barDiaMm) / 1.3).toStringAsFixed(0)),
-          sym(columnSpliceMm(g.barDiaMm).toStringAsFixed(0)),
-          sym((2 * columnSpliceMm(g.barDiaMm)).toStringAsFixed(0)),
+          sym(fcu!.toStringAsFixed(0)),
+          sym(fy!.toStringAsFixed(0)),
+          sym((splice / 1.3).toStringAsFixed(0)),
+          sym(splice.toStringAsFixed(0)),
+          sym((2 * splice).toStringAsFixed(0)),
         ],
       ),
     ),
@@ -862,18 +882,8 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       ],
     ),
   ],
-);
-
-// ---------------------------------------------------------------------------
-// Isolated footing
-// ---------------------------------------------------------------------------
-
-/// One footing: the two mesh directions and the dowels, all from the footing
-/// engine's own numbers, with the equation that governed its depth on the
-/// element so a reader can see which punching clause the thickness answers.
-
-/// The spacing the band's own steel needs, mm: the bar area over the steel per
-/// metre the band carries.
+  );
+}
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   // The two grades are what the dowel's development length is read from, and a
   // config without them has no design - the engine refuses it by name. This
@@ -1688,7 +1698,15 @@ ElementSchedule combinedFootingElementSchedule(
 /// One wall. The engine gives the steel each face; it chooses no diameter and no
 /// spacing, so the row says that instead of printing a bar call the engine never
 /// made.
-ElementSchedule wallElementSchedule(WallDesign w) {
+ElementSchedule wallElementSchedule(
+  WallDesign w, {
+  required double? fcu,
+  required double? fy,
+}) {
+  // The wall's vertical bars lap at the casting joints, and that lap is the
+  // column splice of 4-2-5-4-1 item c at the project's grades. Null when a
+  // grade is not entered: the row stays and says so.
+  double? lapOf(double dia) => columnSpliceMm(dia, fcu: fcu, fy: fy);
   final i = w.input;
   final id = i.id.isEmpty ? 'W' : i.id;
   final lengthMm = i.length ?? 0;
@@ -1783,16 +1801,19 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         // splice at the casting joint: 1.3 L_d, item c on printed 4-58. A sheet
         // that says TYPICAL FLOOR and cuts the bar at the storey height less the
         // covers is a sheet the bar is cut wrong from.
-        lapMm: vDia == null ? 0 : 2 * columnSpliceMm(vDia),
+        lapMm: vDia == null ? 0 : 2 * (lapOf(vDia) ?? 0),
         runMm: lengthMm,
         what: 'length',
         note: vDia == null
             ? 'the engine placed no vertical bar; the wall sheet carries the '
                 'reason and its numbers'
+            : lapOf(vDia) == null
+            ? 'the splice is not computed: the concrete and the steel grade are '
+                'not entered, and 1.3 L_d is read from both'
             : 'the engine\'s own call against the '
                 '${w.asPerFace == null ? 'area' : '${w.asPerFace!.toStringAsFixed(0)} mm2'} '
                 'it requires a face; two laps a bar at the casting joints, '
-                '1.3 L_d = ${columnSpliceMm(vDia).toStringAsFixed(0)} mm a lap '
+                '1.3 L_d = ${lapOf(vDia)!.toStringAsFixed(0)} mm a lap '
                 '(4-2-5-4-1 item c, printed 4-58), and the joint level is the '
                 'site\'s',
       ),
@@ -1809,7 +1830,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
           role: 'concentrated, both ends',
           diameterMm: eDia,
           spacingMm: 0,
-          cutMm: heightMm - 2 * w.coverMm + columnSpliceMm(eDia),
+          cutMm: heightMm - 2 * w.coverMm + (lapOf(eDia) ?? 0),
           count: 2 * eCount!,
           shape: ScheduleShape.straight,
           rule: trf(
@@ -1820,7 +1841,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
               sym('$eCount'),
               sym(eDia.toStringAsFixed(0)),
               sym('${2 * eCount}'),
-              sym(columnSpliceMm(eDia).toStringAsFixed(0)),
+              sym((lapOf(eDia) ?? 0).toStringAsFixed(0)),
             ],
           ),
         ),
