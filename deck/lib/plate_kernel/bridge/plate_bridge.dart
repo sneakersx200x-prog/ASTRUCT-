@@ -1342,6 +1342,16 @@ class PlateBridge {
     // reader cannot name is one he fills by asking somebody. The reason is the
     // bridge's own words, so the cover never says more than the drawing does.
     Map<String, String> refused = const <String, String>{},
+    // The sheets this issue actually carries. The index used to count the
+    // register's own state, which says every plate is built, so a pack holding
+    // nine sheets printed eighteen - a cover vouching for plates it has never
+    // seen. A cover cannot count what it is not given, and says so when it is
+    // given nothing.
+    Set<String> drawn = const <String>{},
+    // The project the set is drawn for. The cover's title block carried an empty
+    // project name: a cover with no name is the one sheet a reader files by
+    // project, and the name lives on the project, not on this page.
+    Project? project,
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -1412,6 +1422,32 @@ class PlateBridge {
           // them, and this is the space the sheet has.
           rowHeightMm: 5,
         ).view();
+    // The one number on a cover that can hurt is "every plate is here" when one
+    // is not, so the count is taken from the rows and from the set the caller
+    // handed in - never written down.
+    final int plateCount = rows.length;
+    final int drawnCount = <String>[
+      for (final String no in drawn)
+        if (rows.any((List<String> r) => r.first == no)) no,
+    ].length;
+    final int refusedCount = <String>[
+      for (final String no in refused.keys)
+        if (rows.any((List<String> r) => r.first == no)) no,
+    ].length;
+    final String tally = drawn.isEmpty
+        ? (language == PlateLanguage.arabic
+              ? '$plateCount لوحة في الريجستر. عدد لوحات هذه النسخة مش موصل '
+                  'للفهرس، فالفهرس مايعدّهاش.'
+              : '$plateCount plates in the register. The sheets this issue '
+                  'carries were not handed to the index, so it does not count '
+                  'them.')
+        : (language == PlateLanguage.arabic
+              ? '$plateCount لوحة في الريجستر: $drawnCount في هذه النسخة، '
+                  '${plateCount - drawnCount} مش مرسومة'
+                  '${refusedCount > 0 ? ' (منها $refusedCount مرفوضة)' : ''}.'
+              : '$plateCount plates in the register: $drawnCount in this '
+                  'issue, ${plateCount - drawnCount} not drawn'
+                  '${refusedCount > 0 ? ' ($refusedCount refused)' : ''}.');
     return BridgeResult(
       plates: <BridgePlate>[
         BridgePlate(
@@ -1434,7 +1470,10 @@ class PlateBridge {
             ];
           },
           block: TitleBlock(
-            project: '',
+            project: project?.name ?? '',
+            // The client is the project's own field, printed only when the
+            // project states one - never a placeholder.
+            client: project?.value<String>('project', 'client'),
             title: language == PlateLanguage.arabic
                 ? 'الغلاف وفهرس اللوحات'
                 : 'COVER AND SHEET INDEX',
@@ -1455,6 +1494,7 @@ class PlateBridge {
               for (final MapEntry<String, String> e in refused.entries)
                 '${e.key} $refusedWord: ${e.value}',
             ].join(' '),
+            tally,
           ],
         ),
       ],

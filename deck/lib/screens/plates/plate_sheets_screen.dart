@@ -335,6 +335,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // this issue could not draw is named in it with the bridge's own reason.
     final BridgeResult cover = const PlateBridge().coverSheet(
       sheetNo: PlateRegister.cover,
+      drawn: drawnNumbers,
+      project: openProject,
       refused: <String, String>{
         for (final String r in <String>[
           ...refusals,
