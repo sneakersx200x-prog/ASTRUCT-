@@ -76,6 +76,17 @@ BuildingModel _model({List<BuildingOpening> openings = const []}) {
   final project = Project(name: 'floor bands');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  // The cover the column is designed with (Table 4-13, read through the
+  // project's exposure section) and the section itself (Table 4-11). 25 mm and
+  // section 2 are the values the reference building states; absent, the design
+  // refuses with «the concrete cover» and the set comes back empty for a reason
+  // the test never read.
+  project.setValue('cover', 'column', 25);
+  project.setValue('cover', 'crackSection', 'second');
+  // And the bracing: a five-storey frame with no wall in it is a moment frame,
+  // which is the clause's own definition and not a preference.
+  project.setValue('model', 'columnBraceX', 2);
+  project.setValue('model', 'columnBraceY', 2);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

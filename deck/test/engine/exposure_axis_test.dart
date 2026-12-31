@@ -41,6 +41,10 @@ Project _project({ExposureSection? section}) {
   final p = Project(name: 'reference');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
+  // The column's own cover, the number Table 4-13 raises to for the section.
+  // Without it the design refuses with «the concrete cover» and the column
+  // cover this test measures reads 0.0 - an empty answer dressed as a number.
+  p.setValue('cover', 'column', 25);
   if (section != null) {
     p.setValue('cover', kCrackSectionKey, section.name);
   }
@@ -187,7 +191,13 @@ void main() {
       ).coverMm;
     }
 
-    expect(columnCover(null), 25);
+    // No section is not «25 mm and carry on»: the cover table is read through
+    // the section, and with none chosen there is no entry to read. The engine
+    // answers 0 and names the missing section (`config.missing` carries it),
+    // which is a refusal a page prints - not a cover the app chose for the
+    // engineer. This line asserted 25 while the typed cover stood in for the
+    // section; the pin follows the rule, not the other way round.
+    expect(columnCover(null), 0);
     expect(columnCover(ExposureSection.second), 25);
     expect(columnCover(ExposureSection.third), 30);
     expect(columnCover(ExposureSection.fourth), 40);
