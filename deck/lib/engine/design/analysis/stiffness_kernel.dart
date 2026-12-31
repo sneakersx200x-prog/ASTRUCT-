@@ -84,6 +84,33 @@ class KUdl {
   final double a, b, q0, q1;
 }
 
+/// A transverse point load on one member, at distance [a] from its i end,
+/// positive in the member's +local y.
+///
+/// It is a load *inside* a member and not at a node. A model that needed a node
+/// under every load would make the answer depend on where the user happened to
+/// put a node, and the same beam meshed two ways would give two numbers: the
+/// mesh-independence case (C22) exists because of this class.
+class KPoint {
+  const KPoint(this.member, this.a, this.p);
+
+  final int member;
+  final double a, p;
+}
+
+/// A couple applied at distance [a] along one member, counter-clockwise
+/// positive.
+///
+/// The internal moment DROPS by this value across the section: an applied
+/// counter-clockwise couple at a point makes M_left - M_right = M. Reading the
+/// jump as +M is the sign error C21 was written to catch.
+class KPointMoment {
+  const KPointMoment(this.member, this.a, this.m);
+
+  final int member;
+  final double a, m;
+}
+
 class KNodalLoad {
   const KNodalLoad(this.node, {this.fx = 0, this.fy = 0, this.mz = 0});
 
@@ -95,6 +122,8 @@ class KModel {
   final List<KNode> nodes = <KNode>[];
   final List<KMember> members = <KMember>[];
   final List<KUdl> udls = <KUdl>[];
+  final List<KPoint> points = <KPoint>[];
+  final List<KPointMoment> couples = <KPointMoment>[];
   final List<KNodalLoad> nodal = <KNodalLoad>[];
 
   int addNode(double x, double y,
@@ -112,6 +141,17 @@ class KModel {
 
   void addUdl(int member, double a, double b, double q0, [double? q1]) {
     udls.add(KUdl(member, a, b, q0, q1));
+  }
+
+  /// A point load inside member [member] at [a] from its i end, positive up.
+  void addPoint(int member, double a, double p) {
+    points.add(KPoint(member, a, p));
+  }
+
+  /// A couple inside member [member] at [a] from its i end, counter-clockwise
+  /// positive.
+  void addCouple(int member, double a, double m) {
+    couples.add(KPointMoment(member, a, m));
   }
 
   void addLoad(int node, {double fx = 0, double fy = 0, double mz = 0}) {
@@ -203,6 +243,21 @@ List<double> _shapeTransverse(double xi, double l) {
   ];
 }
 
+/// The derivatives of the four transverse shape functions at xi.
+///
+/// dN/dx, not dN/dxi: the couple does work on the rotation, which is dv/dx.
+List<double> _shapeTransverseSlope(double xi, double l) {
+  final double x = xi * l;
+  final double x2 = x * x;
+  final double l2 = l * l, l3 = l2 * l;
+  return <double>[
+    -6 * x / l2 + 6 * x2 / l3,
+    1 - 4 * x / l + 3 * x2 / l2,
+    6 * x / l2 - 6 * x2 / l3,
+    -2 * x / l + 3 * x2 / l2,
+  ];
+}
+
 List<List<double>> _matMul(List<List<double>> a, List<List<double>> b) {
   final int n = a.length, m = b[0].length, k = b.length;
   final List<List<double>> out =
@@ -239,7 +294,8 @@ List<double> _matVec(List<List<double>> a, List<double> v) {
 ///
 /// 3-point Gauss is exact here: the shape function is cubic and the intensity
 /// is linear, so the integrand is of degree four.
-List<double> _fefLocal(double l, List<KUdl> loads) {
+List<double> _fefLocal(double l, List<KUdl> loads, List<KPoint> points,
+    List<KPointMoment> couples) {
   final List<double> f = List<double>.filled(6, 0);
   final List<double> gx = <double>[
     -math.sqrt(3 / 5),
@@ -259,6 +315,24 @@ List<double> _fefLocal(double l, List<KUdl> loads) {
       f[4] += n[2] * q * gw[g] * jac;
       f[5] += n[3] * q * gw[g] * jac;
     }
+  }
+  // A point load is the same integral as a distributed one with the intensity
+  // concentrated at a point: the shape functions evaluated at that station, and
+  // no Gauss. A couple enters through the rotation, so it takes the derivatives
+  // of the same shape functions.
+  for (final KPoint pt in points) {
+    final List<double> n = _shapeTransverse(pt.a / l, l);
+    f[1] += n[0] * pt.p;
+    f[2] += n[1] * pt.p;
+    f[4] += n[2] * pt.p;
+    f[5] += n[3] * pt.p;
+  }
+  for (final KPointMoment c in couples) {
+    final List<double> d = _shapeTransverseSlope(c.a / l, l);
+    f[1] += d[0] * c.m;
+    f[2] += d[1] * c.m;
+    f[4] += d[2] * c.m;
+    f[5] += d[3] * c.m;
   }
   return f;
 }
@@ -425,6 +499,24 @@ void validate(KModel model) {
             'member $mi is hinged at both ends and cannot carry a transverse load');
       }
     }
+    for (final KPoint pt in model.points) {
+      if (pt.member != mi) continue;
+      if (pt.a < -1e-12 || pt.a > l + 1e-12) {
+        throw StiffnessReject('R06',
+            'a point load on member $mi sits at ${pt.a} of a member $l long');
+      }
+      if (m.releaseI && m.releaseJ && pt.p != 0) {
+        throw StiffnessReject('R13',
+            'member $mi is hinged at both ends and cannot carry a transverse load');
+      }
+    }
+    for (final KPointMoment c in model.couples) {
+      if (c.member != mi) continue;
+      if (c.a < -1e-12 || c.a > l + 1e-12) {
+        throw StiffnessReject('R06',
+            'a couple on member $mi sits at ${c.a} of a member $l long');
+      }
+    }
   }
   for (int n = 0; n < model.nodes.length; n++) {
     final KNode node = model.nodes[n];
@@ -490,7 +582,13 @@ KResult solveKernel(KModel model) {
     final double c = dx / l, s = dy / l;
     List<List<double>> kLoc = _toMatrix(_localK(m.e, m.a, m.iz, l));
     List<double> fef =
-        _fefLocal(l, model.udls.where((KUdl u) => u.member == mi).toList());
+        _fefLocal(
+            l,
+            model.udls.where((KUdl u) => u.member == mi).toList(),
+            model.points.where((KPoint p) => p.member == mi).toList(),
+            model.couples
+                .where((KPointMoment c) => c.member == mi)
+                .toList());
     final List<int> released = <int>[
       if (m.releaseI) 2,
       if (m.releaseJ) 5,
@@ -607,11 +705,47 @@ KResult solveKernel(KModel model) {
 List<List<double>> _toMatrix(List<double> flat) => List<List<double>>.generate(
     6, (int i) => <double>[for (int j = 0; j < 6; j++) flat[i * 6 + j]]);
 
-/// N, V, M at a member-local station, from the left free body.
+/// Which side of a section a number is read on.
 ///
-/// The station is member-local and the member is named: there is no version of
-/// this that guesses which member a global x belongs to.
-List<double> sectionForces(KResult result, int mi, double x) {
+/// A shear jumps at a support and a moment drops across an applied couple, so
+/// "V at x" is not a number: it is two. Every internal quantity names its side,
+/// and [KSection] cannot exist without one.
+enum SectionSide { left, right }
+
+/// N, V and M at one station, with the side they were read on and the member
+/// they belong to.
+///
+/// The fields are read-only and the constructor is private to this library: a
+/// value with no side is not constructible from outside, which is the point.
+class KSection {
+  const KSection._(this.member, this.station, this.side, this.n, this.v, this.m);
+
+  final int member;
+  final double station;
+  final SectionSide side;
+
+  /// Axial, tension positive.
+  final double n;
+
+  /// Shear, the value on [side] of [station].
+  final double v;
+
+  /// Bending moment, sagging positive, the value on [side] of [station].
+  final double m;
+
+  /// The three numbers as a list, for a caller that has already decided the
+  /// side. The list itself carries no side, so it is not an answer on its own.
+  List<double> asList() => <double>[n, v, m];
+}
+
+/// N, V, M at a member-local station, read on a named side.
+///
+/// A load or a couple sitting exactly at the station belongs to the right-hand
+/// value: that is the limit as the section is approached from the right. The
+/// left-hand value excludes it. Both are exact; neither is computed by stepping
+/// a small distance off the station, because that would move the number.
+KSection sectionAt(KResult result, int mi, double x,
+    {required SectionSide side}) {
   final KMemberState st = result.members[mi];
   final double l = st.length;
   if (x < -1e-9 || x > l + 1e-9) {
@@ -634,12 +768,61 @@ List<double> sectionForces(KResult result, int mi, double x) {
     // a downward load reduces the sagging moment: q is positive upwards
     moment += (-total) * (x - centroid);
   }
-  return <double>[
-    -ni,
-    vi + trans,
-    -mI + vi * x - moment,
-  ];
+  for (final KPoint pt in result.model.points) {
+    if (pt.member != mi) continue;
+    final bool reached = side == SectionSide.right
+        ? pt.a <= x + 1e-12
+        : pt.a < x - 1e-12;
+    if (!reached) continue;
+    trans += pt.p;
+    moment += -pt.p * (x - pt.a);
+  }
+  for (final KPointMoment c in result.model.couples) {
+    if (c.member != mi) continue;
+    final bool reached = side == SectionSide.right
+        ? c.a <= x + 1e-12
+        : c.a < x - 1e-12;
+    if (!reached) continue;
+    // an applied counter-clockwise couple drops the internal moment across it
+    moment += c.m;
+  }
+  return KSection._(mi, x, side, -ni, vi + trans, -mI + vi * x - moment);
 }
+
+/// N, V, M at a global x, read on a named side.
+///
+/// The kernel's stations are member-local, and every caller that has a plan in
+/// front of it asks in global coordinates. This converts once, here, so the
+/// conversion is not repeated (and got wrong) in a screen: [KResult.memberAtGlobalX]
+/// picks the member, and the station is that point projected on the member's own
+/// axis.
+///
+/// A vertical member is refused by name: a global x does not locate a station on
+/// it, and returning the first member that happens to share that x would be a
+/// plausible number on the wrong member.
+KSection sectionAtGlobal(KResult result, double x, {required SectionSide side}) {
+  final int mi = result.memberAtGlobalX(x);
+  final KMemberState st = result.members[mi];
+  final KNode i = result.model.nodes[st.iNode];
+  final KNode j = result.model.nodes[st.jNode];
+  if (st.length > 0 && (j.x - i.x).abs() < 1e-9 * st.length) {
+    throw StiffnessReject('R06',
+        'member $mi is vertical: a global x does not name a station on it');
+  }
+  final double xLocal = (x - i.x) * st.c + (0 - i.y) * st.s;
+  return sectionAt(result, mi, xLocal, side: side);
+}
+
+/// The three numbers as a bare list, read on the right-hand side.
+///
+/// Kept because the reference suite and the closed-form checks already call it,
+/// and a signature change across the tree cannot be compiled where this was
+/// cut. New code asks [sectionAt] and keeps the side: a bare triple is not an
+/// answer at a station where the shear jumps or the moment drops, and the
+/// couple case is exactly where reading the wrong side printed -20 for +10.
+List<double> sectionForces(KResult result, int mi, double x) =>
+    sectionAt(result, mi, x, side: SectionSide.right).asList();
+
 
 /// Transverse deflection of a member at a station, integrated from M/EI.
 ///
