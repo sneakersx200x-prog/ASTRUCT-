@@ -8029,6 +8029,10 @@ const Map<String, String> _ar = {
       'منسوب التأسيس',
   'the exposure section of table 4-11, which the crack width limit w_max is read from':
       'قسم التعرض من جدول ٤-١١، اللي حد فتح الشرخ ⁦w_max⁩ بيتقرا منه',
+  'The tie section as the fields hold it: b and h, and nothing the engine has not computed':
+      'مقطع الكمرة الرباطة زي ما الحقول شايلاه: ⁦b⁩ و⁦h⁩، ومفيش حاجة المحرك ماحسبهاش',
+  'One panel and the two beams crossing it: the two spans and the width, and nothing the engine has not computed':
+      'لوحة واحدة والكمرتين اللي بتتقاطعوا فيها: البحرين والعرض، ومفيش حاجة المحرك ماحسبهاش',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
