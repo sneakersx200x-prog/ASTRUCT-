@@ -336,13 +336,21 @@ List<BarRow> barRowsForModel(
     // designed the stair for the module's own 3.60 m opening, so a building
     // whose bay allows a 5.47 m run got no stair bars at all - the schedule
     // said the stair did not fit a room nobody had given it.
-    final ElementSchedule stair = stairScheduleForBuilding(
+    final ElementSchedule? stair = stairScheduleForBuilding(
       project: project,
       fcu: fcu.toDouble(),
       fy: fy.toDouble(),
       spaceInput: stairSpaceInputFor(model),
     );
-    rows.addAll(_rowsOf(stair, refusals: refusals));
+    if (stair == null) {
+      // No bay, no stair: the module's own 3.60 m opening used to stand in for
+      // a stair the plan never marked, and the general schedule printed its bars.
+      addRefusal('Stair', 'ST1',
+          'no stair is on the plan: the bay a stair stands in is marked on the '
+          'plan page');
+    } else {
+      rows.addAll(_rowsOf(stair, refusals: refusals));
+    }
   }
 
   // The allowance is informational and deliberately uncounted. Calculate it

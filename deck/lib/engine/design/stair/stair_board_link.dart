@@ -34,6 +34,16 @@ import './stair_takeoff.dart';
   /// and the plate count and draw one stair only if they are given one room.
   StairSpaceInput? spaceInput,
 }) {
+  // The reason the stair is not counted, said here rather than left to the
+  // null: a total that drops 682 kg between two runs has to say why, or the
+  // reader concludes the steel was lost.
+  if (spaceInput == null) {
+    return (
+      takeoff: null,
+      missing: 'no stair is on the plan: the bay a stair stands in is marked on '
+          'the plan page, and the stair is detailed inside it',
+    );
+  }
   final detail = stairDetailForSchedule(
     project: project,
     fcu: fcu,

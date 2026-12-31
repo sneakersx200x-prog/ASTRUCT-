@@ -7,6 +7,7 @@
 // reason and not a zero.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/stair/stair_board_link.dart';
+import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
 
 /// The project a bill is counted against. It types a slab cover, because the
@@ -25,12 +26,18 @@ void main() {
     expect(r.takeoff, isNull);
     expect(r.missing, isNotNull);
     // The reason names what the project has to state, not "unknown error".
-    expect(r.missing, contains('landing'));
+    // It used to name the landing support, because a stair was detailed on the
+    // module's default opening and only the landing was missing. With no bay
+    // marked there is no stair, and the reason says that.
+    expect(r.missing, contains('no stair is on the plan'));
   });
 
   test('a project with no slab cover refuses the stair and names the cover', () {
     final r = stairTakeoffForProject(
       project: mk(<String, dynamic>{'landingSupport': 'beam'}, cover: false),
+      // The room the stair has: the bay the plan marks. The module alone is
+      // inputs, not an element, and the app no longer details a default opening.
+      spaceInput: StairSpaceInput(),
       fcu: 30,
       fy: 420,
     );
@@ -43,6 +50,9 @@ void main() {
   test('a stated stair comes back with quantities and marks', () {
     final r = stairTakeoffForProject(
       project: mk(<String, dynamic>{'landingSupport': 'beam'}),
+      // The room the stair has: the bay the plan marks. The module alone is
+      // inputs, not an element, and the app no longer details a default opening.
+      spaceInput: StairSpaceInput(),
       fcu: 30,
       fy: 420,
     );
@@ -58,6 +68,9 @@ void main() {
   test('the concrete is the sum of its parts, not a second number', () {
     final t = stairTakeoffForProject(
       project: mk(<String, dynamic>{'landingSupport': 'beam'}),
+      // The room the stair has: the bay the plan marks. The module alone is
+      // inputs, not an element, and the app no longer details a default opening.
+      spaceInput: StairSpaceInput(),
       fcu: 30,
       fy: 420,
     ).takeoff!;

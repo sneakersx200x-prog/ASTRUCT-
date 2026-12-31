@@ -1922,7 +1922,13 @@ StairDetail? stairDetailForSchedule({
   // the floor-to-floor comes from the project. There is no floor height to pass
   // here any more: the space input carries the room and the project carries the
   // storey.
-  final space = spaceInput ?? StairSpaceInput();
+  // No bay, no stair. Null used to be the module's default 3.60 m opening, and
+  // that default was not a value for a field: it was an element invented from
+  // nothing. A building whose plan marks no bay was detailed a stair, counted
+  // 682.70 kg of steel for it and printed a crack width of 0.000 mm, while the
+  // results page said "no stair is on the plan" three rows above the crack.
+  if (spaceInput == null) return null;
+  final space = spaceInput;
   // The cover is the project's, raised by the code: the stair is a slab-shaped
   // member inside the building and reads the slab field. No cover typed, no
   // stair - the caller says so instead of detailing one on the app's default.
@@ -1955,16 +1961,21 @@ StairDetail? stairDetailForSchedule({
 /// grade, so one set counted two concretes and its own note admitted it («no
 /// fcu is read from the project file yet»). The caller now hands it the same
 /// values it hands the beams.
-ElementSchedule stairScheduleForBuilding({
+/// The stair's schedule for this building, or null when the plan marks no bay
+/// for it.
+///
+/// Null is no stair: the bay is the reference, and the stair module alone is
+/// inputs, not an element. The room used to default to the module's 3.60 m
+/// opening, so a building with no stair in its plan got a schedule of bars for
+/// a stair it does not have.
+ElementSchedule? stairScheduleForBuilding({
   required Project project,
   required double fcu,
   required double fy,
   StairSpaceInput? spaceInput,
 }) {
-  // The room the stair has. It used to be the module's default opening for
-  // every building, so a project whose plan marked a 4 x 5 bay got bars for a
-  // 3.6 x 2.6 stair. The caller that knows the bay passes it.
-  final space = spaceInput ?? StairSpaceInput();
+  if (spaceInput == null) return null;
+  final space = spaceInput;
   final double? cover = slabCoverMmFor(project);
   if (cover == null) {
     return ElementSchedule(

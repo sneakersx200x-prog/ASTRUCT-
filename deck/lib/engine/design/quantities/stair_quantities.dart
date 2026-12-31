@@ -139,12 +139,23 @@ StairSteel stairSteelFor(BuildingModel model, {required double fy}) {
       missing: 'the project holds no concrete grade for the stair',
     );
   }
-  final ElementSchedule schedule = stairScheduleForBuilding(
+  final ElementSchedule? schedule = stairScheduleForBuilding(
     project: project,
     fcu: fcu,
     fy: fy,
     spaceInput: input,
   );
+  if (schedule == null) {
+    return const StairSteel(
+      kg: null,
+      runs: 0,
+      perRunKg: 0,
+      rows: <({String mark, String role, double kg})>[],
+      source: '',
+      missing: 'no stair is on the plan: the bay a stair stands in is marked on '
+          'the plan page, and the stair is detailed inside it',
+    );
+  }
   final List<({String mark, String role, double kg})> rows =
       <({String mark, String role, double kg})>[
         for (final BarScheduleRow r in schedule.rows)
