@@ -3303,6 +3303,11 @@ const Map<String, String> _ar = {
   'PILE CAP / THE SHEET SAMPLE CAP': 'قاعدة خازوقية / نموذج الشيت',
   'CHECKS': 'الفحوص',
   'DRAWING': 'الرسم',
+  'the width is enlarged ×{0}': 'العرض مكبر ×{0}',
+  'The footing the design adopted: its length, its width, the two columns and the pressure at each end':
+      'القاعدة اللي اعتمدها التصميم: طولها وعرضها والعمودين والضغط عند كل طرف',
+  'The two columns and the distance between them. The footing is drawn when the soil report and the grades are entered':
+      'العمودين والمسافة بينهم. القاعدة بتترسم لما تقرير التربة والرتبة يدخلوا',
   'Cracked stiffness': 'الجساءة المشققة',
   'Cracked': 'مشققة',
   'Uncracked': 'غير مشققة',

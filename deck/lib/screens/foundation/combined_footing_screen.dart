@@ -22,6 +22,7 @@ import '../../engine/input/project/combined_footing_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/combined_footing_sketch_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../theme/text.dart';
@@ -182,6 +183,45 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
+        // The footing first, as the page holds it: the two columns, the
+        // distance between their centres, and the outline the design adopted
+        // with the pressure at each end. A page that opens on a column of
+        // empty fields tells him nothing he cannot already see; a plan with
+        // his own numbers on it tells him which one is missing.
+        SectionCard(
+          title: tr('DRAWING'),
+          subtitle: design == null
+              ? tr('The two columns and the distance between them. The footing '
+                  'is drawn when the soil report and the grades are entered')
+              : tr('The footing the design adopted: its length, its width, the '
+                  'two columns and the pressure at each end'),
+          child: SizedBox(
+            height: 190,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: CombinedFootingSketchPainter(
+                lengthMm: design?.lengthMm,
+                widthMm: design?.i.widthMm,
+                a1Mm: design?.a1Mm,
+                spacingMm: design?.i.spacingMm ?? _value('spacing'),
+                c1xMm: design?.i.c1xMm ?? _value('c1x'),
+                c1yMm: design?.i.c1yMm ?? _value('c1y'),
+                c2xMm: design?.i.c2xMm ?? _value('c2x'),
+                c2yMm: design?.i.c2yMm ?? _value('c2y'),
+                qMaxKnm2: design?.qMaxKnm2,
+                qMinKnm2: design?.qMinKnm2,
+                bottomBarMm: design?.i.bottomBarMm,
+                barSpacingMm: design?.barSpacingMm,
+                bars: design?.barsLongitudinal,
+                t: t,
+                labelStyle: ts(context, size: 11),
+                widthNote: (double r) =>
+                    trf('the width is enlarged ×{0}', <String>[r.toStringAsFixed(1)]),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         SectionCard(
           title: tr('The two columns and the soil'),
           subtitle: tr('From the soil report and the project'),

@@ -21,6 +21,7 @@ import 'package:astruct/engine/input/project/combined_footing_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/painters/combined_footing_sketch_painter.dart';
 import 'package:astruct/screens/foundation/combined_footing_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
@@ -153,6 +154,23 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    // The page now opens on the drawing card, so the refusal card is below the
+    // fold and a ListView has not built it. "Draws no footing" is checked on
+    // the painter itself: the card is there, and the footing's length is null,
+    // so no outline is drawn while the soil modulus is missing.
+    final Finder plan = find.byWidgetPredicate(
+      (Widget w) => w is CustomPaint && w.painter is CombinedFootingSketchPainter,
+    );
+    expect(plan, findsOneWidget, reason: 'the card draws the two columns');
+    final CombinedFootingSketchPainter painter =
+        tester.widget<CustomPaint>(plan).painter! as CombinedFootingSketchPainter;
+    expect(painter.lengthMm, isNull,
+        reason: 'no footing is drawn while an input is missing');
+
+    await tester.scrollUntilVisible(find.text(tr('Not computed')), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
 
     expect(find.text(tr('Not computed')), findsWidgets);
     final String expected = trf('missing: {0}', <String>[
