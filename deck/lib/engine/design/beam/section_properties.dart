@@ -81,7 +81,25 @@ class SectionProperties {
   /// the centroid.
   double tensionFibreFromBottom(double overallDepthMm) =>
       overallDepthMm - centroidFromTopMm;
+
+  /// The same distance, from whichever face the caller says is in tension.
+  /// [tensionFibreFromBottom] answers the sagging case; a cantilever needs the
+  /// other one, and a function that only knows one of them answers wrongly.
+  double tensionFibreMm(double overallDepthMm, TensionFace face) =>
+      face == TensionFace.top
+          ? centroidFromTopMm
+          : tensionFibreFromBottom(overallDepthMm);
 }
+
+/// Which face of the section is in tension at the section being checked.
+///
+/// A rectangle is symmetric, so h/2 is right either way and the question never
+/// came up. A flanged section is not: the centroid of a T sits near the flange,
+/// so the distance to the bottom face is nearly twice the distance to the top,
+/// and M_cr is that distance in the denominator. A beam in sagging is in
+/// tension at the bottom; a cantilever is in tension at the top. Without the
+/// face stated, one of the two is silently the other's number.
+enum TensionFace { bottom, top }
 
 /// The properties of a T section.
 SectionProperties tSectionProperties(TSection s) {

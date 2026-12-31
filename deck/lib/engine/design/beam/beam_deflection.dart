@@ -22,6 +22,7 @@
 // looks like it - the live share of the factored load is not the fraction of the
 // live load that is sustained, and a deflection computed on the first while
 // meaning the second is wrong in a way only a test written for it catches.
+import 'section_properties.dart';
 import 'dart:math' as math;
 
 import '../slab/slab_deflection.dart';
@@ -49,6 +50,7 @@ class BeamDeflectionInputs {
     this.igMm4,
     this.ytMm,
     this.cantilever = false,
+    required this.tensionFace,
   });
 
   /// The section. [asDashMm2] is the compression steel at the section the page
@@ -103,6 +105,12 @@ class BeamDeflectionInputs {
   /// True for a cantilever, whose total is held to L/450 (Eq 4-75) and not to
   /// the L/250 of Eq 4-74.
   final bool cantilever;
+
+  /// The face in tension at the section this deflection is checked at: the
+  /// bottom for a span in sagging, the top for a cantilever. Required, and with
+  /// no default: y_t is measured to this face, and on a flanged section the two
+  /// answers differ by more than the depth of the flange.
+  final TensionFace tensionFace;
 }
 
 /// Every number the calculation passed through, in the order it used them.
@@ -156,6 +164,17 @@ class BeamDeflection {
 BeamDeflection beamDeflection(BeamDeflectionInputs i) {
   // Eq 4-71-a: the cracking moment, from I_g and the tension fibre.
   final ig = i.igMm4 ?? i.widthMm * math.pow(i.depthMm, 3) / 12;
+  // A flanged section passes its own y_t, measured to the face the caller
+  // named. The rectangle falls back to h/2, which is right because a rectangle
+  // is symmetric - the fallback is not a guess, it is the same number from both
+  // faces.
+  if (i.igMm4 != null && i.ytMm == null) {
+    throw ArgumentError(
+      'a flanged section passed I_g without y_t: M_cr is measured to the face '
+      'in tension, and that distance is not h/2 on a section whose centroid is '
+      'not at mid-depth',
+    );
+  }
   final yt = i.ytMm ?? i.depthMm / 2;
   final mCrNmmValue = mCrNmm(fcu: i.fcu, fy: i.fy, igMm4: ig, ytMm: yt);
   final icr = crackedInertiaMm4(

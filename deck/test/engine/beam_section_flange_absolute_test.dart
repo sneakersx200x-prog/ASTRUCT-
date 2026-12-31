@@ -164,6 +164,7 @@ void main() {
       wDeadKnm: 15,
       wLiveKnm: 10,
       sustainedLiveFraction: 0.3,
+      tensionFace: TensionFace.bottom,
       zeta1: 1.4,
       zeta2: 2.0,
       supportFactor: 5 / 384,

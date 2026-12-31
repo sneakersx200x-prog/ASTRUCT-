@@ -13,6 +13,7 @@
 //   mu' = 500/(300*650) = 0.0025641, alpha1 = 1.7727273, alpha2 = 0.8863636
 //   delta_incr = (1.180758 + 0.924565)(alpha1 - alpha2) + (1.849129 - 0.924565)
 //              = 2.790646 mm
+import 'package:astruct/engine/design/beam/section_properties.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/beam/beam_deflection.dart';
@@ -37,6 +38,7 @@ BeamDeflectionInputs _inputs({
   wDeadKnm: wDead,
   wLiveKnm: wLive,
   sustainedLiveFraction: 0.5,
+  tensionFace: TensionFace.bottom,
   zeta1: 2.0,
   zeta2: 1.0,
   // cl. 4-3-1-2's limb, answered the way the reference building answers it:
@@ -153,6 +155,7 @@ void main() {
         zeta1: 2.0,
         zeta2: 1.0,
         supportFactor: 5 / 384,
+        tensionFace: TensionFace.bottom,
       );
       final r = beamDeflection(none);
       expect(r.deltaLiveSustainedMm, 0);

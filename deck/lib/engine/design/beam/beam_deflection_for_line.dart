@@ -16,6 +16,7 @@
 //   c   L/480 (Eq 4-78) / L/240 (Eq 4-79) the part added after the finishes
 //
 // No Arabic in this file: the row's sentences are dictionary keys.
+import 'section_properties.dart';
 import '../../../l10n/l10n.dart';
 import '../../input/tools/concrete_modulus.dart';
 import '../../results/check.dart';
@@ -173,6 +174,9 @@ BeamSpanDeflection beamSpanDeflection({
         zeta2: zeta2,
         adjoiningAffected: adjoiningAffected,
         supportFactor: supportFactor,
+        // A cantilever bends the other way: its tension face is the top, and
+        // y_t is measured to it. Every other span here is in sagging.
+        tensionFace: cantilever ? TensionFace.top : TensionFace.bottom,
       ),
     ),
   );
