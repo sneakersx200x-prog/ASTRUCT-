@@ -21,6 +21,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../painters/tie_beam_sketch_painter.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -240,6 +241,29 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
+        // The drawing first: the page opens on the member, not on its fields.
+        // It is the section as the fields hold it - b and h - and it carries no
+        // design number, because the clause that governs a tie has not been
+        // read on paper yet and a drawing with bars on it would be a design
+        // made up on the way.
+        SectionCard(
+          title: tr('DRAWING'),
+          subtitle: tr('The tie section as the fields hold it: b and h, and '
+              'nothing the engine has not computed'),
+          child: SizedBox(
+            height: 190,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: TieBeamSketchPainter(
+                bMm: _byKey('width'),
+                hMm: _byKey('depth'),
+                t: t,
+                labelStyle: ts(context, size: 11),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         SectionCard(
           title: tr('The section and the materials'),
           subtitle: tr('From the sheet and the project'),
@@ -409,11 +433,12 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                 context,
                 t,
                 tr('Foundation tie beam'),
-                '—',
+                '6-7-5-2, p.6-77',
                 tr(
-                  'ECP 203-2025 has no clause for foundation tie beams: the '
-                  'minimum steel is 6-7-1 item 2 (p.6-69), and the design '
-                  'follows the rectangular-section rules',
+                  'the width of a tie is not less than 1/20 of its clear span, '
+                  'subject to the slenderness limit of 6-7-1-3, and it need '
+                  'not exceed 450 mm. The design takes the tie as part of the '
+                  'resisting system, under 6-8',
                 ),
               ),
               _clause(
