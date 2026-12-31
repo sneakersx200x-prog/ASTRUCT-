@@ -743,6 +743,22 @@ int crosstiesPerPosition(ColumnGroupResult g) =>
     (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
 
 /// One column group: its main bars and its links, per column of the group.
+/// The column splice row's sentence, as a key with six slots: the bar, the two
+/// grades, L_d, the splice and the two laps.
+///
+/// A constant because the slots are the one thing a reader cannot check on the
+/// sheet: the row printed `is {1} mm, so the splice is {2} mm` against an
+/// argument list of `[phi, fcu, fy, L_d, splice, two laps]`, so a f16 bar at
+/// f_cu 30 printed "L_d at f16, fcu 30 and fy 400 is 30 mm, so the splice is
+/// 30 mm and the two laps are 30 mm" - three wrong numbers, in a sentence that
+/// read correctly. Held here, a test fills the six slots and reads what came
+/// out.
+const String kColumnSpliceRule =
+    'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
+    'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu {1} and fy {2} is '
+    '{3} mm, so the splice is {4} mm and the two laps are {5} mm of bar. The sheet carries '
+    'one 1040 mm for every diameter, which is this same rule at φ16 only';
+
 ElementSchedule columnElementSchedule(
   ColumnGroupResult g, {
   required double? fcu,
@@ -814,10 +830,7 @@ ElementSchedule columnElementSchedule(
               'not entered, and 1.3 L_d is read from both',
             )
           : trf(
-        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
-        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu {1} and fy {2} is '
-        '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
-        'one 1040 mm for every diameter, which is this same rule at φ16 only',
+        kColumnSpliceRule,
         [
           sym(g.barDiaMm.toStringAsFixed(0)),
           sym(fcu!.toStringAsFixed(0)),
