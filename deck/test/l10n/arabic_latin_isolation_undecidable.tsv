@@ -1,0 +1,9 @@
+lib/engine/design/beam/beam_engine.dart :: 'inside the $cap mm maximum (cl 4-2-2-1-6-و)'	1
+lib/engine/design/slab/ribbed_slab.dart :: 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '	1
+lib/engine/design/slab/ribbed_slab.dart :: 'shift of cl 4-2-5-4 item أ (⁣ mm at an '	1
+lib/engine/design/slab/slab_clause_checks.dart :: 'بيحطها للأسياخ ${bentUp ? '	1
+lib/engine/design/walls/wall_engine.dart :: ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ⁣ mm2 inside the critical region (0.2 per cent of its section) and ⁣ mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'	1
+lib/engine/input/covers/cover_governs.dart :: 'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '	1
+lib/engine/input/project/soil_layers.dart :: '} في الجسة $bestHole من '	1
+lib/engine/input/project/soil_layers.dart :: 'الحاكم: ${bestKind?.labelAr ?? '	1
+lib/screens/inputs_screen.dart :: 'ناقص: $missingCovers'	1

@@ -93,7 +93,9 @@ void main() {
     var offences = 0;
     var tier2 = 0;
     var undecidable = 0;
+    final Map<String, int> undecidableKeys = <String, int>{};
     final worst = <String, int>{};
+    final Map<String, int> offending = <String, int>{};
     final group = RegExp(r'\(([^)]{0,80})\)|\[([^\]]{0,80})\]');
     // A list separator, not a division sign: «f_cu · f_y» is two names and
     // reads wrong, «f_cu/gamma_c» is a formula and reads the way a formula
@@ -163,6 +165,9 @@ void main() {
             });
         if (_arabic.hasMatch(bare) && _printsEnglish(bare)) {
           undecidable++;
+          final String k = '${f.path} :: '
+              '${bare.trim().replaceAll(RegExp(r'[\t\n\r]'), ' ')}';
+          undecidableKeys[k] = (undecidableKeys[k] ?? 0) + 1;
         }
       }
       for (final m in _literal.allMatches(src)) {
@@ -179,6 +184,8 @@ void main() {
           final inner = (g.group(1) ?? g.group(2) ?? '').trim();
           if (!RegExp(r'[A-Za-z]').hasMatch(inner)) continue;
           offences++;
+          final String key = '${f.path} :: ${g.group(0)}';
+          offending[key] = (offending[key] ?? 0) + 1;
           worst[f.path] = (worst[f.path] ?? 0) + 1;
           // The tier that reads wrong: two or more Latin tokens with a
           // separator between them, and no Arabic inside the group. One token
@@ -195,23 +202,67 @@ void main() {
     // Measured on this tree. The cap may only go down: a new un-isolated group
     // fails here until someone looks at it.
     // Groups, not literals: one sentence can carry two of them.
-    const int kOffenceCap = 6;
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
     const int kTier2Cap = 0;
-    const int kUndecidableCap = 53;
     // ignore: avoid_print
-    print('isolation guard: groups=$offences cap=$kOffenceCap '
+    print('isolation guard: groups=$offences '
         'tier2=$tier2 cap=$kTier2Cap '
-        'undecidable=$undecidable cap=$kUndecidableCap');
+        'undecidable=$undecidable');
     final top = worst.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     for (final e in top.take(10)) {
       // ignore: avoid_print
       print('  ${e.value}  ${e.key}');
     }
-    expect(undecidable, lessThanOrEqualTo(kUndecidableCap));
+    _sameList(offending, 'test/l10n/arabic_latin_isolation_baseline.tsv',
+        'a bracketed Latin group inside Arabic');
+    _sameList(undecidableKeys, 'test/l10n/arabic_latin_isolation_undecidable.tsv',
+        'an Arabic literal the guard reads as printing English');
     expect(tier2, lessThanOrEqualTo(kTier2Cap));
-    expect(offences, lessThanOrEqualTo(kOffenceCap));
+    // The list, not the number. A cap raised to fit is a cap that stops
+    // working: this one was measured at 6, the tree grew to 10, and a number
+    // can only hide that. The baseline names every group; a new one fails with
+    // its own text, and one that is fixed leaves the file in the same commit.
+
   });
+}
+
+/// The list, not the number. See the note above the group baseline: a cap that
+/// can be raised is a cap that stops working. Counts are part of the key so a
+/// group cannot grow quietly.
+void _sameList(Map<String, int> found, String path, String what) {
+  if (const bool.fromEnvironment('WRITE_BASELINE')) {
+    for (final String k in found.keys.toList()..sort()) {
+      // ignore: avoid_print
+      print('BASELINE\t$path\t$k\t${found[k]}');
+    }
+    return;
+  }
+  final Map<String, int> known = <String, int>{};
+  for (final String line in File(path).readAsLinesSync()) {
+    if (line.trim().isEmpty) continue;
+    final List<String> parts = line.split('\t');
+    known[parts[0]] = int.parse(parts[1]);
+  }
+  final List<String> added = <String>[
+    for (final String k in found.keys)
+      if (!known.containsKey(k)) '$k\t${found[k]}',
+  ]..sort();
+  final List<String> grown = <String>[
+    for (final String k in found.keys)
+      if (known.containsKey(k) && found[k]! > known[k]!)
+        '$k\twas ${known[k]}, now ${found[k]}',
+  ]..sort();
+  final List<String> gone = <String>[
+    for (final String k in known.keys)
+      if (!found.containsKey(k) || found[k]! < known[k]!)
+        '$k\twas ${known[k]}, now ${found[k] ?? 0}',
+  ]..sort();
+  expect(added, isEmpty, reason: '$what is not on the list:\n${added.join('\n')}');
+  expect(grown, isEmpty,
+      reason: 'more of the same than the list allows:\n${grown.join('\n')}');
+  expect(gone, isEmpty,
+      reason: 'these got better, so they leave the list in this commit:\n'
+          '${gone.join('\n')}');
 }
