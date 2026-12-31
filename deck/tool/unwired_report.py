@@ -116,9 +116,31 @@ def main() -> int:
             out.append(f"| `{name}` | {lines_of(path)} | {decision} | {reason} |")
         out.append("")
 
-    OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(rows)} files, {total_lines} lines, {dict(counts)}")
-    return 0
+    rendered = "\n".join(out) + "\n"
+    current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+    summary = (f"{OUT.relative_to(ROOT)}: {len(rows)} files, {total_lines} lines, "
+               f"{dict(counts)}")
+
+    # A report that writes is a trap for the guard that runs after it: this
+    # script wrote docs/unwired.md, index_guard.sh then said the index and the
+    # disk disagreed, and the disagreement was the report's own output. The
+    # default is a check now - it says whether the committed copy is current
+    # and leaves the tree alone - and `--write` is how the doc is regenerated,
+    # by a person who then commits it.
+    if "--write" in sys.argv[1:]:
+        OUT.write_text(rendered, encoding="utf-8")
+        print(f"wrote {summary}")
+        return 0
+
+    if rendered == current:
+        print(f"{summary} - committed copy is current")
+        return 0
+
+    was = current.splitlines()
+    now = rendered.splitlines()
+    print(f"{summary} - committed copy differs: {len(was)} lines committed, "
+          f"{len(now)} rendered. Run with --write and commit the result.")
+    return 1
 
 
 if __name__ == "__main__":

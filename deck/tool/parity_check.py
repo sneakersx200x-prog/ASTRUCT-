@@ -36,6 +36,10 @@ SAMPLES = [
     ("6-11-3-2-2-هـ is the same item", True),
     ("4-2-2-7-1-ك is one", True),
     ("4-2-5-1-ج", True),
+    # The second spelling of the same letter, and the one that was in the guard
+    # and not in the tool: `6-8-3-3-2 (أ)` is how the printed page writes it.
+    ("6-8-3-3-2 (أ) is the item", True),
+    ("6-8-3-3-2 ( أب) is two letters, not one", False),
     ("mm2", True),
     ("42", True),
     ("4-2-1", True),
@@ -50,17 +54,37 @@ SAMPLES = [
 ]
 
 
-def dart_pattern():
-    text = (ROOT / "test/l10n/arabic_scan.dart").read_text()
-    m = re.search(r"final RegExp _citationLetter = RegExp\(r'([^']*)'\)", text)
+# The guard's line, as the Dart file may spell it. It was one line and became
+# three when the pattern grew a second spelling of the item's letter, and this
+# check then said "not where this check looks for it" - red because it could not
+# read the file, not because the two rules differed. A reader that cannot find
+# the rule says so in words the reader of the gate can act on, and it reads the
+# shape the file has now.
+DART_DECL = re.compile(
+    r"final RegExp _citationLetter = RegExp\(\s*r'((?:[^'\\]|\\.)*)'\s*,?\s*\)",
+    re.S,
+)
+
+
+def dart_pattern(source=None):
+    text = source if source is not None else (
+        ROOT / "test/l10n/arabic_scan.dart").read_text()
+    m = DART_DECL.search(text)
     if not m:
         sys.exit("the guard's citation pattern is not where this check looks for it")
     return m.group(1)
 
 
-def python_pattern():
-    text = (ROOT / "tool/arabic_baseline.py").read_text()
-    m = re.search(r"CITATION_LETTER = re\.compile\(r'([^']*)'\)", text)
+PYTHON_DECL = re.compile(
+    r"CITATION_LETTER = re\.compile\(\s*r'((?:[^'\\]|\\.)*)'\s*\)",
+    re.S,
+)
+
+
+def python_pattern(source=None):
+    text = source if source is not None else (
+        ROOT / "tool/arabic_baseline.py").read_text()
+    m = PYTHON_DECL.search(text)
     if not m:
         sys.exit("the tool's citation pattern is not where this check looks for it")
     return m.group(1)

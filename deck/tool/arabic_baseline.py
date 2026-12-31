@@ -33,7 +33,13 @@ WS = re.compile(r'\s+')
 # reported three citation lines as new Arabic that the test accepts, and a
 # `--check` in the gate would have gone red on a clean tree. One rule, one
 # implementation of it: the pattern is copied here verbatim.
-CITATION_LETTER = re.compile(r'[0-9]+(?:-[0-9]+)*-([\u0621-\u064A])')
+# The guard's rule, not a copy of half of it: a clause item's letter is
+# written `6-8-3-3-2-أ` on one page and `6-8-3-3-2 (أ)` on another, and the
+# second spelling arrived in the guard (b0c76123a) and not here - so a line
+# the guard accepted as a citation this tool counted as Arabic, and the two
+# readers disagreed about the same line.
+CITATION_LETTER = re.compile(
+    r'[0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A]|\s*\(\s*[\u0621-\u064A]\s*\))')
 TATWEEL = '\u0640'
 
 

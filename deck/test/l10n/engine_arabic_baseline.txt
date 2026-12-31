@@ -74,22 +74,17 @@ lib/engine/design/aggregate/aggregate_engine.dart	title: 'ثلث سمك البل
 lib/engine/design/aggregate/aggregate_engine.dart	title: 'خمس أصغر بعد في الشدة',
 lib/engine/design/beam/beam_design.dart	'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش ⁦Ld⁩ ولا ⁦lap⁩ ولا '
 lib/engine/design/beam/beam_design.dart	'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
-lib/engine/design/beam/beam_engine.dart	: 'cl 6-8-2-2-2 (ج), p.6-84 sets the design shear from the '
 lib/engine/design/beam/beam_engine.dart	: 's عند الركيزة | s ⁦at⁩ ⁦support⁩ '
-lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (أ), p.6-86'
-lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (ج), p.6-86'
-lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (د), p.6-86'
 lib/engine/design/beam/beam_engine.dart	const sMaxTable = 200.0; // جداول Tables!C32, s_max
 lib/engine/design/beam/beam_engine.dart	source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
 lib/engine/design/beam/beam_engine.dart	source: 'cl $clause ${adequate ? '(و)' : '(ه)'}, p.$page',
-lib/engine/design/beam/beam_engine.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-3-5, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to '
 lib/engine/design/beam/panelled_beams.dart	'coefficients. 6-2-4 p.6-16 item هـ sends the crossing beams to a '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
+lib/engine/design/column/column_checks.dart	nameEn: 'Longitudinal steel against the spacing ceiling, 6-4-7 item ب',
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),
 lib/engine/design/column/column_engine.dart	(leastSideMm / 2, 'نصف أصغر بعد'),
-lib/engine/design/column/column_engine.dart	code: '6-4-2 (و)',
 lib/engine/design/column/column_engine.dart	code: '6-4-2 (١)',
 lib/engine/design/column/column_engine.dart	code: '6-4-2 (٢)',
 lib/engine/design/column/column_engine.dart	code: '6-4-2 (٣)',
@@ -99,16 +94,11 @@ lib/engine/design/column/column_engine.dart	edge(2, 'طرفي | edge'),
 lib/engine/design/column/column_engine.dart	interior(1, 'داخلي | interior'),
 lib/engine/design/column/column_seismic_detail.dart	'(و); \u2066the\u2069 \u2066row\u2069 \u2066carries\u2069 ${_mm(tieEndMm)} \u2066mm\u2069',
 lib/engine/design/column/column_seismic_detail.dart	'150 مم' => '150 mm',
-lib/engine/design/column/column_seismic_detail.dart	'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
 lib/engine/design/column/column_seismic_detail.dart	'effective moments of inertia cl. 6-1 item ي prints for a cracked '
 lib/engine/design/column/column_seismic_detail.dart	'item (و) on p.6-87 sends the column\'s tie requirements to the '
 lib/engine/design/column/column_seismic_detail.dart	'نصف أصغر بعد' => 'half the smaller side',
 lib/engine/design/column/column_seismic_detail.dart	: 'the clause says «يفضل» \u2066(preferred)\u2069, so this is reported and '
 lib/engine/design/column/column_seismic_detail.dart	source: '6-1 item ي, pp.6-1 and 6-2 \u2066(6-1-7 is not printed)\u2069',
-lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
-lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (أ), p.6-87',
-lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ب), p.6-87',
-lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
 lib/engine/design/foundation/footing_engine.dart	FootingType.interior => 'داخلي',
@@ -196,7 +186,7 @@ lib/engine/design/frame/joint_shear.dart	source: 'Eq 6-63a/b، PDF p. 282',
 lib/engine/design/frame/joint_shear.dart	source: 'Eq 6-64، PDF p. 283',
 lib/engine/design/frame/joint_shear.dart	source: 's5، PDF p. 282',
 lib/engine/design/frame/joint_shear.dart	source: 'بند 6-6-2 فقرة 6، ص.6-66، وشكل (30-6) ص.6-68',
-lib/engine/design/frame/load_cases.dart	out.add(('دائم + حي على البحر \u2066${s + 1}\u2069', [...dead, ...onSpan]));
+lib/engine/design/frame/load_cases.dart	out.add(('دائم + حي على البحر ${s + 1}', [...dead, ...onSpan]));
 lib/engine/design/frame/load_cases.dart	out.add(('دائم + حي كامل', [...dead, ...live]));
 lib/engine/design/frame/load_cases.dart	out.add(('دائم فقط', [...dead]));
 lib/engine/design/frame/load_path.dart	return LoadPath(ids, label: 'الوتر السفلي');
@@ -391,6 +381,7 @@ lib/engine/design/quantities/member_inventory.dart	'داخل الأعمدة: ا�
 lib/engine/design/quantities/member_inventory.dart	'محسوب: \u2066${counted.length}\u2069 عناصر · ناقص: \u2066${short.length}\u2069 · مش في المبنى: '
 lib/engine/design/schedule/bar_schedules.dart	'4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبق في البرنامج، '
+lib/engine/design/seismic/seismic_detailing.dart	'أصغر بعد والنسبة ٠٫٤٠ بيحسبهم ⁦column_seismic_detail.dart⁩ اللي مفيش حاجة في التطبيق بتستورده، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.⁦6-86⁩؛ '
 lib/engine/design/seismic/seismic_detailing.dart	'ال420 وال500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
@@ -399,7 +390,6 @@ lib/engine/design/seismic/seismic_detailing.dart	'الإطار المفرد، و
 lib/engine/design/seismic/seismic_detailing.dart	'الحكم. اللي لسه مش موجود: نفس الفحص على أعمدة المبنى، لأن مجموع '
 lib/engine/design/seismic/seismic_detailing.dart	'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
 lib/engine/design/seismic/seismic_detailing.dart	'الدرجة المحدودة على كمرة كافية.',
-lib/engine/design/seismic/seismic_detailing.dart	'الرقمين بيتطبعوا على شيت العمود وجنبهم ⁦OK⁩ أو ⁦REVIEW⁩، ومفيش '
 lib/engine/design/seismic/seismic_detailing.dart	'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
 lib/engine/design/seismic/seismic_detailing.dart	'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
 lib/engine/design/seismic/seismic_detailing.dart	'المطاولية المحدودة من جدول (8-8) ص.⁦155⁩، والنسبة من البند 6-8-2-1 ص.⁦6-81⁩.';
@@ -408,13 +398,13 @@ lib/engine/design/seismic/seismic_detailing.dart	'الموجب عند وجه ا�
 lib/engine/design/seismic/seismic_detailing.dart	'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
 lib/engine/design/seismic/seismic_detailing.dart	'جدول (8-8) على ص155.';
 lib/engine/design/seismic/seismic_detailing.dart	'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد \u2066$percent\u2069 من قيمة '
+lib/engine/design/seismic/seismic_detailing.dart	'فالرقمين مش بيتطبعوا ومش بيرفضوا؛ والـ٠٫٤٠ الحي في ⁦frame_joint_checks.dart:237⁩ حكم على وصلة الإطار مش على القطاع.',
 lib/engine/design/seismic/seismic_detailing.dart	'للجانب الموجب.',
 lib/engine/design/seismic/seismic_detailing.dart	'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
 lib/engine/design/seismic/seismic_detailing.dart	'محرك الكمرات بيصمم العزم اللي التحليل بيديه، ومش بيحط حد أدنى '
 lib/engine/design/seismic/seismic_detailing.dart	'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
 lib/engine/design/seismic/seismic_detailing.dart	'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
 lib/engine/design/seismic/seismic_detailing.dart	'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
-lib/engine/design/seismic/seismic_detailing.dart	'واحد منهم بيرفض القطاع.',
 lib/engine/design/seismic/seismic_detailing.dart	final clauses = detailingClauses(level).map((c) => c.clause).join(' و');
 lib/engine/design/seismic/seismic_detailing.dart	final percent = _ltr('${(kUngradedFactor * 100).toStringAsFixed(0)}٪');
 lib/engine/design/seismic/seismic_detailing.dart	item: 'أ',
@@ -568,7 +558,7 @@ lib/engine/design/seismic/seismic_engine.dart	reason: 'كمرات سابقة ا�
 lib/engine/design/seismic/seismic_engine.dart	reason: 'منشأ معزول زلزاليا: البند بيطلبها له بلا شرط.',
 lib/engine/design/seismic/seismic_engine.dart	text: 'الحركة النسبية \u2066d_r\u2069 ν = ${_n(worstDrift * 1000, 2)} مم في دور '
 lib/engine/design/slab/ribbed_slab.dart	'0.80: item هـ modifies the row by the coefficient of Fig (4-32), '
-lib/engine/design/slab/ribbed_slab.dart	'aggregate is not entered for this panel, and 7-3-3-1 item ب p.7-6 '
+lib/engine/design/slab/ribbed_slab.dart	'7-3-3-1 item ب p.7-6 '
 lib/engine/design/slab/ribbed_slab.dart	'metre; perpendicular steel: 6-2-2-2 p.6-14 sends it to «القيم '
 lib/engine/design/slab/ribbed_slab.dart	'shift of cl 4-2-5-4 item أ (${shift.toStringAsFixed(0)} mm at an '
 lib/engine/design/slab/ribbed_slab.dart	'المغطاة في البند (6-2-1-3-1)» ⁦and⁩ 6-2-1-3-1 ⁦p.6-7⁩ ⁦carries⁩ ⁦no⁩ ⁦values⁩ - '
@@ -583,16 +573,21 @@ lib/engine/design/slab/slab_clause_checks.dart	'${bentUp ? 'المكمسة' : '�
 lib/engine/design/slab/slab_clause_checks.dart	'(${_mm(quarter)} مم)، وفرق البحرين ${(spanGap * 100).toStringAsFixed(1)}٪'
 lib/engine/design/slab/slab_clause_checks.dart	'(\u2066L_b\u2069 = ${_mm(lap)} مم). الطول المرسوم موجود في الجدول، '
 lib/engine/design/slab/slab_clause_checks.dart	'6-2-1-2-3 item 2, with 4-2-5-4-1 item ب', // [[tag:page-from-register:4-57]]
-lib/engine/design/slab/slab_clause_checks.dart	'أو يرفضه',
+lib/engine/design/slab/slab_clause_checks.dart	'\u2066${(spanGap * 100).toStringAsFixed(1)}\u2069٪، أكتر من الـ٢٠٪ اللي البند '
 lib/engine/design/slab/slab_clause_checks.dart	'الركيزة، بعد خمس البحر الخالص (${_mm(fifth)} مم)، وممتد '
 lib/engine/design/slab/slab_clause_checks.dart	'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
 lib/engine/design/slab/slab_clause_checks.dart	'بالبند 5: تلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م يعني ${_mm(third)} مم²/م',
 lib/engine/design/slab/slab_clause_checks.dart	'بتنتهي منطقة الشد — \u2066slab.tensionZoneEnd\u2069، المسافة من وش الركيزة',
 lib/engine/design/slab/slab_clause_checks.dart	'بيحطها للأسياخ ${bentUp ? 'المكمسة' : 'المستقيمة'}',
+lib/engine/design/slab/slab_clause_checks.dart	'بيسمح بيها، فالقطع اللي البند بيوصفه مش مسموح هنا أصلًا. '
+lib/engine/design/slab/slab_clause_checks.dart	'خُمس البحر الصافي - البحرين فرقهم \u2066${(spanGap * 100).toStringAsFixed(1)}\u2069٪ '
+lib/engine/design/slab/slab_clause_checks.dart	'في اتجاه القطع، فشرط الـ٢٠٪ بين بحرين متجاورين مفيش له حاجة يتقارن بيها. '
 lib/engine/design/slab/slab_clause_checks.dart	'مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 '
+lib/engine/design/slab/slab_clause_checks.dart	'والجدول بيرسم الحديد السفلي كله',
 lib/engine/design/slab/slab_clause_checks.dart	'والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(lap)} مم '
 lib/engine/design/slab/slab_clause_checks.dart	'واللي مش مدخل هو نهاية منطقة الشد (\u2066slab.tensionZoneEnd\u2069 من '
 lib/engine/design/slab/slab_clause_checks.dart	'وش الركيزة)، فالامتداد مش مقيس لسه.',
+lib/engine/design/slab/slab_clause_checks.dart	'وهو داخل الـ٢٠٪ اللي البند بيسمح بيها - ومفيش حاجة مقطوعة النهاردة'
 lib/engine/design/slab/slab_clause_checks.dart	'— \u2066L_b\u2069 = ${_mm(ld)} مم —'
 lib/engine/design/slab/slab_clause_checks.dart	'— \u2066L_b\u2069 = ${_mm(ld)} مم —',
 lib/engine/design/slab/slab_clause_checks.dart	: 'البند بيستثني الوحدات سابقة الصب، والبلاطة دي واحدة منها',
@@ -601,6 +596,7 @@ lib/engine/design/slab/slab_clause_checks.dart	: 'السيخ بيمتد ${_mm(ex
 lib/engine/design/slab/slab_clause_checks.dart	: 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز، والبند 6 بيربطه '
 lib/engine/design/slab/slab_clause_checks.dart	: 'الكمس بيخالف البند: ${broken.join('؛ ')}',
 lib/engine/design/slab/slab_clause_checks.dart	: 'ليه تحت المراجعة: الطول المرسوم موجود في الجدول، والناقص هو فين '
+lib/engine/design/slab/slab_clause_checks.dart	: 'مفيش كمس، ومينفعش يتعمل على البحرين دول: فرقهم '
 lib/engine/design/slab/slab_clause_checks.dart	: 'واصل للركائز في الاتجاه \u2066$dirAr\u2069 ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
 lib/engine/design/slab/slab_clause_checks.dart	? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز في الاتجاه \u2066$dirAr\u2069 مقابل أرضية '
 lib/engine/design/slab/slab_clause_checks.dart	? 'البند بيستثني شبك التسليح، والبلاطة دي مسلحة بشبك'
@@ -608,11 +604,12 @@ lib/engine/design/slab/slab_clause_checks.dart	? 'السيخ بيمتد ${_mm(ex
 lib/engine/design/slab/slab_clause_checks.dart	? 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز مقابل التلث '
 lib/engine/design/slab/slab_clause_checks.dart	? 'سيخ رئيسي ${_mm(barMm)} مم مقابل أرضية ${_mm(floor)} مم للأسياخ '
 lib/engine/design/slab/slab_clause_checks.dart	? 'ليه تحت المراجعة: مفيش صف في جدول الحديد يتقرا منه طول مرسوم'
+lib/engine/design/slab/slab_clause_checks.dart	? 'مفيش كمس: الجدول بيرسم الحديد السفلي كله. البند كان يسمح بقطع نصه عند '
 lib/engine/design/slab/slab_clause_checks.dart	? 'يجوز كمس نصف الحديد الرئيسي على ${_mm(cutFromSupportFaceMm)} مم من وجه '
 lib/engine/design/slab/slab_clause_checks.dart	final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
 lib/engine/design/slab/slab_clause_checks.dart	noteAr: 'البلاطة دي مسلحة بأسياخ مش بشبك ملحوم، فالبند مش واصل لها',
 lib/engine/design/slab/slab_clause_checks.dart	noteAr: 'البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5 '
-lib/engine/design/slab/slab_clause_checks.dart	noteAr: 'مفيش كمس: الجدول بيرسم الحديد السفلي كله، فمفيش قطع البند يسمح بيه '
+lib/engine/design/slab/slab_clause_checks.dart	noteAr: 'مفيش كمس، وهل يجوز كمس ولا لأ مش محسوم هنا: مفيش لوح جنب اللوح ده '
 lib/engine/design/slab/slab_engine.dart	'الحد الأدنى للتسليح | Minimum steel As,min',
 lib/engine/design/slab/slab_engine.dart	'العمق الفعال | Effective depth d',
 lib/engine/design/slab/slab_engine.dart	'العمق ⁦d1⁩ لمعادلة الحد الأدنى | ⁦d1⁩ ⁦for⁩ ⁦minimum⁩ ⁦steel⁩',
@@ -823,30 +820,21 @@ lib/engine/design/walls/wall_clauses.dart	if (diagonalSetAreaMm2 == null) 'مس�
 lib/engine/design/walls/wall_clauses.dart	if (effectiveDepthMm == null) 'العمق الفعال للكمرة الرابطة d (مم)',
 lib/engine/design/walls/wall_clauses.dart	if (totalDepthMm == null) missing.add('السمك الكلي للكمرة الرابطة (مم)');
 lib/engine/design/walls/wall_engine.dart	' · وكانات كل مجموعة طبقا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
-lib/engine/design/walls/wall_engine.dart	'${_n(seismic.verticalSeismicMm2)} \u2066mm2\u2069 - 6-8-3-3-1 (أ) \u2066alone\u2069, \u2066judged\u2069 \u2066on\u2069 '
 lib/engine/design/walls/wall_engine.dart	'${coupling.barsOk == null ? ' (العدد مش مدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
 lib/engine/design/walls/wall_engine.dart	'${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'} · معادلة ٦-٦٦ حد أعلى على إجهاد القص، فـq_u سقف مش مقاومة يتصمم عليها'}';
-lib/engine/design/walls/wall_engine.dart	'${j.endingAcMm2 == null ? '' : ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ${_n(0.002 * j.endingAcMm2!)} mm2 inside the critical region (0.2 per cent of its section) and ${_n(0.001 * j.endingAcMm2!)} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'}'
 lib/engine/design/walls/wall_engine.dart	'${j.endingAcMm2 == null ? '' : '، ' + trf('and the wall that ends there carries the steel of 6-8-3-3-3 (c): {0} mm2 inside the critical region (0.2 per cent of its section) and {1} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (d)', <String>[_n(0.002 * j.endingAcMm2!), _n(0.001 * j.endingAcMm2!)])}',
 lib/engine/design/walls/wall_engine.dart	'(0.1 %), bar >= 12 mm; 6-8-3-3-3 (ب) and (ج), p.6-91. Corners and '
-lib/engine/design/walls/wall_engine.dart	'(6-8-3-3-2 (ج), ⁦p.6-91)⁩';
 lib/engine/design/walls/wall_engine.dart	'12 mm - 6-8-3-3-3 (ب) and (ج), p.6-91';
-lib/engine/design/walls/wall_engine.dart	'6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)',
 lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/\u2066(32t)\u2069 ≥ 1 خارج نطاق 6-56 | kH/\u2066(32t)\u2069 ≥ 1, outside Eq 6-56';
 lib/engine/design/walls/wall_engine.dart	'outside it, bar 12 mm by (ب), tied by (د). How long the critical region '
 lib/engine/design/walls/wall_engine.dart	'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
 lib/engine/design/walls/wall_engine.dart	: 'ادخل ${coupling.missing.join(' · ')}',
 lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
 lib/engine/design/walls/wall_engine.dart	: 'وكل مجموعة ≥ ٤ أسياخ (د)'
-lib/engine/design/walls/wall_engine.dart	? ' The seismic floor of 6-8-3-3-1 (أ) is '
 lib/engine/design/walls/wall_engine.dart	? 'حائط قصير'
 lib/engine/design/walls/wall_engine.dart	? 'قول إذا كان الحائط جزء من النظام المقاوم للزلازل'
 lib/engine/design/walls/wall_engine.dart	? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
-lib/engine/design/walls/wall_engine.dart	return 'cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and '
-lib/engine/design/walls/wall_engine.dart	return 'every joint on this wall is an end of a wall, so 6-8-3-3-3 (ج) '
 lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-2 (أ) and 6-5-2-2-2', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-3 (أ)', page: '6-91'),
 lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-3 (ب) ⁦and⁩ (ج)', page: '6-91'),
 lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-7', page: '6-93 و 6-94'),
 lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
@@ -1021,20 +1009,10 @@ lib/engine/design/walls/walls_engine.dart	? 'المنطقة الحرجة = ${fmt
 lib/engine/design/walls/walls_engine.dart	? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
 lib/engine/design/walls/walls_engine.dart	? 'وكل مجموعة ≥ 4 أسياخ (د): محتاج عدد الأسياخ في المجموعة'
 lib/engine/design/walls/walls_engine.dart	ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
-lib/engine/design/walls/walls_engine.dart	final double? horizontalBarMm; // 6-8-3-3-2 (ب)
-lib/engine/design/walls/walls_engine.dart	final double? horizontalSpacingMm; // 6-8-3-3-2 (ب)
-lib/engine/design/walls/walls_engine.dart	final double? verticalBarMm; // 6-8-3-3-1 (ب)
-lib/engine/design/walls/walls_engine.dart	final double? verticalSpacingMm; // 6-8-3-3-1 (ب)
 lib/engine/design/walls/walls_engine.dart	governedBy: 'سقف 2 × L_w',
 lib/engine/design/walls/walls_engine.dart	governedBy: sixth > wallLengthMm ? 'سدس الارتفاع h_w/6' : 'طول الحائط L_w',
-lib/engine/design/walls/walls_engine.dart	static const seismicHorizontalMinPct = 0.25; // 6-8-3-3-2 (أ)
 lib/engine/design/walls/walls_engine.dart	static const seismicMaxSpacingMm = 200.0; // 6-8-3-3-1 (ب) و 6-8-3-3-2 (ب)
 lib/engine/design/walls/walls_engine.dart	static const seismicMinBarMm = 10.0; // 6-8-3-3-1 (ب) و 6-8-3-3-2 (ب)
-lib/engine/design/walls/walls_engine.dart	static const seismicTieBarFraction = 0.25; // 6-8-3-3-2 (ج)
-lib/engine/design/walls/walls_engine.dart	static const seismicTieMinMm = 8.0; // 6-8-3-3-2 (ج)
-lib/engine/design/walls/walls_engine.dart	static const seismicTiePointsPerM2 = 4; // 6-8-3-3-2 (ج)
-lib/engine/design/walls/walls_engine.dart	static const seismicTieTriggerPct = 1.0; // 6-8-3-3-2 (ج)
-lib/engine/design/walls/walls_engine.dart	static const seismicVerticalMinPct = 0.25; // 6-8-3-3-1 (أ)
 lib/engine/input/covers/cover_governs.dart	'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
 lib/engine/input/covers/cover_governs.dart	'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من \u2066$governing\u2069. '
 lib/engine/input/covers/cover_governs.dart	descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
