@@ -114,18 +114,6 @@ List<BarRow> barRowsForModel(
 }) {
   final rows = <BarRow>[];
 
-  /// The key's own holes filled, without a dictionary lookup: the schedule row
-  /// is built for a plate that prints it in the project's language, and a row
-  /// that arrives with `{0}` in it is a row with a hole in it in every
-  /// language. Where a page has the dictionary it uses trf instead.
-  String _fill(String key, List<String> args) {
-    var s = key;
-    for (var i = 0; i < args.length; i++) {
-      s = s.replaceAll('{$i}', args[i]);
-    }
-    return s;
-  }
-
   void addRefusal(String kind, String code, String reason) {
     rows.addAll(_rowsOf(
       notDesignedElementSchedule(kind, code, note: reason),
@@ -147,15 +135,7 @@ List<BarRow> barRowsForModel(
   final ColumnsDesign columns = modelColumnDesignSettled(
       model, lateralCasesOf(project, model: model).cases, config);
   if (columns.refusal != null) {
-    // The key and its slots together: a schedule row is text a reader keeps,
-    // and a hole in it is a row that says nothing where it should say what.
-    addRefusal(
-      'Column',
-      'COL',
-      columns.refusalArgs.isEmpty
-          ? columns.refusal!
-          : _fill(columns.refusal!, columns.refusalArgs),
-    );
+    addRefusal('Column', 'COL', columns.refusal!);
   } else {
     for (final ColumnGroupResult g in columns.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
