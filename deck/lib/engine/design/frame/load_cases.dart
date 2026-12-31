@@ -101,8 +101,15 @@ List<(String, List<BeamLoad>)> beamCases(
     final hasLive = onSpan.any(
       (l) => l.kind == LoadKind.point || l.w1.abs() > 1e-9 || l.w2.abs() > 1e-9,
     );
-    if (hasLive)
-      out.add(('دائم + حي على البحر \u2066${s + 1}\u2069', [...dead, ...onSpan]));
+    if (hasLive) {
+      // The span's number is stored plain. The isolate marks that keep it from
+      // being reordered belong where the name is printed, not in the name: a
+      // name is data, and a mark that is only for the eye was sitting in the
+      // string the code hands on. Nothing prints these names today (this file
+      // has no live caller), so there is no print site to carry them yet; the
+      // one that appears puts them there, or fills the number through trf().
+      out.add(('دائم + حي على البحر ${s + 1}', [...dead, ...onSpan]));
+    }
   }
   return out;
 }
