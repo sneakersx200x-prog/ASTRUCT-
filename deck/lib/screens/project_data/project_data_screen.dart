@@ -345,6 +345,12 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
   late final TextEditingController _client;
   final GlobalKey _columnCoverField = GlobalKey();
 
+  /// The grid editor, the card that holds the bays, the floors and the spans.
+  /// The rows above it name that card and, until now, gave no way down to it:
+  /// a row that says where a number is set and does not take the reader there
+  /// reads as a row that cannot be set at all.
+  final GlobalKey _gridField = GlobalKey();
+
 
   bool _filled = false;
 
@@ -455,6 +461,16 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     ];
     if (footingInputs.any((double? value) => value == null)) return null;
     return context.app.reading();
+  }
+
+  Future<void> _showGridEditor() async {
+    final BuildContext? target = _gridField.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 180),
+      alignment: 0.1,
+    );
   }
 
   Future<void> _showColumnCoverEditor() async {
@@ -622,6 +638,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   value: _spanLengthText(xSpans),
                   unit: 'm',
                   detail: tr('Set when the project is made, and on the grid editor'),
+                  onTap: _showGridEditor,
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-y-length'),
@@ -629,18 +646,21 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   value: _spanLengthText(ySpans),
                   unit: 'm',
                   detail: tr('Set when the project is made, and on the grid editor'),
+                  onTap: _showGridEditor,
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-x-bays'),
                   label: 'X bays',
                   value: xSpans.isEmpty ? null : '${xSpans.length}',
                   detail: tr('Set when the project is made, and on the grid editor'),
+                  onTap: _showGridEditor,
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-y-bays'),
                   label: 'Y bays',
                   value: ySpans.isEmpty ? null : '${ySpans.length}',
                   detail: tr('Set when the project is made, and on the grid editor'),
+                  onTap: _showGridEditor,
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-storey-heights'),
@@ -654,6 +674,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   label: 'Storeys',
                   value: floorsText,
                   detail: tr('Set when the project is made, and on the grid editor'),
+                  onTap: _showGridEditor,
                 ),
               ],
             ),
@@ -761,7 +782,10 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
           // The grid and the storeys, on the page that owns the project's
           // shared numbers: the bays and the floors were written once, at
           // creation, and there was no door back to them.
-          GridEditor(project: p, save: widget.save),
+          KeyedSubtree(
+            key: _gridField,
+            child: GridEditor(project: p, save: widget.save),
+          ),
           const SizedBox(height: 12),
           SectionCard(
             title: tr('Covers'),
