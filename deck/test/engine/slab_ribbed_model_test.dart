@@ -21,6 +21,7 @@ Project _project({num? type}) {
   final p = Project(name: 'بلاطة مفرغة');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 420);
+  p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 25);
   p.setValue('slab', 'barDia', 12);
   p.setValue('slab', 'thickness', 300);
