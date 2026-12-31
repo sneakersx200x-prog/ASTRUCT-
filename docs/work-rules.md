@@ -152,6 +152,15 @@ A guard that is read for more than it measures is worse than no guard.
     _31 Dec: a journey golden passed on its author's machine and failed on the
     integrator's, on the same commit; the six steps and the PDF were identical._
 
+22. `--check` says whether the patch fits; `-3` says whether the blob is there.
+    The two print similar errors and call for different actions. If `--check`
+    passes and `-3` fails, the patch is fine and the blob is missing: the
+    sender regenerates it from a pushed commit. If `--check` fails, read the
+    file and line it names before saying whose fault it is.
+    _31 Dec: a new-file patch was reported as broken on the strength of a `-3`
+    error, when `--check` had passed and the real failure was a conflict in a
+    file this side owns._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
