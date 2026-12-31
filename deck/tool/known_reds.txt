@@ -134,3 +134,4 @@ the horizontal bars go from 8 mm to 10 mm — not read yet; the test is at test/
 the seismic minimum adds 125.6 kg to a twelve square metre wall — not read yet; the test is at test/walls_steel_kg_test.dart:151; measured on 998236978 (CI 52923226373), 31 Dec 2026
 every file under lib is reached from lib/main.dart, or on the register — not read yet; the test is at test/wiring/unwired_from_lib_test.dart:67; measured on 998236978 (CI 52923226373), 31 Dec 2026
 no line on the register is stale — not read yet; the test is at test/wiring/unwired_from_lib_test.dart:83; measured on 998236978 (CI 52923226373), 31 Dec 2026
+a per-wall input holding NaN is not entered, and does not throw — the wall input path still accepts NaN, so a wall can be designed on a NaN; measured red on fb1a0ae3e with and without wall-builders-move, so the move did not cause it, and on 96faae86b before it — test/engine/walls_inputs_finite_test.dart
