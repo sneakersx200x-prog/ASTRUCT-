@@ -84,6 +84,12 @@ void main() {
     project.setValue('slab', 'fcu', 30.0);
     project.setValue('slab', 'fy', 400.0);
     project.setValue('slab', 'barDia', 12.0);
+    // The continuity is an input the page asks for by name: a missing one is a
+    // panel the design refuses, not a simply supported one. This journey used
+    // to leave it out and read the old default; stated as 0 it means the panel
+    // is simply supported on all four edges, which is what this test designs.
+    project.setValue('slab', 'shortContinuity', 0.0);
+    project.setValue('slab', 'longContinuity', 0.0);
     project.setValue('cover', 'slab', 20.0);
     // The two loads are the building's, not the page's: the screen reads wu and
     // the live part off the model (`_modelWu`, `_modelLive`), and a project
