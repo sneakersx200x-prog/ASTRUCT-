@@ -194,20 +194,13 @@ Map<String, Object?> familySnapshot(Project project, DesignFamily family) {
 
 /// The keys whose value differs between two snapshots, sorted.
 ///
-/// Named, not counted: "this design is out of date" tells a reader nothing he
-/// can act on, and "slab.fcu moved" tells him which field to look at.
+/// One implementation, in the store: a snapshot and a record's own inputs are
+/// compared by the same rule, and two copies of that rule is how the two come
+/// to disagree a month later.
 List<String> movedInputsBetween(
   Map<String, Object?> before,
   Map<String, Object?> after,
-) {
-  final Set<String> keys = <String>{...before.keys, ...after.keys};
-  final List<String> moved = <String>[
-    for (final String k in keys)
-      if (!sameValue(before[k], after[k])) k,
-  ];
-  moved.sort();
-  return moved;
-}
+) => DesignStore.movedKeys(before, after);
 
 /// A short stable string for a snapshot: what a record stores instead of a copy
 /// of the inputs it was computed under.

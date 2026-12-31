@@ -42,6 +42,15 @@ const String kDesignKey = 'design';
 /// documented exception instead.
 const String kWallDesignKey = 'designResult';
 
+/// The key a family's input snapshot is stored under, once per family.
+///
+/// The snapshot is what the family's records are compared against: it holds the
+/// inputs the family was designed on, named `module.key`, and a record carries
+/// only its hash. Storing the inputs once per family rather than once per
+/// element is what keeps a grade change from rewriting forty records to say the
+/// same thing.
+const String kDesignInputsKey = 'designInputs';
+
 /// The element families a design is stored for.
 ///
 /// The module names are the project's own and are not free to change: `slab`,
@@ -81,7 +90,8 @@ enum DesignFamily {
   /// duplicate check see a difference that is not there.
   static bool isDerivedKey(String module, String key) {
     for (final DesignFamily f in DesignFamily.values) {
-      if (f.module == module && f.designKey == key) return true;
+      if (f.module != module) continue;
+      if (f.designKey == key || key == kDesignInputsKey) return true;
     }
     return false;
   }
@@ -90,15 +100,27 @@ enum DesignFamily {
 /// One element's design, with the inputs it was computed from.
 class DesignRecord {
   const DesignRecord({
-    required this.inputs,
+    required this.shared,
+    this.own = const <String, Object?>{},
     required this.design,
     this.engine = kEngineVersion,
     this.version = kDesignRecordVersion,
   });
 
-  /// The inputs this design was computed from: the fields the engine actually
-  /// read, not the whole project.
-  final Map<String, Object?> inputs;
+  /// The hash of the family's input snapshot this design was computed under.
+  ///
+  /// The inputs themselves are stored once per family, not once per element:
+  /// most of what a design reads is the building, and a copy in every record
+  /// would be the same numbers forty times over. The hash is what a record
+  /// needs to know whether it still belongs to the building in front of it.
+  final String shared;
+
+  /// This element's own inputs: only the numbers that change its design and
+  /// differ from the element beside it. A key that is the same for every
+  /// element of the family belongs in the snapshot, and a key that does not
+  /// change the design belongs nowhere - either way, putting it here would mark
+  /// every element stale on every edit.
+  final Map<String, Object?> own;
 
   /// What the engine returned, in the shape the sheet, the drawing and the
   /// takeoff each read. JSON-able only: a record that cannot be written to the
@@ -116,7 +138,8 @@ class DesignRecord {
   Map<String, Object?> toJson() => <String, Object?>{
     'v': version,
     'engine': engine,
-    'inputs': inputs,
+    'shared': shared,
+    'own': own,
     'design': design,
   };
 
@@ -127,11 +150,13 @@ class DesignRecord {
     if (raw is! Map) return null;
     final Object? v = raw['v'];
     if (v is! int || v > kDesignRecordVersion) return null;
-    final Object? inputs = raw['inputs'];
+    final Object? shared = raw['shared'];
+    final Object? own = raw['own'];
     final Object? design = raw['design'];
-    if (inputs is! Map || design is! Map) return null;
+    if (shared is! String || own is! Map || design is! Map) return null;
     return DesignRecord(
-      inputs: inputs.cast<String, Object?>(),
+      shared: shared,
+      own: own.cast<String, Object?>(),
       design: design.cast<String, Object?>(),
       engine: (raw['engine'] as num?)?.toInt() ?? 0,
       version: v,
@@ -227,42 +252,72 @@ class DesignStore {
     return out;
   }
 
-  /// One element's record and its standing against [inputs].
+  /// The inputs this family was designed on, or null when nothing has stored
+  /// them yet.
+  Map<String, Object?>? readSnapshot(DesignFamily family) {
+    final Object? raw = project.modules[family.module]?[kDesignInputsKey];
+    return raw is Map ? raw.cast<String, Object?>() : null;
+  }
+
+  /// Stores the family's input snapshot, and returns whether it changed.
   ///
-  /// [inputs] is what the caller would compute the design from now. A record
-  /// whose stored inputs differ from them is stale and says which ones moved.
+  /// Written only when it differs, like every other derived write: a snapshot
+  /// re-asserted on every rebuild would rewrite the project on every read.
+  bool writeSnapshot(DesignFamily family, Map<String, Object?> snapshot) {
+    final Object? raw = project.modules[family.module]?[kDesignInputsKey];
+    if (raw is Map && sameValue(raw, snapshot)) return false;
+    project.setDerivedValue(family.module, kDesignInputsKey, snapshot);
+    return true;
+  }
+
+  /// One element's record and its standing against the building in front of it.
+  ///
+  /// [snapshot] is the family's inputs now, and [own] is this element's own
+  /// numbers now. Both are compared: the shared half names the building's field
+  /// that moved (`slab.fcu`), the own half names this element's.
   DesignRead read(
     DesignFamily family,
     String key, {
-    required Map<String, Object?> inputs,
+    required Map<String, Object?> snapshot,
+    Map<String, Object?> own = const <String, Object?>{},
   }) {
     final DesignRecord? r = DesignRecord.fromJson(
       (project.modules[family.module]?[family.designKey] as Map?)?[key],
     );
     if (r == null) return const DesignRead(null, DesignStatus.absent());
     // The engine first: every number an older engine produced is dead, however
-    // unchanged the inputs are, and saying "the grade moved" when the engine
-    // moved would send the reader to the wrong field.
+    // unchanged the inputs are, and naming an input would send the reader to
+    // the wrong field.
     if (r.engine != kEngineVersion) {
       return DesignRead(r, DesignStatus.staleEngine(r.engine, kEngineVersion));
     }
-    final List<String> moved = movedInputs(r, inputs);
-    if (moved.isEmpty) return DesignRead(r, const DesignStatus.current());
-    return DesignRead(r, DesignStatus.staleInputs(moved));
+    final Map<String, Object?> stored =
+        readSnapshot(family) ?? const <String, Object?>{};
+    final List<String> sharedMoved = movedKeys(stored, snapshot);
+    if (sharedMoved.isNotEmpty) {
+      return DesignRead(r, DesignStatus.staleInputs(sharedMoved));
+    }
+    final List<String> ownMoved = <String>[
+      for (final String k in movedKeys(r.own, own)) 'own.$k',
+    ];
+    if (ownMoved.isNotEmpty) {
+      return DesignRead(r, DesignStatus.staleInputs(ownMoved));
+    }
+    return DesignRead(r, const DesignStatus.current());
   }
 
-  /// The input keys whose stored value differs from the caller's, sorted.
+  /// The keys whose value differs between two maps of inputs, sorted.
   ///
   /// Named, not counted: "this design is out of date" tells a reader nothing he
-  /// can act on, and "the concrete grade moved" tells him what to look at.
-  List<String> movedInputs(DesignRecord record, Map<String, Object?> inputs) {
-    final Set<String> keys = <String>{
-      ...record.inputs.keys,
-      ...inputs.keys,
-    };
+  /// can act on, and "slab.fcu moved" tells him which field to look at.
+  static List<String> movedKeys(
+    Map<String, Object?> before,
+    Map<String, Object?> after,
+  ) {
+    final Set<String> keys = <String>{...before.keys, ...after.keys};
     final List<String> moved = <String>[
       for (final String k in keys)
-        if (!sameValue(record.inputs[k], inputs[k])) k,
+        if (!sameValue(before[k], after[k])) k,
     ];
     moved.sort();
     return moved;
