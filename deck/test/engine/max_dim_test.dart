@@ -115,17 +115,20 @@ void main() {
       g,
       lambdaLimit: d.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'max_dim_entered');
-    expect(row.verdict, CheckVerdict.fail);
+    // A review, not a failure. Two different things were one: a section the
+    // engineer set above his own limit, and a design that needs more than the
+    // limit and cannot have it. The first is his decision and the building goes
+    // on; the second stops it, and that row is `max_dim`, tested above.
+    expect(row.verdict, CheckVerdict.review);
     expect(row.value, 1200);
     expect(row.limit, 1000);
     expect(row.noteArgs, containsAll(<String>['1200', '1000']));
-    // And the refusal is on the row, not only in the engine: a FAIL check is
-    // what the card reads as a refusal.
     expect(
       columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
           .where((ColumnCheck r) => r.verdict == CheckVerdict.fail)
           .map((ColumnCheck r) => r.id),
-      contains('max_dim_entered'),
+      isNot(contains('max_dim_entered')),
+      reason: 'his own number does not fail his own building',
     );
   });
 
@@ -160,7 +163,8 @@ void main() {
     expect(g.cappedByMaxDimMm, isFalse, reason: 'the engine did not cap it; he pinned it');
     final ColumnCheck row = columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
         .firstWhere((ColumnCheck r) => r.id == 'max_dim_entered');
-    expect(row.verdict, CheckVerdict.fail);
+    expect(row.verdict, CheckVerdict.review,
+        reason: 'pinned by him, so it warns and the design goes on');
     expect(row.value, 1200);
     expect(row.limit, 1000);
   });

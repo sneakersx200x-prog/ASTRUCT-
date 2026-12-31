@@ -428,7 +428,12 @@ List<ColumnCheck> columnChecks(
         limit: g.limitDimMm,
         unit: 'mm',
         atMost: true,
-        verdict: CheckVerdict.fail,
+        // A review, not a failure: the number is the engineer's, the engine does
+        // not replace it, and every check on the row is made at it. He decided,
+        // so the row says what it is and the design goes on. The failure that
+        // stops a building is the other row - the design that needs more than
+        // the limit and cannot have it.
+        verdict: CheckVerdict.review,
         source: const SourceRef.entered('the section entered on the card'),
         noteKey:
             'the section you entered is {0} mm and the limit you set is {1} mm: it is used as typed, every check is made on it, and it is above the architectural maximum',
