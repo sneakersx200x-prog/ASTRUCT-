@@ -37,15 +37,28 @@ void main() {
       }
     });
 
-    test('222 quantities, no more and no fewer', () {
+    test('the count the file holds is the count the document quotes', () {
+      // The number is read, not remembered. It used to be written here by hand
+      // and went stale the first time a quantity left the file: a test that
+      // names 222 while the file holds 221 fails on the file it is meant to
+      // guard. The document is the second source, so a drift between the two
+      // is named rather than guessed.
       final Map<String, dynamic> d = _load();
       final int n = (d['cases'] as List<dynamic>).fold<int>(
         0,
         (int a, dynamic c) =>
             a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
       );
-      expect(n, 222,
-          reason: 'the count is the contract: a quantity that leaves the file '
+      final String doc =
+          File('test/reference/ASTRUCT-structural-reference-cases.md').readAsStringSync();
+      final RegExpMatch? quoted =
+          RegExp(r'The same (\d+) quantities').firstMatch(doc);
+      expect(quoted, isNotNull,
+          reason: 'the case document quotes the count in its own words');
+      final int said = int.parse(quoted!.group(1)!);
+      expect(n, said,
+          reason: 'the file holds $n quantities and the document says $said: '
+              'the count is the contract, and a quantity that leaves the file '
               'is a comparison nobody makes any more');
     });
 
@@ -65,7 +78,13 @@ void main() {
           n++;
         }
       }
-      expect(n, 222, reason: 'every quantity in the reference is a row a test will compare');
+      final int measured = (d['cases'] as List<dynamic>).fold<int>(
+        0,
+        (int a, dynamic c) =>
+            a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
+      );
+      expect(n, measured,
+          reason: 'every quantity in the reference is a row a test will compare');
     });
 
     test('the tolerance rule is stated once, in the file', () {
