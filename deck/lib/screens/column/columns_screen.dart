@@ -378,8 +378,23 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       final List<ColumnGroupResult> groups =
           check.groups.where((ColumnGroupResult g) => g.active).toList();
       if (groups.isEmpty) {
-        body.add(_card(context, t, tr('CHECKS'),
-            tr('No design: the grades are not stated')));
+        // An empty group list is not the same sentence as missing grades. The
+        // card printed "the grades are not stated" whatever the reason, so a
+        // project whose grades were entered and whose design was refused for
+        // the exposure section was told its grades were missing - a wrong
+        // sentence about a right number. The design's own list of what it is
+        // missing is the sentence; the grades line is only for the case it
+        // names.
+        final List<String> designMissing =
+            design?.config.missing ?? const <String>[];
+        body.add(_card(
+          context,
+          t,
+          tr('CHECKS'),
+          designMissing.isNotEmpty
+              ? tr(designMissing.first)
+              : tr('No design: the grades are not stated'),
+        ));
       } else {
         body.addAll(<Widget>[
           _sectionVerdictCard(context, check),
