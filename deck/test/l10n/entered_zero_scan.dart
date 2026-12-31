@@ -43,20 +43,28 @@ final RegExp _printsTheNumber = RegExp(r'\{0\}|\$\{|toStringAsFixed');
 final RegExp _literal = RegExp(r"'[^']*'|\x22[^\x22]*\x22");
 
 /// Every hit under [root], which is the `lib` directory of the app.
-List<EnteredZeroHit> scanEnteredZero(String root) {
+List<EnteredZeroHit> scanEnteredZero(String root, {bool strict = true}) {
   final List<EnteredZeroHit> hits = <EnteredZeroHit>[];
   final Directory dir = Directory(root);
   if (!dir.existsSync()) return hits;
   for (final FileSystemEntity e in dir.listSync(recursive: true)) {
     if (e is! File || !e.path.endsWith('.dart')) continue;
-    hits.addAll(scanSource(e.path, e.readAsStringSync()));
+    hits.addAll(scanSource(e.path, e.readAsStringSync(), strict: strict));
   }
   hits.sort((EnteredZeroHit a, EnteredZeroHit b) => a.key.compareTo(b.key));
   return hits;
 }
 
 /// The hits in one file's text. Separate so a test can plant a case.
-List<EnteredZeroHit> scanSource(String path, String source) {
+///
+/// [strict] is the real shape: a note about an absent field. The loose pass
+/// drops that filter and keeps every note behind a comparison, which is how the
+/// sentences this guard deliberately does not read stay counted: a note about a
+/// result ("not computed", "no area yet") is not the defect today, and it would
+/// be if someone wrote it about an input. The loose list is frozen and only
+/// shrinks, so one of them cannot quietly become the defect.
+List<EnteredZeroHit> scanSource(String path, String source,
+    {bool strict = true}) {
   final List<EnteredZeroHit> hits = <EnteredZeroHit>[];
   final List<String> lines = source.split('\n');
   for (int i = 0; i < lines.length; i++) {
@@ -80,7 +88,10 @@ List<EnteredZeroHit> scanSource(String path, String source) {
       final Match? m = _literal.firstMatch(window[j]);
       if (m == null) continue;
       final String text = m.group(0)!;
-      if (!_absent.hasMatch(text)) continue;
+      // A sentence that names the number test it came from - "missing or not
+      // above zero" - is the fix, not the defect.
+      if (text.contains('not above zero')) continue;
+      if (strict && !_absent.hasMatch(text)) continue;
       final String upTo = window.sublist(0, j + 1).join(' ');
       if (_printsTheNumber.hasMatch(text) || _printsTheNumber.hasMatch(upTo)) {
         continue;

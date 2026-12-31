@@ -800,15 +800,17 @@ class SiteInput {
       out.add('The plot area is under 1 m2.');
     }
     if (floors == null || floors! < 1) out.add('Number of floors is missing.');
+    // Each of these tests the number with `<= 0`, so the sentence names both
+    // states: a zero someone typed is not a field nobody filled.
     if (liveLoadKnm2 == null || liveLoadKnm2! <= 0) {
-      out.add('Live load is missing.');
+      out.add('Live load is missing or not above zero.');
     }
     if (slabThicknessMm == null || slabThicknessMm! <= 0) {
-      out.add('Slab thickness is missing.');
+      out.add('Slab thickness is missing or not above zero.');
     }
-    if (fyMpa == null || fyMpa! <= 0) out.add('Steel grade fy is missing.');
+    if (fyMpa == null || fyMpa! <= 0) out.add('Steel grade fy is missing or not above zero.');
     if (fcuMpa == null || fcuMpa! <= 0) {
-      out.add('Concrete grade fcu is missing.');
+      out.add('Concrete grade fcu is missing or not above zero.');
     }
     if (minBayM != null && minBayM! <= 0) {
       out.add('The minimum bay you set is not a length.');

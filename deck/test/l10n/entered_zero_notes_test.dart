@@ -30,6 +30,15 @@ const List<String> _standing = <String>[
   'engine/design/slab/slab_ribbed_for_model.dart	the topping bar is not entered on the slab page',
 ];
 
+/// Every note behind a comparison, with the absent-field filter dropped. Frozen
+/// so that a note about a *result* cannot quietly become a note about an input:
+/// the list only shrinks.
+List<String> _looseBaseline() => File('test/l10n/entered_zero_loose_baseline.tsv')
+    .readAsLinesSync()
+    .where((String l) => l.trim().isNotEmpty)
+    .toSet()
+    .toList();
+
 void main() {
   test('the scan sees a planted case', () {
     const String source = '''
@@ -62,6 +71,28 @@ void f(double x) {
       isEmpty,
       reason: 'the guide prints clauses, not verdicts about a field',
     );
+  });
+
+  test('the loose list is frozen: no note becomes a claim about an input', () {
+    final List<EnteredZeroHit> loose = scanEnteredZero('lib', strict: false);
+    final Set<String> baseline = _looseBaseline().toSet();
+    // The same note can stand twice in one file; the baseline counts places
+    // once, so the comparison is on the set.
+    final Set<String> foundSet = <String>{
+      for (final EnteredZeroHit h in loose)
+        '${h.file.split('lib/').last}\t${h.message}',
+    };
+    final List<String> found = foundSet.toList();
+    final List<String> fresh = <String>[
+      for (final String f in found)
+        if (!baseline.contains(f)) f,
+    ];
+    expect(fresh, isEmpty,
+        reason: 'a note behind a comparison that the frozen list does not hold:\n'
+            '${fresh.join('\n')}');
+    expect(found.length, lessThanOrEqualTo(baseline.length),
+        reason: 'the frozen list only shrinks: ${found.length} found, '
+            '${baseline.length} frozen');
   });
 
   test('the list of notes still standing only shrinks', () {

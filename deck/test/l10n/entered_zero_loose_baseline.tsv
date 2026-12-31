@@ -1,0 +1,178 @@
+dxf/sheet_frame.dart	BAR SCHEDULE
+dxf/wall_dxf.dart	not computed
+engine/design/aggregate/aggregate_engine.dart	spacing
+engine/design/aggregate/aggregate_engine.dart	أقل مسافة صافية بين الحزم \u2066(a)\u2069
+engine/design/analysis/answer.dart	Answer.of: $value is not a number the screen can print
+engine/design/analysis/arch_kernel.dart	R12
+engine/design/analysis/model_path.dart	R14
+engine/design/analysis/stiffness_kernel.dart	R02
+engine/design/beam/beam_engine.dart	REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and 
+engine/design/beam/beam_engine.dart	h
+engine/design/beam/beam_engine.dart	link diameter
+engine/design/beam/beam_engine.dart	smallest longitudinal diameter
+engine/design/beam/beam_engine.dart	the flange thickness was not given, so it is not compared 
+engine/design/beam/corbel_engine.dart	4-2-2-5
+engine/design/beam/deep_beam_engine.dart	4-2-2-7-1-ج
+engine/design/beam/deep_beam_engine.dart	4-2-2-7-1-هـ
+engine/design/beam/deep_beam_engine.dart	the web steel yield strength f_y
+engine/design/beam/panelled_beams.dart	The cover and the bar leave no effective depth.
+engine/design/beam/panelled_beams.dart	The section cannot carry the moment at this depth: the concrete 
+engine/design/beam/panelled_beams.dart	a span is missing
+engine/design/beam/panelled_beams.dart	not designed
+engine/design/column/circular_column.dart	section capacity
+engine/design/column/column_checks.dart	6-4-7-أ
+engine/design/column/column_checks.dart	Eq 4-12-a
+engine/design/column/column_checks.dart	Eq 6-44 on p.6-52, Table 6-12-a on p.6-51
+engine/design/column/column_checks.dart	kNm
+engine/design/column/column_checks.dart	mm2
+engine/design/column/column_engine.dart	$column#$storey
+engine/design/column/column_engine.dart	-G
+engine/design/column/column_engine.dart	not computed: the height, the load or the wall stiffness is 
+engine/design/column/column_engine.dart	the exposure section (the cover is read from Table 4-13 through it, and 
+engine/design/column/column_seismic_detail.dart	the column dimension in the direction of the beam is not below 
+engine/design/foundation/combined_footing_engine.dart	not computed: D_total, the dead over every column, is not entered
+engine/design/foundation/combined_footing_rigidity.dart	6-7-3-2-أ
+engine/design/foundation/combined_footing_rigidity.dart	6-7-3-2-ب
+engine/design/foundation/fence_pad_engine.dart	e against L/6, the kern of a rigid pad
+engine/design/foundation/fence_pad_engine.dart	q_all from the geotechnical report
+engine/design/foundation/footing_engine.dart	the footing bar spacing
+engine/design/foundation/footing_from_columns.dart	no base load
+engine/design/foundation/pile_cap_engine.dart	cap.oneWayShearX
+engine/design/foundation/pile_cap_engine.dart	the allowable pile capacity in kN, from the soil report
+engine/design/foundation/pile_cap_from_model.dart	no base load
+engine/design/foundation/pile_cap_from_model.dart	the borehole ends at or above the founding level, so there is no layer 
+engine/design/foundation/pile_cap_from_model.dart	the column carries no load at its base, so there is nothing to put on 
+engine/design/foundation/pile_cap_from_model.dart	the dead-to-live split the service load is taken with
+engine/design/foundation/pile_cap_from_model.dart	the founding level
+engine/design/foundation/pile_cap_from_model.dart	the pile capacity is zero at this length, so no count is reported
+engine/design/foundation/tie_beam_engine.dart	the cover to the link
+engine/design/foundation/tie_beam_engine.dart	the tie-beam depth (`Inputs` C99)
+engine/design/foundation/tie_beam_engine.dart	the tie-beam width (`Inputs` C98)
+engine/design/frame/frame_joint_checks.dart	a2
+engine/design/frame/joint_shear.dart	Eq 6-58، PDF p. 257
+engine/design/frame/joint_shear.dart	الذراع المستخدم في صيغة ⁦Qju⁩ مش محدد: نص الصيغة مش عندي، 
+engine/design/frame/load_train.dart	$n
+engine/design/frame/seismic_frame_geometry.dart	not computed
+engine/design/layout/layout_engine.dart	The column spacing you set is not a length.
+engine/design/layout/layout_engine.dart	The minimum bay you set is not a length.
+engine/design/layout/layout_engine.dart	i
+engine/design/layout/layout_engine.dart	simply supported
+engine/design/misc/frame_loads.dart	X
+engine/design/model/axis_names.dart	
+engine/design/quantities/concrete_quantities.dart	slab.no_thickness
+engine/design/quantities/concrete_quantities.dart	slabs
+engine/design/quantities/concrete_quantities.dart	the slab thickness is not set
+engine/design/quantities/concrete_quantities.dart	tie_beams
+engine/design/quantities/concrete_rows.dart	stair
+engine/design/quantities/concrete_sensitivity.dart	the bill has no beam volume to scale: no beam line is sized
+engine/design/quantities/mix_design.dart	aggregate volume small
+engine/design/quantities/mix_design.dart	fcu must be positive
+engine/design/quantities/mix_design.dart	max w/c must be positive
+engine/design/quantities/mix_design.dart	sand percentage must be between 0 and 100
+engine/design/quantities/mix_design.dart	the absolute volumes already exceed 1 m3 at these inputs: 
+engine/design/quantities/project_materials.dart	no concrete has been designed yet: the footings, the columns, the slabs 
+engine/design/quantities/project_materials.dart	the plan has no area yet
+engine/design/quantities/wall_quantities.dart	perimeter, wall height and floors must be positive
+engine/design/quantities/wall_takeoff.dart	has no size
+engine/design/schedule/bar_schedules.dart	
+engine/design/schedule/bar_schedules.dart	$id-TR1
+engine/design/schedule/schedule_engine.dart	
+engine/design/seismic/seismic_engine.dart	massRatioFloor
+engine/design/shrinkage/shrinkage_steel.dart	shrinkage
+engine/design/slab/flat_slab.dart	punching
+engine/design/slab/ribbed_slab.dart	the clear gap between the rib\
+engine/design/slab/slab_clause_checks.dart	curtailment
+engine/design/slab/slab_clause_checks.dart	main_bar_count
+engine/design/slab/slab_clause_checks.dart	secondary_share
+engine/design/slab/slab_clause_checks.dart	two_way_max_spacing
+engine/design/slab/slab_deflection.dart	the slab carries no compression steel at the section Eq 4-73 names, 
+engine/design/slab/slab_engine.dart	الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is \u2066(exposure class × member × condition)\u2069. The table\
+engine/design/slab/slab_panels_for_model.dart	f_cu
+engine/design/slab/slab_panels_for_model.dart	f_y
+engine/design/slab/slab_panels_for_model.dart	the long span
+engine/design/slab/slab_panels_for_model.dart	the short span
+engine/design/slab/slab_panels_for_model.dart	the slab cover
+engine/design/slab/slab_ribbed_for_model.dart	the design gave no area for it
+engine/design/slab/slab_ribbed_for_model.dart	the topping bar is not entered on the slab page
+engine/design/slab/slab_yield_line.dart	
+engine/design/stair/stair_bars.dart	BOTTOM OVER SUPPORTS
+engine/design/stair/stair_bars.dart	TOP MESH
+engine/design/stair/stair_board_link.dart	the flight has no goings to count: 
+engine/design/stair/stair_detailing.dart	Drop at the bottom landing
+engine/design/stair/stair_engine.dart	the bearing length
+engine/design/stair/stair_engine.dart	the number of goings in the flight
+engine/design/torsion/torsion_engine.dart	not computed
+engine/design/walls/wall_bars.dart	6-5-2-2-2 p.6-62
+engine/design/walls/wall_engine.dart	REVIEW: enter rho %
+engine/design/walls/wall_engine.dart	REVIEW: enter t (mm)
+engine/design/walls/wall_engine.dart	REVIEW: enter t and L
+engine/design/walls/wall_engine.dart	REVIEW: kH/\u2066(32t)\u2069 ≥ 1 خارج نطاق 6-56 | kH/\u2066(32t)\u2069 ≥ 1, outside Eq 6-56
+engine/design/walls/walls_engine.dart	vertical_steel
+engine/design/wind/wind_engine.dart	CS_NOT_POSITIVE
+engine/input/covers/stair_cover.dart	input
+engine/input/loads/live_load_table.dart	flat
+engine/input/project/geotech_project.dart	the founding level
+engine/input/project/project_inputs.dart	f_cu
+engine/input/project/project_inputs.dart	f_y
+engine/input/project/project_inputs.dart	the beam width
+engine/input/project/project_inputs.dart	the column dimension
+engine/input/tools/bar_schedule.dart	no steel is required here, so there is no layout to schedule
+engine/input/tools/bar_spacing.dart	the spacing
+engine/input/tools/crack_width.dart	Ec (N/mm2) is required for the cracked-section steel 
+engine/input/tools/crack_width.dart	M_cr/M >= 1: the service moment is at or below the cracking moment, so 
+engine/input/tools/eval_graph.dart	\t
+engine/input/tools/eval_graph.dart	sheet
+engine/results/crack_card.dart	Crack width
+engine/results/lateral_cases.dart	y
+engine/results/pending_clauses.dart	$address-$item
+engine/section/rc_section.dart	$label: no neutral axis inside the section
+engine/section/rc_section.dart	both moduli are needed: Es $esMpa, Ec $ecMpa
+engine/section/shapes.dart	$label: the parts leave no area
+engine/section/validation.dart	the vertices arrived clockwise and were reversed
+plan_editor/plan_source.dart	pu
+plan_editor/plan_source.dart	x0
+plate_kernel/bridge/model_rows.dart	bottom bars
+plate_kernel/bridge/model_rows.dart	cover
+plate_kernel/bridge/model_rows.dart	depth
+plate_kernel/bridge/model_rows.dart	stirrup spacing
+plate_kernel/bridge/model_rows.dart	width
+plate_kernel/bridge/plate_bridge.dart	cover
+plate_kernel/bridge/plate_bridge.dart	depth
+plate_kernel/bridge/plate_bridge.dart	long span
+plate_kernel/bridge/plate_bridge.dart	short span
+plate_kernel/bridge/plate_bridge.dart	span
+plate_kernel/bridge/plate_bridge.dart	stirrup diameter
+plate_kernel/bridge/plate_bridge.dart	stirrup legs
+plate_kernel/bridge/plate_bridge.dart	stirrup spacing
+plate_kernel/bridge/plate_bridge.dart	thickness
+plate_kernel/bridge/plate_bridge.dart	tie diameter
+plate_kernel/bridge/plate_bridge.dart	tie legs
+plate_kernel/bridge/plate_bridge.dart	tie spacing
+plate_kernel/bridge/plate_bridge.dart	width
+plate_kernel/src/export/pdf.dart	
+plate_kernel/src/export/pdf.dart	0
+plate_kernel/src/generators/beam_plate.dart	Top bar curtailment is not in the model: the support steel is drawn 
+plate_kernel/src/generators/footing_plate.dart	x
+plate_kernel/src/generators/slab_plate.dart	x
+plate_kernel/src/generators/stair_plate.dart	S4A
+plate_kernel/src/generators/wall_plate.dart	vertical
+report/column_report.dart	NO SECTION: the diameter or the bars are not 
+report/footing_report.dart	NO PLAN: the footing has no size or no mesh, so the sheet 
+report/prim_page.dart	[\u200e\u200f\u202a-\u202e\u2066-\u2069]
+report/sheet_steps.dart	step
+screens/beams/beams_screen.dart	the moment the section carries, over the 
+screens/foundation/combined_footing_screen.dart	,
+screens/foundation/tie_beams_screen.dart	,
+screens/inputs_screen.dart	—
+screens/loads/loads_screen.dart	the roof slope
+screens/pile_cap_screen.dart	pileCount
+screens/plan_editor_screen.dart	0.20
+screens/plan_editor_screen.dart	angle
+screens/plan_editor_screen.dart	the distance must be a number above zero
+screens/plan_editor_screen.dart	x
+screens/plan_editor_screen.dart	x0
+screens/results/results_data.dart	the panel is thinner than the deflection route asks for
+screens/seismic/footing_detailing_clause.dart	footing_engine.dart: FootingEquilibrium.axialKN
+screens/slab/slab_screen.dart	slab
+screens/tools/tools_screen.dart	—
+theme/field_text.dart	
