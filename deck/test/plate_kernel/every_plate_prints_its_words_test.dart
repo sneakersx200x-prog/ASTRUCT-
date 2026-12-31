@@ -31,6 +31,11 @@ Project _project() => Project(
       'prestressed': 'no',
       'exposure': 'carbonation',
       'slab': 25,
+      // The wall engine refuses a wall whose cover has no exposure section
+      // behind it, and this project entered none: S-11 built no plate and the
+      // wall test measured nothing for as long as that was true. Section 1 is
+      // the one the reference project's own members sit in.
+      'crackSection': 'first',
     },
     'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
     'loads': <String, dynamic>{
@@ -161,6 +166,12 @@ void main() {
       for (final SlabRow row in slabRowsFromModel(model, refusals: why))
         const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B'),
     ];
+    // An empty list of rows would run no assertion at all, which is the same
+    // silent pass one level up: the loop would simply not execute.
+    expect(slabs, isNotEmpty,
+        reason: 'S-09B: slabRowsFromModel returned no row, so this test '
+            'measured nothing${why.isEmpty ? ' and the builder gave no '
+                'reason either' : ': ${why.join('; ')}'}');
     for (final BridgeResult b in slabs) {
       checkPlate('S-09B', b.plates, why: why);
     }
