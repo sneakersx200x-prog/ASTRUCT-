@@ -262,7 +262,7 @@ class DesignStore {
     };
     final List<String> moved = <String>[
       for (final String k in keys)
-        if (!_sameValue(record.inputs[k], inputs[k])) k,
+        if (!sameValue(record.inputs[k], inputs[k])) k,
     ];
     moved.sort();
     return moved;
@@ -279,7 +279,7 @@ class DesignStore {
     final Map<String, Object?> design =
         raw is Map ? raw.cast<String, Object?>() : <String, Object?>{};
     final Object? existing = design[key];
-    if (existing is Map && _sameValue(existing, record.toJson())) return false;
+    if (existing is Map && sameValue(existing, record.toJson())) return false;
     design[key] = record.toJson();
     project.setDerivedValue(family.module, family.designKey, design);
     return true;
@@ -297,7 +297,7 @@ class DesignStore {
     final Map<String, DesignRecord> existing = readFamily(family);
     final List<String> changed = <String>[
       for (final MapEntry<String, DesignRecord> e in records.entries)
-        if (!_sameValue(existing[e.key]?.toJson(), e.value.toJson())) e.key,
+        if (!sameValue(existing[e.key]?.toJson(), e.value.toJson())) e.key,
     ];
     final List<String> gone = <String>[
       for (final String k in existing.keys)
@@ -329,20 +329,20 @@ class DesignStore {
 /// runs would compare unequal and every read would look like a change. A design
 /// that re-asserts itself on every rebuild is exactly what this store exists to
 /// stop.
-bool _sameValue(Object? a, Object? b) {
+bool sameValue(Object? a, Object? b) {
   if (identical(a, b)) return true;
   if (a is Map && b is Map) {
     if (a.length != b.length) return false;
     for (final Object? k in a.keys) {
       if (!b.containsKey(k)) return false;
-      if (!_sameValue(a[k], b[k])) return false;
+      if (!sameValue(a[k], b[k])) return false;
     }
     return true;
   }
   if (a is List && b is List) {
     if (a.length != b.length) return false;
     for (int i = 0; i < a.length; i++) {
-      if (!_sameValue(a[i], b[i])) return false;
+      if (!sameValue(a[i], b[i])) return false;
     }
     return true;
   }
