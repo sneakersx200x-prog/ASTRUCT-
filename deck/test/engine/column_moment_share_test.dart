@@ -110,6 +110,7 @@ Project _project() {
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);

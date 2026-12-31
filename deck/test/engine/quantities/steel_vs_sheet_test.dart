@@ -52,6 +52,7 @@ void main() {
   final Project project = Project(name: '15x12');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  project.setValue('cover', 'crackSection', 'first');
   project.setValue('cover', 'slab', 20);
   // The bracing, which the model does not carry: a bare frame with no shear
   // walls stated is unbraced, and a project that does not say is refused.
