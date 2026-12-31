@@ -20,6 +20,7 @@ import '../../engine/results/check.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/panelled_sketch_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -205,6 +206,25 @@ class _PanelledScreenState extends State<PanelledScreen> {
           style: ts(context, size: 11, color: t.faint),
         ),
         const SizedBox(height: 12),
+        SectionCard(
+          title: tr('DRAWING'),
+          subtitle: tr('One panel and the two beams crossing it: the two spans '
+              'and the width, and nothing the engine has not computed'),
+          child: SizedBox(
+            height: 200,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: PanelledSketchPainter(
+                shortSpanM: _n('shortSpan'),
+                longSpanM: _n('longSpan'),
+                beamWidthMm: _n('width'),
+                t: t,
+                labelStyle: ts(context, size: 11),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         SectionCard(
           title: tr('The panel'),
           subtitle: tr('the two spans set the share each beam takes'),
