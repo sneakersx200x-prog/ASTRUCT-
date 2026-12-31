@@ -1294,11 +1294,22 @@ class _Footer extends StatelessWidget {
 /// singular ("13 بند محسوب"), which is the form an Egyptian engineer writes and
 /// the one the first draft got wrong on every run that had thirteen.
 String _lineCount(int n, {required bool measured}) {
-  final bool few = n >= 3 && n <= 10;
-  final String key = measured
-      ? (few ? '{0} lines measured' : '{0} line counted')
-      : (few ? '{0} lines not measured' : '{0} line not counted');
-  return trf(key, <String>['$n']);
+  // The count is the language's, not the counter's. The Arabic rule - three to
+  // ten take the plural, eleven and up the singular - was applied to both
+  // languages, so an English report said "22 line counted" and "1 lines". The
+  // rule lives in arCount, which answers 1 line / 22 lines in English and the
+  // four Arabic cases in Arabic, and this row asks it instead of deciding.
+  final String count = arCount(
+    n,
+    en: 'line',
+    one: 'بند',
+    two: 'بندان',
+    few: 'بنود',
+    many: 'بندًا',
+  );
+  return measured
+      ? tpl('{0} measured', '{0} محسوب', <String>[count])
+      : tpl('{0} not measured', '{0} غير محسوب', <String>[count]);
 }
 
 Color _colorOf(String id, AppTokens t) => switch (id) {
