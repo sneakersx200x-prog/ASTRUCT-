@@ -441,7 +441,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 _row(context, tr('Q_ujmax'), '${_k(d.joint.qUjmaxKN)} kN'),
                 _row(context, tr('b_j'), '${_k(d.joint.bjMm)} mm'),
                 _row(context, tr('A_j = b_j c2'), '${_k(d.joint.ajMm2)} mm²'),
-                _row(context, tr('k_j, table 6-15'), d.joint.kj.toStringAsFixed(3)),
+                // The clause that introduces k_j is on p.6-66, and the table
+                // that prints its values is on p.6-67: read on the page, the
+                // footer of PDF 257 is 6-66 and of PDF 258 is 6-67, and جدول
+                // (6-15) is the first thing on 6-67. A row that named neither
+                // page left a reader to assume the number above it was the
+                // clause's own.
+                _row(context, tr('k_j, table 6-15 on p.6-67'),
+                    d.joint.kj.toStringAsFixed(3)),
                 _row(
                   context,
                   tr('Confinement, 0.75 of the joint face'),
