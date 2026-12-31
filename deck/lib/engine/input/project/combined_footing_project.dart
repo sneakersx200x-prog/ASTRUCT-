@@ -51,7 +51,13 @@ class CombinedFootingProject {
   /// The input sat in memory only, so the screen, the schedule and the report
   /// each built their own footing from the starter numbers and the one a man
   /// typed was gone when the page closed. One module, one set of keys.
-  static const String module = 'combinedFooting';
+  static const String module = 'combinedFootings';
+
+  /// The key this footing was saved under before the module was named in the
+  /// plural. Read as a fallback so a project saved yesterday still opens with
+  /// its footing in it; written only under [module], so the old key empties as
+  /// each project is saved again.
+  static const String legacyModule = 'combinedFooting';
 
   /// The keys, and what each one is called when the project does not hold it.
   /// A missing number is named, never filled: `eSoilKnm2` decides whether the
@@ -77,8 +83,12 @@ class CombinedFootingProject {
       dead2Kn: null,
     );
     if (project == null) return CombinedFootingProject();
-    double? n(String key) => project.maybeNumber(module, key);
-    return CombinedFootingProject(
+    double? n(String key) =>
+        project.maybeNumber(module, key) ??
+        project.maybeNumber(legacyModule, key);
+    bool? b(String key) =>
+        project.maybeBool(module, key) ?? project.maybeBool(legacyModule, key);
+    final CombinedFootingProject footing = CombinedFootingProject(
       input: starter.copyWith(
         dead1Kn: n('dead1'),
         dead2Kn: n('dead2'),
@@ -102,9 +112,16 @@ class CombinedFootingProject {
         strapWidthMm: n('strapWidth'),
         strapDepthMm: n('strapDepth'),
         columnType: n('columnType')?.round(),
-        strap: project.maybeBool(module, 'strap'),
+        strap: b('strap'),
       ),
     );
+    // Read is not written. The constructor marks a footing edited when it is
+    // handed one, and this one is always handed a copy - so every project, with
+    // or without a combined footing, came back edited and the schedule printed
+    // a footing nobody had entered. The flag follows the project's own module.
+    footing.edited = (project.modules[module]?.isNotEmpty ?? false) ||
+        (project.modules[legacyModule]?.isNotEmpty ?? false);
+    return footing;
   }
 
   /// Writes the footing to the project. A number that is not held is cleared

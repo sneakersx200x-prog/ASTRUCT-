@@ -20,8 +20,10 @@ import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInputFor;
 import '../../engine/design/schedule/bar_schedules.dart';
+import '../../engine/design/foundation/combined_footing_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/walls/wall_engine.dart';
+import '../../engine/input/project/combined_footing_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../plate_kernel.dart';
@@ -282,6 +284,37 @@ List<BarRow> barRowsForModel(
         footingElementSchedule(footings.config, f),
         refusals: refusals,
         element: 'F${i + 1}',
+      ));
+    }
+  }
+
+  // The combined footing: the eighth element type, and the only one that is
+  // not in the building model. It is a footing a man designs on its own page
+  // and the project keeps, so it is read from the project and designed here
+  // with the same engine the sheet uses. Until this existed a project could
+  // design a combined footing, print its sheet, and get a general bar schedule
+  // that never mentioned it - seven of the eight types reached the table.
+  final CombinedFootingProject combined = CombinedFootingProject.read(project);
+  if (combined.edited) {
+    final CombinedFootingDesign? design =
+        CombinedFootingDesign.tryFrom(combined.input);
+    if (design == null) {
+      addRefusal(
+        'Combined footing',
+        'CF1',
+        'The combined footing is not designed: '
+        '${combined.input.missing.join('; ')}',
+      );
+    } else {
+      rows.addAll(_rowsOf(
+        combinedFootingElementSchedule(
+          design,
+          // The footing is the project's own, not the app's starter: without
+          // this the element prints SAMPLE INPUT over numbers a man entered.
+          fromCells: 'the combined-footing page',
+        ),
+        refusals: refusals,
+        element: 'CF1',
       ));
     }
   }

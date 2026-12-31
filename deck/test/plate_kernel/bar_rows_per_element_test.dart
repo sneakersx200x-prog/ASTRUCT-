@@ -217,6 +217,59 @@ void main() {
     );
   });
 
+
+  test('a combined footing the project holds is in the schedule, with a number', () {
+    // The eighth type. A combined footing is not in the building model: a man
+    // designs it on its own page and the project keeps it, so the bridge has to
+    // read it from the project. It did not, and a project could design a
+    // combined footing, print its sheet, and get a general schedule that never
+    // mentioned it - seven of the eight types reached the table.
+    final Project withFooting = _projectWithWalls();
+    withFooting.setValue('combinedFootings', 'dead1', 900.0);
+    withFooting.setValue('combinedFootings', 'dead2', 900.0);
+    withFooting.setValue('combinedFootings', 'qAll', 200.0);
+    withFooting.setValue('combinedFootings', 'eSoil', 20000.0);
+    withFooting.setValue('combinedFootings', 'fcu', 30.0);
+    withFooting.setValue('combinedFootings', 'fy', 400.0);
+    final List<BarRow> withRows = barRowsForModel(_building(withFooting), withFooting);
+    final List<BarRow> cf = withRows
+        .where((BarRow r) => r.element == 'CF1')
+        .toList(growable: false);
+    expect(cf, isNotEmpty,
+        reason: 'the project holds a combined footing and the schedule has no '
+            'row for it');
+    // A number, not a place in the table: a count a man can order steel on.
+    expect(cf.every((BarRow r) => r.count > 0), isTrue,
+        reason: 'every combined-footing row carries a count');
+    // And it is on the plate, not only in the list.
+    final List<String> page = <String>[
+      for (final PlateView v in GeneralSchedulePlate(rows: withRows).viewsAt(1))
+        ...v.view.entities.whereType<Txt>().map((Txt t) => t.text),
+    ];
+    for (final BarRow r in cf) {
+      expect(page, contains(r.mark), reason: '${r.mark} not in the plate');
+    }
+    // A project that holds no combined footing gets no row and no refusal: the
+    // element is absent, not broken.
+    expect(
+      rows.where((BarRow r) => r.element == 'CF1'),
+      isEmpty,
+      reason: 'no combined footing is entered in the base project',
+    );
+  });
+
+  test('a combined footing without its soil report is a named refusal, not a zero', () {
+    final Project partial = _projectWithWalls();
+    partial.setValue('combinedFootings', 'dead1', 900.0);
+    partial.setValue('combinedFootings', 'dead2', 900.0);
+    final List<BarRow> rowsHere =
+        barRowsForModel(_building(partial), partial);
+    final BarRow refusal =
+        rowsHere.firstWhere((BarRow r) => r.element == 'CF1');
+    expect(refusal.isCounted, isFalse);
+    expect(refusal.uncounted, contains('bearing pressure'));
+  });
+
   test('a refused wall design is a printed, named row', () {
     final Project missingWallInputs = referenceProject();
     final BuildingModel withWall = _building(missingWallInputs);

@@ -30,6 +30,8 @@ import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/results/footing_seismic.dart';
+import '../../engine/input/project/combined_footing_project.dart';
+import '../../engine/design/foundation/combined_footing_engine.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/geotech_project.dart';
 import '../../engine/input/project/soil_inputs.dart'
@@ -482,6 +484,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        _combinedSection(context, t),
         const SizedBox(height: 18),
         SectionCard(
           title: tr('Sliding and overturning'),
@@ -1061,6 +1065,73 @@ class _FootingsScreenState extends State<FootingsScreen> {
       child: AspectRatio(
         aspectRatio: r.sizeBM / r.sizeLM,
         child: SizedBox.expand(child: CustomPaint(painter: plan)),
+      ),
+    );
+  }
+
+  /// The combined footings the project holds.
+  ///
+  /// A combined footing is not in the building model: it is designed on its own
+  /// page and the project keeps it, so this section is the one place on the
+  /// footings page that shows what the project holds. It carries the six
+  /// numbers a man checks before he prints the sheet - the two columns, the
+  /// spacing, the width, the length and the thickness - and it names what the
+  /// design is still waiting for instead of printing a size that was never
+  /// designed. The length is the designed length, because the footing's length
+  /// is an answer and not an input.
+  Widget _combinedSection(BuildContext context, AppTokens t) {
+    final Project? project = context.app.project;
+    final CombinedFootingProject cf = CombinedFootingProject.read(project);
+    final CombinedFootingInput i = cf.input;
+    final CombinedFootingDesign? design = CombinedFootingDesign.tryFrom(i);
+    String mm(double v) => '${v.round()} mm';
+
+    Widget line(String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 130,
+            child: Text(label, style: ts(context, size: 12.5, color: t.muted)),
+          ),
+          Expanded(
+            child: Text(value, style: ts(context, size: 12.5)),
+          ),
+        ],
+      ),
+    );
+
+    return SectionCard(
+      title: tr('Combined footings'),
+      subtitle: '${cf.edited ? 1 : 0}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (!cf.edited)
+            BidiText(
+              '${tr('Combined footings')} · ${tr('not entered')}',
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            line(
+              tr('Columns'),
+              '${mm(i.c1xMm)} × ${mm(i.c1yMm)}  ·  ${mm(i.c2xMm)} × ${mm(i.c2yMm)}',
+            ),
+            line(tr('spacing'), mm(i.spacingMm)),
+            line(tr('Width'), mm(i.widthMm)),
+            line('L', design == null ? '—' : mm(design.lengthMm)),
+            line(tr('Thickness'), mm(i.thicknessMm)),
+            if (design == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: BidiText(
+                  '${tr('not entered')}: ${i.missing.join(' · ')}',
+                  style: ts(context, size: 12, color: t.rose),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
