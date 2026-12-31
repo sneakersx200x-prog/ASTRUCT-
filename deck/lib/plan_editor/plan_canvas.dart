@@ -952,6 +952,36 @@ class PlanCanvasState extends State<PlanCanvas> {
       _lastTapAt = now;
       _lastTapPoint = e.localPosition;
     }
+    // A tap on a wall's body holds it, with the pen up or down. Before this the
+    // only way to hold a wall was a long press: a tap with the pen up started a
+    // wall on top of the one under the finger (measured at 390: one wall in,
+    // two out), and a tap with the pen down fell into the branch below that
+    // says a pen-down tap names nothing. A tap on an end still draws from that
+    // end - that is how a corner is drawn - so only the body holds.
+    if (wasSingle &&
+        tap &&
+        !widget.cutMode &&
+        !widget.eraseMode &&
+        !widget.measuring &&
+        !widget.angleMode &&
+        !widget.placeMode &&
+        _movingItem == null &&
+        _moving == null) {
+      final Offset at = _view.toModel(e.localPosition);
+      final String? body = _endAt(at) == null ? _wallAt(at) : null;
+      if (body != null) {
+        setState(() {
+          _anchor = null;
+          _chainFirst = null;
+          _cursor = null;
+          _hit = null;
+          _dragging = false;
+          _downScreen = null;
+        });
+        widget.onWallSelected?.call(body);
+        return;
+      }
+    }
     if (_held) {
       setState(() {
         _held = false;

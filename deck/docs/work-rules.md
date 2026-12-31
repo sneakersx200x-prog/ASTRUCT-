@@ -123,3 +123,12 @@ the failure is - file and line - and whether it belongs to the patch or was
 already in the tree, and names the owner when it is not the patch's. A patch
 that comes back with no attribution sends its author looking for a mistake he
 did not make, and leaves the real one unowned.
+
+## A red count compares names, not numbers
+
+When two trees are compared, the comparison is the set of failing test names,
+not the size of the set. Nine failures against ten is not an improvement if
+three names left and three different names arrived. Print the names that
+appeared and the names that disappeared; if both lists are non-empty the change
+is a swap until proven otherwise, and "the count went down" is not a sentence a
+report may contain without its names beside it.
