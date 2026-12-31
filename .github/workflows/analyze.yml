@@ -249,11 +249,28 @@ jobs:
         # a local, by-hand check and the structural tests carry the look here.
         run: |
           set +e
-          flutter test --exclude-tags golden --reporter expanded > /tmp/suite.log 2>&1
+          flutter test --exclude-tags golden --reporter expanded \
+            --file-reporter json:/tmp/suite.json > /tmp/suite.log 2>&1
           CODE=$?
           tail -60 /tmp/suite.log
           echo "$CODE" > /tmp/suite.code
           exit $CODE
+
+      - name: every test the tree declares is a test the runner ran
+        # A test registered after a return, a test inside a helper nobody
+        # calls, a test skipped by a tag, and a test whose file stopped at the
+        # third of twelve are one hole: the tree declares a test and the runner
+        # never runs it. dead_code closes the first case only - when the helper
+        # is called for any other reason the analyzer sees live code and the
+        # tests inside it are still never registered.
+        #
+        # The comparison is by name, not by count. A count cannot name the test
+        # that is missing, and a number that cannot name anything is the shape
+        # of every quiet failure this repo has had.
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 tool/declared_vs_executed.py /tmp/suite.json test
 
       - name: no test is written after a return and never registered
         # Nine tests in element_summary_pages_test sat after a return inside a
