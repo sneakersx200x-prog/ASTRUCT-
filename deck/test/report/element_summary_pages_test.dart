@@ -487,4 +487,42 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
     expect(docSheets('en', 1), 'sheet');
     expect(docSheets('en', 2), 'sheets');
   });
+
+  test('a row with a cell missing is refused, and the sheet is named', () {
+    // The stair sheet printed a heading row over cells that had no name
+    // column: the flight count was read as the stair's name and the weight as
+    // a bar count. Nothing threw, and the page looked like a table.
+    const FamilySheet wrong = FamilySheet(
+      title: 'Stair',
+      headers: <String>['Stair', 'Flights', 'Weight, kg'],
+      rows: <List<String>>[
+        <String>['3', '1200'],
+      ],
+      note: 'note',
+    );
+    expect(
+      wrong.verifyShape,
+      throwsA(
+        isA<StateError>().having(
+          (StateError e) => e.message,
+          'message',
+          allOf(contains('Stair'), contains('3 headings'), contains('2 cells')),
+        ),
+      ),
+    );
+  });
+
+  test('every family sheet in the fixture has one cell per heading', () {
+    // The guard is only worth having if the real sheets pass it: a sheet that
+    // fails here would have failed in the app, with a page that read as a
+    // table and said the wrong thing.
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    for (final ElementFamily f in ElementFamily.values) {
+      if (!f.presentIn(r)) continue;
+      f.sheetOf(r, p, 'en').verifyShape();
+    }
+  });
 }

@@ -97,6 +97,32 @@ class FamilySheet {
   /// is on the page in the engine's own sentence.
   final String? refusal;
 
+  /// Every row must carry exactly one cell per heading, and one verdict per row.
+  ///
+  /// The stair sheet printed a heading row over cells that had no name column:
+  /// the flight count was read as the stair's name and the weight as a bar
+  /// count, and every cell under it was read as the heading to its left. A
+  /// table whose rows and headings disagree does not look broken, it lies
+  /// quietly - so the sheet refuses to print, and the guard is here once rather
+  /// than repeated in seven writers.
+  void verifyShape() {
+    for (int i = 0; i < rows.length; i++) {
+      if (rows[i].length != headers.length) {
+        throw StateError(
+          'the $title sheet has ${headers.length} headings and row $i has '
+          '${rows[i].length} cells: a cell with no heading of its own is read '
+          'as the heading to its left',
+        );
+      }
+    }
+    if (verdicts.isNotEmpty && verdicts.length != rows.length) {
+      throw StateError(
+        'the $title sheet has ${rows.length} rows and ${verdicts.length} '
+        'verdicts: the cover counts the rows by the verdicts',
+      );
+    }
+  }
+
   /// The column widths in points, the element's own column first. Empty means
   /// the builder's default, which fits six narrow columns; a family with a
   /// longer word in a heading says its own, because a heading wider than its
@@ -660,6 +686,9 @@ pw.Page summaryPage({
   int sheetNumber = 1,
   int sheetCount = 1,
 }) {
+  // Before anything is drawn: a table whose cells and headings disagree is a
+  // sheet that reads as a table and lies, so it does not reach the paper.
+  sheet.verifyShape();
   // A family with nothing tabulated has no table: the reasons are the sheet.
   if (sheet.rows.isEmpty) {
     return ReportShell.page(
