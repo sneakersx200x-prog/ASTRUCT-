@@ -49,7 +49,7 @@ void main() {
   testWidgets('the page designs the beam the engine designs, on the screen', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.physicalSize = const Size(1000, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
