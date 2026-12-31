@@ -68,7 +68,7 @@
 6-7-2-4-1	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-2-4-2	unread	—	—	—	—	cited in lib; no page opened yet
 6-7-3-1	unread	—	—	—	—	cited in lib; no page opened yet
-6-7-3-2	unread	—	—	—	—	cited in lib; no page opened yet
+6-7-3-2	confirmed	ص.٦-٧٤ (PDF ٢٦٥)	٢-٣-٧-٦	—	ص.٦-٧٤ (PDF ٢٦٥)	read on p.6-74 (PDF 265), footer «صفحة رقم: ٧٤-٦»: the heading prints «٢-٣-٧-٦» and carries both conditions - K_r أكبر من أو تساوي ٠٫٥٠ with Eq [6-60a], and the spacing below 1.75/β with Eq [6-60b]. Re-read 31 Dec 2026 and compared with combined_footing_rigidity.dart, which uses 0.50 and 1.75/β: they match the page. The chapter-6 register (contents-ch6.tsv row 195) has carried this read at 1200 dpi since; this row said unread.
 6-7-5-1-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-8-1-3	unread	—	—	—	—	cited in lib; no page opened yet
 6-8-1-3-1	unread	—	—	—	—	cited in lib; no page opened yet
