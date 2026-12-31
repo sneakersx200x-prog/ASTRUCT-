@@ -22,7 +22,12 @@ import 'dart:math' as math;
 /// word.
 enum SlabKind {
   solid('Solid'),
-  hollowBlock('Hollow block');
+  hollowBlock('Hollow block'),
+
+  /// Ribs in both directions, so a square metre is more rib and less block
+  /// than a hollow-block floor at the same depth. Weighed with the same
+  /// ratio, taken both ways.
+  waffle('Waffle');
 
   const SlabKind(this.labelEn);
   final String labelEn;
@@ -149,11 +154,22 @@ SlabSelfWeight slabSelfWeight(SlabSelfInputs i) {
     );
   }
 
-  // Per metre of floor, across the ribs: the topping is one full metre, the ribs
-  // are b/S of it, and the blocks fill the e/S left over - all of them the depth
-  // below the topping.
-  final ribShare = b / s;
-  final blockShare = e / s;
+  // One ratio, one definition: r is the rib width over the centre spacing.
+  //
+  // The project's `ribSpacingMm` is two different numbers, and the screen says
+  // so in its own label (slab_screen.dart:1409-1412): the clear space e for a
+  // hollow-block floor, the centre spacing S for a waffle. So the centre
+  // spacing is e + b for the one and the typed number itself for the other, and
+  // r comes out the same shape either way.
+  //
+  // Across a hollow-block floor the ribs are r of it and the blocks the rest.
+  // Across a waffle the ribs run both ways: two strips of width r overlap in
+  // r * r, so the ribs are 2r - r^2 of the floor and the blocks (1 - r)^2.
+  final double r = i.kind == SlabKind.waffle ? b / e : b / s;
+  final double ribShare =
+      i.kind == SlabKind.waffle ? 2 * r - r * r : r;
+  final double blockShare =
+      i.kind == SlabKind.waffle ? (1 - r) * (1 - r) : 1 - r;
   final topping = top * g;
   final ribs = ribShare * below * g;
   final blocks = blockShare * below * i.blockKnm3!;

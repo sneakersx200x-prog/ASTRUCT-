@@ -8,6 +8,14 @@
 //   ribs    = (120/520) * 0.24 * 25 = 1.384615
 //   blocks  = (400/520) * 0.24 * 8  = 1.476923
 //   total                           = 4.361538
+//
+// Waffle: same numbers, but `ribSpacingMm` is the CENTRE spacing for a waffle
+// and the clear space for a hollow-block floor (slab_screen.dart:1409-1412).
+//   below = 0.24 m, r = 120/500 = 0.24
+//   topping = 0.06 * 25                        = 1.500
+//   ribs    = (2r - r^2) * 0.24 * 25 = 0.4224 * 0.24 * 25 = 2.5344
+//   blocks  = (1 - r)^2 * 0.24 * 8   = 0.5776 * 0.24 * 8  = 1.108992
+//   total                                                  = 5.143392
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_self_weight.dart';
@@ -105,6 +113,59 @@ void main() {
       final r = run(block: 0);
       expect(r.knm2, isNull);
       expect(r.missing, <SlabSelfMissing>[SlabSelfMissing.blockDensityAboveZero]);
+    });
+  });
+
+  group('a waffle floor', () {
+    SlabSelfWeight waffle() => slabSelfWeight(
+          const SlabSelfInputs(
+            kind: SlabKind.waffle,
+            thicknessM: 0.06,
+            concreteKnm3: 25,
+            toppingMm: 60,
+            ribWidthMm: 120,
+            // Centres, not clear space: a waffle's label says S.
+            ribSpacingMm: 500,
+            depthMm: 300,
+            blockKnm3: 8,
+          ),
+        );
+
+    test('weighs the ribs both ways, against hand arithmetic', () {
+      final r = waffle();
+      expect(r.knm2, closeTo(5.143392, 1e-6));
+      expect(r.known, isTrue);
+      expect(r.working, contains('0.422'));
+    });
+
+    test('is heavier than a hollow-block floor at the same numbers', () {
+      // Ribs both ways leave less block than ribs one way, and the block is
+      // the light part. A waffle weighed with the one-way formula comes out
+      // light, which is the direction that is not safe.
+      final hollow = slabSelfWeight(
+        const SlabSelfInputs(
+          kind: SlabKind.hollowBlock,
+          thicknessM: 0.06,
+          concreteKnm3: 25,
+          toppingMm: 60,
+          ribWidthMm: 120,
+          ribSpacingMm: 500,
+          depthMm: 300,
+          blockKnm3: 8,
+        ),
+      );
+      expect(waffle().knm2!, greaterThan(hollow.knm2!));
+    });
+
+    test('is lighter than the same depth poured solid', () {
+      final solid = slabSelfWeight(
+        const SlabSelfInputs(
+          kind: SlabKind.solid,
+          thicknessM: 0.3,
+          concreteKnm3: 25,
+        ),
+      );
+      expect(waffle().knm2!, lessThan(solid.knm2!));
     });
   });
 }
