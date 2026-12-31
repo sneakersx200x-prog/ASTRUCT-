@@ -90,6 +90,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   bool _copying = false;
   String? _copySource;
 
+  /// The eraser is in the hand. One tap on a wall or a piece deletes it, the
+  /// way AutoCAD's erase works: no select first, no dialog. Undo is on the bar
+  /// and every erase is remembered, so a wrong tap costs one press.
+  bool _erasing = false;
+
   bool _columnTool = false;
 
   /// The beam tool: out, a tap on a span says whether it carries a beam. The
@@ -507,6 +512,30 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       _copying = false;
       _copySource = null;
       _selected = '${copy['id']}';
+    });
+  }
+
+  /// The eraser took a wall: the row goes, and undo puts it back.
+  void _eraseWall(String id) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    if (!rows.any((Map<String, dynamic> r) => '${r['id']}' == id)) return;
+    _remember(rows);
+    context.app.writeValue(kWallModule, kWallRowsKey, withoutWallRow(rows, id));
+    setState(() {
+      if (_selected == id) _selected = null;
+    });
+  }
+
+  /// The eraser took a piece of furniture.
+  void _eraseItem(String id) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    _remember(itemRows(p), module: kPlanModule, key: kItemRowsKey);
+    context.app.writeValue(kPlanModule, kItemRowsKey, withoutItemRow(itemRows(p), id));
+    setState(() {
+      if (_selectedItem == id) _selectedItem = null;
     });
   }
 
@@ -940,6 +969,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 columnLoadsNote: _columnLoadsNote,
                 placeMode: _copying,
                 onPlaceTap: _placeCopy,
+                eraseMode: _erasing,
+                onWallErased: _eraseWall,
+                onItemErased: _eraseItem,
                 columnMode: _columnTool,
                 beamMode: _beamTool,
                 onBeamTap: _toggleBeam,
@@ -1106,8 +1138,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       ),
       child: Row(
         children: <Widget>[
-          Icon(Icons.architecture, size: 18, color: t.blue),
-          const SizedBox(width: 6),
+          // The mark goes with the title at 360: the bar now carries eight
+          // controls and the mark costs it 24 px. A picture of the page is
+          // worth less than a tool he cannot reach.
+          if (wide) ...<Widget>[
+            Icon(Icons.architecture, size: 18, color: t.blue),
+            const SizedBox(width: 6),
+          ],
           if (wide) ...<Widget>[
             Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
             const SizedBox(width: 8),
@@ -1149,11 +1186,45 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               tooltip: _penArmed
                   ? tr('Pen is up: tap to put it down')
                   : tr('Pick the pen up: drag on the sheet to draw a wall'),
-              onPressed: () => setState(() => _penArmed = !_penArmed),
+              onPressed: () => setState(() {
+                _penArmed = !_penArmed;
+                if (_penArmed) _erasing = false;
+              }),
               icon: Icon(
                 _penArmed ? Icons.draw : Icons.edit_outlined,
                 size: 18,
                 color: _penArmed ? t.blue : t.muted,
+              ),
+            ),
+          ),
+          // The eraser, beside the pen and built the same way: the two are one
+          // hand, and picking one puts the other down. A wall taken by mistake
+          // was two presses before - select it, then find the delete button -
+          // and the second press was the one he could not find.
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(20, 20),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
+              ),
+              tooltip: _erasing
+                  ? tr('Eraser is up: tap to put it down')
+                  : tr('Pick the eraser up: tap a wall or a piece to delete it'),
+              onPressed: () => setState(() {
+                _erasing = !_erasing;
+                if (_erasing) _penArmed = false;
+              }),
+              // A broom, not a pen with a sparkle: the eraser sits beside the
+              // pen, and two pen-shaped icons side by side are two tools a man
+              // cannot tell apart.
+              icon: Icon(
+                Icons.cleaning_services,
+                size: 18,
+                color: _erasing ? t.rose : t.muted,
               ),
             ),
           ),

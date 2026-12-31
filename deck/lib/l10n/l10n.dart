@@ -6497,6 +6497,8 @@ const Map<String, String> _ar = {
   'Pick the pen up: drag on the sheet to draw a wall': 'ارفع القلم: اسحب على اللوحة عشان ترسم حيطة',
   'Pen is up: tap to put it down': 'القلم مرفوع: دوس عشان تنزّله',
   'Wall: drag on the sheet': 'حيطة: اسحب على اللوحة',
+  'Eraser is up: tap to put it down': 'الممحاة مرفوعة: دوس عشان تنزّلها',
+  'Pick the eraser up: tap a wall or a piece to delete it': 'ارفع الممحاة: دوس على حيطة أو قطعة عشان تشيلها',
   'Copy it, then tap where it goes': 'انسخها، وبعدين دوس فين تروح',
   'tap where the copy goes': 'دوس فين النسخة تروح',
   'the project has not typed a slab cover, and the stair is detailed to it':

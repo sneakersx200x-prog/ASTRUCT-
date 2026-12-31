@@ -129,6 +129,9 @@ class PlanCanvas extends StatefulWidget {
     required this.label,
     this.onWallEndMoved,
     this.onWallMoved,
+    this.eraseMode = false,
+    this.onWallErased,
+    this.onItemErased,
     this.placeMode = false,
     this.onPlaceTap,
     this.onWallSelected,
@@ -243,6 +246,13 @@ class PlanCanvas extends StatefulWidget {
   /// is what AutoCAD does when an object is dragged - and what this sheet did
   /// not do: the finger on a wall moved the sheet under it instead.
   final void Function(String wallId, Offset a, Offset b)? onWallMoved;
+
+  /// The eraser is in the hand: a tap on a wall or a piece deletes it, and the
+  /// drawing takes the tap so nothing else acts on it. No dialog: undo is on
+  /// the bar, and a tool that asks a question after every tap is not a tool.
+  final bool eraseMode;
+  final void Function(String wallId)? onWallErased;
+  final void Function(String itemId)? onItemErased;
 
   /// A copy is in the hand: the next tap on the sheet says where it goes. The
   /// drawing takes the tap so the tap neither selects nor draws behind it.
@@ -817,6 +827,29 @@ class PlanCanvasState extends State<PlanCanvas> {
         _downScreen = null;
       });
       widget.onPlaceTap?.call(at);
+      return;
+    }
+    if (wasSingle && tap && widget.eraseMode) {
+      final Offset at = _view.toModel(e.localPosition);
+      final String? item = _itemAt(at);
+      final String? wall = item == null ? _wallAt(at) : null;
+      setState(() {
+        // The eraser takes the tap: nothing else may also act on it.
+        _moving = null;
+        _moveTo = null;
+        _movingItem = null;
+        _itemTo = null;
+        _movingWall = null;
+        _wallDelta = Offset.zero;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _hit = null;
+        _dragging = false;
+        _downScreen = null;
+      });
+      if (item != null) widget.onItemErased?.call(item);
+      if (wall != null) widget.onWallErased?.call(wall);
       return;
     }
     if (wasSingle && tap && widget.cutMode) {
