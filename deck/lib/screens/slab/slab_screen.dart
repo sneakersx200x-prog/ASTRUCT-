@@ -1332,6 +1332,20 @@ class _SlabScreenState extends State<SlabScreen> {
     } else {
       p.setValue(f.module, f.store, v);
     }
+    // The thickness is the next page's input, and the next page reads it from
+    // the model: `model/slabThicknessM` is where every screen writes the
+    // geometry the frame is designed on, and the beam's gap list names it by
+    // that key. This page wrote only its own `slab/thickness`, so the beam
+    // said "the slab thickness" was missing with the number on the slab page
+    // in front of the reader. The field is millimetres and the model key is
+    // metres, so the number is converted rather than copied.
+    if (f.key == 'thickness') {
+      if (v == null) {
+        p.clear('model', 'slabThicknessM');
+      } else {
+        p.setValue('model', 'slabThicknessM', v / 1000.0);
+      }
+    }
     context.app.noteValueWritten();
     _save(p);
   }
