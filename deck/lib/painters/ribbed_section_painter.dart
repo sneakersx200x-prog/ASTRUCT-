@@ -64,8 +64,15 @@ class RibbedSectionPainter extends CustomPainter {
     final double left = _margin;
     final double right = left + drawWidth;
 
-    final Paint concrete = Paint()..color = tokens.border.withValues(alpha: 0.35);
-    final Paint ribInk = Paint()..color = tokens.border.withValues(alpha: 0.75);
+    // The fill stays light and the outline does not: a section drawn in the
+    // border colour is a section a man reads on a phone in the sun as a blank
+    // box. The concrete is the light tone; every edge that carries meaning -
+    // the rib, the topping - is drawn in the text colour.
+    final Paint concrete = Paint()..color = tokens.border.withValues(alpha: 0.30);
+    final Paint ribInk = Paint()
+      ..color = tokens.text
+      ..strokeWidth = 0.9
+      ..style = PaintingStyle.stroke;
     final Paint ink = Paint()
       ..color = tokens.text
       ..strokeWidth = 0.9
@@ -85,7 +92,7 @@ class RibbedSectionPainter extends CustomPainter {
       if (w <= 0) break;
       final Rect r = Rect.fromLTRB(x, top + tsPx, x + w, bottom);
       canvas.drawRect(r, concrete);
-      canvas.drawRect(r, ribInk..strokeWidth = 0.7);
+      canvas.drawRect(r, ribInk);
       // The block sits between this rib and the next one: it is not concrete,
       // so it is drawn as an outline and never filled.
       final double nx = x + pitch * sx;
