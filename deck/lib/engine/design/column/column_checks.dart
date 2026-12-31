@@ -392,6 +392,25 @@ List<ColumnCheck> columnChecks(
             'the cover was read for the bar the config carried and this section is built with {0} mm: the cover was not re-read for it',
         noteArgs: <String>[g.barDiaMm.toStringAsFixed(0)],
       ),
+    if (g.nonFiniteEntered)
+      ColumnCheck(
+        id: 'max_dim_nan',
+        nameEn: 'Section is not a number',
+        // The card carried a value that is not a number. `b > 0` is false for a
+        // NaN, so the entry was dropped and the engine's own size published:
+        // the row is built at a size nobody typed, and nothing said so. The
+        // number he typed is not changed - it is refused by name, and the size
+        // the row is built at is printed with it.
+        value: g.bMm,
+        limit: g.limitDimMm,
+        unit: 'mm',
+        atMost: true,
+        verdict: CheckVerdict.fail,
+        source: const SourceRef.entered('the section entered on the card'),
+        noteKey:
+            'the section you entered is not a number: it was not used, and the row is built at {0} mm instead. Enter the section you want, or clear it',
+        noteArgs: <String>[g.bMm.toStringAsFixed(0)],
+      ),
     if (g.enteredOverMaxMm > 0)
       ColumnCheck(
         id: 'max_dim_entered',

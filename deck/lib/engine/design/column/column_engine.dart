@@ -1495,6 +1495,7 @@ class ColumnGroupResult {
     this.demandBeforeStepMm,
     this.cappedByMaxDimMm = false,
     this.enteredOverMaxMm = 0,
+    this.nonFiniteEntered = false,
     this.limitDimMm = 0,
     this.coverBarSettled = true,
     required this.settlePasses,
@@ -1643,6 +1644,12 @@ class ColumnGroupResult {
   /// the size he typed and every check is made on it, and this is the flag that
   /// says it is above the limit he set, so the row cannot pass in silence.
   final double enteredOverMaxMm;
+
+  /// True when the section on the card is not a number at all: NaN or an
+  /// infinity. `b > 0` is false for a NaN, so the entry was skipped and the
+  /// engine's own size was published - a column built at 500 mm for a number
+  /// the engineer typed and nobody answered. The row says it instead.
+  final bool nonFiniteEntered;
 
   /// The limit the section stopped at, mm: the number the engineer entered.
   final double limitDimMm;
@@ -2349,6 +2356,7 @@ class ColumnsDesign {
     // The size he typed, when it is above the limit: his number, kept as typed,
     // and flagged so the row cannot read as a design that fits the limit.
     final List<double> enteredOverMax = List<double>.filled(8, 0);
+    final List<bool> nonFiniteEntered = List<bool>.filled(8, false);
     final sizeShortfallBMm = List<double>.filled(8, 0);
     final sizeShortfallHMm = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
@@ -2675,8 +2683,13 @@ class ColumnsDesign {
       final b = overrides['$code:b'];
       final h = overrides['$code:h'];
       final p = overrides['$code:pu'];
-      if (b != null && b > 0) ap[i] = b;
-      if (h != null && h > 0) aq[i] = h;
+      // A NaN is not a number and not a zero: `b > 0` is false for it, so it
+      // used to be dropped and the engine's own size published as if he had
+      // typed nothing. It is recorded here and the row refuses it by name.
+      if (b != null && !b.isFinite) nonFiniteEntered[i] = true;
+      if (h != null && !h.isFinite) nonFiniteEntered[i] = true;
+      if (b != null && b.isFinite && b > 0) ap[i] = b;
+      if (h != null && h.isFinite && h > 0) aq[i] = h;
       if (p != null && p > 0) pu[i] = p;
       // A section held by the loop replaces the computed one: the column is
       // built at the held size, so every check on this row is made at it.
@@ -3019,6 +3032,7 @@ class ColumnsDesign {
           demandBeforeStepMm: demandBeforeStep[i],
         cappedByMaxDimMm: cappedByLimit[i],
         enteredOverMaxMm: enteredOverMax[i],
+        nonFiniteEntered: nonFiniteEntered[i],
         limitDimMm: c.maxDimMm,
         coverBarSettled: c.barDiaMm <= c.coverBarMm + 1e-9,
           sizeShortfallMm: math.max(

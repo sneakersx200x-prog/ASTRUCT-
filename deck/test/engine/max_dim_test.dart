@@ -129,6 +129,86 @@ void main() {
     );
   });
 
+  test('a section pinned above the limit is used as pinned and flagged', () {
+    // The pinned size takes the same comparison as the typed one: it is his
+    // decision, so the engine builds at it and every check is made at it, and
+    // the row says it is above the architectural maximum. Before this, a pinned
+    // 1200 against a 1000 mm limit published a 1200 mm column with nothing on
+    // the row to say so.
+    final ColumnsDesign d = ColumnsDesign(
+      _config(maxDimMm: 1000),
+      <ColumnLocation>[
+        ColumnLocation(
+          id: 1,
+          xIndex: 0,
+          yIndex: 0,
+          type: ColumnType.of(1),
+          reactionKN: 500,
+          deadKN: null,
+          baseDeadKN: null,
+          mxKNm: 75,
+          myKNm: 75,
+        ),
+      ],
+      heldMm: <String, int>{'C1-G1': 1200},
+    );
+    final ColumnGroupResult g = d.groups.firstWhere((r) => r.active);
+    expect(g.bMm, 1200, reason: 'the pinned size is the size built');
+    expect(g.hMm, 1200);
+    expect(g.enteredOverMaxMm, 1200);
+    expect(g.limitDimMm, 1000);
+    expect(g.cappedByMaxDimMm, isFalse, reason: 'the engine did not cap it; he pinned it');
+    final ColumnCheck row = columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
+        .firstWhere((ColumnCheck r) => r.id == 'max_dim_entered');
+    expect(row.verdict, CheckVerdict.fail);
+    expect(row.value, 1200);
+    expect(row.limit, 1000);
+  });
+
+  test('a section that is not a number is refused by name, not dropped', () {
+    // `b > 0` is false for a NaN, so the entry used to be skipped and the
+    // engine's own size published as if he had typed nothing: a 500 mm column
+    // for a number nobody answered. The row is built at the engine's size and
+    // the row says the entry was not a number.
+    final ColumnsDesign d = ColumnsDesign(
+      _config(maxDimMm: 1000),
+      <ColumnLocation>[
+        ColumnLocation(
+          id: 1,
+          xIndex: 0,
+          yIndex: 0,
+          type: ColumnType.of(1),
+          reactionKN: 500,
+          deadKN: null,
+          baseDeadKN: null,
+          mxKNm: 75,
+          myKNm: 75,
+        ),
+      ],
+      overrides: <String, double>{
+        'C1-G1:b': double.nan,
+        'C1-G1:h': double.nan,
+      },
+    );
+    final ColumnGroupResult g = d.groups.firstWhere((r) => r.active);
+    expect(g.nonFiniteEntered, isTrue);
+    expect(g.bMm.isFinite, isTrue, reason: 'the built size is a number');
+    final ColumnCheck row = columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
+        .firstWhere((ColumnCheck r) => r.id == 'max_dim_nan');
+    expect(row.verdict, CheckVerdict.fail);
+    expect(row.noteArgs, contains(g.bMm.toStringAsFixed(0)));
+    // And a finite entry is not refused: the flag is the entry's, not the row's.
+    final ColumnsDesign ok =
+        _oneColumnTyped(500, _config(maxDimMm: 1000), b: 900, h: 900);
+    final ColumnGroupResult g2 = ok.groups.firstWhere((r) => r.active);
+    expect(g2.nonFiniteEntered, isFalse);
+    expect(
+      columnChecks(g2, lambdaLimit: ok.config.lambdaLimit!)
+          .where((ColumnCheck r) => r.id == 'max_dim_nan'),
+      isEmpty,
+    );
+  });
+
   test('a section he typed inside the limit is not flagged', () {
     final ColumnsDesign d =
         _oneColumnTyped(500, _config(maxDimMm: 1000), b: 900, h: 900);
