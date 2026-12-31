@@ -49,6 +49,30 @@ class GeneralSchedulePlate {
   /// sheets the set runs to.
   final int rowsPerPage;
 
+  /// The printed size of a block of [rows] rows: the table's own width and
+  /// height from its own numbers, plus the band the composer hangs above a view
+  /// for its title and notes.
+  ///
+  /// The band is measured, not chosen: a block of 40 rows composes 286 mm tall
+  /// on the sheet and the table itself is 7 + 40 x 6 + 2 = 249 mm, so the band
+  /// is 37 mm. The number is here because the block count per sheet is computed
+  /// from it, and a capacity that ignores the title is a capacity that refuses
+  /// on the last row.
+  static const double bandMm = 37;
+
+  /// One block of [rows] rows as it prints, in paper millimetres.
+  static ({double widthMm, double heightMm}) blockMm(List<BarRow> rows) {
+    final BarScheduleTable table = BarScheduleTable(
+      rows: rows,
+      title: 'GENERAL BAR SCHEDULE',
+      textHeightMm: 2.5,
+      rowHeightMm: 6,
+      headerHeightMm: 7,
+      paddingMm: 1,
+    );
+    return (widthMm: table.widthMm, heightMm: table.heightMm + bandMm);
+  }
+
   /// The table at the scale the composer is trying.
   ///
   /// The table is built in printed millimetres times the scale, so its text

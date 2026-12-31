@@ -610,7 +610,30 @@ class LayoutEngine {
     final List<PlateView> pending = <PlateView>[
       ...(plate.viewsAt?.call(SheetScale.denominators.last) ?? plate.views),
     ];
-    if (pending.length < 2) return const <SheetLayout>[];
+    if (pending.length < 2) {
+      // A plate of one view that does not fit is the smallest case there is,
+      // and it used to say nothing: the list came back empty, no sentence went
+      // into the caller's map, and the set reported "no single sheet size holds
+      // every plate of the set with its words at 2.5 mm". The cover is one
+      // view - the sheet index - so that was the sentence a reader got when the
+      // index was built at a scale it does not print at, and it sent whoever
+      // was fixing it to the paper instead of to the scale.
+      if (pending.isNotEmpty) {
+        final PlateView stuck = pending.first;
+        final double stuckD =
+            _denominatorOf(stuck, SheetScale.denominators.last);
+        final _InkBox ink = _inkOf(stuck, stuckD);
+        final double h = ink.h + titleGapMm + _bandMm(stuck, ink.w);
+        noFit?.add('${plate.block.sheetNo}: ${stuck.label} does not fit '
+            '${p.size.code} (drawing area '
+            '${p.drawingBox.w.toStringAsFixed(0)} x '
+            '${p.drawingBox.h.toStringAsFixed(0)} mm). It prints '
+            '${ink.w.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} mm, '
+            '${stuck.notToScale ? 'and it is not to scale, so it is placed at '
+                'the size it was built' : 'at 1:${stuckD.toStringAsFixed(0)}'}.');
+      }
+      return const <SheetLayout>[];
+    }
     final List<SheetLayout> out = <SheetLayout>[];
     while (pending.isNotEmpty) {
       SheetLayout? placedHere;
@@ -810,11 +833,23 @@ class LayoutEngine {
           );
         }
         if (placedHere == null) {
+          // The view, the paper and the size it printed, in one sentence. "The
+          // sheet index does not fit A4 as printed millimetres" named the
+          // drawing and stopped there: no plate number, no millimetres, and no
+          // way to tell a table that is 400 mm wide from one that is 300.
+          final PlateView stuck = pending.first;
+          final double stuckD = _denominatorOf(stuck, 1);
+          final _InkBox ink = _inkOf(stuck, stuckD);
+          final double h = ink.h + titleGapMm + _bandMm(stuck, ink.w);
           return LayoutResult(
             sheets: const <SheetLayout>[],
             refusals: <String>[
-              '${pending.first.label} does not fit ${paper.size.code} as '
-                  'printed millimetres',
+              '${block.sheetNo}: ${stuck.label} does not fit '
+                  '${paper.size.code} as printed millimetres. It prints '
+                  '${ink.w.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} mm in '
+                  'a drawing area of '
+                  '${paper.drawingBox.w.toStringAsFixed(0)} x '
+                  '${paper.drawingBox.h.toStringAsFixed(0)} mm.',
             ],
             minTextMm: minTextMm,
           );

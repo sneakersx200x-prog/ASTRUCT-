@@ -1033,6 +1033,58 @@ class PlateBridge {
     );
   }
 
+  /// How a bar schedule's rows are spread over sheets and blocks.
+  ///
+  /// Pure, and separate from the plate so the distribution can be held to its
+  /// own rules without a sheet: every block holds at least one row, and no page
+  /// is thinner than floor(rows / pages). A page holding a single row is the
+  /// defect this replaced - the set ran to seven sheets for 241 bars, the last
+  /// of them carrying one bar, and nothing in the exporter said so because the
+  /// sheet was not empty, it was thin.
+  static List<List<List<int>>> barScheduleLayout({
+    required int rowCount,
+    required int blocksPerSheet,
+    required int rowsPerBlock,
+  }) {
+    if (rowCount <= 0) return const <List<List<int>>>[];
+    final int perSheet = blocksPerSheet * rowsPerBlock;
+    final int pages = (rowCount + perSheet - 1) ~/ perSheet;
+    // The pages are balanced too, not packed to the top: 289 rows make two
+    // pages of 145, and two pages of 288 and 1 are the same defect one level up
+    // - a sheet that carries one row and looks like a sheet.
+    final int perPage = (rowCount / pages).ceil();
+    final List<List<List<int>>> out = <List<List<int>>>[];
+    for (var p = 0; p < pages; p++) {
+      final int first = p * perPage;
+      final int last = (p + 1) * perPage > rowCount ? rowCount : (p + 1) * perPage;
+      final int count = last - first;
+      final int per = (count / blocksPerSheet).ceil();
+      final List<List<int>> blocks = <List<int>>[];
+      for (var b = 0; b < blocksPerSheet && b * per < count; b++) {
+        final int a = first + b * per;
+        final int z = a + per > last ? last : a + per;
+        blocks.add(<int>[for (var i = a; i < z; i++) i]);
+      }
+      out.add(blocks);
+    }
+    return out;
+  }
+
+  /// The tables a bar schedule fits across each paper, measured by composing
+  /// one block at a time: six on A1 (the seventh refuses), four on A2 (the
+  /// fifth moves the set to A1). A size absent from this table is one nobody
+  /// measured, and it takes one block.
+  static const Map<PaperSize, int> _barScheduleBlocks = <PaperSize, int>{
+    PaperSize.a1: 6,
+    PaperSize.a2: 4,
+    // A3 takes one block and refuses the second: the table is 116 mm wide and
+    // an A3 field is not two of them. A0 takes twelve and was not measured past
+    // twelve, so twelve is the number here - the sheet it leaves empty at the
+    // edge is cheaper than a set that refuses on the one paper that holds it.
+    PaperSize.a3: 1,
+    PaperSize.a0: 12,
+  };
+
   /// The general bar schedule: every bar in the building, one plate.
   ///
   /// Not to scale, and the block says so. The rows are the engine's own, from
@@ -1043,6 +1095,7 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
+    PaperSize paper = PaperSize.a1,
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -1061,28 +1114,73 @@ class PlateBridge {
     // plate of the set". That refusal is why this method had no caller and the
     // general schedule was never in the set. Split into plates, the set runs to
     // as many sheets as the building needs, which is what a schedule does.
-    const int perPage = 40; // GeneralSchedulePlate's own page length
-    final int pages = (rows.length + perPage - 1) ~/ perPage;
+    // Six tables across the sheet, and 48 rows down each. Both are measured on
+    // A1, not chosen: six blocks compose on the paper and seven refuse ("the set
+    // does not fit"), and a block of 40 rows prints 286 mm tall against the
+    // ~360 mm of field an A1 gives it, so 48 is the height it holds.
+    //
+    // The blocks are what turn the width the table never used into something a
+    // reader can scan. One 116 mm table on a 594 mm sheet used a fifth of the
+    // paper and filled 12 per cent of it; the same rows as six blocks fill 35
+    // per cent of one sheet, and the building's 241 bars stop running to seven
+    // sheets - the last of them holding a single row - and fit on one.
+    //
+    // The pagination is here and nowhere else. GeneralSchedulePlate used to
+    // page its own rows at 40 as well, so the two numbers multiplied and the
+    // page length was whatever the smaller one said.
+    // How many tables the paper takes across, measured block by block: A1
+    // holds six and refuses the seventh, A2 holds four and moves the fifth to
+    // A1. A paper nobody measured gets one block, which every paper holds - the
+    // schedule then runs to more sheets, which is a cost, not a wrong drawing.
+    // The number travels with the paper instead of sitting in this line, so a
+    // set printed on another size does not need the code opened.
+    const int rowsPerBlock = 48;
+    // How many blocks the paper takes, computed from the block's own printed
+    // size and the paper's field rather than read off a table of numbers
+    // somebody measured one paper at a time. A table of numbers is the thing
+    // this round is closing: it said six on A1, four on A2, one on A3 and
+    // twelve on A0, and the twelve was where the measuring stopped, not what
+    // the paper holds.
+    final ({double widthMm, double heightMm}) block =
+        GeneralSchedulePlate.blockMm(rows.take(rowsPerBlock).toList());
+    final double fieldW = Paper(size: paper).drawingBox.w;
+    final double fieldH = Paper(size: paper).drawingBox.h;
+    final int across = (fieldW / block.widthMm).floor();
+    final int down = (fieldH / block.heightMm).floor();
+    // A paper that takes no block still takes one: zero blocks is an empty
+    // sheet, and an empty sheet is the defect this whole round started from.
+    // A3 is the case - floor(237 / 297) is zero - and it prints one block, at
+    // the cost of the paper's margin rather than at the cost of a blank page.
+    final int blocksPerSheet = across * down < 1 ? 1 : across * down;
+    final List<List<List<int>>> layout = barScheduleLayout(
+      rowCount: rows.length,
+      blocksPerSheet: blocksPerSheet,
+      rowsPerBlock: rowsPerBlock,
+    );
+    final int pages = layout.length;
+    List<BarRow> pageRows(int i) => <BarRow>[
+          for (final List<int> block in layout[i])
+            for (final int r in block) rows[r],
+        ];
+    List<List<BarRow>> blocksOf(int i) => <List<BarRow>>[
+          for (final List<int> block in layout[i])
+            <BarRow>[for (final int r in block) rows[r]],
+        ];
+
     return BridgeResult(
       plates: <BridgePlate>[
         for (var i = 0; i < pages; i++)
           BridgePlate(
-            viewsAt: (d) => GeneralSchedulePlate(
-              rows: rows.sublist(
-                i * perPage,
-                (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
-              ),
-              title: pages == 1
-                  ? 'GENERAL BAR SCHEDULE'
-                  : 'GENERAL BAR SCHEDULE (${i + 1}/$pages)',
-              notes: _scheduleNotes(
-                rows.sublist(
-                  i * perPage,
-                  (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
-                ),
-                language,
-              ),
-            ).viewsAt(d),
+            viewsAt: (d) => <PlateView>[
+              for (final List<BarRow> block in blocksOf(i))
+                ...GeneralSchedulePlate(
+                  rows: block,
+                  rowsPerPage: rowsPerBlock,
+                  title: pages == 1
+                      ? 'GENERAL BAR SCHEDULE'
+                      : 'GENERAL BAR SCHEDULE (${i + 1}/$pages)',
+                ).viewsAt(d),
+            ],
             block: TitleBlock(
               project: '',
               title: 'GENERAL BAR SCHEDULE',
@@ -1091,16 +1189,10 @@ class PlateBridge {
               language: language,
             ),
             notes: <String>[
+              ..._scheduleNotes(pageRows(i), language),
               language == PlateLanguage.arabic
                   ? 'الجدول مش على مقياس. العلامات هي علامات المحرك.'
                   : 'Not to scale. The marks are the engine\'s own.',
-              ..._scheduleNotes(
-                rows.sublist(
-                  i * perPage,
-                  (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
-                ),
-                language,
-              ),
             ],
           ),
       ],
@@ -1324,7 +1416,14 @@ class PlateBridge {
       plates: <BridgePlate>[
         BridgePlate(
           viewsAt: (d) {
-            final PlateView table = tableAt(d);
+            // Built at 1, not at the scale the composer is trying. The view
+            // says it is not to scale, and a not-to-scale view is placed at
+            // printed size - so a table built at the sheet's 1:20 arrives
+            // twenty times the paper, and the whole set refuses at every scale
+            // with "no single sheet size holds every plate of the set". The
+            // cover alone composed because it was built at 1 by its caller; in
+            // the set it was handed the set's scale and took the set with it.
+            final PlateView table = tableAt(1);
             return <PlateView>[
               PlateView(
                 label: table.label,

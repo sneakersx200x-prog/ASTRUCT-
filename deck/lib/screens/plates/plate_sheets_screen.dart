@@ -250,6 +250,24 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       );
     }
 
+    // The cover leads the set: a pack that arrives with its first sheet a beam
+    // detail is a pack whose reader has to work out what he is holding. The
+    // index is built from the register, and a plate this issue could not draw is
+    // named in it with the bridge's own reason.
+    final BridgeResult cover = const PlateBridge().coverSheet(
+      sheetNo: 'S-00',
+      refused: <String, String>{
+        for (final String r in <String>[
+          ...refusals,
+          ...stair.refusals,
+          ...footings.refusals,
+          ...columns.refusals,
+          ...built.refusals,
+          ...schedule.refusals,
+        ])
+          if (r.contains(':')) r.split(':').first: r,
+      },
+    );
     final List<String> allRefusals = <String>[
       ...refusals,
       ...stair.refusals,
@@ -257,12 +275,14 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...columns.refusals,
       ...built.refusals,
       ...schedule.refusals,
+      ...cover.refusals,
     ];
     // One set, in the order a reader opens it: the stair, the footings and their
     // schedule, the columns, the beam sheet, the pile layout, then a cap detail
     // per size. Every sheet carries its own place in the set, and the exporter
     // numbers them from the order they arrive in.
     final List<BridgePlate> plates = <BridgePlate>[
+      ...cover.plates,
       ...stair.plates,
       ...footings.plates,
       ...columns.plates,
