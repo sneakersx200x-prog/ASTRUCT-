@@ -30,6 +30,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
+import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
@@ -146,6 +147,15 @@ Project _project({required bool seismic}) {
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  // The site. The seismic page opens on its site gate: with no place the page
+  // prints the gate card and not one field, so a test that drives its inputs
+  // has to give the project a place first. The gate is the page's, not this
+  // test's - the fixture was written before it existed.
+  p.modules[kClimateModule] = <String, dynamic>{
+    kClimateInputKey: encodeClimateInput(
+      const ClimateInput(placeId: 'cairo', windSite: 'cairo'),
+    ),
+  };
   p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);

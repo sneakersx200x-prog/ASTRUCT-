@@ -260,10 +260,11 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'أ',
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
-      where: 'column/column_seismic_detail.dart#columnSeismicDetail',
+      // No `where`: the only code that computes either number is
+      // column_seismic_detail.dart, and nothing in the app imports it.
       note:
-          'الرقمين بيتطبعوا على شيت العمود وجنبهم ⁦OK⁩ أو ⁦REVIEW⁩، ومفيش '
-          'واحد منهم بيرفض القطاع.',
+          'أصغر بعد والنسبة ٠٫٤٠ بيحسبهم ⁦column_seismic_detail.dart⁩ اللي مفيش حاجة في التطبيق بتستورده، '
+          'فالرقمين مش بيتطبعوا ومش بيرفضوا؛ والـ٠٫٤٠ الحي في ⁦frame_joint_checks.dart:237⁩ حكم على وصلة الإطار مش على القطاع.',
     ),
     DetailingItem(
       item: 'ب',

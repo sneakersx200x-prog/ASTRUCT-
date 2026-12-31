@@ -35,6 +35,10 @@ void main() {
         state: s,
         child: MaterialApp(
           theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          builder: (BuildContext c, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
           debugShowCheckedModeBanner: false,
           home: const AppShell(),
         ),

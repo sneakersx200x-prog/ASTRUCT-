@@ -1,5 +1,4 @@
 test/inputs_screen_test.dart :: the size typed in the card is the size the checks compare
-test/perf/cold_open_test.dart :: cold open, first frame only
 test/perf/columns_median_test.dart :: median of 5 first pump
 test/perf/tab_open_bench_test.dart :: screen open/return/rebuild bench
 test/screens/beam_section_drawing_test.dart :: a 250x600 section with 5 D16 prints its own numbers and scale
