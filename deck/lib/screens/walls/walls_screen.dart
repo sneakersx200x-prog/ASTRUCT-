@@ -11,6 +11,7 @@ import '../../engine/design/walls/wall_engine.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../painters/wall_section_painter.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/tools/number_input.dart' show finiteNum;
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../plate_kernel/bridge/wall_rows.dart';
@@ -74,7 +75,9 @@ class _WallsScreenState extends State<WallsScreen> {
         (p?.modules['walls']?['loads'] as Map?)?.cast<String, dynamic>();
     final Map<String, dynamic>? one =
         (loads?[wallId] as Map?)?.cast<String, dynamic>();
-    double? at(String k) => (one?[k] as num?)?.toDouble();
+    // Through the one reader: a stored `NaN` is not a number he entered, and the
+    // row that shows it says so instead of printing `NaN` under the label.
+    double? at(String k) => finiteNum(one?[k] as num?);
     return <String, double?>{
       'qU': at('qU'),
       'pu': at('pu'),
@@ -154,7 +157,7 @@ class _WallsScreenState extends State<WallsScreen> {
         (p?.modules['walls']?['design'] as Map?)?.cast<String, dynamic>();
     final Map<String, dynamic>? one =
         (design?[wallId] as Map?)?.cast<String, dynamic>();
-    return (one?[key] as num?)?.toDouble();
+    return finiteNum(one?[key] as num?);
   }
 
   Future<void> _editDesign(

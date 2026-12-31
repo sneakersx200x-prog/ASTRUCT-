@@ -7,6 +7,7 @@
 // default.
 
 import '../../input/project/project_inputs.dart';
+import '../../input/tools/number_input.dart' show finiteNum;
 import '../../input/covers/cover_table.dart' show CoverColumn, designCover;
 import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
@@ -15,6 +16,19 @@ import '../column/column_engine.dart';
 import '../column/column_bar_of.dart';
 import '../column/columns_config_of.dart';
 import '../model/building_model.dart';
+
+/// A number the engine can read, or null.
+///
+/// `double.tryParse('NaN')` is NaN and `double.tryParse('Infinity')` is
+/// Infinity: the project keeps both as numbers, and neither is one. A field
+/// holding one is not entered, and it reads here as null so the refusal names
+/// it - the same reading the screens make with `parseFinite`.
+///
+/// Measured on the walls page before this, on 1abf35c4d: 19 wall inputs, none
+/// refused by name. Six took the page down with `Infinity or NaN toInt`, and
+/// thirteen designed a wall on NaN - one of them printing `NaN kN` under the
+/// shear the reader is checking.
+double? finiteOf(Object? v) => finiteNum(v is num ? v : null);
 
 /// What a wall design needs, read from the project.
 ///
@@ -118,8 +132,8 @@ class WallDesignInputs {
 
 /// The project's wall inputs, or the ones it does not hold left null.
 WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
-  final double? fcu = project?.value<num>('slab', 'fcu')?.toDouble();
-  final double? fy = project?.value<num>('slab', 'fy')?.toDouble();
+  final double? fcu = finiteOf(project?.value<num>('slab', 'fcu'));
+  final double? fy = finiteOf(project?.value<num>('slab', 'fy'));
   final ColumnsConfig columns = columnsConfigOf(
     model: model,
     project: project,
@@ -128,6 +142,9 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
   );
   final ProjectInputs inputs = ProjectInputs(project: project);
   final double? columnBar = columnBarFor(project, model);
+  final double? verticalBarMm =
+      finiteOf(project?.value<num>('walls', 'verticalBarMm'));
+  final double? typedCoverMm = finiteOf(coverInputs(inputs).columnMm);
   return WallInputsOfProject(
     fcu: fcu,
     fy: fy,
@@ -144,33 +161,35 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // page, and a project whose columns are not designed yet still has walls to
     // detail. The design wins when it exists - it is the number the column is
     // built with.
-    dc: columnBar ??
-        project?.value<num>('walls', 'dc')?.toDouble(),
+    dc: columnBar ?? finiteOf(project?.value<num>('walls', 'dc')),
     dcs: columns.stirrupDiaMm,
-    ka: project?.value<num>('walls', 'ka')?.toDouble(),
-    cbd: project?.value<num>('walls', 'cbd')?.toDouble(),
+    ka: finiteOf(project?.value<num>('walls', 'ka')),
+    cbd: finiteOf(project?.value<num>('walls', 'cbd')),
     // The cover the wall is designed with: the card's number raised to
     // جدول (٤-١٣) ص.٤-٧٢ in the walls-and-solid-slabs column for the project's
     // section, and to the wall's vertical bar. The calculator's own cover row
     // keeps checking the sheet's 25 mm against the same table, so the row still
     // says when the typed number is short.
-    coverMm: designCover(
-      typedMm: coverInputs(inputs).columnMm,
-      section: projectExposureSection(project),
-      column: CoverColumn.wallsAndSolidSlabs,
-      fcu: fcu ?? 0,
-      largestBarMm:
-          project?.value<num>('walls', 'verticalBarMm')?.toDouble() ?? 0,
-    ).mm,
+    // A cover typed as a number that is not one is not a cover: it reads as
+    // not entered, and the refusal names it rather than raising the design to
+    // a NaN the table below cannot compare.
+    coverMm: typedCoverMm == null
+        ? null
+        : designCover(
+            typedMm: typedCoverMm,
+            section: projectExposureSection(project),
+            column: CoverColumn.wallsAndSolidSlabs,
+            fcu: fcu ?? 0,
+            largestBarMm: verticalBarMm ?? 0,
+          ).mm,
     exposureSection: projectExposureSection(project),
-    verticalBarMm: project?.value<num>('walls', 'verticalBarMm')?.toDouble(),
+    verticalBarMm: verticalBarMm,
     verticalSpacingMm:
-        project?.value<num>('walls', 'verticalSpacingMm')?.toDouble(),
-    horizontalBarMm:
-        project?.value<num>('walls', 'horizontalBarMm')?.toDouble(),
+        finiteOf(project?.value<num>('walls', 'verticalSpacingMm')),
+    horizontalBarMm: finiteOf(project?.value<num>('walls', 'horizontalBarMm')),
     horizontalSpacingMm:
-        project?.value<num>('walls', 'horizontalSpacingMm')?.toDouble(),
-    rhoPct: project?.value<num>('walls', 'rhoPct')?.toDouble(),
+        finiteOf(project?.value<num>('walls', 'horizontalSpacingMm')),
+    rhoPct: finiteOf(project?.value<num>('walls', 'rhoPct')),
     designByWall: _designByWall(project),
     loadsByWall: _loadsByWall(project),
   );
@@ -187,7 +206,10 @@ Map<String, WallLoads> _loadsByWall(Project? project) {
   for (final MapEntry<Object?, Object?> e in raw.entries) {
     if (e.value is! Map) continue;
     final Map<String, dynamic> one = (e.value as Map).cast<String, dynamic>();
-    double? d(Object? v) => (v as num?)?.toDouble();
+    // A per-wall number that is not a number reads as not entered: the row that
+    // needs it then says so, and `support`/`bracing` never reach `.toInt()` on
+    // a NaN - the call that took the page down.
+    double? d(Object? v) => finiteOf(v);
     final Object? seismic = one['seismic'];
     out['${e.key}'] = WallLoads(
       qUKn: d(one['qU']),
@@ -239,7 +261,7 @@ Map<String, WallDesignInputs> _designByWall(Project? project) {
   for (final MapEntry<Object?, Object?> e in raw.entries) {
     if (e.value is! Map) continue;
     final Map<String, dynamic> one = (e.value as Map).cast<String, dynamic>();
-    double? d(Object? v) => (v as num?)?.toDouble();
+    double? d(Object? v) => finiteOf(v);
     out['${e.key}'] = WallDesignInputs(
       lfMm: d(one['lf']),
       k: d(one['k']),

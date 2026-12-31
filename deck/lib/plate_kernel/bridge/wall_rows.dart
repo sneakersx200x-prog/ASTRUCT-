@@ -43,6 +43,20 @@ List<WallDesign> wallDesignsForModel({
     refusals?.add(tr('The model holds no wall, so there is no wall plate'));
     return const <WallDesign>[];
   }
+  // The wall's own thickness and height come off the plan's row, and a row that
+  // carries neither is drawn at the sheet's start value - 250 mm of thickness
+  // and 3.0 m of height. That is a number nobody entered, and the design read it
+  // as the wall's own: a wall 250 mm thick that he never said was 250 mm thick.
+  // A row whose thickness is `NaN` lands in the same default, so the two are
+  // refused here together, by wall and by field.
+  final List<String> unstated = _unstatedWallFields(project, walls);
+  if (unstated.isNotEmpty) {
+    refusals?.add(trf(
+      'The walls are not computed: {0}',
+      <String>[unstated.join(' · ')],
+    ));
+    return const <WallDesign>[];
+  }
   final List<String> missing = inputs.missing;
   if (missing.isNotEmpty) {
     // The sentence goes through the dictionary, both limbs: a refusal printed
@@ -500,4 +514,37 @@ double math_sqrt(double v) {
     guess = (guess + x / guess) / 2;
   }
   return guess;
+}
+
+/// The wall fields the project's rows do not state, by wall: the thickness and
+/// the height.
+///
+/// The model carries a thickness, not whether it was stated: a row with no
+/// thickness is read at 250 mm and a row with `NaN` in it at the same 250 mm, so
+/// after the model is built the two are one number. The row is read here, before
+/// the drawing's start value is mistaken for a number the engineer entered.
+List<String> _unstatedWallFields(Project? project, List<WallNode> walls) {
+  final Object? raw = project?.modules['walls']?['rows'];
+  if (raw is! List) return const <String>[];
+  final Map<String, Map<String, dynamic>> byId = <String, Map<String, dynamic>>{
+    for (final Object? r in raw)
+      if (r is Map) '${r['id'] ?? ''}': r.cast<String, dynamic>(),
+  };
+  bool stated(Object? v) {
+    if (v is! num) return false;
+    final double d = v.toDouble();
+    return d.isFinite && d > 0;
+  }
+
+  final List<String> out = <String>[];
+  for (final WallNode w in walls) {
+    final Map<String, dynamic>? row = byId[w.id];
+    if (!stated(row?['t'])) {
+      out.add('${w.id}: ${tr('the thickness is not stated')}');
+    }
+    if (!stated(row?['h'])) {
+      out.add('${w.id}: ${tr('the height is not stated')}');
+    }
+  }
+  return out;
 }

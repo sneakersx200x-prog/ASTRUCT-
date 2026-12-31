@@ -60,8 +60,20 @@ String normalizeNumberText(String raw) {
 /// a shared normalizer would move numbers that are right today.
 double? parseFinite(String? raw) {
   if (raw == null) return null;
-  final double? v = double.tryParse(raw.trim());
-  return v != null && v.isFinite ? v : null;
+  return finiteNum(double.tryParse(raw.trim()));
+}
+
+/// One number the app already holds, or null if it is not a finite one.
+///
+/// The same rule as [parseFinite], one step later: a value that reached the
+/// project from a field, an import or an older build is not re-read from text,
+/// and NaN and Infinity arrive here as numbers. A reader that asks `!= null`
+/// takes both for a number somebody entered, and the page prints `NaN` under
+/// the field it is showing.
+double? finiteNum(num? v) {
+  if (v == null) return null;
+  final double d = v.toDouble();
+  return d.isFinite ? d : null;
 }
 
 /// One number, or null if what he typed is not one. A decimal comma is
