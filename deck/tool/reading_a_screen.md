@@ -54,3 +54,13 @@ tree. To measure the base of a change, do not stash:
     git checkout HEAD -- <files>
     ... measure ...
     git apply /tmp/mine.patch
+
+## 7. A picture is not evidence until its fonts are loaded
+
+A harness without the icon font draws a square where every icon goes, and one
+without the Arabic font draws boxes where the letters go. Both pictures look
+ordinary. A square where a chevron belongs was reported as a checkbox on a row,
+and boxes were reported as broken Arabic; both were the harness, not the page.
+
+Load the faces before the first shot, and let the shot refuse rather than lie:
+`test/support/shot_fonts.dart`.
