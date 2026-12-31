@@ -1174,6 +1174,38 @@ class FootingsDesign {
   /// Why there is no design, or null when there is one.
   String? get refusal => refusalOf(config, columnRefusal);
 
+  /// Why there is no footing, in one sentence, whenever there is none.
+  ///
+  /// The set has four ways to come back empty and each one kept its reason in
+  /// its own place: [missing] for the soil and the grades, [skipped] for the
+  /// columns that were refused by name, [columnRefusal] for a column design
+  /// that produced no column at all, and [refusal] for all of them joined. A
+  /// caller that read one of them - and every caller read one - saw 12 columns,
+  /// 0 footings and nothing to print. An empty design that names nothing is the
+  /// worst shape: every reader after it circles a cause nobody wrote down.
+  ///
+  /// Null when there are footings. Never null when there are none.
+  String? get whyEmpty {
+    if (results.isNotEmpty) return null;
+    if (missing.isNotEmpty) {
+      return 'no footing is sized: ${missing.join(' · ')}';
+    }
+    if (skipped.isNotEmpty) {
+      final FootingSkipped first = skipped.first;
+      final String who = first.column == 'all' ? 'the design' : first.column;
+      final String why = first.reasons.map((FootingReason r) => r.en).join('; ');
+      final int rest = skipped.length - 1;
+      return 'no footing is sized: $who - $why'
+          '${rest == 0 ? '' : ' (and $rest more column(s) refused the same way)'}';
+    }
+    if (refusal != null) return 'no footing is sized: $refusal';
+    if (inputs.isEmpty) {
+      return 'no footing is sized: the column design produced no column to '
+          'size one under';
+    }
+    return 'no footing is sized, and no exit named why';
+  }
+
   /// [refusal]'s keys, one each, in the order it joins them.
   ///
   /// A join of two keys is not a dictionary entry, so a page that prints

@@ -69,6 +69,18 @@ BuildingModel _model({List<BuildingOpening> openings = const []}) {
   final project = Project(name: 'beam supports');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  // The two answers the column design refuses to work without, and the reason
+  // these two footing tests read `[]` for months: a project that states
+  // neither designs no column, and a footing set with no column under it is
+  // empty. The tests never read the refusal, so an empty list looked like a
+  // building with no foundations. The bracing is stated unbraced, which is what
+  // this file's own ColumnsConfig says, and the exposure section is the one
+  // every element reads for its cover.
+  project.setValue('cover', 'crackSection', 'second');
+  project.setValue('cover', 'column', 25);
+  project.setValue('cover', 'beam', 25);
+  project.setValue('model', 'columnBraceX', 2);
+  project.setValue('model', 'columnBraceY', 2);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -177,6 +189,10 @@ void main() {
         bottomEndCase: ColumnEndCase.one,
       ),
       );
+      // Read the refusal before the count: an empty set that names why is a
+      // different fact from an empty set, and this file spent two months
+      // reading only the count.
+      expect(design.skipped, isEmpty, reason: design.whyEmpty ?? 'no reason given');
       final placed = footingsOnModel(model, design);
       expect(placed.pads, hasLength(12));
       expect(placed.unplaced, isEmpty);
@@ -305,6 +321,7 @@ void main() {
         bottomEndCase: ColumnEndCase.one,
       ),
       );
+      expect(design.skipped, isEmpty, reason: design.whyEmpty ?? 'no reason given');
       final placed = footingsOnModel(cut, design);
       expect(placed.pads, hasLength(cut.columns.length));
       expect(placed.unplaced, isEmpty);

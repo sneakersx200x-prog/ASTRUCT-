@@ -2111,6 +2111,46 @@ class ColumnsDesign {
   /// The directions [slendernessCapRefusal] asks about.
   List<String> get slendernessCapArgs => config.bracingRefusalArgs;
 
+  /// Why there are no groups, in one sentence, whenever there are none.
+  ///
+  /// The design has several ways to come back empty and each one keeps its
+  /// reason in its own field: [config.missing] for a grade or the exposure
+  /// section, [slendernessCapUnstated] for a direction nobody stated,
+  /// [effectiveLengthRefused] for the ends, [unanalysed] for the columns the
+  /// frame never reached, and [convergenceRefusal] for a loop that did not
+  /// settle. A caller that read `missing` and `unanalysed` - which is what the
+  /// CAD path and the screen read - saw twelve locations, zero groups, both of
+  /// those empty and nothing to print, and went looking for a defect that was
+  /// already named here. It happened twice in one session, for two different
+  /// reasons. An empty design that names nothing is the worst shape: every
+  /// reader after it circles a cause nobody wrote down.
+  ///
+  /// Null when there are groups. Never null when there are none.
+  String? get whyEmpty {
+    if (groups.isNotEmpty) return null;
+    if (config.missing.isNotEmpty) {
+      return 'no column is designed: ${config.missing.join(' · ')}';
+    }
+    if (slendernessCapUnstated) {
+      final List<String> dirs = slendernessCapArgs;
+      return 'no column is designed: $slendernessCapRefusal'
+          '${dirs.isEmpty ? '' : ' - ${dirs.join(' and ')}'}';
+    }
+    if (effectiveLengthRefused) {
+      return 'no column is designed: the effective length has no H0/H to read';
+    }
+    if (unanalysed.isNotEmpty) {
+      return 'no column is designed: the frame did not reach '
+          '${unanalysed.length} column(s) - ${unanalysed.join(' · ')}';
+    }
+    final String? unsettledWhy = convergenceRefusal;
+    if (unsettledWhy != null) return 'no column is designed: $unsettledWhy';
+    if (locations.isEmpty) {
+      return 'no column is designed: the model has no column to design';
+    }
+    return 'no column is designed, and no exit named why';
+  }
+
   /// The refusal a screen prints when a group's section did not meet its own
   /// demand: the code the outcome type already carries, with the two numbers it
   /// needs. It is a refusal and not a review sentence because the section on the
