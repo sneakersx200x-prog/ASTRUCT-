@@ -2,3 +2,8 @@
 build/
 .packages
 *.iml
+
+# Python byte-code: the reference twin is run with python3, and a tracked .pyc
+# came back modified on every run, so `git status` lied about a clean tree.
+__pycache__/
+*.pyc
