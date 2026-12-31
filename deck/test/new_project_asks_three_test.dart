@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/loads/occupancy.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -40,7 +41,13 @@ void main() {
       fcuMpa: 30,
       fyMpa: 420,
       exposureSection: 'second',
+      occupancy: Occupancy.office,
     );
+
+    // The use answers the floor's live load from table (4-1): the office row is
+    // 2.5 kN/m2, and it is written through the same key the loads page writes.
+    expect(p.maybeNumber('loads', 'live'), 2.5,
+        reason: 'the use did not write the live load the table states');
 
     // The building and the materials are complete: no page refuses for them.
     expect(app.modelGaps, isEmpty,
@@ -100,5 +107,7 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey<String>('new-grade-Steel fy')),
         findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('new-occupancy')), findsOneWidget);
+    expect(find.text(tr('What the building is used for')), findsOneWidget);
   });
 }

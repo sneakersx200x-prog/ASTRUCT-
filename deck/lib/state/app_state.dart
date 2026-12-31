@@ -16,6 +16,7 @@ import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/loads/occupancy.dart';
 import '../engine/input/project/crack_section.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/results/checks_for_model.dart';
@@ -590,6 +591,10 @@ class AppState extends ChangeNotifier {
     double? fcuMpa,
     double? fyMpa,
     String? exposureSection,
+    // What the building is used for. One question, and the code's table (4-1)
+    // answers the floor's live load from it; the rest of the chain stays blank
+    // and the card names it, because the table states no dead load.
+    Occupancy? occupancy,
   }) async {
     final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
@@ -629,6 +634,13 @@ class AppState extends ChangeNotifier {
     if (fyMpa != null && fyMpa > 0) {
       p.setValue('slab', 'fy', fyMpa);
       wrote = true;
+    }
+    if (occupancy != null) {
+      final double? live = occupancy.floorKnm2;
+      if (live != null) {
+        p.setValue('loads', 'live', live);
+        wrote = true;
+      }
     }
     if (exposureSection != null && exposureSection.isNotEmpty) {
       p.setValue('cover', kCrackSectionKey, exposureSection);

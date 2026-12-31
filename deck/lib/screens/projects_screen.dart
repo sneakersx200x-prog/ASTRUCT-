@@ -27,6 +27,7 @@ import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import '../widgets/gap_name.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/loads/occupancy.dart';
 import '../engine/input/project/crack_section.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/tools/crack_width.dart';
@@ -73,6 +74,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// section is a claim about where the building stands and the app does not
   /// choose one for him.
   String? _section;
+  /// What the building is used for: one question, and the code's table (4-1)
+  /// answers the floor's live load from it.
+  Occupancy? _use;
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -172,6 +176,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       fcuMpa: _num(_fcu),
       fyMpa: _num(_fy),
       exposureSection: _section,
+      occupancy: _use,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -245,6 +250,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 12),
               _NewProjectMaterials(fcu: _fcu, fy: _fy, t: tokens),
+              const SizedBox(height: 12),
+              _NewProjectUse(
+                use: _use,
+                onChanged: (Occupancy? v) => setState(() => _use = v),
+                t: tokens,
+              ),
               const SizedBox(height: 12),
               _NewProjectPlace(
                 section: _section,
@@ -877,6 +888,111 @@ class _NewProjectPlace extends StatelessWidget {
               style: TextStyle(fontSize: 11, color: t.muted, height: 1.35),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The use of the building, and what it does and does not fill.
+///
+/// One question, because nobody knows his finishes load before he has drawn
+/// anything - and the code already states the floor's live load for the use. The
+/// eight loads the chain is made of are printed under it with what this choice
+/// gives each one: the live load the table states, and the seven it does not,
+/// which stay blank and are named on the card rather than filled with a number
+/// nobody entered.
+class _NewProjectUse extends StatelessWidget {
+  const _NewProjectUse({
+    required this.use,
+    required this.onChanged,
+    required this.t,
+  });
+
+  final Occupancy? use;
+  final ValueChanged<Occupancy?> onChanged;
+  final AppTokens t;
+
+  /// The eight loads the chain is made of, in the loads page's own order.
+  static const List<(String, String)> kLoads = <(String, String)>[
+    ('gConc', 'Concrete unit weight'),
+    ('finishes', 'Floor finishes'),
+    ('plaster', 'Soffit plaster'),
+    ('partitions', 'Partitions'),
+    ('extra', 'Other dead load'),
+    ('roofFinishes', 'Roof finishes'),
+    ('live', 'Live load, floors'),
+    ('roofLive', 'Live load, roof'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final double? live = use?.floorKnm2;
+    return SectionCard(
+      title: tr('What the building is used for'),
+      subtitle: tr('one answer: the code states the floor live load for the use'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DropdownButtonFormField<String>(
+            key: const ValueKey<String>('new-occupancy'),
+            initialValue: use?.name ?? '',
+            isDense: true,
+            decoration: InputDecoration(
+                labelText: tr('Use'), isDense: true),
+            items: <DropdownMenuItem<String>>[
+              DropdownMenuItem<String>(value: '', child: Text(tr('not set'))),
+              for (final Occupancy o in Occupancy.values)
+                DropdownMenuItem<String>(
+                    value: o.name, child: Text(tr(o.labelKey))),
+            ],
+            onChanged: (String? v) {
+              if (v == null || v.isEmpty) {
+                onChanged(null);
+                return;
+              }
+              for (final Occupancy o in Occupancy.values) {
+                if (o.name == v) onChanged(o);
+              }
+            },
+          ),
+          if (use != null) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(use!.source,
+                style: TextStyle(fontSize: 10.5, color: t.muted, height: 1.3)),
+          ],
+          const SizedBox(height: 8),
+          for (final (String key, String label) in kLoads)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(tr(label),
+                        style: TextStyle(fontSize: 11, color: t.text)),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 118,
+                    child: Text(
+                      key == 'live'
+                          ? (live == null
+                              ? tr('with the use')
+                              : '${live.toStringAsFixed(1)} kN/m2')
+                          : tr('blank - the card names it'),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color: key == 'live' && live != null
+                              ? t.text
+                              : t.faint,
+                          height: 1.3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
