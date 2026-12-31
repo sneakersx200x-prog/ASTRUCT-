@@ -124,6 +124,15 @@ A guard that is read for more than it measures is worse than no guard.
     head; a second agent's clone was stale and could not fetch, and the number
     read as a lie instead of a stale clone._
 
+19. A worktree whose git cannot read its own index is not a source.
+    `inflate: data stream error`, `loose object is corrupt`, `pack is not a
+    GIT packfile` — and then `git apply -3` printing "Applied patch cleanly"
+    six times while `git add` and `git commit` do nothing and `git status` says
+    the tree is clean. The tree reports success and holds nothing. A patch that
+    comes from such a worktree is refused even when its author says it landed.
+    _31 Dec: an agent stopped and did not send; that was the right call, and it
+    is the reason this rule exists._
+
 ## Order
 
 16. Fix what is broken and prove it before building anything new.
