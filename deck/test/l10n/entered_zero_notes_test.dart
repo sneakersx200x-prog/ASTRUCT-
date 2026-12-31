@@ -64,6 +64,28 @@ void f(double x) {
     expect(scanSource('fixed.dart', source), isEmpty);
   });
 
+  test('a sentence that names a different test is a hit', () {
+    // The fix wording is "missing or not above zero", which is `<= 0`. Beside
+    // `< 0` it claims a test the code did not make, so the guard reads the
+    // operator, not just the words.
+    const String same = """
+void f(double x) {
+  if (x <= 0) {
+    note = 'the cover is missing or not above zero';
+  }
+}
+""";
+    const String other = """
+void f(double x) {
+  if (x < 0) {
+    note = 'the cover is missing or not above zero';
+  }
+}
+""";
+    expect(scanSource('same.dart', same), isEmpty);
+    expect(scanSource('other.dart', other), hasLength(1));
+  });
+
   test('the engineering guides are not notes about inputs', () {
     final List<EnteredZeroHit> hits = scanEnteredZero('lib');
     expect(

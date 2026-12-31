@@ -88,9 +88,17 @@ List<EnteredZeroHit> scanSource(String path, String source,
       final Match? m = _literal.firstMatch(window[j]);
       if (m == null) continue;
       final String text = m.group(0)!;
-      // A sentence that names the number test it came from - "missing or not
-      // above zero" - is the fix, not the defect.
-      if (text.contains('not above zero')) continue;
+      // A sentence that names the test it came from is the fix, not the defect
+      // - but only if it names the same test. "Not above zero" is `<= 0`;
+      // beside `< 0` it is a different claim about a different number.
+      if (text.contains('not above zero')) {
+        if (_comparison.firstMatch(line)?.group(0)?.replaceAll(' ', '') ==
+            '<=0') {
+          continue;
+        }
+        hits.add(EnteredZeroHit(path, i + 1, text.substring(1, text.length - 1)));
+        break;
+      }
       if (strict && !_absent.hasMatch(text)) continue;
       final String upTo = window.sublist(0, j + 1).join(' ');
       if (_printsTheNumber.hasMatch(text) || _printsTheNumber.hasMatch(upTo)) {

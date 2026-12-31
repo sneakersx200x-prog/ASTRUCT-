@@ -1143,7 +1143,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
     return SectionCard(
       title: tr('Combined footings'),
-      subtitle: '${cf.edited ? 1 : 0}',
+      // No count here. The card is about one footing, so "1" and "0" are the
+      // same fact the body already prints as a state, and a number beside a
+      // state reads as a contradiction: a zero above "not entered" looks like a
+      // computed nought. The body says which state it is.
+      subtitle: null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
