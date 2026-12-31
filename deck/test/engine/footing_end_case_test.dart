@@ -177,7 +177,7 @@ void main() {
   test('with the ends every column has a footing, on its own section', () {
     final BuildingModel m = _model(endCase: 1);
     final ColumnEndCase? endCase = columnEndCaseOf(_project(endCase: 1));
-    final ColumnsDesign columns = modelColumnDesign(
+    final ColumnsDesign columns = modelColumnDesignSettled(
       m,
       const [], ColumnsConfig(
     brace: BraceState.unbraced,

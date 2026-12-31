@@ -234,7 +234,25 @@ class ReportSet {
     }
     // A cover over no sheets is not a report: the same refusal the set makes,
     // said here because the set is built from a member list this file decided.
-    if (members.isEmpty) {
+    // "Nothing computed" is a sentence about content, not about the list: a
+    // member that only says why it is missing is a member that carries no
+    // sheet, and a set of those is the same empty cover. A set that carries
+    // one computed member - the columns, with the beams still waiting - is a
+    // report and prints.
+    // What the set can print, as opposed to what it can list: the project's
+    // own sheet is added for every project, including one that holds a name
+    // and nothing else, so "the list is not empty" was never the question.
+    // A project that carries a design, a slab section, a panel or a plate set
+    // has something to print; one that carries none of them has a cover over
+    // no sheets, whatever the list holds.
+    final bool carriesSomething = designs != null ||
+        read.slab != null ||
+        panelled.isNotEmpty ||
+        plates != null ||
+        ribbed.panels.isNotEmpty;
+    if (members.isEmpty ||
+        members.every((SetMember m) => m.absent) ||
+        !carriesSomething) {
       throw SetReportEmpty(
         docTrf(
           lang,

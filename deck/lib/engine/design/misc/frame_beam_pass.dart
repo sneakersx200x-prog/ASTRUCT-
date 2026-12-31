@@ -109,10 +109,21 @@ Map<String, BeamLineDesign> beamDesignsFor(
   double? fy,
   List<LateralCase> lateralCases = const <LateralCase>[],
 }) {
-  if (fcu == null || fcu <= 0) {
+  // A line the engine cannot design has no load to give the frame, and the
+  // frame refuses to solve without it - rightly, because columns alone are not
+  // the building and their reactions are not its reactions. The reading still
+  // has to open: a project whose beams are not designed yet shows what was
+  // designed and marks the beams as waiting, and it does that from the
+  // refusals this path returns per line. Asking the frame for a design it
+  // cannot give turns a page that should say "not yet" into an exception.
+  final bool everyLineDesignable = model.beamLines.every(
+    (BeamLine l) =>
+        designBeamLineWithLoads(model, l, fcu: fcu, fy: fy) != null,
+  );
+  if (fcu == null || fcu <= 0 || !everyLineDesignable) {
     final out = <String, BeamLineDesign>{};
     for (final BeamLine l in model.beamLines) {
-      final BeamLineDesign? d = designBeamLineWithLoads(model, l);
+      final BeamLineDesign? d = designBeamLineWithLoads(model, l, fcu: fcu, fy: fy);
       if (d != null) out[l.name] = d;
     }
     return out;
@@ -153,6 +164,13 @@ FrameBeamPass designBeamsOnFrame(
     envelope = frame3Envelope(
       model,
       fcuMpa: fcuMpa,
+      // The frame designs each line before it solves it, and a line it cannot
+      // design is dropped - and the frame refuses rather than solve a building
+      // without it. Without the grade the lines are designed on, every line is
+      // undesignable and the refusal names all of them, which reads as "the
+      // beams are missing" when the truth is "nobody told the frame the
+      // concrete".
+      fcuForBeams: fcuMpa,
       fyForBeams: fy,
       beamWidthMmByLine: widths,
       lateralCases: lateralCases,

@@ -125,7 +125,12 @@ List<BarRow> barRowsForModel(
     fcu: project.value<num>('slab', 'fcu')?.toDouble(),
     fy: project.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project, model: model).cases, config);
+  // The settled design, because that is the one the screen shows and the one
+  // the footing beside it was designed on. The single pass reached a section
+  // the frame was never solved on: the schedule then carried a column the page
+  // above it does not draw, and the footing's own rows could not be counted.
+  final ColumnsDesign columns = modelColumnDesignSettled(
+      model, lateralCasesOf(project, model: model).cases, config);
   if (columns.refusal != null) {
     addRefusal('Column', 'COL', columns.refusal!);
   } else {
