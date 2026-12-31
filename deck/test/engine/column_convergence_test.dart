@@ -25,6 +25,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/loads/loads_inputs.dart';
+import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -139,6 +140,10 @@ void main() {
     p.setValue('model', 'braceConditionNoLargeOpenings', true);
     p.setValue('model', 'braceConditionNoSuddenStiffness', true);
     p.setValue('model', 'braceConditionUniformLoads', true);
+    // And the exposure section, which the column's cover is read through: a
+    // project that has not answered it has no cover, the design refuses, and
+    // there is nothing for the convergence to settle.
+    p.setValue('cover', kCrackSectionKey, 'first');
 
     final LateralCases lc = lateralCasesOf(p);
     final ColumnsConfig cfg =

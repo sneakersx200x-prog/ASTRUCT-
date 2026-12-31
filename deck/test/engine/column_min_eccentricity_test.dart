@@ -67,17 +67,20 @@ void main() {
     // delta = lambda_mm^2 / (2000 b) = 3360^2 / (2000 x 250) = 22.5792 mm,
     //   on both axes.
     final delta = 3360 * 3360 / (2000 * 250);
-    // The first group carries half the joint moment: share = 0.50.
-    //   ex = 0.50 x 10 000 / 625.296875 + 22.5792 - 20 = 10.5755 mm
+    // The group carries the whole joint moment: share = 1.0, because this
+    // fixture puts one column at the joint and a single column has no other to
+    // share it with. The 0.50 written here first was an assumption about two
+    // equal columns above and below, and this fixture has one.
+    //   ex = 1.00 x 10 000 / 625.296875 + 22.5792 - 20 = 18.5755 mm
     //   ey = 0                       + 22.5792 - 20 =  2.5792 mm
-    //   pd = 625.296875 (1 + 6 x 10.5755/250 + 6 x 2.5792/250) = 822.71 kN
-    final ex = 0.5 * 10 * 1000 / g.puKN + delta - minEccentricityMm(250);
+    //   pd = 625.296875 (1 + 6 x 18.5755/250 + 6 x 2.5792/250) = 942.71 kN
+    final ex = 1.0 * 10 * 1000 / g.puKN + delta - minEccentricityMm(250);
     final ey = delta - minEccentricityMm(250);
     expect(g.pdKN, closeTo(g.puKN * (1 + 6 * ex / 250 + 6 * ey / 250), 0.01));
     // With the 12.5 mm floor the engine used on this line, ex = 18.0755 and
     // ey = 10.0792, and the same arithmetic gives 1047.9 kN - a section sized
     // on a smaller eccentricity than the page prints.
-    final exOld = 0.5 * 10 * 1000 / g.puKN + delta - 12.5;
+    final exOld = 1.0 * 10 * 1000 / g.puKN + delta - 12.5;
     final eyOld = delta - 12.5;
     expect(
       g.pdKN,

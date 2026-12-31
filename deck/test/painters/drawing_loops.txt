@@ -18,6 +18,8 @@
 # are in lib/plate_kernel and two in lib/report - the outputs agent's files, not
 # this branch's - so they are logged here and left to whoever owns them.
 lib/engine/design/geotech/geotech_engine.dart	stepM	#1	RISK: a soil layer entered with no thickness
+lib/painters/column_sketch_painter.dart	dash * 3	#1	SAFE: dash is max(3.0, col.width / 22), so the step is at least 9 mm, and x leaves col.right within two steps at any face the app draws - it advances and it stops
+lib/painters/column_sketch_painter.dart	dash * 3	#2	SAFE: the same step down the other axis, the same two bounds
 lib/painters/draw_utils.dart	advance	#1	GUARDED IN THE BODY: `if (!(advance > 0)) break;` - the scan cannot see it
 lib/plan_editor/plan_canvas.dart	step	#1	RISK: the plan's grid pitch, from a bay in the model
 lib/plan_editor/plan_canvas.dart	step	#2	RISK: the same pitch on the other axis

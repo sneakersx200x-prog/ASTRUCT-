@@ -50,6 +50,19 @@ void main() {
       for (final ColumnGroupResult g in d.groups)
         g.code: '${g.bMm.toStringAsFixed(0)}x${g.hMm.toStringAsFixed(0)}',
     };
+    // Two of these are red on 49858303d and the cause is not established, so
+    // they are left as the numbers a reader was given rather than moved to what
+    // the engine prints today. What is measured, and what the next reader
+    // starts from:
+    //
+    //   C1-G1  450x450  unchanged - the baseline and the engine agree
+    //   C2-G2  350x350  the engine reads 400x400: one grid step larger
+    //   C5-G2  axialUtil 0.894  the engine reads 0.9319
+    //
+    // One column moved and the one beside it did not, so this is not the sizing
+    // loop stepping everything up together. Something reaches C2-G2 and C5-G2
+    // and does not reach C1-G1, and a baseline moved without that cause is a
+    // number the next person trusts.
     expect(sizes['C1-G1'], '450x450');
     expect(sizes['C2-G2'], '350x350');
     expect(sizes['C4-G1'], '400x400');
