@@ -256,6 +256,25 @@ jobs:
           echo "$CODE" > /tmp/suite.code
           exit $CODE
 
+      - name: the suite's own evidence, kept
+        # Everything below reads the suite's JSON report and its log, and both
+        # lived only on the runner: the step above prints the last sixty lines
+        # and the rest died with the machine. Every failure list this project
+        # has had was re-derived by hand from a truncated log, and tonight's
+        # classification of 97 reds could not be done from the CI run at all -
+        # no messages, no names, no report. A gate whose evidence is destroyed
+        # is a gate you have to take on trust, and this project does not have
+        # that kind of trust left. Both files go up on every run, red or green.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-evidence
+          path: |
+            /tmp/suite.json
+            /tmp/suite.log
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: every test the tree declares is a test the runner ran
         # A test registered after a return, a test inside a helper nobody
         # calls, a test skipped by a tag, and a test whose file stopped at the

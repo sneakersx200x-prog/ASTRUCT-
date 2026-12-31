@@ -164,12 +164,18 @@ def main():
     for n, f in declared:
         by_file.setdefault(f, 0)
         by_file[f] += 1
-    silent = sorted(f for f in by_file if by_file[f] and not any(
-        n in ran for (n, g) in declared if g == f))
+    short = len(declared) - len(ran)
+    # Only meaningful on a complete run. On a partial one every file that has
+    # not been reached yet looks like a file that ran nothing, which is how a
+    # check reports 860 failures that do not exist - the same shape as the
+    # truncated names it was written to catch.
+    silent = []
+    if short <= 0:
+        silent = sorted(f for f in by_file if by_file[f] and not any(
+            n in ran for (n, g) in declared if g == f))
     for f in silent:
         print(f'::error::declares {by_file[f]} tests and ran none: [{f}]')
 
-    short = len(declared) - len(ran)
     if short > 0:
         print(f'::error::{short} fewer tests ran than the tree declares '
               f'({len(ran)} executed, {len(declared)} declared): a partial run')
