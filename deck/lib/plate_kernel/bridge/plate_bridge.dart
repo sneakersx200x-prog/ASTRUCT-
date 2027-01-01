@@ -1618,6 +1618,13 @@ class PlateBridge {
     required List<String> notes,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
+    // The paper this plate will print on. The note column is the sheet's own
+    // drawing box, so it has to be the sheet that is asked for: read from A1
+    // whatever the request, a notes plate was 783 mm wide and could be nothing
+    // but an A1 - A2, A3 and A4 were refused on width, not on height. A1 is the
+    // default because it is what the register asks for, so the plate that
+    // printed before this parameter prints the same millimetres after it.
+    Paper paper = const Paper(size: PaperSize.a1, landscape: true),
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -1638,10 +1645,7 @@ class PlateBridge {
     // 150 mm the table covered 182 mm of an 811 mm sheet: a receipt in the
     // middle of a white field, and every extra millimetre of width is a row
     // that does not have to move to the next sheet.
-    final double noteColMm =
-        const Paper(size: PaperSize.a1, landscape: true).drawingBox.w -
-            itemColMm -
-            44;
+    final double noteColMm = paper.drawingBox.w - itemColMm - 44;
     const double textMm = 2.5;
     final double wrapMm = noteColMm - textMm * (0.8 + 0.33);
     final List<List<String>> noteRows = <List<String>>[];
@@ -1678,8 +1682,7 @@ class PlateBridge {
           // number looked up in a column.
           rowHeightMm: rowMm,
         ).view();
-    final BBox area =
-        const Paper(size: PaperSize.a1, landscape: true).drawingBox;
+    final BBox area = paper.drawingBox;
     final double areaH = area.maxY - area.minY;
     // A sheet's height is not rows x row height: the composer adds a gap to the
     // title and a band under the view, and neither is in the division. The

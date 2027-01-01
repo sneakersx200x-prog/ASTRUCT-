@@ -659,7 +659,7 @@ class LayoutEngine {
             '${ink.h.toStringAsFixed(1)} mm of ink, '
             '${titleGapMm.toStringAsFixed(1)} mm to its title and '
             '${band.toStringAsFixed(1)} mm of band under it, '
-            '${(h - p.drawingBox.h).toStringAsFixed(1)} mm against the box'
+            '${_over(ink.w, p.drawingBox.w, h, p.drawingBox.h)}'
             '${stuck.notToScale ? '' : ', placed at 1:${stuckD.toStringAsFixed(0)}'}.'
             '${lastGate == null ? '' : ' The gate that refused it: $lastGate'}');
       }
@@ -875,12 +875,18 @@ class LayoutEngine {
           return LayoutResult(
             sheets: const <SheetLayout>[],
             refusals: <String>[
+              // The paper asked for, the size it needs and the size it has,
+              // and which of the two dimensions is over: a sentence that says
+              // "does not fit A2" and stops leaves the reader to work out
+              // whether the sheet is too narrow or too short.
               '${block.sheetNo}: ${stuck.label} does not fit '
-                  '${paper.size.code} as printed millimetres. It prints '
-                  '${ink.w.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} mm in '
+                  '${paper.size.code} as printed millimetres. It needs '
+                  '${ink.w.toStringAsFixed(1)} x ${h.toStringAsFixed(1)} mm in '
                   'a drawing area of '
                   '${paper.drawingBox.w.toStringAsFixed(0)} x '
-                  '${paper.drawingBox.h.toStringAsFixed(0)} mm.',
+                  '${paper.drawingBox.h.toStringAsFixed(0)} mm: '
+                  '${_over(ink.w, paper.drawingBox.w, h, paper.drawingBox.h)}'
+                  '${stuck.notToScale ? ', placed at the size it was built' : ', at 1:${stuckD.toStringAsFixed(0)}'}.',
             ],
             minTextMm: minTextMm,
           );
@@ -1387,6 +1393,16 @@ class LayoutEngine {
     final double? coarsest = v.maxScaleDenominator;
     if (coarsest != null && own > coarsest + 1e-9) return coarsest;
     return own;
+  }
+
+  /// Which dimension is over the box, and by how much, in millimetres.
+  static String _over(double w, double boxW, double h, double boxH) {
+    final double overW = w - boxW, overH = h - boxH;
+    if (overW > 1e-6 && overW >= overH) {
+      return '${overW.toStringAsFixed(1)} mm wider than the box';
+    }
+    if (overH > 1e-6) return '${overH.toStringAsFixed(1)} mm taller than the box';
+    return 'inside the box';
   }
 
   double _bandMm(PlateView v, double widthMm) =>
