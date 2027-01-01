@@ -182,7 +182,26 @@ void report(String plate, List<PlateView> Function(double) build, {String? note}
       top: barCountFor(asNegMm2 > asMinMm2 ? asNegMm2 : asMinMm2, topBarMm),
     );
 
+/// Every plate number this tool asks the bridge for. A number typed in the
+/// wrong case is not a missing plate, and the bridge's "not in the register"
+/// sentence sends the reader looking for a plate instead of for a letter:
+/// S-03a was refused that way while the register held S-03A. Each is checked
+/// here by exact string before anything is measured.
+const List<String> kAskedPlates = <String>[
+  'S-00', 'S-01', 'S-02', 'S-03A', 'S-05', 'S-06', 'S-07', 'S-08',
+  'S-09', 'S-10', 'S-11', 'S-12',
+];
+
 void main() {
+  for (final String n in kAskedPlates) {
+    if (PlateRegister.byNumber(n) == null) {
+      throw StateError(
+        'measure_plates asks for $n and the register does not carry it: the '
+        'numbers in this tool must match the register exactly, letter case '
+        'included',
+      );
+    }
+  }
   const bridge = PlateBridge();
   final Project project = referenceProject();
   // The name the bridge stamps on every block: the project's own, never a blank.
@@ -267,9 +286,9 @@ void main() {
   }
   if (footingInputs.isNotEmpty) {
     final BridgeResult built =
-        bridge.footingSheet(project: projectName, footings: footingInputs, sheetNo: 'S-03a');
+        bridge.footingSheet(project: projectName, footings: footingInputs, sheetNo: 'S-03A');
     if (!built.ok) {
-      print('S-03a: the bridge refused the building: ${built.message}');
+      print('S-03A: the bridge refused the building: ${built.message}');
     } else {
       for (final BridgePlate plate in built.plates) {
         report('${plate.block.sheetNo} FOOTING DETAILS', plate.viewsAt,

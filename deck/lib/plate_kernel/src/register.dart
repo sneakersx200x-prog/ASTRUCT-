@@ -142,8 +142,12 @@ class PlateRegister {
       number: 'S-01',
       title: 'General notes',
       titleAr: 'ملاحظات عامة',
+      // Measured, not assumed: A4 was the convention for a notes sheet, and an
+      // 811 mm table cannot be an A4 notes sheet. On 25d703e98 the plate
+      // composes on A1 at 10 per cent fill and is refused on A4 (783 x 82 mm of
+      // table in a 277 x 150 mm drawing area). Main's decision, 1 Jan.
       state: PlateState.built,
-      measuredPaper: 'A4',
+      measuredPaper: 'A1',
       measuredOn: '25d703e98',
       measuredScale: 'NTS',
     ),
@@ -170,6 +174,7 @@ class PlateRegister {
       // its smallest word printed at 0.25 mm. Read in millimetres it composes.
       state: PlateState.built,
       measuredPaper: 'A1',
+      measuredOn: '25d703e98',
       measuredScale: '1:20',
     ),
     PlateEntry(
@@ -180,6 +185,7 @@ class PlateRegister {
       // belongs to composes too, so the pair come in together.
       state: PlateState.built,
       measuredPaper: 'A4',
+      measuredOn: '25d703e98',
       measuredScale: 'NTS',
     ),
     PlateEntry(
@@ -242,6 +248,7 @@ class PlateRegister {
       // bars and their cover print on A2 at 1:10, and on A3 they would run to
       // two sheets.
       measuredPaper: 'A2',
+      measuredOn: '25d703e98',
       measuredScale: '1:10',
     ),
     PlateEntry(
@@ -313,6 +320,7 @@ class PlateRegister {
       // read from, at a 40 per cent fill: the larger sheet is cheaper than a
       // plate nobody can use.
       measuredPaper: 'A2',
+      measuredOn: '25d703e98',
       measuredScale: '1:50',
     ),
     // One slab, one plate. S-09 is the building's plan; this is the plate a

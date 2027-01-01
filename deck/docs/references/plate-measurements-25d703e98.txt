@@ -7,22 +7,28 @@ this run the tool did not compile on 76e32e9cb (fifteen missing_required_argumen
 errors), so every plate number recorded before today is carried over, not
 measured.
 
-## What this run covers, against the register
+## Against the register, entry by entry
 
-Of the register's 14 plates, 8 are measured here: S-00, S-01, S-02, S-05, S-07,
-S-08, S-10, S-12. Their register paper works in every case but one:
+Measured here, and composing on the paper the register names - twelve of the
+sixteen entries:
 
-  S-01  register says A4 NTS, and A4 is REFUSED - 783 x 82 mm of table in a
-        277 x 150 mm drawing area. The plate composes on A1 (fill 10 per cent)
-        and A0. The register's paper for S-01 is not a paper this tree can
-        produce.
+  S-00 A4 · S-01 A1 · S-02 A1 · S-03A A1 · S-03A-C A4 · S-05 A2 · S-06 A2 ·
+  S-07 A2 · S-08 A1 · S-09 A2 · S-10 A2 · S-12 A1
 
-Not measured at all today, so their numbers stay carried over and unverified:
-S-03A, S-03A-C, S-03B, S-04, S-09B, S-11.
+S-01's paper was A4 in the register until this run: a notes sheet is usually A4,
+which is a convention and not a measurement, and an 811 mm table cannot be an A4
+notes sheet. It composes on A1 at 10 per cent fill and is refused on A4 (783 x 82
+mm of table in a 277 x 150 mm drawing area). The register now says A1 and the
+cover index reads the register, so the index says A1 with it.
 
-The tool also asks the bridge for 'S-03a' in lower case and the register holds
-'S-03A', so that call is refused as "not in the register: no such plate" - the
-case mismatch is why S-03A shows as unmeasured rather than as a failed paper.
+Carried over, still unmeasured on any head: S-03B (A3), S-04 (A2), S-09B (A1),
+S-11 (A1). Their papers are marked with no measuredOn, which is the honest state
+of a number nobody has run.
+
+The tool asked the bridge for S-03a in lower case while the register holds S-03A,
+so that plate was refused as "not in the register: no such plate" and read as
+unmeasured. The tool now uses the register's own case and refuses loudly, by
+name, when a number it asks for is not in the register exactly.
 
 ## The run, verbatim
 
@@ -41,7 +47,18 @@ S-08B BEAM DETAILS (8 views, 17 rows in the schedule, the building)
    A2: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
    A1: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
    A0: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
-S-03a: the bridge refused the building: S-03a is not in the register: no such plate
+S-03A FOOTING DETAILS (12 views, 12 pads, the building)
+   A4: refused (FOOTING C1-G1 - PLAN was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:20 fill 14% word 2.50 mm drawing 125x144 mm of 400x237 (6 sheets)
+   A2: 1:20 fill 22% word 2.50 mm drawing 152x171 mm of 574x360 (3 sheets)
+   A1: 1:20 fill 14% word 2.50 mm drawing 152x171 mm of 811x534 (2 sheets)
+   A0: 1:20 fill 12% word 2.50 mm drawing 172x191 mm of 1159x760 
+S-03A-C FOOTING DETAILS (1 views, 12 pads, the building)
+   A4: NOT TO SCALE fill 28% word 2.50 mm drawing 144x107 mm of 277x150 
+   A3: NOT TO SCALE fill 12% word 2.50 mm drawing 144x107 mm of 400x237 
+   A2: NOT TO SCALE fill 6% word 2.50 mm drawing 144x107 mm of 574x360 
+   A1: NOT TO SCALE fill 3% word 2.50 mm drawing 144x107 mm of 811x534 
+   A0: NOT TO SCALE fill 1% word 2.50 mm drawing 144x107 mm of 1159x781 
    refused: The walls are not computed: dc, Exposure section, Table 4-11 are not entered
 S-00 COVER (1 views, the set index)
    A4: NOT TO SCALE fill 38% word 2.50 mm drawing 202x101 mm of 277x150 
@@ -134,4 +151,3 @@ S-10 STAIR (1 views, 1 stair, a sample)
    A2: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 574x360 
    A1: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 811x534 
    A0: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 1159x781 
-00:26 +1: All tests passed!

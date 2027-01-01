@@ -9,6 +9,7 @@
 // nothing must fail here rather than be believed.
 import 'dart:async';
 
+import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/measure_plates.dart' as tool;
@@ -62,6 +63,19 @@ void main() {
     expect(plates, greaterThan(0), reason: 'no plate was measured');
     expect(usable, greaterThan(0),
         reason: 'every paper was refused: the run produced no measurement');
+
+    // Every name the register carries is findable by its exact string, and
+    // every name the tool asks for is one the register carries. A plate that
+    // reads as unmeasured because of a lowercase letter is worse than an
+    // unmeasured one - S-03a was refused as "no such plate" for exactly that.
+    for (final PlateEntry p in PlateRegister.plates) {
+      expect(PlateRegister.byNumber(p.number)?.number, p.number,
+          reason: '${p.number} is not findable by its own name');
+    }
+    for (final String n in tool.kAskedPlates) {
+      expect(PlateRegister.byNumber(n), isNotNull,
+          reason: 'the tool asks for $n and the register does not carry it');
+    }
 
     // The building's own sheet, from the model rather than a sample.
     expect(lines.any((String l) => l.startsWith('S-08 rows from the model:')),
