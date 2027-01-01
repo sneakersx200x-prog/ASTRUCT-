@@ -36,6 +36,16 @@ PICTURE = 'matchesGoldenFile'
 SHELL = ('AppShell', 'app_shell')
 CLOCK = 'saveClock'
 
+# The other two values a picture can carry that move on their own. The save
+# clock was the first one found; the settings footer then turned out to carry the
+# build number and the copyright year, and a golden with either of those breaks
+# on a release and every January. Same rule, three names: a seam exists for each,
+# and a picture test that reaches one has to fix it.
+SEAMS = {
+    'installedStamp': 'installedStampText',
+    'footerYear': 'footerYear',
+}
+
 
 def sources():
     for base, _, files in os.walk(os.path.join(ROOT, 'test')):
@@ -51,11 +61,15 @@ def offenders():
         text = open(path, encoding='utf-8', errors='replace').read()
         if PICTURE not in text:
             continue
-        if not any(s in text for s in SHELL):
+        # The save clock is only reachable through the shell; the footer's two
+        # values are reachable from any page that prints them.
+        if any(s in text for s in SHELL) and CLOCK not in text:
+            out.append(rel)
             continue
-        if CLOCK in text:
-            continue
-        out.append(rel)
+        for reaches, seam in SEAMS.items():
+            if reaches in text and seam + ' =' not in text:
+                out.append(rel)
+                break
     return sorted(out)
 
 
@@ -84,8 +98,9 @@ def main(argv):
               'them fix saveClock (%d in the baseline)' % (len(found) - len(known), len(known)))
         return 0
     for f in new:
-        print('::error::%s takes a picture through AppShell and does not fix '
-              'saveClock, so the picture carries the wall clock' % f)
+        print('::error::%s takes a picture and does not fix a value that moves '
+              'on its own (saveClock, installedStampText, footerYear), so the '
+              'picture carries the wall clock, the build or the year' % f)
     for f in fixed:
         print('::error::%s is in %s and no longer offends: take it out of the '
               'baseline in the commit that fixed it' % (f, BASELINE))
