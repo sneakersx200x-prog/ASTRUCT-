@@ -22,7 +22,25 @@ import './seismic_detailing.dart';
 import './seismic_gates.dart';
 import '../../input/project/seismic_inputs.dart';
 import '../../../l10n/l10n.dart';
+
 export '../../input/project/seismic_inputs.dart';
+
+/// The sentences this file builds for a plate to print later, as dictionary
+/// keys: the English is the key and the Arabic is the page's, so the row that
+/// stores both sides asks [arf] and [enf] and neither language is frozen into
+/// the other's slot.
+const String kMissingInputText =
+    'Missing input: {0} — no number is computed without it.';
+const String kDriftText =
+    'The relative drift d_r ν = {0} mm at a storey {1} m high — the limit is '
+    '{2} mm (8-8-3-2 p.154 · ν = {3} from table 8-10)';
+const String kOverturningText =
+    'Overturning: the moment {0} kN·m against a resistance of {1} kN·m '
+    '(0.90D + S) = a factor of {2} against the limit {3}. The factor is the '
+    "project's input: 8-8-2-4 p.151 asks for the check and prints no factor.";
+const String kSlidingText =
+    'Sliding: the horizontal force {0} kN against a friction of {1} kN '
+    '(μ = {2}) = a factor of {3} against the limit {4} (8-8-2-4 p.151)';
 
 /// The note printed when the vertical component cannot be formed, in English.
 /// The Arabic is the dictionary's, under this same sentence as its key: an
@@ -1126,10 +1144,10 @@ extension SeismicRun on SeismicActions {
           printedEn: printedEn,
           message: printed == null
               ? null
-              : 'مدخل ناقص: \u2066$printed\u2069 — مفيش رقم بيتحسب من غيره.',
+              : arf(kMissingInputText, <String>[printed]),
           messageEn: printedEn == null
               ? null
-              : 'Missing input: $printedEn — no number is computed without it.',
+              : enf(kMissingInputText, <String>[printedEn]),
         ),
       );
     }
@@ -1685,18 +1703,17 @@ extension SeismicRun on SeismicActions {
       }
     }
     if (worstHeight > 0) {
+      final List<String> driftArgs = <String>[
+        _n(worstDrift * 1000, 2),
+        _n(worstHeight, 2),
+        _n(driftLimitRatio * worstHeight * 1000, 2),
+        _n(driftReductionFactor, 2),
+      ];
       checks.add(
         SeismicCheck(
           key: 'drift',
-          text: 'الحركة النسبية \u2066d_r\u2069 ν = ${_n(worstDrift * 1000, 2)} مم في دور '
-              'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
-              '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
-              '\u2066(8-8-3-2 \u2066p.154\u2069 · ν = ${_n(driftReductionFactor, 2)} من جدول 8-10)\u2069',
-          textEn:
-              'The relative drift d_r ν = ${_n(worstDrift * 1000, 2)} mm at a '
-              'storey ${_n(worstHeight, 2)} m high — the limit is '
-              '${_n(driftLimitRatio * worstHeight * 1000, 2)} mm '
-              '(8-8-3-2 p.154 · ν = ${_n(driftReductionFactor, 2)} from table 8-10)',
+          text: arf(kDriftText, driftArgs),
+          textEn: enf(kDriftText, driftArgs),
           clause: '8-8-3-2',
           page: 'p.154',
           value: worstDrift,
@@ -1785,17 +1802,18 @@ extension SeismicRun on SeismicActions {
         checks.add(
           SeismicCheck(
             key: 'overturning',
-            text:
-                'الانقلاب: عزم القلب ${_n(otm, 1)} \u2066kN.m\u2069 مقابل مقاومة '
-                '${_n(rm, 1)} \u2066kN.m\u2069 \u2066(0.90\u2066D\u2069 + \u2066S\u2069)\u2069 = معامل ${_n(stability.overturningFactor, 2)} والحد '
-                '${_n(ro, 2)} — المعامل ده مدخل المشروع، والبند 8-8-2-4 '
-                'ص.⁦151⁩ بيطلب الفحص ومابيديش معامل.',
-            textEn:
-                'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
-                'of ${_n(rm, 1)} kN·m (0.90D + S) = a factor of '
-                '${_n(stability.overturningFactor, 2)} against the limit ${_n(ro, 2)}. '
-                'The factor is the project\'s input: 8-8-2-4 p.151 asks for the '
-                'check and prints no factor.',
+            text: arf(kOverturningText, <String>[
+              _n(otm, 1),
+              _n(rm, 1),
+              _n(stability.overturningFactor, 2),
+              _n(ro, 2),
+            ]),
+            textEn: enf(kOverturningText, <String>[
+              _n(otm, 1),
+              _n(rm, 1),
+              _n(stability.overturningFactor, 2),
+              _n(ro, 2),
+            ]),
             clause: '8-8-2-4',
             page: 'p.152',
             value: ro == 0 ? 0 : stability.overturningFactor,
@@ -1809,17 +1827,20 @@ extension SeismicRun on SeismicActions {
         checks.add(
           SeismicCheck(
             key: 'sliding',
-            text:
-                'الانزلاق: قوة أفقية ${_n(sliding, 1)} \u2066kN\u2069 مقابل احتكاك '
-                '${_n(friction, 1)} kN (μ = ${_n(i.frictionCoefficient!, 2)}) '
-                '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
-                '(8-8-2-4 p.151)',
-            textEn:
-                'Sliding: the horizontal force ${_n(sliding, 1)} kN against a '
-                'friction of ${_n(friction, 1)} kN '
-                '(μ = ${_n(i.frictionCoefficient!, 2)}) = a factor of '
-                '${_n(stability.slidingFactor, 2)} against the limit '
-                '${_n(rs, 2)} (8-8-2-4 p.151)',
+            text: arf(kSlidingText, <String>[
+              _n(sliding, 1),
+              _n(friction, 1),
+              _n(i.frictionCoefficient!, 2),
+              _n(stability.slidingFactor, 2),
+              _n(rs, 2),
+            ]),
+            textEn: enf(kSlidingText, <String>[
+              _n(sliding, 1),
+              _n(friction, 1),
+              _n(i.frictionCoefficient!, 2),
+              _n(stability.slidingFactor, 2),
+              _n(rs, 2),
+            ]),
             clause: '8-8-2-4',
             page: 'p.152',
             value: rs == 0 ? 0 : stability.slidingFactor,

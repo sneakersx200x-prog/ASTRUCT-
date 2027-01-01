@@ -18,6 +18,25 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The seismic run's own sentences. The English is the key and this is the
+  // page's: the engine asks arf() for one side and enf() for the other, so a
+  // plate printed in either language reads the sentence in that language.
+  'Missing input: {0} — no number is computed without it.':
+      'مدخل ناقص: {0} — مفيش رقم بيتحسب من غيره.',
+  'The relative drift d_r ν = {0} mm at a storey {1} m high — the limit is '
+      '{2} mm (8-8-3-2 p.154 · ν = {3} from table 8-10)':
+      'الحركة النسبية d_r ν = {0} مم في دور ارتفاعه {1} م — الحد {2} مم '
+      '(8-8-3-2 p.154 · ν = {3} من جدول 8-10)',
+  'Overturning: the moment {0} kN·m against a resistance of {1} kN·m '
+      '(0.90D + S) = a factor of {2} against the limit {3}. The factor is the '
+      "project's input: 8-8-2-4 p.151 asks for the check and prints no factor.":
+      'الانقلاب: عزم القلب {0} kN.m مقابل مقاومة {1} kN.m (0.90D + S) = معامل '
+      '{2} والحد {3} — المعامل ده مدخل المشروع، والبند 8-8-2-4 ص.151 بيطلب '
+      'الفحص ومابيديش معامل.',
+  'Sliding: the horizontal force {0} kN against a friction of {1} kN '
+      '(μ = {2}) = a factor of {3} against the limit {4} (8-8-2-4 p.151)':
+      'الانزلاق: قوة أفقية {0} kN مقابل احتكاك {1} kN (μ = {2}) = معامل {3} '
+      'والحد {4} (8-8-2-4 p.151)',
   'computed here, not from a workbook': 'محسوبة هنا، مش من ملف شيت',
 
   // The footing's shrinkage row: one sentence with two slots, and the two limbs
