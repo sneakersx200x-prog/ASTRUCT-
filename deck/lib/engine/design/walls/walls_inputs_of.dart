@@ -6,7 +6,6 @@
 // stays missing - the caller refuses by name rather than designing on a
 // default.
 
-import '../../input/project/project_inputs.dart';
 import '../../input/tools/number_input.dart' show finiteNum;
 import '../../input/covers/cover_table.dart'
     show CoverColumn, designCoverOrNull;
@@ -107,7 +106,14 @@ class WallInputsOfProject {
         if (dcs == null) 'dcs',
         if (ka == null) 'ka',
         if (cbd == null) 'cbd',
-        if (coverMm == null) 'cover',
+        // Two different fields, and the refusal names the one that is missing.
+        // It said 'cover' for both, so a project whose exposure section was
+        // never chosen was told to enter a cover it had already entered, and
+        // the wall page was a dead end: a refusal with no way to answer it is
+        // a page that never computes.
+        if (coverMm == null && exposureSection == null)
+          'Exposure section, Table 4-11',
+        if (coverMm == null && exposureSection != null) 'cover',
         if (verticalBarMm == null) 'vertical bar',
         if (verticalSpacingMm == null) 'vertical spacing',
         if (horizontalBarMm == null) 'horizontal bar',
@@ -141,11 +147,23 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     fcu: fcu,
     fy: fy,
   );
-  final ProjectInputs inputs = ProjectInputs(project: project);
   final double? columnBar = columnBarFor(project, model);
   final double? verticalBarMm =
       finiteOf(project?.value<num>('walls', 'verticalBarMm'));
-  final double? typedCoverMm = finiteOf(coverInputs(inputs).columnMm);
+  // The cover the wall is designed with, read from the key a screen writes.
+  //
+  // `coverInputs` answers the calculator's cover row, and its own read falls
+  // back to the placeholder 25 mm when the project holds no cover - a number
+  // that passes every minimum and belongs to nobody's building. The wall does
+  // not design on it: the typed cover is the project's `cover/column`, and a
+  // project without one refuses by name.
+  //
+  // The wall has no cover key of its own, and it does not need one: the sheet's
+  // Walls C8 prints cov_w with the note that it defaults to the column cover
+  // cov_c, so one cover for the building is the sheet's own rule and the wall
+  // reads the column's.
+  final double? typedCoverMm = finiteOf(project?.value<num>('cover', 'column'));
+  final ExposureSection? exposureSection = projectExposureSection(project);
   return WallInputsOfProject(
     fcu: fcu,
     fy: fy,
@@ -177,16 +195,16 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // section behind it is not a cover either: designCoverOrNull answers null
     // where the old read answered the typed number, which the table allows for
     // section 1 at f_cu > 25 and for nothing else.
-    coverMm: typedCoverMm == null
+    coverMm: typedCoverMm == null || exposureSection == null
         ? null
         : designCoverOrNull(
             typedMm: typedCoverMm,
-            section: projectExposureSection(project),
+            section: exposureSection,
             column: CoverColumn.wallsAndSolidSlabs,
             fcu: fcu ?? 0,
             largestBarMm: verticalBarMm ?? 0,
           )?.mm,
-    exposureSection: projectExposureSection(project),
+    exposureSection: exposureSection,
     verticalBarMm: verticalBarMm,
     verticalSpacingMm:
         finiteOf(project?.value<num>('walls', 'verticalSpacingMm')),
