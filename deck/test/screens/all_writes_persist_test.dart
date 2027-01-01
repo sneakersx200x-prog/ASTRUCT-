@@ -84,11 +84,21 @@ Widget _page(AppState state, Widget child) => AppScope(
   ),
 );
 
-/// Whether any module in the project now holds the number he typed.
-bool _inProject(Project p, double v) => p.modules.values.any(
-      (Map<String, dynamic> m) =>
-          m.values.any((Object? x) => x is double && x == v),
-    );
+/// Whether the project now holds the number he typed, at any depth.
+///
+/// The pages do not all write a flat key. The mix page writes its whole block -
+/// a map of the numbers he filled - as the value of one key
+/// (mix_screen.dart:123, setValue('materials', 'mix', _block)), so the number he
+/// typed sits two levels down. A scan of one level said the page never wrote it
+/// and the page was right all along.
+bool _inProject(Project p, double v) => _holdsNumber(p.toJson(), v);
+
+bool _holdsNumber(Object? node, double v) {
+  if (node is num) return node == v;
+  if (node is Map) return node.values.any((Object? x) => _holdsNumber(x, v));
+  if (node is Iterable) return node.any((Object? x) => _holdsNumber(x, v));
+  return false;
+}
 
 /// Whether any field on the page is showing it after the page is opened again.
 bool _onPage(WidgetTester tester, double v) => tester
@@ -98,8 +108,11 @@ bool _onPage(WidgetTester tester, double v) => tester
       return double.tryParse(text) == v;
     });
 
+enum _Target { number, name }
+
 class _Page {
-  const _Page(this.name, this.file, this.build);
+  const _Page(this.name, this.file, this.build,
+      {this.target = _Target.number});
 
   /// The name the run prints. It is the screen's name, because a failure that
   /// says "a page lost its number" sends nobody anywhere.
@@ -110,6 +123,12 @@ class _Page {
   final String file;
 
   final Widget Function(Project project) build;
+
+  /// What the first field of this page writes, so the case asks the project the
+  /// question the page answers. One page writes the project's own name, which is
+  /// a string on the project and not a number in a module
+  /// (project_data_screen.dart:631 'Project name' -> :434 p.name = value).
+  final _Target target;
 }
 
 final List<_Page> _pages = <_Page>[
@@ -128,7 +147,7 @@ final List<_Page> _pages = <_Page>[
   _Page('panelled', 'lib/screens/panelled/panelled_screen.dart', (Project p) => PanelledScreen(project: p)),
   _Page('pile cap', 'lib/screens/pile_cap_screen.dart', (Project p) => const PileCapScreen()),
   _Page('plan editor', 'lib/screens/plan_editor_screen.dart', (Project p) => const PlanEditorScreen()),
-  _Page('project data', 'lib/screens/project_data/project_data_screen.dart', (Project p) => ProjectDataScreen(project: p)),
+  _Page('project data', 'lib/screens/project_data/project_data_screen.dart', (Project p) => ProjectDataScreen(project: p), target: _Target.name),
   _Page('projects', 'lib/screens/projects_screen.dart', (Project p) => const ProjectsScreen()),
   _Page('portal frame', 'lib/screens/frame/portal_frame_screen.dart', (Project p) => const PortalFrameScreen()),
   _Page('seismic', 'lib/screens/seismic/seismic_screen.dart', (Project p) => const SeismicScreen()),
@@ -196,9 +215,15 @@ void main() {
       await tester.enterText(fields.first, '321.5');
       await tester.pumpAndSettle();
 
-      expect(_inProject(project, _typed), isTrue,
-          reason: '${page.name}: the first field took a number and the project '
-              'did not get it');
+      if (page.target == _Target.name) {
+        expect(project.name, '321.5',
+            reason: '${page.name}: the first field is the project name, and the '
+                'project kept a different name than the one he typed');
+      } else {
+        expect(_inProject(project, _typed), isTrue,
+            reason: '${page.name}: the first field took a number and the '
+                'project did not get it');
+      }
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(_page(state, page.build(project)));
