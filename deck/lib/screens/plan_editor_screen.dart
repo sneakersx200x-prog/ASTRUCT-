@@ -1208,7 +1208,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Text(
-                      _penArmed
+                      // The hand over the pen is not the pen: the sentence
+                      // follows what a drag will do now, not what is stored
+                      // under the hand.
+                      _penArmed && !_hand
                           ? tr('the pen is down: drag on the sheet to draw a wall')
                           : tr('no rows yet: tap + and pick Wall, then drag on the sheet'),
                       textAlign: TextAlign.center,
@@ -1237,7 +1240,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: IgnorePointer(
                 child: _instruction(
                   t,
-                  _penArmed
+                  _penArmed && !_hand
                       ? tr('the pen is down: drag on the sheet to draw a wall')
                       : null,
                 ),
@@ -1390,20 +1393,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           // used buttons at 20 dp - a target a thumb misses and reads as a dead
           // control.
           _barButton(
-            tooltip: _penArmed
+            // The pen reads up while the hand is down: two modes lit at once
+            // is a screen that says two things, and the man then cannot tell
+            // which one his next drag will obey. The pen is not put away - it
+            // comes back armed the moment the hand lifts.
+            tooltip: _penArmed && !_hand
                 ? tr('Pen is up: tap to put it down')
                 : tr('Pick the pen up: drag on the sheet to draw a wall'),
             onPressed: () => setState(() {
-              _penArmed = !_penArmed;
-              if (_penArmed) {
-                _erasing = false;
-                _hand = false;
+              if (_penArmed && !_hand) {
+                _penArmed = false;
+                return;
               }
+              _penArmed = true;
+              _erasing = false;
+              _hand = false;
             }),
             icon: Icon(
-              _penArmed ? Icons.draw : Icons.edit_outlined,
+              _penArmed && !_hand ? Icons.draw : Icons.edit_outlined,
               size: 18,
-              color: _penArmed ? t.blue : t.muted,
+              color: _penArmed && !_hand ? t.blue : t.muted,
             ),
           ),
           if (_selected == null)
@@ -2003,8 +2012,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       _selected = null;
       _selectedItem = null;
     }),
-    penArmed: _penArmed,
-    onPenArmed: (bool v) => setState(() => _penArmed = v),
+    // The hand is a mode over the pen, not a second pen: while it is down the
+    // canvas is told so, and the pen reads up so nothing on the screen says two
+    // things at once. Lifting the hand puts the pen back the way it was.
+    penArmed: _penArmed && !_hand,
+    handMode: _hand,
+    onPenArmed: (bool v) => setState(() {
+      _penArmed = v;
+      if (v) _hand = false;
+    }),
     onDrawingChanged: (bool v) {
       if (v != _drawing) setState(() => _drawing = v);
     },

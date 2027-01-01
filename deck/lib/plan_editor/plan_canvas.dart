@@ -185,6 +185,7 @@ class PlanCanvas extends StatefulWidget {
     this.onDrawingChanged,
     this.onDrawDropped,
     this.penArmed = false,
+    this.handMode = false,
     this.onCleared,
     this.sections = const <String, MemberSection>{},
     this.showSections = false,
@@ -227,6 +228,16 @@ class PlanCanvas extends StatefulWidget {
   /// remembers its own pen and a menu that remembers another is a sheet that
   /// draws when the page says it is not drawing.
   final bool penArmed;
+
+  /// The hand is down: the sheet is what the finger moves, and the pen draws
+  /// nothing while it is.
+  ///
+  /// The bar had a hand button that only changed its own colour: the flag was
+  /// set on the page and never reached the canvas, so a man who tapped it and
+  /// dragged got a wall drawn across his drawing - the exact gesture the button
+  /// exists to prevent. The pen keeps its state underneath, so lifting the hand
+  /// puts the pen back the way it was.
+  final bool handMode;
 
   /// A hold that named nothing: the sheet was pressed where no wall, no piece
   /// and no member is. The page lets go of what it was holding, because a
@@ -445,6 +456,10 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   /// Whether the pen is up, from wherever it is owned.
   bool get _armed => widget.onPenArmed == null ? _ownPen : widget.penArmed;
+
+  /// Whether a finger on the sheet draws. The hand takes that away without
+  /// taking the pen away: the pen is still picked up when the hand lifts.
+  bool get _draws => _armed && !widget.handMode;
 
   /// Where a one-finger drag that draws a wall started, in model metres.
   Offset? _dragFrom;
@@ -704,7 +719,12 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// The end of a wall under [p], within the tolerance a snap uses: the same
   /// finger that would catch the point catches the end.
   ({String id, bool start})? _endAt(Offset p) {
-    final double tol = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM);
+    // The same reach the members got, and for the same reason: a fingertip is
+    // about 40 px across, and a 14 px end is a target a thumb misses. Inside
+    // the reach the end wins over the bare sheet; outside it the press is the
+    // sheet's and the finger pans.
+    final double reachPx = math.max(widget.settings.tolerancePx.toDouble(), kMemberReachPx);
+    final double tol = reachPx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM);
     ({String id, bool start})? best;
     var bestD = tol;
     for (final PlanWall w in widget.source.walls) {
@@ -759,8 +779,12 @@ class PlanCanvasState extends State<PlanCanvas> {
       _panned = false;
       _held = false;
       final Offset at = _view.toModel(e.localPosition);
-      final String? item = widget.cutMode ? null : _itemAt(at);
-      final ({String id, bool start})? picked = (widget.cutMode || item != null) ? null : _endAt(at);
+      // The hand takes nothing: no piece, no end, no wall body. A finger that
+      // grabbed something would drag that instead of the sheet.
+      final bool taking = !widget.handMode;
+      final String? item = (widget.cutMode || !taking) ? null : _itemAt(at);
+      final ({String id, bool start})? picked =
+          (widget.cutMode || item != null || !taking) ? null : _endAt(at);
       setState(() {
         _movingItem = item;
         _itemTo = item == null ? null : at;
@@ -771,7 +795,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         // furniture before both. With the pen up a drag draws instead, and
         // nothing is taken: the wall stays where it is.
         final String? body =
-            (!_armed && !widget.cutMode && picked == null && item == null)
+            (taking && !_draws && !widget.cutMode && picked == null && item == null)
                 ? _wallAt(at)
                 : null;
         _movingWall = body;
@@ -783,7 +807,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         // wall's end is moving that end, and a finger on a piece of furniture
         // is moving the furniture. A draw that started anyway would leave a
         // wall behind the thing the man meant to move.
-        if (_armed && _moving == null && _movingItem == null) {
+        if (_draws && _moving == null && _movingItem == null) {
           _dragFrom = _hit?.point ?? _view.toModel(e.localPosition);
         }
       });
@@ -800,7 +824,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       // lands after the finger has started to move. Two fingers that land
       // before anything has moved are a deliberate look around, and the sheet
       // moves - that is what two fingers are for.
-      if (_armed && _dragging) return;
+      if (_draws && _dragging) return;
       final List<Offset> p = _pointers.values.toList();
       _pinchStart = (p[0] - p[1]).distance;
       _pinchFocal = (p[0] + p[1]) / 2;
@@ -819,7 +843,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     final Offset before = _pointers[e.pointer]!;
     _pointers[e.pointer] = e.localPosition;
 
-    final bool drawing = _armed && _dragging;
+    final bool drawing = _draws && _dragging;
     if (drawing && _primary != null && e.pointer != _primary) return;
     if (_pointers.length >= 2 && !drawing) {
       final List<Offset> p = _pointers.values.toList();
@@ -854,7 +878,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       setState(() => _wallDelta = delta);
       return;
     }
-    if (_armed && _moving == null && _movingItem == null) {
+    if (_draws && _moving == null && _movingItem == null) {
       setState(() => _updateCursor(e.localPosition));
       return;
     }
@@ -1086,7 +1110,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       // with the pen down has drawn a line, and the line is what the man asked
       // for. Ending it here left the preview on the sheet and the wall nowhere,
       // which is the same silent drop the page is being taught to name.
-      final bool drew = _armed && _dragging && _dragFrom != null;
+      final bool drew = _draws && _dragging && _dragFrom != null;
       if (drew) {
         _held = false;
       } else {
@@ -1168,10 +1192,10 @@ class PlanCanvasState extends State<PlanCanvas> {
     // the pen armed places the next point of a chain, and reporting it as a
     // dropped line put a red bar on the page for the most ordinary gesture on
     // it. Only a drag that moved says anything.
-    if (dragFrom != null && _dragging && !_armed) {
+    if (dragFrom != null && _dragging && !_draws) {
       widget.onDrawDropped?.call(tr('the pen went up mid-drag'));
     }
-    if (_armed && _dragging && dragFrom != null) {
+    if (_draws && _dragging && dragFrom != null) {
       // A drag with the pen up is a wall: the finger went down at one point and
       // lifted at another, and that is the line. The chain carries on from the
       // point the finger left, so a room is four drags and no extra taps.
@@ -1208,7 +1232,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (i != null) widget.onColumnTap?.call(i.$1, i.$2);
       return;
     }
-    if (wasSingle && tap && _hit != null && !_armed) {
+    if (wasSingle && tap && _hit != null && !_draws) {
       // The pen is down: a tap on the sheet names nothing and draws nothing.
       setState(() {
         _anchor = null;
@@ -1318,7 +1342,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               readOnly: widget.readOnly,
               labelSink: _labels,
               balloonSink: _balloons,
-              penArmed: _armed,
+              penArmed: _draws,
               sections: widget.sections,
               showSections: widget.showSections,
             ),
@@ -1332,7 +1356,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         final Widget withBadge = Stack(
           children: <Widget>[
             Positioned.fill(child: painted),
-            if (_armed)
+            if (_draws)
               // The badge sat centred across the top, and the column cards
               // sit at the top-start: on an Arabic page the two landed on top
               // of each other and the card's 500x500 / 10Ø16 / cover 25 were
