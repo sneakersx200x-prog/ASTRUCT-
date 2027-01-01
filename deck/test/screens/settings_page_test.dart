@@ -17,6 +17,7 @@ import 'package:astruct/shell/top_bar.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/app_version.dart';
 
 Future<void> _fonts() async {
   final Map<String, String> faces = <String, String>{
@@ -41,6 +42,14 @@ void main() {
   // shot tests freeze it, and the golden is taken once on it.
   setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
   tearDown(() => saveClock = DateTime.now);
+  // The footer prints the build. A real build number in a golden moves with
+  // every pubspec bump, so it is fixed the way the save clock is fixed.
+  setUp(() => installedStampText = () => 'v0.0.0 (build 0)');
+  tearDown(() => installedStampText = () => installedStamp);
+  // The copyright year is a clock too: a golden that carries it breaks every
+  // January, and the year is not a fact about the code.
+  setUp(() => footerYear = () => 2026);
+  tearDown(() => footerYear = () => DateTime.now().year);
 
   testWidgets('the settings page, Arabic, dark, at 360', (WidgetTester t) async {
     // The size he reads it at, so the picture is the page and not a wide

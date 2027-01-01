@@ -28,6 +28,18 @@ const int kAppBuild = int.fromEnvironment(
 /// report both print, so the two cannot disagree about which build he runs.
 String get installedStamp => 'v$kAppVersion (build $kAppBuild)';
 
+/// What a screen prints for the build it runs. One seam, so a picture test can
+/// fix it: a golden that carries a real build number moves every time the
+/// pubspec's "+build" moves, and a baseline that moves on its own is a baseline
+/// nobody reads. The default is the real stamp; only a test replaces it.
+String Function() installedStampText = () => installedStamp;
+
+/// The year the footer prints. It is a clock, so it is the same kind of value
+/// as the save stamp: a golden that carries the current year is a baseline that
+/// breaks every January, and the year a test renders is not a fact about the
+/// code. The default is the real clock; a picture test fixes it.
+int Function() footerYear = () => DateTime.now().year;
+
 /// The commit the APK was built from, empty in a build that was not told.
 ///
 /// A fault report names the build it came from; a build number says which

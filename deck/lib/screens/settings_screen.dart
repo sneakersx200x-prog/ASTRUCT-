@@ -123,10 +123,10 @@ class SettingsScreen extends StatelessWidget {
               // settings screen. The screen was there; the number was not.
               // One expression, the same one the notice prints, so the two
               // cannot disagree about which build he has.
-              Text(installedStamp,
+              Text(installedStampText(),
                   style: ts(context, size: 12, color: t.muted)),
               const SizedBox(height: 4),
-              Text('© ${DateTime.now().year}',
+              Text('© ${footerYear()}',
                   style: ts(context, size: 12, color: t.muted)),
             ],
           ),

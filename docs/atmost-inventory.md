@@ -82,3 +82,17 @@ for, and which number do we have".
 | `results/uplift.dart` | 91 | uplift | `-` | `-` |
 
 **66 rows.**
+
+## One row to read before you touch it
+
+`panelled_beams.dart:553` — *Stirrup legs per bar in the layer* — has **both
+sides inverted and the inversion cancels**: `value` is the bars in the layer and
+`limit` is the legs (the names are the wrong way round for the old convention),
+and the row also takes `atMost: false` (a floor), so the printed ratio is
+legs over bars. The answer is right for two wrong reasons.
+
+Do not fix one of the two alone: flipping the direction by itself makes the row
+go red while it is correct, and swapping the names by itself leaves the direction
+wrong. Under `provided`/`requirement` the row is `provided: stirrupLegs`,
+`requirement: barsPerLayer`, and the ratio stays 2.0 - the same number, this time
+for a reason the row states.
