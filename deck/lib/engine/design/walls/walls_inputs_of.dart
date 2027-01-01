@@ -9,7 +9,11 @@
 import '../../input/tools/number_input.dart' show finiteNum;
 import '../../input/covers/cover_table.dart'
     show CoverColumn, designCoverOrNull;
+import '../../input/covers/durability_table.dart'
+    show projectDurabilityCondition;
 import '../../input/project/crack_section.dart';
+import '../../input/project/project_inputs.dart'
+    show ProjectInputs, designFireMm;
 import '../../input/project/project.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
 import '../column/column_engine.dart';
@@ -195,6 +199,12 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // section behind it is not a cover either: designCoverOrNull answers null
     // where the old read answered the typed number, which the table allows for
     // section 1 at f_cu > 25 and for nothing else.
+    // The same four floors every other member is designed on: the typed cover,
+    // جدول (٤-١٣) for the project's section, the environment's own table, and
+    // the fire clause at the project's period. This read passed the first two
+    // and left `fireMm` and `durabilityMm` at their defaults of zero, so a wall
+    // was designed on 25 mm while the cover card, the slabs and the stairs
+    // designed the same building on 40.
     coverMm: typedCoverMm == null || exposureSection == null
         ? null
         : designCoverOrNull(
@@ -203,6 +213,14 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
             column: CoverColumn.wallsAndSolidSlabs,
             fcu: fcu ?? 0,
             largestBarMm: verticalBarMm ?? 0,
+            fireMm: designFireMm(ProjectInputs(project: project), 'column'),
+            durabilityMm:
+                projectDurabilityCondition(project)?.coverMm(
+                  prestressed:
+                      project?.value<String>('cover', 'prestressed') == 'yes' ||
+                      project?.value<String>('cover', 'prestressed') == 'true',
+                ) ??
+                0,
           )?.mm,
     exposureSection: exposureSection,
     verticalBarMm: verticalBarMm,

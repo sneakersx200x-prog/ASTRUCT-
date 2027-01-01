@@ -6,6 +6,7 @@
 // not hold is named in [missing] rather than filled with a default - a slab
 // designed on a span nobody entered is a slab of another building.
 import '../covers/cover_table.dart' show CoverColumn, designCoverOrNull;
+import '../covers/durability_table.dart' show projectDurabilityCondition;
 import 'crack_section.dart';
 import 'project.dart';
 import 'project_inputs.dart' show ProjectInputs, designFireMm;
@@ -127,6 +128,15 @@ SlabFromProject slabFromProject(Project? project) {
         fcu: num(SlabKeys.fcu) ?? 0,
         largestBarMm: num(SlabKeys.barDia) ?? 0,
         fireMm: designFireMm(ProjectInputs(project: project), 'slab'),
+        // The environment's own table, the floor the cover card has always
+        // taken and this read never did: a slab under a condition asking 35
+        // was designed on the fire clause's 30.
+        durabilityMm: projectDurabilityCondition(project)?.coverMm(
+          prestressed:
+              project?.value<String>('cover', 'prestressed') == 'yes' ||
+              project?.value<String>('cover', 'prestressed') == 'true',
+        ) ??
+            0,
       )?.mm,
     },
     barMm: num(SlabKeys.barDia),

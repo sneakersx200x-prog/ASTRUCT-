@@ -16,6 +16,8 @@ import '../model/building_model.dart';
 import 'slab_two_way.dart';
 import '../../input/covers/cover_table.dart'
     show CoverColumn, designCoverOrNull;
+import '../../input/covers/durability_table.dart'
+    show projectDurabilityCondition;
 import '../../input/project/crack_section.dart';
 
 /// One panel's design, with the place it came from.
@@ -307,6 +309,12 @@ double? slabCoverMm(ProjectInputs inputs) {
     fcu: inputs.project?.value<num>('slab', 'fcu')?.toDouble() ?? 0,
     largestBarMm: inputs.project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
     fireMm: designFireMm(inputs, 'slab'),
+    durabilityMm: projectDurabilityCondition(inputs.project)?.coverMm(
+      prestressed:
+          inputs.project?.value<String>('cover', 'prestressed') == 'yes' ||
+          inputs.project?.value<String>('cover', 'prestressed') == 'true',
+    ) ??
+        0,
   )?.mm;
 }
 
