@@ -58,13 +58,13 @@ void main() {
     expect(m.slabThicknessM, closeTo(0.20, 1e-9));
     expect(m.loads.slabThicknessM, closeTo(0.20, 1e-9),
         reason: 'the loads weigh the same slab the design is given');
-    expect(m.loads.slabSelfKnm2, closeTo(0.20 * 25, 1e-9));
+    expect(m.loads.slabSelfKnm2!, closeTo(0.20 * 25, 1e-9));
   });
 
   test('no thickness beside the loads leaves the loads\' own', () {
     final BuildingModel m = _model(loadsThickness: 0.18);
     expect(m.slabThicknessM, closeTo(0.18, 1e-9));
-    expect(m.loads.slabSelfKnm2, closeTo(0.18 * 25, 1e-9));
+    expect(m.loads.slabSelfKnm2!, closeTo(0.18 * 25, 1e-9));
   });
 
   test('the design and the dead load move together', () {
@@ -74,7 +74,7 @@ void main() {
     final int tThick = slabPanelsForModel(thick).panels.first.design.thickness.round();
     expect(tThin, 140);
     expect(tThick, 200);
-    expect(thick.loads.slabSelfKnm2, greaterThan(thin.loads.slabSelfKnm2),
+    expect(thick.loads.slabSelfKnm2!, greaterThan(thin.loads.slabSelfKnm2!),
         reason: 'the heavier slab is the one the design is given');
   });
 

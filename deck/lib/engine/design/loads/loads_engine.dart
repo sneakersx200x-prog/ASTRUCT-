@@ -5,6 +5,7 @@
 // is named beside it. The engine is not the evaluator: it does not read his
 // formulas, it does the arithmetic itself and then the test compares the two.
 
+import '../slab/slab_self_weight.dart';
 import '../../input/loads/loads_inputs.dart';
 import 'gravity_combination.dart';
 import '../../input/tools/eval_graph.dart';
@@ -114,7 +115,36 @@ LoadsResult? computeLoads(LoadsInputs i) {
   final roofFinishes = i.roofFinishes!;
   final live = i.live!;
   final roofLive = i.roofLive!;
-  final selfWeight = i.gConc * i.tSlab / 1000;
+  // The floor's own weight, by the floor this building has. A solid slab weighs
+  // its thickness; a hollow-block floor weighs its topping, its ribs and its
+  // blocks, and the blocks are an input nobody may invent. An unstated block
+  // density leaves the figure unknown, and an unknown is not a lighter slab:
+  // this returns null rather than weighing a ribbed floor as solid concrete.
+  final SlabSelfWeight slabWeight = slabSelfWeight(
+    SlabSelfInputs(
+      kind: i.slabKind,
+      thicknessM: i.tSlab / 1000,
+      concreteKnm3: i.gConc,
+      toppingMm: i.toppingMm,
+      ribWidthMm: i.ribWidthMm,
+      ribSpacingMm: i.ribSpacingMm,
+      depthMm: i.ribDepthMm,
+      blockKnm3: i.blockKnm3,
+    ),
+  );
+  // A solid slab stated with no thickness or no density weighs nothing: the
+  // zero is the engineer's number, not a missing one, and the chain that
+  // divides by it already has its own answer for a zero load. Anything else the
+  // slab engine cannot produce - a ribbed floor with no block density, say - is
+  // a refusal, because a figure nobody gave would be inherited by every element
+  // in the building.
+  double? selfWeight = slabWeight.knm2;
+  if (selfWeight == null &&
+      slabWeight.missing.length == 1 &&
+      slabWeight.missing.first == SlabSelfMissing.thickness) {
+    selfWeight = 0;
+  }
+  if (selfWeight == null) return null;
   final superDead = finishes + plaster + partitions + extra;
   final deadFloor = selfWeight + superDead;
   final deadRoof = selfWeight + roofFinishes + plaster + extra;

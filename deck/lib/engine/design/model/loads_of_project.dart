@@ -7,6 +7,7 @@
 // alone, and the failure surfaced as "the frame does not balance in x" - with
 // the beam load, and the beams, missing. Two builders of one building is how
 // that happens; this is the one reader both of them use.
+import '../slab/slab_self_weight.dart' show SlabKind;
 import '../../input/loads/load_model.dart';
 import '../../input/loads/loads_inputs.dart';
 import '../../input/project/project.dart';
@@ -72,6 +73,21 @@ LoadModel loadsOfProject(Project p, {required double slabThicknessM}) {
       roofFinishes: roofFinishes,
       live: live,
       roofLive: roofLive,
+      // The floor this building has. `slab.type` is the project's own cell: 1 is
+      // a hollow-block floor, 2 a waffle, anything else - and nothing - a solid
+      // slab. The rib geometry and the block's density travel with it; without
+      // the density a hollow floor has no self weight, and the chain says so
+      // instead of weighing the blocks as concrete.
+      slabKind: switch (p.maybeNumber('slab', 'type')) {
+        1 => SlabKind.hollowBlock,
+        2 => SlabKind.waffle,
+        _ => SlabKind.solid,
+      },
+      toppingMm: p.maybeNumber('slab', 'toppingMm'),
+      ribWidthMm: p.maybeNumber('slab', 'ribWidthMm'),
+      ribSpacingMm: p.maybeNumber('slab', 'ribSpacingMm'),
+      ribDepthMm: p.maybeNumber('slab', 'ribDepthMm'),
+      blockKnm3: p.maybeNumber('slab', 'blockKnm3'),
     ),
     slabThicknessM: slabThicknessM,
     // The wall's line load and its clear height, from the project when it holds

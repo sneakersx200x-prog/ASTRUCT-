@@ -42,9 +42,10 @@ class FrameLoadInputs {
     // The factors are the governing combination's own, so the frame is loaded
     // on the same equation the design load is on.
     final GravityCombination? g = l.gravity;
-    if (sdl == null || live == null || g == null) return null;
+    final double? slabDead = l.slabSelfKnm2;
+    if (sdl == null || live == null || g == null || slabDead == null) return null;
     return FrameLoadInputs(
-      slabDeadKnm2: l.slabSelfKnm2,
+      slabDeadKnm2: slabDead,
       finishesDeadKnm2: sdl,
       liveKnm2: live,
       wallKnm: l.wallKnm,

@@ -19,7 +19,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// joins this list with its own.
 const Map<String, String> allowed = <String, String>{
   'lib/engine/input/loads/load_model.dart': 'the class itself',
-  'lib/state/app_state.dart': 'the one builder: the project\'s loads, or none',
+  // The one builder moved here from `app_state.dart`, and the list kept the old
+  // name: the guard then reported a door that had not moved and stopped
+  // reporting the file that had it. Same one door, new address.
+  'lib/engine/design/model/loads_of_project.dart':
+      'the one builder: the project\'s loads, or none',
   'lib/engine/design/model/building_model.dart':
       'folds a handed-in thickness into the loads it was given',
   'lib/plate_kernel/bridge/reference_building.dart':

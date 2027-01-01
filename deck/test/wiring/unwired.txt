@@ -65,7 +65,6 @@ lib/engine/design/quantities/project_cost.dart|wire|what the building costs in m
 lib/engine/design/seismic/seismic_note_text.dart|wire|the one sentence about seismic actions, kept free of Flutter so a test can read it; only the DXF files (superseded) import it
 lib/engine/design/slab/slab_panel_continuity.dart|wire|which edges a panel shares with its neighbour and what that does to its moments; the slab screen designs without it
 lib/engine/design/slab/slab_project_design.dart|wire|the slab's design off the values the input layer read; imported by slab_from_project.dart (unreachable) and one persistence test
-lib/engine/design/slab/slab_self_weight.dart|wire|the slab's own weight by the floor this building actually has; only its own test calls it
 lib/engine/design/slab/slab_yield_line.dart|wire|the yield-line condition for a panel, two clause references; no screen runs a yield-line check
 lib/engine/design/stair/stair_bars.dart|wire|the stair's bar calls in one place, so the schedule and the drawing cannot disagree; imported only by the superseded stair DXF and a test
 lib/engine/design/stair/stair_board_link.dart|wire|the stair's takeoff for the bill of quantities; the board counts a stair without it

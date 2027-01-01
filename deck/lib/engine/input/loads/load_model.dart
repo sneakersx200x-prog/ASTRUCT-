@@ -13,6 +13,7 @@
 //
 // Pure Dart: no Flutter, no file.
 
+import '../../design/slab/slab_self_weight.dart';
 import '../../design/loads/gravity_combination.dart';
 import 'loads_inputs.dart';
 
@@ -24,6 +25,12 @@ class LoadModel {
     required this.liveKnm2,
     required this.wallKnm2,
     required this.wallHeightM,
+    this.slabKind = SlabKind.solid,
+    this.toppingMm,
+    this.ribWidthMm,
+    this.ribSpacingMm,
+    this.ribDepthMm,
+    this.blockKnm3,
   });
 
   /// The project's loads: the seven inputs of the Loads screen, the slab's
@@ -52,6 +59,12 @@ class LoadModel {
       liveKnm2: i.live,
       wallKnm2: wallKnm2,
       wallHeightM: wallHeightM,
+      slabKind: i.slabKind,
+      toppingMm: i.toppingMm,
+      ribWidthMm: i.ribWidthMm,
+      ribSpacingMm: i.ribSpacingMm,
+      ribDepthMm: i.ribDepthMm,
+      blockKnm3: i.blockKnm3,
     );
   }
 
@@ -80,7 +93,13 @@ class LoadModel {
       sdlKnm2 = null,
       liveKnm2 = null,
       wallKnm2 = 0,
-      wallHeightM = 0;
+      wallHeightM = 0,
+      slabKind = SlabKind.solid,
+      toppingMm = null,
+      ribWidthMm = null,
+      ribSpacingMm = null,
+      ribDepthMm = null,
+      blockKnm3 = null;
 
   /// The slab's thickness, which is the input the self weight is computed
   /// from. It is the model's one number, read here rather than typed again.
@@ -89,8 +108,27 @@ class LoadModel {
   /// kN/m3, his Inputs C30, from the Loads screen.
   final double concreteKnm3;
 
-  /// The slab's own weight: thickness x density.
-  double get slabSelfKnm2 => slabThicknessM * concreteKnm3;
+  /// What the floor is made of, and the ribbed floor's geometry and block
+  /// density. Solid when the project has not said otherwise.
+  final SlabKind slabKind;
+  final double? toppingMm, ribWidthMm, ribSpacingMm, ribDepthMm, blockKnm3;
+
+  /// The slab's own weight, from the floor this building has - not thickness
+  /// times density, which weighed a hollow-block floor as solid concrete. Null
+  /// when a ribbed floor's block density is not entered: an unknown weight is
+  /// not a lighter slab, and the chain that needs it says so.
+  double? get slabSelfKnm2 => slabSelfWeight(
+    SlabSelfInputs(
+      kind: slabKind,
+      thicknessM: slabThicknessM,
+      concreteKnm3: concreteKnm3,
+      toppingMm: toppingMm,
+      ribWidthMm: ribWidthMm,
+      ribSpacingMm: ribSpacingMm,
+      depthMm: ribDepthMm,
+      blockKnm3: blockKnm3,
+    ),
+  ).knm2;
 
   /// His Loads C25: flooring, soffit plaster, partitions and extra, added.
   /// Null until all four are entered.
@@ -112,7 +150,8 @@ class LoadModel {
   /// The total dead load, kN/m2: the slab's own weight and the four inputs.
   double? get totalDeadKnm2 {
     final sdl = sdlKnm2;
-    return sdl == null ? null : slabSelfKnm2 + sdl;
+    final self = slabSelfKnm2;
+    return sdl == null || self == null ? null : self + sdl;
   }
 
   /// The design load, kN/m2: the governing gravity combination of the table,

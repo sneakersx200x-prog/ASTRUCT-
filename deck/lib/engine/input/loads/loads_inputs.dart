@@ -1,3 +1,4 @@
+import '../../design/slab/slab_self_weight.dart' show SlabKind;
 // What the areal load chain is given, and the code's own load factors.
 //
 // The engine reads this and nothing else: the project holds it, so the class it
@@ -24,6 +25,12 @@ class LoadsInputs {
     this.roofFinishes,
     this.live,
     this.roofLive,
+    this.slabKind = SlabKind.solid,
+    this.toppingMm,
+    this.ribWidthMm,
+    this.ribSpacingMm,
+    this.ribDepthMm,
+    this.blockKnm3,
   });
 
   final double gConc; // kN/m3  Inputs!C30
@@ -42,6 +49,23 @@ class LoadsInputs {
   final double? roofFinishes; // kN/m2  Inputs!C78
   final double? live; // kN/m2  Inputs!C135
   final double? roofLive; // kN/m2  Inputs!C79
+
+  /// What the floor is made of. Solid when the project has not said, because a
+  /// slab that has not been described as hollow is the one the drawing shows.
+  final SlabKind slabKind;
+
+  /// The ribbed floor's geometry, in mm, and the block's density in kN/m3.
+  ///
+  /// The block's density is the engineer's input and has no default: a hollow
+  /// floor whose blocks are not described weighs nothing here rather than
+  /// being weighed as solid concrete, which is 35 per cent heavier on a 300 mm
+  /// floor with 200 mm blocks - a figure every beam, column and footing in the
+  /// building would inherit.
+  final double? toppingMm;
+  final double? ribWidthMm;
+  final double? ribSpacingMm;
+  final double? ribDepthMm;
+  final double? blockKnm3;
 
   static const Map<String, String> cells = {
     'gConc': 'C30',
