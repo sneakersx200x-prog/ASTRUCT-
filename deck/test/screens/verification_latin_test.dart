@@ -4,8 +4,8 @@
 // translated label, a colon, and an untranslated body - which is not a sentence
 // in either language. That shape is asserted at zero here. The wider count of
 // rows whose note or source is still English on an Arabic page is pinned and may
-// only shrink; it is 172 of 540 on this head and every one of them is work, not
-// a decision.
+// only shrink; it is 77 of 540 on this head, behind 8 distinct sentences (7
+// notes and 1 source line), and every one of them is work, not a decision.
 import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check_text.dart';
@@ -46,9 +46,10 @@ void main() {
     expect(offenders, isEmpty,
         reason: 'an Arabic label with an English body: ${offenders.take(3)}');
 
-    // Measured on this head: 172 of 540. It may fall, never rise.
-    expect(englishRows, lessThanOrEqualTo(172),
+    // Measured on this head: 77 of 540, behind 8 distinct sentences. It may
+    // fall, never rise - a change that raises it is the wrong change.
+    expect(englishRows, lessThanOrEqualTo(77),
         reason: 'rows still carrying English on an Arabic page: $englishRows '
-            'of ${rows.length}, and the recorded ceiling is 172');
+            'of ${rows.length}, and the recorded ceiling is 77');
   });
 }
