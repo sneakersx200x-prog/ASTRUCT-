@@ -805,23 +805,17 @@ typedef BarChoice = ({double barMm, int count, int layers, int capacity, bool fi
 /// layout is not checked, and the words say so rather than implying a fit.
 String barsFor(
   double asMm2, {
-  double widthMm = 0,
-  double coverMm = 0,
+  required double widthMm,
+  required double coverMm,
   double linkMm = 8,
   required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
-  // With no width there is no layout to check, and the words say so: the
-  // smallest bar that keeps the count to eight is the sheet's habit here, and
-  // it is not the choice above, which needs a width to lay the bars out in.
-  if (widthMm <= 0) {
-    const List<double> diameters = <double>[16, 18, 20, 22, 25];
-    for (final double dia in diameters) {
-      final int count = barCountFor(asMm2, dia);
-      if (count <= 8) return '$count phi ${dia.toStringAsFixed(0)}';
-    }
-    return 'does not fit two layers up to phi 25';
-  }
+  // The width is required, and it used to default to zero with a second rule
+  // behind it: the smallest bar whose count stayed at eight, which is a
+  // different answer from the choice below and said so only in a comment. Both
+  // callers already passed a width, so the branch was a rule nobody read - and
+  // a rule nobody reads is the one that drifts.
   final BarChoice? choice = panelledBarChoice(
     asMm2,
     widthMm: widthMm,
