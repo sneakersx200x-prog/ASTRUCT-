@@ -70,10 +70,13 @@ void main() {
     await tester.pumpWidget(
       AppScope(
         state: s,
-        child: MaterialApp(
-          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
-          debugShowCheckedModeBanner: false,
-          home: const AppShell(),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: MaterialApp(
+            theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+            debugShowCheckedModeBanner: false,
+            home: const AppShell(),
+          ),
         ),
       ),
     );
