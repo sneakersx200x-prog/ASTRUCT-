@@ -257,7 +257,27 @@ String docTrSentence(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
   final slots = _numberRun.allMatches(en).map((m) => m.group(0)!).toList();
   final arabic = _sentenceArabic(en) ?? _bySentence(en);
-  if (arabic == null) return en;
+  if (arabic == null) {
+    // A sentence assembled at run time that nothing matches is the same defect
+    // as a key with no entry, and it printed English without a word in the log:
+    // the four the reference project's report prints took this path, and a
+    // guard reading the log saw nothing. The filters are [docTr]'s, for the
+    // same reason: a symbol with no space and four letters or fewer is not a
+    // sentence, and a reference with a digit and no space is not a sentence.
+    final bool isSymbol = !en.contains(' ') && en.length <= 4;
+    final bool isReference =
+        !en.contains(' ') && RegExp(r'[0-9]').hasMatch(en);
+    // Already in Arabic: the sheet handed this function a sentence it had
+    // translated itself, and there is nothing missing about it. A label under
+    // twenty characters is a heading or a unit, not a sentence.
+    final bool alreadyArabic = RegExp('[\u0621-\u064A]').hasMatch(en);
+    final bool isSentence =
+        en.length >= 20 && RegExp('[A-Za-z]{3,}').hasMatch(en);
+    if (!isSymbol && !isReference && !alreadyArabic && isSentence) {
+      docMissingTemplates.add(en);
+    }
+    return en;
+  }
   var out = arabic;
   for (final v in slots) {
     if (!out.contains('{}')) break;
@@ -291,6 +311,58 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  // The wind exposure category, on the sheet that names it: the sentence the
+  // log found once it started recording the run-time path too.
+  'C, large obstructions, the centres of large cities · table (7-3) p.7-88':
+      'C، عوائق كبيرة، مراكز المدن الكبيرة · جدول (7-3) ص.7-88',
+
+  // The other side of each ternary in element_summary: the sentence a sheet
+  // prints when the design refused a member, which no render of a clean project
+  // reaches.
+  'one row per beam line the model draws, flexure and shear from the line its own load was applied to':
+      'صف لكل خط كمرة الموديل بيرسمه، والعزم والقص من الخط اللي حمله اتطبّق عليه',
+  'one row per column pad, sized on the bearing pressure the soil report states':
+      'صف لكل قاعدة عمود، متحددة على ضغط التحمّل اللي تقرير التربة بيقوله',
+  'the ties between the pads, one row per run':
+      'كمرات الربط بين القواعد، صف لكل بحر',
+
+  // Twelve sentences the sheets ask for and the dictionary did not hold. Four of
+  // them print on the reference project's report and eight wait on sheets that
+  // project does not build - a stair, a ribbed panel, a circular column - so
+  // they leak the first time one of those is printed. The list is every docTr
+  // literal in lib/report that has no entry, not only the four a render showed.
+  'NO SECTION: the diameter or the bars are not entered, so the sheet has no section to draw.':
+      'مفيش مقطع: القطر أو الأسياخ مش مدخلة، فالورقة مالهاش مقطع يترسم.',
+  'Every number on this sheet is a field of the circular column design. A check that was never compared is printed as not computed, and no number stands in its place.':
+      'كل رقم على الورقة دي حقل من تصميم العمود الدائري. والفحص اللي ما اتقارنش '
+          'بيتطبع «مش محسوب»، ومفيش رقم بيقف مكانه.',
+  'one row per column group the frame gave a moment to; a column the analysis did not reach is not on this sheet and is named on the checks page. M_d is the envelope of the column line, not the storey the band stands on, so two bands of one column can print one moment':
+      'صف لكل مجموعة أعمدة الإطار إداها عزم؛ والعمود اللي التحليل ماوصلهوش مش على '
+          'الورقة دي ومسمّى على صفحة الفحوصات. و\u2066M_d\u2069 غلاف خط العمود، '
+          'مش الدور اللي الشريحة واقفة عليه، فشريحتين من عمود واحد ممكن يطبعوا '
+          'عزم واحد.',
+  'Eq (3-1) 1.40 dead and 1.60 live; Eq (3-2) 1.50 of both under it':
+      'معادلة (3-1): \u20661.40\u2069 ميت و\u20661.60\u2069 حي؛ ومعادلة '
+          '(3-2): \u20661.50\u2069 من الاتنين لو الحي أقل من كده',
+  'the share each beam takes is the practice of the two-way panel; the clause sends a crossing grid to an elastic analysis and prints no coefficients':
+      'نصيب كل كمرة من ممارسة البلاطة العاملة في الاتجاهين؛ والبند بيحوّل الشبكة '
+          'المتقاطعة لتحليل مرن وما بيطبعش معاملات',
+  'The panel meets the dimensional limits the app holds.':
+      'البلاطة مستوفية الحدود الهندسية اللي التطبيق ماسكها.',
+  'This panel is outside the one-way engine: its thickness is checked and its moments are not designed here.':
+      'البلاطة دي بره محرك الاتجاه الواحد: سماكتها بتتفحص وعزومها مش بتتصمم هنا.',
+  'waist on the slope, steps and half landing':
+      'سماكة الشاحط على الميل، والدرج، ونص البسطة',
+  'soffit of both flights and the face of every riser':
+      'بطن الشاحطين ووش كل قائمة',
+  'The design, the checks, and where each number came from':
+      'التصميم والفحوصات ومنين كل رقم جاي',
+  'ECP 203-2025 · the flight, the landing and the bars, and the clause or the formula behind every number':
+      'الكود 203-2025 · الشاحط والبسطة والأسياخ، والبند أو المعادلة اللي ورا كل رقم',
+  'The source column names the clause and the printed page the number was read from. A row this app computed says "app formula" and does not borrow a clause number for it, and a row nothing established prints a dash.':
+      'عمود المصدر بيسمّي البند والصفحة المطبوعة اللي الرقم اتقرا منها. والصف اللي '
+          'التطبيق حسبه بيقول «معادلة التطبيق» وما بيستعيرش رقم بند، والصف اللي '
+          'محدش أثبته بيطبع شرطة.',
   'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\'s own ceiling still holds, and the answer is a bigger section, not fewer bars.{2}':
       'الحديد الذي يفرضه تباعد ٢٥٠ مم يضع {0}٪ على المقطع، مقابل {1}٪ التي يسمح بها البند في موضع هذا العمود من الإطار. هذا سقف يتجاوزه الحديد مع بقاء سقف المقطع سليماً، والحل مقطع أكبر لا أسياخ أقل.{2}',
   'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.':
