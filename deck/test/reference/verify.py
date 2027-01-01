@@ -112,15 +112,52 @@ def main():
             if not ok:
                 fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
 
+    # Does a case that does NOT compute say why? A literal case used to print a
+    # row of PASS with nothing to distinguish it from a computed one, so the
+    # count of what the file actually checks was invisible. Silence is a failure
+    # here now, and so is a stale reason on a case that has since been converted.
+    literal=[]
+    if a.selftest:
+        declared=getattr(refdata,"COMPUTED",set())
+        why=getattr(refdata,"NOT_COMPUTED",{})
+        kinds=("capability","route","not-converted")
+        for c in ref["cases"]:
+            cid=c["id"]
+            if cid in declared:
+                if cid in why:
+                    literal.append(dict(case=cid, ok=False, kind=why[cid][0],
+                                        reason="computes now, but still carries a not-computed reason"))
+                    fails.append("%s(computes, but still carries a not-computed reason)"%cid)
+                continue
+            entry=why.get(cid)
+            if not entry:
+                literal.append(dict(case=cid, ok=False, kind=None, reason=None))
+                fails.append("%s(does not compute and gives no reason)"%cid)
+                continue
+            kind, reason = entry if isinstance(entry,(tuple,list)) else ("unspecified", entry)
+            # 'not-converted' is a temporary label: it counts as a failure so the
+            # number in the summary matches the name in FAILED
+            if kind not in kinds:
+                ok = False
+                fails.append("%s(does not compute, reason kind %r is not one of %s)"%(cid,kind,", ".join(kinds)))
+            elif kind == "not-converted":
+                ok = False
+                fails.append("%s(does not compute and is labelled not-converted: convert it, or say what blocks it)"%cid)
+            else:
+                ok = True
+            literal.append(dict(case=cid, ok=ok, kind=kind, reason=reason))
+
     npass=sum(1 for r in rows if r["ok"]); nfail=len(rows)-npass
     nfail += sum(1 for t in rej if not t["ok"])
     npass += sum(1 for t in rej if t["ok"])
     nfail += sum(1 for t in computed if not t["ok"])
     npass += sum(1 for t in computed if t["ok"])
+    nfail += sum(1 for t in literal if not t["ok"])
+    npass += sum(1 for t in literal if t["ok"])
     if a.json:
         print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
                               failures=fails, rows=rows, twins=twins, rejects=rej,
-                              computed=computed), indent=1))
+                              computed=computed, literal=literal), indent=1))
     else:
         print("%-4s %-34s %20s %20s %12s  %s" % ("case","quantity","expected","actual","diff","result"))
         for r in rows:
@@ -143,6 +180,11 @@ def main():
                 print("%-4s %s" % (t["case"],
                       "%d of %d quantities moved" % (t["moved"], t["of"]) if t["ok"]
                       else "NOTHING MOVED - %s" % t.get("note", "this case is a copy")))
+        if literal:
+            print("\ndoes not compute, and says why")
+            for t in literal:
+                print("%-4s %-14s %s" % (t["case"], t["kind"] or "-",
+                      t["reason"] or "NO REASON GIVEN"))
         print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))

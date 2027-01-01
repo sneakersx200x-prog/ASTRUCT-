@@ -257,7 +257,30 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16', 'C18'}
+
+# Every case that does NOT compute says why. Three kinds, because they mean
+# three different things to whoever reads the count:
+#   'capability'  the solver cannot express it yet - the missing thing is named
+#   'route'       the solver could, but the numerical route is not written
+#   'not-converted'  computable today and simply not done - a temporary label,
+#                 and verify.py fails the build if one of these survives
+# verify.py refuses a literal case with no entry here, the same way it refuses a
+# computed case whose quantities do not move. Silence used to read as a pass.
+NOT_COMPUTED = {
+    'C08': ('capability',
+            'the solver has no end release: every member is rigidly jointed, so a pin-jointed truss would carry bending at its joints'),
+    'C09': ('capability',
+            'the same missing end release, needed on all four bars of the cross-braced panel'),
+    'C13': ('capability',
+            'a three-hinged arch needs a moment release at the crown, and _solve has no release'),
+    'C19': ('capability',
+            'a three-bar truss needs axial-only members, which is the same end release C08 needs'),
+    'C14': ('route',
+            'the two-hinged arch needs the unit-load integral over the true arc; the integration is not written yet'),
+    'C17': ('route',
+            'an influence line needs a moving unit load swept through the solver at each station; the sweep is not written yet'),
+}
 
 # ============================================================ C01  Simply supported beam, central point load
 #   R_A = R_B = P/2 ; M_mid = P*L/4 ; V left/right of the load = +/-P/2
@@ -796,30 +819,67 @@ def c17():
 #   triangle with apex at any c: R_B = 3/L^3 * integral |M_c|(L-x) dx (Boole, exact) ; c=2: 155/18 and -85/3
 #   M_A = M_A_load + R_B L (internal, hogging negative) ; reaction couple = -M_A
 # inputs: {"L_m": 6.0, "P_kN": 20.0, "a_m": 4.0, "w_kN_m": 10.0, "partial_a_m": 2.0, "partial_b_m": 4.0, "M0_kNm": 40.0, "EI_kNm2": 30000.0}
-def c18():
-    return [
-        q('point_R_B_support_force', 10.37037037037037, 'kN', 1e-09),
-        q('point_M_A_internal', -17.77777777777778, 'kN*m', 1e-09),
-        q('udl_R_B_support_force', 22.5, 'kN', 1e-09),
-        q('udl_M_A_internal', -45.0, 'kN*m', 1e-09),
-        q('tri_R_B_support_force', 16.5, 'kN', 1e-09),
-        q('tri_M_A_internal', -21.0, 'kN*m', 1e-09),
-        q('tri2_R_B_support_force', 6.0, 'kN', 1e-09),
-        q('tri2_M_A_internal', -24.0, 'kN*m', 1e-09),
-        q('tri3_R_B_support_force', 8.61111111111111, 'kN', 1e-09),
-        q('tri3_M_A_internal', -28.333333333333332, 'kN*m', 1e-09),
-        q('partial_R_B_support_force', 6.388888888888889, 'kN', 1e-09),
-        q('partial_M_A_internal', -21.666666666666668, 'kN*m', 1e-09),
-        q('moment_R_B_support_force', -8.88888888888889, 'kN', 1e-09),
-        q('moment_M_A_internal', -13.333333333333334, 'kN*m', 1e-09),
-        q('moment_M_A_reaction', 13.333333333333334, 'kN*m', 1e-09),
-        q('integral_point_R_B', 10.370370370370376, 'kN', 1e-09),
-        q('integral_udl_R_B', 22.499999999999975, 'kN', 1e-09),
-        q('integral_tri_R_B', 16.5, 'kN', 1e-09),
-        q('integral_partial_R_B', 6.388888888888895, 'kN', 1e-09),
-        q('integral_moment_R_B', -8.888888888888896, 'kN', 1e-09),
-        q('integral_tri2_R_B', 6.0000000000000036, 'kN', 1e-09),
-    ]
+def _propped(loads=(), udls=(), points=(), couples=()):
+    """Propped cantilever A(0) fixed, B(6) on a roller."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (6.0, 0.0)]
+    members = [(0, 1, E, A, I)]
+    fixed = {0: (True, True, True), 1: (False, True, False)}
+    return _solve(nodes, members, fixed, loads=list(loads), udls=udls,
+                  points=points, couples=couples)
+
+
+def _cantilever(loads=(), udls=(), points=(), couples=()):
+    """The same beam with the prop removed: fixed at A(0), free at B(6)."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (6.0, 0.0)]
+    members = [(0, 1, E, A, I)]
+    fixed = {0: (True, True, True)}
+    return _solve(nodes, members, fixed, loads=list(loads), udls=udls,
+                  points=points, couples=couples)
+
+
+def _R_B_by_flexibility(**load):
+    """The second route to the prop force: the prop is whatever cancels the tip
+    deflection, so R_B = -delta10/delta11, both read off the same solver."""
+    d10 = _cantilever(**load)['u'][4]
+    d11 = _cantilever(loads=[(1, 0.0, 1.0, 0.0)])['u'][4]
+    return -d10 / d11
+
+
+def c18(p=0.0):
+    """Propped cantilever, the six load types the engine must carry.
+
+    Every load runs through the solver on the propped beam; the integral_ twin
+    is a different route to the same prop force - the tip deflection of the same
+    beam with the prop removed, divided out by the unit-load deflection.
+    M_A_internal is the internal moment at the fixed end, sagging positive;
+    M_A_reaction is the couple the support applies, which is its negative.
+    One knob perturbs the whole case: every load scales together.
+    """
+    L = 6.0
+    s = 1.0 + p
+    P, w, M0 = 20.0 * s, 10.0 * s, 40.0 * s
+    loads = {
+        'point': dict(points={0: [(4.0, -P)]}),
+        'udl': dict(udls={0: [(0.0, L, -w, -w)]}),
+        'tri': dict(udls={0: [(0.0, L, 0.0, -w)]}),
+        'tri2': dict(udls={0: [(0.0, L, -w, 0.0)]}),
+        'tri3': dict(udls={0: [(0.0, 2.0, 0.0, -w), (2.0, L, -w, 0.0)]}),
+        'partial': dict(udls={0: [(2.0, 4.0, -w, -w)]}),
+        'moment': dict(couples={0: [(4.0, M0)]}),
+    }
+    out = []
+    for key in ('point', 'udl', 'tri', 'tri2', 'tri3', 'partial', 'moment'):
+        sol = _propped(**loads[key])
+        out.append(q(key + '_R_B_support_force', sol['R'][4], 'kN'))
+        out.append(q(key + '_M_A_internal', _sec(sol, 0, 0.0, 'right')[2], 'kN*m'))
+        if key == 'moment':
+            out.append(q('moment_M_A_reaction', -_sec(sol, 0, 0.0, 'right')[2], 'kN*m'))
+    for key in ('point', 'udl', 'tri', 'partial', 'moment', 'tri2'):
+        out.append(q('integral_' + key + '_R_B', _R_B_by_flexibility(**loads[key]), 'kN'))
+    return out
+
 
 # ============================================================ C19  Three-node truss, one load
 #   three-node truss A(0,0) C(L/2,h) B(L,0), pin at A, roller at B, P at C
