@@ -193,6 +193,7 @@ class PlanCanvas extends StatefulWidget {
     this.columnLoads = const <String, double>{},
     this.columnLoadsNote,
     this.structureGaps,
+    this.gridOrigin = Offset.zero,
     this.onPenArmed,
     this.onDrawingChanged,
     this.onDrawDropped,
@@ -313,6 +314,15 @@ class PlanCanvas extends StatefulWidget {
   /// column or a beam placed with no grid has nothing to stand on, and the
   /// sheet says which input is missing instead of going quiet.
   final String? structureGaps;
+
+  /// Where the model's (0, 0) sits on the plan, in model metres.
+  ///
+  /// The model's grid starts at nought and the drawing sits where he drew it: a
+  /// room from 3.50 to 7.50 has its walls nowhere near the model's first line,
+  /// and a column placed on the model's grid lands off the drawing. The origin
+  /// is the plan's own corner, so the grid lines fall on his walls and a column
+  /// stands where he put his finger - and nothing moves to make that true.
+  final Offset gridOrigin;
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
@@ -650,7 +660,9 @@ class PlanCanvasState extends State<PlanCanvas> {
     double bestD = reach;
     for (int i = 0; i < m.xLines.length; i++) {
       for (int j = 0; j < m.yLines.length; j++) {
-        final double d = (p - Offset(m.xLines[i], m.yLines[j])).distance;
+        final double d = (p -
+                Offset(m.xLines[i] + widget.gridOrigin.dx, m.yLines[j] + widget.gridOrigin.dy))
+            .distance;
         // The nearest crossing, not the first one in the list: with a reach
         // wide enough for a finger, two crossings can both be inside it, and
         // the first one is then the wrong one half the time.
@@ -671,8 +683,8 @@ class PlanCanvasState extends State<PlanCanvas> {
   String? _memberAt(Offset p) {
     final BuildingModel? m = widget.structure;
     if (m == null) return null;
-    final List<double> xs = m.xLines;
-    final List<double> ys = m.yLines;
+    final List<double> xs = <double>[for (final double v in m.xLines) v + widget.gridOrigin.dx];
+    final List<double> ys = <double>[for (final double v in m.yLines) v + widget.gridOrigin.dy];
     if (xs.length < 2 || ys.length < 2) return null;
     final double side = m.columnSideM > 0 ? m.columnSideM : 0.3;
     final double reach = math.max(side / 2, kMemberReachPx / _view.pxPerM);
@@ -1321,7 +1333,11 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (i != null) widget.onColumnTap?.call(i.$1, i.$2);
       return;
     }
-    if (wasSingle && tap && _hit != null && !_draws) {
+    // A tool that places with a tap owns the tap: the column and the beam are
+    // read further down, and this branch used to take their taps first and
+    // answer nothing at all - the second column of a pair landed nowhere while
+    // the first one worked.
+    if (wasSingle && tap && _hit != null && !_draws && !widget.columnMode && !widget.beamMode) {
       // The pen is down: a tap on the sheet names nothing and draws nothing.
       setState(() {
         _anchor = null;
@@ -1432,6 +1448,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               labelSink: _labels,
               balloonSink: _balloons,
               penArmed: _draws,
+              gridOrigin: widget.gridOrigin,
               tool: _tool,
               finger: _finger,
               snapAt: _hit == null ? null : _view.toScreen(_hit!.point),
@@ -1554,6 +1571,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.penArmed = false,
     this.sections = const <String, MemberSection>{},
     this.showSections = false,
+    this.gridOrigin = Offset.zero,
     this.tool = PlanTool.none,
     this.finger,
     this.snapAt,
@@ -1568,6 +1586,9 @@ class PlanCanvasPainter extends CustomPainter {
 
   /// The tool the sheet is holding, and where the finger is, in the canvas's
   /// own pixels. Null finger is a finger that is not on the glass.
+  /// Where the model's (0, 0) sits on the plan, in model metres.
+  final Offset gridOrigin;
+
   final PlanTool tool;
   final Offset? finger;
 
@@ -1919,11 +1940,25 @@ class PlanCanvasPainter extends CustomPainter {
 
   void _structure(Canvas canvas, Size size) {
     final BuildingModel m = structure!;
-    final List<double> xs = m.xLines;
-    final List<double> ys = m.yLines;
+    final List<double> xs = <double>[for (final double v in m.xLines) v + gridOrigin.dx];
+    final List<double> ys = <double>[for (final double v in m.yLines) v + gridOrigin.dy];
     if (xs.length < 2 || ys.length < 2) return;
     final double x0 = xs.first, x1 = xs.last, y0 = ys.first, y1 = ys.last;
     final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
+
+    // The grid, on the sheet: the lines the columns stand on and the beams run
+    // along, at the plan's own origin so they fall on the walls he drew. A
+    // column tool that places on a crossing nobody can see is a tool that looks
+    // broken while it works.
+    final Paint gridInk = Paint()
+      ..strokeWidth = 0.8
+      ..color = t.blue.op(0.20);
+    for (final double x in xs) {
+      canvas.drawLine(view.toScreen(Offset(x, y0)), view.toScreen(Offset(x, y1)), gridInk);
+    }
+    for (final double y in ys) {
+      canvas.drawLine(view.toScreen(Offset(x0, y)), view.toScreen(Offset(x1, y)), gridInk);
+    }
 
     // The beams: one band per column line, between the outermost crossings.
     final Color beamInk = inkFor(StructuralElement.beam, t);
@@ -1937,7 +1972,9 @@ class PlanCanvasPainter extends CustomPainter {
     // show a beam over a gap nobody asked to be carried.
     for (final BeamLine line in m.beamLines) {
       for (final BeamNode b in line.beams) {
-        final double at = line.alongX ? m.yLines[line.gridIndex] : m.xLines[line.gridIndex];
+        final double at = line.alongX
+            ? m.yLines[line.gridIndex] + gridOrigin.dy
+            : m.xLines[line.gridIndex] + gridOrigin.dx;
         final Offset a = line.alongX
             ? Offset(b.startM, at)
             : Offset(at, b.startM);
@@ -1999,7 +2036,9 @@ class PlanCanvasPainter extends CustomPainter {
     for (final BeamLine line in m.beamLines) {
       for (final BeamNode b in line.beams) {
         if (b.spanM < 1.0) continue;
-        final double at = line.alongX ? m.yLines[line.gridIndex] : m.xLines[line.gridIndex];
+        final double at = line.alongX
+            ? m.yLines[line.gridIndex] + gridOrigin.dy
+            : m.xLines[line.gridIndex] + gridOrigin.dx;
         final double from = b.startM, to = b.startM + b.spanM;
         final Offset p1 = line.alongX ? view.toScreen(Offset(from, at)) : view.toScreen(Offset(at, from));
         final Offset p2 = line.alongX ? view.toScreen(Offset(to, at)) : view.toScreen(Offset(at, to));

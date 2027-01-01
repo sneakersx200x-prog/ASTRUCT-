@@ -2266,6 +2266,8 @@ const Map<String, String> _ar = {
       '{0} من {1} حيطة متحطة على المسقط: الباقي لسه ملهوش مكان',
   'the grid places the columns: a drawn column is not stored yet':
       'الشبكة بتحط الأعمدة: العمود المرسوم لسه مش متخزن',
+  'the grid was taken from the drawing: edit it on the grid screen':
+      'الشبكة اتاخدت من الرسمة: عدّلها من شاشة الشبكة',
   'the beams run between the columns: a drawn beam is not stored yet':
       'الكمرات بتمشي بين الأعمدة: الكمرة المرسومة لسه مش متخزنة',
   'No footing is designed yet. The depth, the steel and the pressure all come from the values listed above. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مفيش قاعدة متصممة لسه. العمق والحديد والضغط كله جاي من القيم اللي فوق. اكتبها والتصميم يظهر؛ وسمك الهامة في تاب ⁦INPUTS.⁩',

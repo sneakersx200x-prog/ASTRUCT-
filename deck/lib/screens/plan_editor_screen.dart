@@ -91,6 +91,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// came from, and stays until he closes it.
   String? _fault;
 
+  /// True once the grid was taken from the drawing, so the sheet says so: a
+  /// page that fills in an input he never typed has to say it out loud.
+  bool _gridFromPlan = false;
+
   final Map<String, TextEditingController> _fields = <String, TextEditingController>{};
   Timer? _debounce;
   bool _sheetOpen = false;
@@ -385,6 +389,70 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
   }
 
+  /// The grid, taken from the drawing, and only when there is no grid.
+  ///
+  /// The columns stand where the grid lines cross and the beams run between
+  /// them, and the grid is the spans. A man who drew his plan had drawn the
+  /// spans already, and the page kept them to itself and then refused every
+  /// column with nothing on the screen. The numbers are his own - the distances
+  /// between the lines he drew and the corner he drew from - and not one of
+  /// them is invented here. Nothing moves: the grid comes to the drawing. A
+  /// grid he entered is never touched, and when this fills it in the sheet says
+  /// so.
+  void _gridFromDrawing(AppState app, Project p) {
+    if (p.numbers('model', 'xSpans', const <double>[]).isNotEmpty ||
+        p.numbers('model', 'ySpans', const <double>[]).isNotEmpty) {
+      return;
+    }
+    // Only a wall that runs along a grid line is a grid line: a diagonal wall
+    // has a bounding box, not a span, and taking its corners would put a grid
+    // on a drawing that has none. A horizontal wall gives the x lines it runs
+    // between and the y line it sits on; a vertical wall the other way round.
+    final Set<double> xs = <double>{};
+    final Set<double> ys = <double>{};
+    for (final Map<String, dynamic> r in wallRows(p)) {
+      double? n(String k) =>
+          r[k] is num ? (r[k] as num).toDouble() : double.tryParse('${r[k]}');
+      final double? x0 = n('x0'), x1 = n('x1'), y0 = n('y0'), y1 = n('y1');
+      if (x0 == null || x1 == null || y0 == null || y1 == null) continue;
+      final bool horizontal = (y1 - y0).abs() < 0.001;
+      final bool vertical = (x1 - x0).abs() < 0.001;
+      if (horizontal) {
+        xs.add(x0);
+        xs.add(x1);
+        ys.add(y0);
+      } else if (vertical) {
+        ys.add(y0);
+        ys.add(y1);
+        xs.add(x0);
+      }
+    }
+    final List<double> sx = _spansOf(xs);
+    final List<double> sy = _spansOf(ys);
+    if (sx.isEmpty || sy.isEmpty) return;
+    final List<double> lx = xs.toList()..sort();
+    final List<double> ly = ys.toList()..sort();
+    app.writeValue('model', 'xSpans', sx);
+    app.writeValue('model', 'ySpans', sy);
+    // The grid's corner is the corner he drew from, so its lines fall on his
+    // walls. The drawing does not move by a millimetre.
+    app.writeValue('plan', 'gridOriginX', lx.first);
+    app.writeValue('plan', 'gridOriginY', ly.first);
+    setState(() => _gridFromPlan = true);
+  }
+
+  /// The distances between the lines he drew, in order. A gap of nothing is not
+  /// a span: two walls on the same line are one line.
+  List<double> _spansOf(Set<double> at) {
+    final List<double> lines = at.toList()..sort();
+    final List<double> spans = <double>[];
+    for (int i = 1; i < lines.length; i++) {
+      final double d = lines[i] - lines[i - 1];
+      if (d > 0.05) spans.add(double.parse(d.toStringAsFixed(3)));
+    }
+    return spans;
+  }
+
   void _drawWallNow(Offset a, Offset b) {
     final AppState app = context.app;
     final Project? p = app.project;
@@ -408,6 +476,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // save to finish before showing it would leave a wall he drew invisible for
     // as long as the phone takes to write the file - and a drag started in that
     // gap would draw a second wall on top of it.
+    _gridFromDrawing(app, p);
     setState(() {});
   }
 
@@ -516,6 +585,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
     _remember(rows);
     app.writeValue(kWallModule, kWallRowsKey, <Map<String, dynamic>>[...rows, ...made]);
+    // A room is four walls, and the spans between them are the grid the columns
+    // and the beams need: the same rule as a wall drawn by hand.
+    _gridFromDrawing(app, p);
     final List<Map<String, dynamic>> openings = openingRows(p);
     app.writeValue(
       kWallModule,
@@ -1002,6 +1074,38 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   /// The red bar: what failed, where, and a way to close it.
+  /// The sheet says the grid came from the drawing. Not red: nothing is wrong,
+  /// and an error colour on a thing that worked teaches him to ignore the red.
+  Widget _gridBar(AppTokens t) => Container(
+        key: const Key('grid-from-plan'),
+        width: double.infinity,
+        color: t.blue.withValues(alpha: 0.18),
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.grid_4x4, size: 16, color: t.blue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                tr('the grid was taken from the drawing: edit it on the grid screen'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ts(context, size: 11, color: t.blue),
+              ),
+            ),
+            SizedBox(
+              width: 26,
+              height: 26,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(Icons.close, size: 14, color: t.blue),
+                onPressed: () => setState(() => _gridFromPlan = false),
+              ),
+            ),
+          ],
+        ),
+      );
+
   Widget _faultBar(AppTokens t) => Container(
         key: const Key('fault-bar'),
         width: double.infinity,
@@ -1245,6 +1349,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       : null,
                 ),
               ),
+            ),
+          // The grid note sits over the sheet, above the rows bar, and costs it
+          // no height: laid out in the column it moved the drawing the first
+          // time a wall was drawn, and a page that shifts under the finger is
+          // the thing this page is being fixed for.
+          if (_gridFromPlan)
+            Positioned(
+              bottom: 42,
+              left: 0,
+              right: 0,
+              child: _gridBar(t),
             ),
           ],
         ),
@@ -1999,6 +2114,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     showSections: _showSections,
     columnLoadsNote: _columnLoadsNote,
     structureGaps: context.app.modelGaps.join(', '),
+    gridOrigin: Offset(
+      context.app.project?.maybeNumber('plan', 'gridOriginX') ?? 0,
+      context.app.project?.maybeNumber('plan', 'gridOriginY') ?? 0,
+    ),
     placeMode: _copying,
     onPlaceTap: _placeCopy,
     eraseMode: _erasing,

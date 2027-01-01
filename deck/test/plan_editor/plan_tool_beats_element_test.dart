@@ -144,8 +144,10 @@ void main() {
     // missing instead of doing nothing at all.
     final Iterable<String> texts =
         tester.widgetList<Text>(find.byType(Text)).map((Text x) => x.data ?? '');
-    expect(texts.any((String x) => x.contains('the grid is not entered')), isTrue,
-        reason: 'a tool that can do nothing says why');
+    // The page is Arabic, so the sentence is the dictionary's: a test that
+    // looks for the English key would pass on a page nobody translated.
+    expect(texts.any((String x) => x.contains('الشبكة')), isTrue,
+        reason: 'a tool that can do nothing says why, in the page language');
     await expectLater(find.byType(PlanEditorScreen),
         matchesGoldenFile('goldens/plan_column_names_the_gap.png'));
   });
