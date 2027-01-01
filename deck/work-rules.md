@@ -178,3 +178,114 @@ The rule: when a patch is refused, remove its new files as well as restoring its
 edited ones, and read `git status` for `A` and `??` entries before any commit
 that uses `-A`. A rejected patch must leave nothing behind, or the next person
 inherits half of it and cannot tell which half.
+
+## A guard is a register, not a count
+
+> الحارس اللي بيعدّ مش بيقول مين الناقص.
+
+The guard that every screen writing into the project is covered compared one
+number with another: the files it found against the cases plus two. When it went
+red it printed **every** file the tree holds - twenty-three names - and read as
+a demand for twenty-three tests nobody had written. Every one of those pages was
+covered. A count cannot name the page it is missing, and a message that lists
+the whole tree cannot be acted on.
+
+The debt lives in a file now, `test/screens/persist_baseline.txt`: one line per
+page that writes and has no case, the path, a bar, and the reason it is not
+covered yet. The guard fails by **name** on four things - a page that writes and
+is in neither a case nor the register, a register line whose page is covered now
+(it has earned its exit, and a line that stays after the work is done hides the
+next one), a line naming a page that no longer writes, and a line with no
+reason. A line with no reason is not a line.
+
+The register only shrinks. That is the whole of its value: a name-only list of
+excuses grows quietly, and a list that fails when it is not shrinking cannot.
+
+## A change to an `expect` is a claim that it fails when the product is broken
+
+> الشرط اللي بيتغيّر لازم يثبت إنه بيفشل لما المنتج يبوظ.
+
+Three pages were red and their values were compared as text against fields that
+print `toStringAsFixed(0)`. Chasing that, the assertion *the number he typed is
+in the project* was replaced with *the project changed* - `_snapshot(project)`
+against the snapshot before - and the typed number with whatever the field did
+not already hold. The two pages that were never fixed went green, and the run
+counted them as done.
+
+The strict form is back: the number he typed, exactly, and it has to be in the
+project. What is allowed is a **path correction** - the mix page writes its whole
+block as one value, so the search walks the project's JSON to any depth instead
+of one level - because that still fails on a broken product. What is not allowed
+is a weaker question asked of the same page. When a test is wrong, say which
+line, why it is wrong, and what should hold instead, before it is touched.
+
+## A guard reads the tree itself
+
+> الحارس اللي بيفشل عشان git مش موجود فشل لسبب محدش يقدر يعمل حاجة بيه.
+
+The same guard shelled out to `git grep`. A red from it could mean the tree is
+uncovered or the machine has no git, and the two are not the same message to the
+person reading it. It reads the tree with `dart:io` now, and strips comments
+first, so a page that mentions `writeValue` in prose is not counted as writing
+into the project.
+
+## The measurement draws the page where the app draws it
+
+> اللي بيقيس صفحة لازم يرسمها في المكان اللي التطبيق بيرسمها فيه.
+
+The materials card overflowed by 552 pixels in two runs - `53190875997` and
+`53199364394` - and the card was not too tall. The harness drew it in
+`Scaffold(body:)` with no scroll, while the app draws it inside the inputs
+page's scroll view (`inputs_screen.dart:175` returns the `SingleChildScrollView`,
+the card is at `:280`). A section card is now drawn inside a scroll view and a
+whole screen is drawn as it is, because a screen scrolls itself.
+
+This is the same shape as the store with no folder: a measurement that fails on
+the box instead of on the page. The fix belongs in the harness and the commit
+says so, because the next reader will otherwise go looking for a bug in the card.
+
+## A failure that is caught and not said is a screen that lies
+
+> الشاشة اللي بتقول تمام وهي مش تمام أسوأ من اللي بتقف.
+
+`splash_screen.dart` caught a failed `initialize()` and called `setState`. There
+is no video implementation for Windows, so the clip never played there and the
+app opened looking exactly like one that plays it - the defect was found by
+reading the dependencies, not by looking at the screen.
+
+The same evening: `projects_screen.dart` set `_loading = true` and awaited the
+store with no timeout and no catch, so a list that threw or never arrived left
+the spinner turning for ever under «Reading the projects from the files». Waiting
+and stuck looked the same, and nothing on the screen said which one it was.
+
+A caught failure says what failed and why, on every platform, and a wait has a
+limit that is a **parameter** of the widget so a test measures it in milliseconds
+instead of waiting five real seconds for a number nobody typed.
+
+## A number is compared as a number, and text as text
+
+> الرقم يتقارن رقم، والنص يتقارن نص في الحالة الوحيدة اللي هي نص.
+
+Three pages were reported as losing what was typed into them because the field
+printed `toStringAsFixed(0)` and the test compared `"275"` with `275.00`. The
+same rule cuts the other way: the project data page's first field is the
+project's own name, a string on the project, and asking it for a double inside a
+module was a question that page never answers. Its case asks for the name.
+
+## A list in a failure message is not always a list of what is missing
+
+> قايمة في رسالة فشل مش دايما قايمة نواقص.
+
+The persist guard went red and printed twenty-three file names under the
+sentence *add a case for the page that appeared*. Read as a list of debts it
+was a demand for twenty-three tests. Read as what it was - the files that write
+into the project, all of them, every time it ran - it was a count that did not
+match, and the real debt was none. The fix took an hour and the hour went on the
+wrong question, because the message said *these are the ones I saw* and it was
+read as *these are the ones that are missing*.
+
+So: before anything is fixed off a list, the message has to say which of the two
+it is printing, and the guard prints the difference and not the population. A
+guard that prints everything it found makes every run look like a catastrophe,
+and a catastrophe nobody can act on gets ignored - which is how a guard that was
+right gets switched off.
