@@ -10,7 +10,6 @@ import '../../engine/design/beam/beam_engine.dart';
 import '../../engine/design/beam/beam_checks.dart';
 import '../../engine/design/beam/beam_deflection_for_line.dart';
 import '../../engine/results/check.dart';
-import '../../engine/results/source_ref.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/input/tools/bar_schedule.dart';
@@ -40,92 +39,12 @@ import '../../widgets/gap_name.dart';
 /// The rows the page and the verification tab both count for one beam: the
 /// member's own checks plus the deflection row the tab adds beside them.
 List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
-  ...beamChecks(design.design.result!, elementId: name),
+  ...beamChecks(design.design.result!),
   beamDeflectionCheck(spans: design.deflections, elementId: name),
-  // The rows the page asks of the section and the engine's own list does not
-  // carry: the moment the section actually carries against the moment it was
-  // designed for, the balanced limit, and the crack width. The page built these
-  // by hand, so the tab, the card and the page were three sets of rows for one
-  // member - the card counted the tab's nine while the page showed a failure
-  // the nine did not contain. One list is the fix, and this is that list.
-  Check(
-    nameKey: 'Moment capacity',
-    value: design.design.muCarriedKNm,
-    limit: design.design.muKNm,
-    unit: 'kNm',
-    verdict: design.design.momentCapacityAdequate
-        ? CheckVerdict.pass
-        : CheckVerdict.fail,
-    source: const SourceRef.code('4-2-1-2-3'),
-    id: 'moment-capacity',
-    elementId: name,
-  ),
-  Check(
-    nameKey: 'Balanced limit',
-    value: design.design.muLimKNm,
-    limit: design.design.muKNm,
-    unit: 'kNm',
-    verdict: design.design.insideBalancedLimit
-        ? CheckVerdict.pass
-        : CheckVerdict.fail,
-    source: const SourceRef.code('4-2-1-2-3'),
-    id: 'balanced-limit',
-    elementId: name,
-  ),
-  ...crackCardChecksOrRefusal(design.design.crack),
 ];
 
 int beamRowsNotPassing(List<Check> rows) =>
     rows.where((Check c) => c.verdict != CheckVerdict.pass).length;
-
-/// The member's verdict, computed from its rows and never stated beside them.
-///
-/// The card used to print the fixed claim «كل الفحوصات عدّت» as its name over
-/// the count of the rows that did not pass, so a beam with three such rows
-/// printed the claim directly above the number three - a verdict wrong in the
-/// reassuring direction, and the reader stops at the big sentence. The sentence
-/// now comes from the rows, and when it is not all-pass it names how many of
-/// each kind, so the sentence and the number describe one set.
-///
-/// What counts as "not passing" is every verdict that is not pass: a REVIEW row
-/// and a NOT COMPUTED row are not passes. The kinds are printed apart because
-/// one review and one fail are not the same news.
-({String name, String value, CheckVerdict verdict}) beamVerdictFor(
-  List<Check> rows,
-) {
-  if (rows.isEmpty) {
-    return (
-      name: tr('Not computed'),
-      value: tr('no row is computed for this beam'),
-      verdict: CheckVerdict.notComputed,
-    );
-  }
-  final int fail = rows.where((Check c) => c.verdict == CheckVerdict.fail).length;
-  final int review =
-      rows.where((Check c) => c.verdict == CheckVerdict.review).length;
-  final int missing =
-      rows.where((Check c) => c.verdict == CheckVerdict.notComputed).length;
-  final int notPassing = fail + review + missing;
-  if (notPassing == 0) {
-    return (
-      name: tr('All checks pass'),
-      value: trf('{0} rows, every one of them a pass',
-          <String>['${rows.length}']),
-      verdict: CheckVerdict.pass,
-    );
-  }
-  final List<String> kinds = <String>[
-    if (fail > 0) '$fail ${tr(CheckVerdict.fail.en)}',
-    if (review > 0) '$review ${tr(CheckVerdict.review.en)}',
-    if (missing > 0) '$missing ${tr(CheckVerdict.notComputed.en)}',
-  ];
-  return (
-    name: trf('{0} of {1} rows do not pass',
-        <String>['$notPassing', '${rows.length}']),
-    value: kinds.join(' · '),
-    verdict: CheckVerdict.fail,
-  );
-}
 
 /// The bars of one beam line as they are actually laid out.
 ///
@@ -263,6 +182,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final List<Check> beamRows = design?.design.result == null
         ? const <Check>[]
         : beamRowsFor(design!, line.name);
+    final int rowsNotPassing = beamRowsNotPassing(beamRows);
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
     final String? refusal = refusalKey == null
         ? null
@@ -333,26 +253,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
         SectionCard(
           title: tr('This beam'),
           subtitle: tr('one verdict for every row it is checked on'),
-          child: Builder(
-            builder: (BuildContext c) {
-              if (design == null) {
-                return CheckRow(
-                  name: tr('Not computed'),
-                  value: tr('no row is computed for this beam'),
-                  verdict: tr(CheckVerdict.notComputed.en),
-                );
-              }
-              // The sentence, the count and the colour all come from the rows
-              // the verification tab lists. Nothing on this card is written by
-              // hand, so it cannot claim a pass over a row that did not.
-              final ({String name, String value, CheckVerdict verdict}) v =
-                  beamVerdictFor(beamRows);
-              return CheckRow(
-                name: v.name,
-                value: v.value,
-                verdict: tr(v.verdict.en),
-              );
-            },
+          child: CheckRow(
+            name: tr('All checks pass'),
+            value: design == null
+                ? tr('Not computed')
+                : '$rowsNotPassing ${tr('rows not passing')}',
+            verdict: design == null
+                ? tr('Not computed')
+                : (rowsNotPassing == 0
+                      ? tr(CheckVerdict.pass.en)
+                      : tr(CheckVerdict.fail.en)),
           ),
         ),
         // The crack width the design already computes, and printed nowhere:

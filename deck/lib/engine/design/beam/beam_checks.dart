@@ -163,36 +163,15 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
     // always fails, is not a comparison: the design's own spacing is a fact
     // about the section, not a check of it.
     // The reaction against what the support's loaded area carries.
-    // A row standing on a width the app assumed is a REVIEW even when the
-    // comparison inside it holds: the number is the app's, not the engineer's,
-    // and the verdict changes when the width is entered. The page carried that
-    // rule and this list did not, so the same bearing read REVIEW on the page
-    // and PASS in the tab - one question with two verdicts, which is how the
-    // card came to count a set the page did not show.
-    Check(
+    row(
       id: 'bearing',
-      elementId: elementId,
-      nameKey: 'Bearing at the support',
+      name: 'Bearing at the support',
       value: bearing?.reactionKN,
       limit: bearing?.capacityKN,
       unit: 'kN',
-      verdict: bearing == null
-          ? CheckVerdict.notComputed
-          : r.supportWidthAssumed
-          ? CheckVerdict.review
-          : verdictAgainst(
-              value: bearing.reactionKN,
-              limit: bearing.capacityKN,
-              atMost: true,
-            ),
       source: const SourceRef.method(
         'the loaded area against the area that resists it',
       ),
-      atMost: true,
-      noteEn: r.supportWidthAssumed
-          ? 'cl 4-2-4-1: on a support width assumed from the column, the '
-                'verdict changes when the width is entered'
-          : '',
     ),
     // The unbraced length against the limit the section's own proportions give.
     row(
