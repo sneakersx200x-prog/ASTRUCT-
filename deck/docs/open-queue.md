@@ -1,5 +1,38 @@
 # What is left, and in what order
 
+## The order, as of the head that carries the plan fixes
+
+1. `panelled-dictionary` then `panelled-depth-basis` (the second edits the same
+   lines as the first, so the order is not a preference).
+2. `latin-refs-per-reference` then `latin-refs-isolated` (the second cannot see
+   the lines without the first).
+3. `the-wall-config-refusal-v2`.
+4. `the-dictionary-isolates-what-it-brackets` - before applying, count the keys
+   that changed and require zero: the dictionary's key IS the English sentence,
+   so a character changed in a key cuts tr() off from every caller and turns
+   every Arabic page English.
+5. `0022` (end releases) then `0023` (C08 and C09) then `0024` (the seven closed
+   forms and the STILL guard). Capabilities, so full review like 0021.
+6. `fb` and `w`, the last two seismic steps.
+7. A full CI run, and `suite_ceiling` rebuilt in the shape 0021 prints: every
+   class named, the number and the words from the same lengths.
+8. Build 67.
+
+## Rules that came out of this run
+
+- A number written twice is two numbers the day someone edits one of them. One
+  home, and a guard that fails when a second appears.
+- A golden that fails because its file is missing is not a red test, it is a
+  test that never ran. Generating the five missing plan goldens found two
+  user-facing faults that the missing files had been hiding.
+- A summary that says zero when it is not zero is worse than a red.
+- A screen that writes to the project without moving the value revision leaves
+  every other screen reading a building that no longer exists. The beam tap did
+  exactly that: the project had the gap, the model did not.
+- Any sweep over the dictionary proves it touched values only, by counting the
+  keys before and after. One number, not a review by eye.
+
+
 ## Next: the five missing plan goldens
 
 `plan_armed_360`, `plan_first_screen_360`, `drag_before_360`,
