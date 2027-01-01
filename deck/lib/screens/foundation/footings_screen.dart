@@ -993,7 +993,15 @@ class _FootingsScreenState extends State<FootingsScreen> {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              tr('from the soil card'),
+                              // The number above this chip is the layers'
+                              // when the boreholes carry a q_all at the founding
+                              // level, and the typed number only when they do
+                              // not. A chip that said "from the soil card" over
+                              // a layer's number is the label contradicting the
+                              // note beside it.
+                              tr(b.fromLayers
+                                  ? 'from the boreholes'
+                                  : 'from the soil card'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: ts(context, size: 9.5, color: t.muted),

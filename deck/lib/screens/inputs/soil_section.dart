@@ -12,6 +12,8 @@ import 'package:flutter/services.dart';
 
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/soil_inputs.dart';
+import '../../engine/input/project/geotech_project.dart'
+    show BearingRead, bearingKpaOf;
 import '../../l10n/l10n.dart';
 import '../../state/project_store.dart';
 import '../../state/app_state.dart';
@@ -84,7 +86,14 @@ class SoilSection extends StatelessWidget {
   double? _value(String key) {
     final Project? p = project;
     if (p == null) return null;
-    if (key == kSoilBearingKey) return typedBearingOf(p).value;
+    if (key == kSoilBearingKey) {
+      // The number this row shows is the number the design runs on: the lowest
+      // q_all at the founding level when the boreholes carry one, and the typed
+      // number only when they do not. The card printed "Not entered" while the
+      // footings page designed on 140 from a layer - one value, two answers.
+      final BearingRead design = bearingKpaOf(p);
+      return design.known ? design.kpa : null;
+    }
     return soilNumberOf(p, key).value;
   }
 
@@ -101,9 +110,23 @@ class SoilSection extends StatelessWidget {
     final Project? p = project;
     if (p == null) return null;
     if (key == kSoilBearingKey) {
-      return typedBearingOf(p).source == BearingSource.legacy
-          ? 'from the footings field of an older project'
-          : null;
+      final ({double? value, BearingSource source}) typed = typedBearingOf(p);
+      final BearingRead design = bearingKpaOf(p);
+      // The row can print one of two numbers, so it says which one it printed:
+      // the boreholes' q_all, the number typed here, or the number an older
+      // build left in the footings module. A number with no source is the thing
+      // this card exists not to do.
+      if (design.fromLayers) {
+        return typed.value != null && typed.value != design.kpa
+            ? 'the layers decide this number: the typed capacity is not what '
+                'the design uses'
+            : 'from the q_all of the borehole layers: the lowest one at the '
+                'founding level';
+      }
+      if (typed.source == BearingSource.legacy) {
+        return 'from the footings field of an older project';
+      }
+      return typed.value != null ? 'entered on this card' : null;
     }
     return oldFieldNote(soilNumberOf(p, key));
   }
@@ -118,7 +141,13 @@ class SoilSection extends StatelessWidget {
           title: tr(f.labelEn),
           unit: f.unit,
           cell: f.cell,
-          initial: _value(f.key),
+          // The row prints the number the design runs on; this editor is the
+          // typed number, which is the only one the card can change. Opening it
+          // on the boreholes' number would put a value in the field that the
+          // engineer never typed and cannot be taken out.
+          initial: f.key == kSoilBearingKey
+              ? typedBearingOf(p).value
+              : _value(f.key),
         ),
       ),
     );
@@ -134,6 +163,14 @@ class SoilSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    // Read once: the bearing row is derived from the boreholes when nothing is
+    // typed, and the row prints its value four times.
+    final Map<String, double?> shown = <String, double?>{
+      for (final SoilField f in kSoilFields) f.key: _value(f.key),
+    };
+    final Map<String, String?> notes = <String, String?>{
+      for (final SoilField f in kSoilFields) f.key: _noteFor(f.key),
+    };
     return SectionCard(
       title: tr('Soil'),
       subtitle: project == null ? tr('No project open') : tr('Every value and its cell in the sheet'),
@@ -154,9 +191,9 @@ class SoilSection extends StatelessWidget {
                           Text(tr(f.labelEn), style: ts(context, size: 13)),
                           const SizedBox(height: 2),
                           Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
-                          if (_noteFor(f.key) != null)
+                          if (notes[f.key] != null)
                             Text(
-                              tr(_noteFor(f.key)!),
+                              tr(notes[f.key]!),
                               style: ts(context, size: 9.5, color: t.warn),
                             ),
                         ],
@@ -164,14 +201,14 @@ class SoilSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      _value(f.key) == null
+                      shown[f.key] == null
                           ? (f.required ? tr('Not entered') : '—')
-                          : _num(_value(f.key)!, f.decimals),
+                          : _num(shown[f.key]!, f.decimals),
                       style: ts(
                         context,
-                        size: _value(f.key) == null && f.required ? 12.5 : 15,
+                        size: shown[f.key] == null && f.required ? 12.5 : 15,
                         weight: FontWeight.w600,
-                        color: _value(f.key) == null && f.required ? t.amber : null,
+                        color: shown[f.key] == null && f.required ? t.amber : null,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -192,10 +229,11 @@ class SoilSection extends StatelessWidget {
               ),
             ),
           ],
-          if (project != null && kSoilFields.any((SoilField f) => f.required && _value(f.key) == null)) ...<Widget>[
+          if (project != null && kSoilFields.any((SoilField f) => f.required && shown[f.key] == null)) ...<Widget>[
             const SizedBox(height: 6),
             Text(
-              tr('The footing design does not run until all three are entered'),
+              tr('The footing design does not run until all three are known: '
+                  'entered, or derived from the boreholes'),
               style: ts(context, size: 11.5, color: t.amber),
             ),
           ],

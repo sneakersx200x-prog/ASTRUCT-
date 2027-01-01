@@ -6,8 +6,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/soil_layers.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
@@ -90,5 +93,100 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.modules['soil']!['bearing'], 300.0);
     expect(saved!.modules['soil']!.containsKey('foundingDepth'), isFalse);
+  });
+
+  testWidgets('the boreholes\' q_all is the number the card shows, and the '
+      'card says where it came from', (WidgetTester tester) async {
+    // Nothing typed, and a layer carries q_all at the founding level. The
+    // footing design runs on that number, so the card prints it: "Not entered"
+    // beside a design that is sizing pads on 140 is one value with two answers.
+    final Project p = _project(<String, Map<String, dynamic>>{
+      'soil': <String, dynamic>{'foundingDepth': 2.0, 'unitWeight': 18},
+      kGeotechModule: <String, dynamic>{
+        'layers': <Map<String, dynamic>>[
+          geotechLayerRow(
+            fromM: 0,
+            toM: 5,
+            kind: SoilKind.clay,
+            cuKpa: 60,
+            gammaKnm3: 18,
+            qAllKpa: 140,
+          ),
+        ],
+      },
+    });
+    await tester.pumpWidget(_host(SoilSection(project: p)));
+    await tester.pump();
+
+    expect(find.text('140'), findsOneWidget,
+        reason: 'the number the design uses is on the card');
+    expect(find.text(tr('Not entered')), findsNothing,
+        reason: 'a capacity the boreholes give is not a missing value');
+    expect(
+      find.text(tr('from the q_all of the borehole layers: the lowest one at '
+          'the founding level')),
+      findsOneWidget,
+      reason: 'the row says which number it printed and where it came from',
+    );
+    expect(
+      find.text(tr('The footing design does not run until all three are '
+          'known: entered, or derived from the boreholes')),
+      findsNothing,
+      reason: 'all three are known, one of them from the report',
+    );
+  });
+
+  testWidgets('a typed capacity is the number shown, and the card says it was '
+      'entered', (WidgetTester tester) async {
+    final Project p = _project(<String, Map<String, dynamic>>{
+      'soil': <String, dynamic>{
+        'bearing': 175,
+        'foundingDepth': 2.0,
+        'unitWeight': 18,
+      },
+    });
+    await tester.pumpWidget(_host(SoilSection(project: p)));
+    await tester.pump();
+
+    expect(find.text('175'), findsOneWidget);
+    expect(find.text(tr('entered on this card')), findsOneWidget,
+        reason: 'the row says the number is the engineer\'s, not the report\'s');
+  });
+
+  testWidgets('when the boreholes and the card both carry a capacity, the card '
+      'shows the one the design uses and says the other is not it',
+      (WidgetTester tester) async {
+    final Project p = _project(<String, Map<String, dynamic>>{
+      'soil': <String, dynamic>{
+        'bearing': 175,
+        'foundingDepth': 2.0,
+        'unitWeight': 18,
+      },
+      kGeotechModule: <String, dynamic>{
+        'layers': <Map<String, dynamic>>[
+          geotechLayerRow(
+            fromM: 0,
+            toM: 5,
+            kind: SoilKind.clay,
+            cuKpa: 60,
+            gammaKnm3: 18,
+            qAllKpa: 140,
+          ),
+        ],
+      },
+    });
+    await tester.pumpWidget(_host(SoilSection(project: p)));
+    await tester.pump();
+
+    expect(find.text('140'), findsOneWidget,
+        reason: 'the design reads the layer, so the card shows the layer');
+    expect(find.text('175'), findsNothing,
+        reason: 'the number the design does not use is not printed as if it '
+            'were the answer');
+    expect(
+      find.text(tr('the layers decide this number: the typed capacity is not '
+          'what the design uses')),
+      findsOneWidget,
+    );
   });
 }

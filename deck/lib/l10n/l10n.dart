@@ -1704,6 +1704,7 @@ const Map<String, String> _ar = {
   'read {0}': 'قراءة {0}',
   'read': 'مقروء من الورق',
   'The footing design does not run until all three are entered': 'تصميم القواعد لا يتم حتى تدخل القيم الثلاث',
+  'The footing design does not run until all three are known: entered, or derived from the boreholes': 'تصميم القواعد لا يتم حتى تكون القيم الثلاث معلومة: مدخلة، أو مشتقة من الجسات',
   'Cell in the sheet: {0}': 'الخلية في الشيت: {0}',
   'Save': 'حفظ',
   'Not a number': 'مش رقم',
@@ -8621,6 +8622,10 @@ const Map<String, String> _ar = {
   // The nav row's label, the same page under the name the sidebar gives it.
   'Soil report': 'تقرير التربة',
   'from the soil card': 'من كارت التربة',
+  'from the boreholes': 'من الجسات',
+  'entered on this card': 'مدخل على الكارت',
+  'the layers decide this number: the typed capacity is not what the design uses': 'الطبقات هي اللي بتحكم الرقم ده: القدرة المكتوبة مش اللي التصميم بيستخدمها',
+  'from the q_all of the borehole layers: the lowest one at the founding level': 'من q_all في طبقات الجسات: أقلها عند منسوب التأسيس',
   'description': 'الوصف',
   'as the report words it': 'زي ما التقرير صايغها',
   'still missing: {0}': 'لسه ناقص: {0}',

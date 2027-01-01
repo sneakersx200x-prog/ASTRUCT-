@@ -22,6 +22,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart'
     show MaterialsReadiness;
 import 'package:astruct/engine/input/project/soil_inputs.dart';
+import 'package:astruct/engine/input/project/soil_layers.dart';
 import 'package:astruct/engine/results/project_reading.dart' as reading;
 import 'package:astruct/engine/results/service_ratio_read.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -267,6 +268,61 @@ void main() {
     );
     expect(find.byKey(const ValueKey<String>('qAllow')), findsNothing,
         reason: 'a text field keyed qAllow on this page is a second writer');
+  });
+
+  testWidgets('a capacity the boreholes give is labelled as theirs, not as the '
+      'card\'s', (WidgetTester tester) async {
+    // The chip above the number names where the number came from. When the
+    // layers carry a q_all at the founding level, the design reads that, and a
+    // chip saying "from the soil card" over it contradicts the note beside it.
+    final AppState state = AppState(isAr: false, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(
+      Project(
+        name: 'layered',
+        modules: <String, Map<String, dynamic>>{
+          'soil': <String, dynamic>{'foundingDepth': 2.0, 'unitWeight': 18},
+          'footings': <String, dynamic>{
+            'cover': 50,
+            'fcu': 35,
+            'fy': 420,
+            'serviceRatio': 1.4,
+            'concreteDensity': 25,
+          },
+          'geotech': <String, dynamic>{
+            'layers': <Map<String, dynamic>>[
+              geotechLayerRow(
+                fromM: 0,
+                toM: 5,
+                kind: SoilKind.clay,
+                cuKpa: 60,
+                gammaKnm3: 18,
+                qAllKpa: 140,
+              ),
+            ],
+          },
+        },
+      ),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+          home: const Scaffold(body: FootingsScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Finder shown = find.byKey(const ValueKey<String>('bearing-read-only'));
+    expect(tester.widget<Text>(shown).data, contains('140'));
+    expect(find.text(tr('from the boreholes')), findsOneWidget,
+        reason: 'the number came from the layers, so the chip says so');
+    expect(find.text(tr('from the soil card')), findsNothing,
+        reason: 'nothing on the soil card answered for this number');
   });
 
   test('a project with no loads and no typed ratio has no ratio at all', () {
