@@ -694,7 +694,7 @@ class StairDetailer {
 
     final checks = <StairCheck>[
       StairCheck(
-        name: tpl('Main steel at the top against required', 'الحديد الرئيسي في الوش العلوي مقابل المطلوب', const []),
+        name: trf('Main steel at the top against required', const []),
         passes: asMain + 1e-6 >= d.asRequired,
         value: '${asMain.toStringAsFixed(0)} mm²/m',
         limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
@@ -704,7 +704,7 @@ class StairDetailer {
         source: tr('6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment'),
       ),
       StairCheck(
-        name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
+        name: trf('Main bar spacing', const []),
         passes: d.spacingMm <= 200 + 1e-6,
         value: '${d.spacingMm.toStringAsFixed(0)} mm',
         limit: '200 mm',
@@ -725,7 +725,7 @@ class StairDetailer {
         tag: StairTag.codeVerified,
       ),
       StairCheck(
-        name: tpl('Top bars anchored into the beam', 'تثبيت الأسياخ العلوية في الكمرة', const []),
+        name: trf('Top bars anchored into the beam', const []),
         passes: supportMm != null && available + 1e-6 >= ldHooked,
         unverified: supportMm == null,
         value: supportMm == null ? '' : '${available.toStringAsFixed(0)} mm',
@@ -741,7 +741,7 @@ class StairDetailer {
         source: tr('Eq 4-66 (4-50); the bend factor 0.75 is table 4-7'),
       ),
       StairCheck(
-        name: tpl('Down-turn at the free end fits the waist', 'النزلة عند الطرف الحر جوه السماكة', const []),
+        name: trf('Down-turn at the free end fits the waist', const []),
         passes: base.coverMm! + base.barMm + 2 * bendRadius <= waist,
         value:
             '${(base.coverMm! + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
@@ -1398,7 +1398,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Comfort relation 2R + T', 'علاقة الراحة ⁦2R⁩ + T', const []),
+        name: trf('Comfort relation 2R + T', const []),
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
@@ -1409,9 +1409,8 @@ class StairDetailer {
             '${StairRules.comfortMin.value.round()}-'
             '${StairRules.comfortMax.value.round()} mm',
         qualitative: true,
-        detail: tpl(
+        detail: trf(
           '{0} mm inside {1} to {2} mm',
-          '{0} ⁦mm⁩ جوه من {1} لـ{2} ⁦mm⁩',
           [
             isArabic ? '\u2066${space.comfortMm.toStringAsFixed(0)}\u2069' : '${space.comfortMm.toStringAsFixed(0)}',
             isArabic ? '\u2066${StairRules.comfortMin.value.round()}\u2069' : '${StairRules.comfortMin.value.round()}',
@@ -1423,13 +1422,13 @@ class StairDetailer {
     );
     final List<int> split = space.risersPerFlight;
     final String splitText = split.isEmpty
-        ? '${space.totalRisers} ${isArabic ? 'قائمة' : 'risers'}'
+        ? '${space.totalRisers} ${trf('risers', const [])}'
         : (split.length == 1
-              ? '${split.first} ${isArabic ? 'قائمة' : 'risers'}'
-              : '${split.length} ${isArabic ? 'صعود' : 'flights'} x '
-                    '${split.join(isArabic ? ' و' : ' and ')}');
+              ? '${split.first} ${trf('risers', const [])}'
+              : '${split.length} ${trf('flights', const [])} x '
+                    '${split.join(trf(' and ', const []))}');
     limit(
-      tpl('Risers in one flight', 'عدد القوائم في الصف', const []),
+      trf('Risers in one flight', const []),
       StairRules.risersPerFlightMax,
       split.isEmpty
           ? space.totalRisers.toDouble()
@@ -1708,7 +1707,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
+          name: trf('Main bar spacing', const []),
           passes: spacingMain <= 200 + 1e-6,
           value: '${spacingMain.toStringAsFixed(0)} mm',
           limit: '200 mm',

@@ -68,6 +68,11 @@ class StairNotes {
   bool get complete => dropped == 0;
 }
 
+/// A citation a check's detail carries inside its own sentence: a clause
+/// number, the code's name, an article or a page, in brackets.
+final RegExp _citationInDetail =
+    RegExp(r'\(([^)]*(?:\d+-\d|ECP|\bart\.|PDF|p\.\d)[^)]*)\)');
+
 /// One line per check that carries a rule, then the count of what was dropped.
 StairNotes stairNotesOf(List<StairCheck> checks) {
   final List<String> lines = <String>[];
@@ -84,10 +89,29 @@ StairNotes stairNotesOf(List<StairCheck> checks) {
     final String tag = c.tag == StairTag.codeVerified
         ? 'CODE-VERIFIED'
         : 'ARITHMETIC ONLY';
+    // A check's detail sometimes carries its citation inside the sentence - a
+    // clause number in brackets after the comparison. Printed as it comes, that
+    // is a bracket in a rule, and the notes sheet refuses it by name: the rule
+    // and the reference are two columns. The bracket moves to the reference and
+    // the sentence keeps the comparison, so nothing is lost and nothing is
+    // printed twice.
+    String detail = c.detail.trim();
+    String reference = rule;
+    final RegExpMatch? cited = _citationInDetail.firstMatch(detail);
+    if (cited != null) {
+      final String found = cited.group(1)!.trim();
+      detail = detail
+          .replaceRange(cited.start, cited.end, '')
+          .replaceAll(RegExp(r'\s{2,}'), ' ')
+          .trim();
+      if (found.isNotEmpty && !reference.contains(found)) {
+        reference = reference.isEmpty ? found : '$reference · $found';
+      }
+    }
     final StairNote note = StairNote(
       name: c.name,
-      detail: c.detail.trim(),
-      source: rule,
+      detail: detail,
+      source: reference,
       tag: tag,
     );
     rows.add(note);

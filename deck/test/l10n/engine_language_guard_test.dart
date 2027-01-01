@@ -7,8 +7,11 @@ import 'arabic_scan.dart';
 /// The engines carry no new Arabic.
 ///
 /// An engine that prints a sentence in one language is an engine no other
-/// language can use: it returns a key the screen translates, or it carries both
-/// fields and the screen picks one by the page's language. The deck's engines
+/// language can use: it returns a key the screen translates, and the sentence
+/// itself lives in the dictionary. Carrying both languages in the engine is not
+/// a second allowed shape - the gate below counts every Arabic line that is not
+/// a comment, so a two-field sentence is a line the file has to spend, and the
+/// way it comes back down is the key. The deck's engines
 /// arrived with Arabic already in them and that debt is in
 /// `engine_arabic_baseline.txt`; a new line is what this test stops.
 /// The Arabic each engine file holds today, as a ceiling that only comes down.
@@ -108,7 +111,10 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // the probe is byte for byte what it was in both languages, with the same
   // bidi marks around the same numbers, before the count was touched.
   'lib/engine/design/stair/stair_deflection.dart': 0,
-  'lib/engine/design/stair/stair_detailing.dart': 150,
+  // 150 -> 142 on 1 Jan 2027: twelve sentences moved out of the engine into
+  // the dictionary and the engine now asks for the key. The ceiling comes down
+  // in the commit that moved them, which is the only way it can come down.
+  'lib/engine/design/stair/stair_detailing.dart': 142,
   'lib/engine/design/stair/stair_engine.dart': 3,
   'lib/engine/design/stair/stair_shear.dart': 19,
 

@@ -7811,6 +7811,16 @@ const Map<String, String> _ar = {
   'the bars hooked into the column, and the ties':
       'الأسياخ المعقوفة في العمود، والكانات',
   'Drawn': 'اترسم',
+  'Main steel at the top against required':
+      'الحديد الرئيسي في الوش العلوي مقابل المطلوب',
+  'Main bar spacing': 'تباعد الحديد الرئيسي',
+  'Top bars anchored into the beam': 'تثبيت الأسياخ العلوية في الكمرة',
+  'Down-turn at the free end fits the waist': 'النزلة عند الطرف الحر جوه السماكة',
+  'Comfort relation 2R + T': 'علاقة الراحة ⁦2R⁩ + T',
+  '{0} mm inside {1} to {2} mm': '{0} ⁦mm⁩ جوه من {1} لـ{2} ⁦mm⁩',
+  'risers': 'قائمة',
+  'flights': 'صعود',
+  'Risers in one flight': 'عدد القوائم في الصف',
   'sheets': 'ورقة',
   'numbers': 'رقم',
   'No project is open, so there is no cover: a cover sheet with no project name is not handed over':
