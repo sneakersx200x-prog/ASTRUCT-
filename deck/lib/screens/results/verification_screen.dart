@@ -256,7 +256,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
       if (of(CheckVerdict.pass) > 0) state(of(CheckVerdict.pass), '{0} passed'),
       state(rows.length, '{0} rows in all'),
     ];
-    final String counts = parts.join(' · ');
+    final String counts = <String>[
+      ...parts,
+      // The list is sorted worst first, and a page that does not say so invites
+      // the reader to assume it is not sorted at all. One word, in the header,
+      // rather than the second line that used to repeat the total.
+      tr('worst first'),
+    ].join(' · ');
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -320,19 +326,54 @@ class VerificationList extends StatelessWidget {
 
   final List<ElementCheck> rows;
 
+  /// One printed row per reason. Twenty-four footing groups said the same four
+  /// sentences, so one fact took four screens and the page looked like it had
+  /// far more wrong with it than it did. Rows with no number of their own and
+  /// the same sentence print once, with the count of what they stand for; a row
+  /// that is the only one of its kind prints exactly as it did.
+  ///
+  /// Only rows with no value and no limit are grouped: two passes that share a
+  /// sentence are still two different numbers, and folding them would hide the
+  /// second one.
+  static List<_RowGroup> group(List<ElementCheck> rows) {
+    final Map<String, _RowGroup> byKey = <String, _RowGroup>{};
+    for (final ElementCheck row in rows) {
+      final bool numberless =
+          row.check.value == null && row.check.limit == null;
+      final String key = numberless
+          ? '${row.check.verdict}|${row.check.nameKey}|${row.check.note()}'
+          : 'row-${byKey.length}-${row.elementId}-${row.check.id}';
+      final _RowGroup? g = byKey[key];
+      if (g == null) {
+        byKey[key] = _RowGroup(row);
+      } else {
+        g.count++;
+      }
+    }
+    return byKey.values.toList(growable: false);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final List<_RowGroup> groups = group(rows);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (final ElementCheck row in rows)
+        for (final _RowGroup g in groups)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: CheckTile(row: row),
+            child: CheckTile(row: g.first, groupCount: g.count),
           ),
       ],
     );
   }
+}
+
+/// Rows that print as one: the first of them, and how many it stands for.
+class _RowGroup {
+  _RowGroup(this.first);
+  final ElementCheck first;
+  int count = 1;
 }
 
 /// The clause a reference opens with, and the item it names: the reference
@@ -390,9 +431,12 @@ String _valueLine(CheckText text) {
 }
 
 class CheckTile extends StatefulWidget {
-  const CheckTile({super.key, required this.row});
+  const CheckTile({super.key, required this.row, this.groupCount = 1});
 
   final ElementCheck row;
+
+  /// How many rows this tile stands for. One means the tile is the row.
+  final int groupCount;
 
   @override
   State<CheckTile> createState() => _CheckTileState();
@@ -443,7 +487,9 @@ class _CheckTileState extends State<CheckTile> {
                   // the columns group's key is `Columns`, and its rows printed
                   // it as the check's name too, so the tile read
                   // «الأعمدة · الأعمدة».
-                  row.elementLabel(trf) == text.name
+                  widget.groupCount > 1
+                      ? '${text.name} \u00b7 ${trf('{0} groups', <String>['${widget.groupCount}'])}'
+                      : row.elementLabel(trf) == text.name
                       ? text.name
                       : '${row.elementLabel(trf)} \u00b7 ${text.name}',
                   style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
