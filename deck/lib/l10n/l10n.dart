@@ -7175,6 +7175,14 @@ const Map<String, String> _ar = {
   '{0} over its limit · {1} not computed · {2} under review · {3} passed':
       '{0} فوق حدها · {1} مش محسوب · {2} تحت المراجعة · {3} عدى',
   '{0} failed · {1} not computed · {2} under review · {3} passed': 'فشل \u2066{0}\u2069 · مش محسوب \u2066{1}\u2069 · مراجعة \u2066{2}\u2069 · عدى \u2066{3}\u2069',
+  // The header's own count, with every state it holds: the four above summed to
+  // 501 against 540 rows and the missing 39 were in states it never named.
+  '{0} failed · {1} not computed · {2} under review · {3} not applicable · '
+          '{4} not checked · {5} silent · {6} passed · {7} rows in all':
+      'فشل \u2066{0}\u2069 · مش محسوب \u2066{1}\u2069 · مراجعة \u2066{2}\u2069 · '
+          'مش منطبق \u2066{3}\u2069 · مش مفحوص \u2066{4}\u2069 · '
+          'ساكت \u2066{5}\u2069 · عدّى \u2066{6}\u2069 · '
+          '\u2066{7}\u2069 صف في الإجمالي',
   '{0} rows, the ones that failed first': '{0} صف، الأخطر الأول',
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
   'The panel and the materials': 'البلاطة والمواد',

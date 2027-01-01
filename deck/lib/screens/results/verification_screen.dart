@@ -229,13 +229,24 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     int of(CheckVerdict v) =>
         rows.where((ElementCheck r) => r.check.verdict == v).length;
+    // Every state the list holds, and the count of rows, so the header adds up.
+    // It named four of the seven and printed the total beside them: 501 against
+    // 540, with 39 rows in states the header never mentioned - not applicable,
+    // not checked, silent. A header that names four states and shows a fifth
+    // total is a label that describes part of what it covers, which is the
+    // defect this page's card exists for.
     final String counts = trf(
-      '{0} failed · {1} not computed · {2} under review · {3} passed',
+      '{0} failed · {1} not computed · {2} under review · {3} not applicable · '
+      '{4} not checked · {5} silent · {6} passed · {7} rows in all',
       <String>[
         '${of(CheckVerdict.fail)}',
         '${of(CheckVerdict.notComputed)}',
         '${of(CheckVerdict.review)}',
+        '${of(CheckVerdict.notApplicable)}',
+        '${of(CheckVerdict.notChecked)}',
+        '${of(CheckVerdict.silent)}',
         '${of(CheckVerdict.pass)}',
+        '${rows.length}',
       ],
     );
 

@@ -287,13 +287,23 @@ void main() {
         .length;
     expect(notComputed, greaterThan(withoutUplift),
         reason: 'the uplift rows are in the count, not beside it');
+    // The header names every state it holds and the row count, so this test
+    // builds the whole sentence: a count that sums to less than the rows is the
+    // defect the header was fixed for.
+    int countOf(CheckVerdict v) =>
+        rows.where((ElementCheck r) => r.check.verdict == v).length;
     final String counted = trf(
-      '{0} failed · {1} not computed · {2} under review · {3} passed',
+      '{0} failed · {1} not computed · {2} under review · {3} not applicable · '
+      '{4} not checked · {5} silent · {6} passed · {7} rows in all',
       <String>[
-        '${rows.where((ElementCheck r) => r.check.verdict == CheckVerdict.fail).length}',
+        '${countOf(CheckVerdict.fail)}',
         '$notComputed',
-        '${rows.where((ElementCheck r) => r.check.verdict == CheckVerdict.review).length}',
-        '${rows.where((ElementCheck r) => r.check.verdict == CheckVerdict.pass).length}',
+        '${countOf(CheckVerdict.review)}',
+        '${countOf(CheckVerdict.notApplicable)}',
+        '${countOf(CheckVerdict.notChecked)}',
+        '${countOf(CheckVerdict.silent)}',
+        '${countOf(CheckVerdict.pass)}',
+        '${rows.length}',
       ],
     );
 
