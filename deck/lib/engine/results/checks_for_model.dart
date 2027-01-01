@@ -358,6 +358,15 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
               limit: row.limit,
               unit: row.unit,
               atMost: row.atMost,
+              // The sentence the row carries. It was dropped here, so every
+              // column row arrived with no note at all and an Arabic screen
+              // printed «ملاحظة هذا الصف غير مترجمة» under nine rows on each of
+              // the 24 column groups - 216 rows, all of them with a sentence
+              // already written in the engine and an Arabic entry already in the
+              // dictionary. The marker was telling the truth about this list, not
+              // about the translation.
+              noteKey: row.noteKey,
+              noteArgs: row.noteArgs,
             ),
           ));
         }
