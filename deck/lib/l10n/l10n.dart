@@ -6812,6 +6812,14 @@ const Map<String, String> _ar = {
   'reinforced': 'المسلحة',
   'Exposure condition, Table 4-11':
       'شرط التعرض — جدول \u20664-11\u2069',
+  // The refusal, as against the field's label. A refusal that names the item
+  // and not the screen sends the reader to look for it in nineteen pages; the
+  // words are the label's own so the field he finds is the one he was told
+  // about.
+  'Exposure condition, Table 4-11 — on the Inputs screen, in the cover card':
+      'شرط التعرض — جدول \u20664-11\u2069، في شاشة المدخلات جوه كارت الغطا',
+  'the cover — on the Inputs screen, in the cover card':
+      'الغطا، في شاشة المدخلات جوه كارت الغطا',
   // Two different questions a reader took for one: the cover's own
   // condition (tables 2-21 to 2-23) and the crack width's (table 4-11).
   'Two questions, two tables, and both are asked':

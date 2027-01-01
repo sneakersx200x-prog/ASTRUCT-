@@ -60,10 +60,16 @@ const Map<String, double> _loads = <String, double>{
 /// The building is the one the census has always drawn: 5.0 x 5.0 x 5.0 m by
 /// 6.0 x 6.0 m, five storeys at 3.10 m, 500 mm columns, 250 mm beams and a
 /// 140 mm slab. The wall, when asked for, is [censusWall].
+/// [withCover] enters the two keys the walls' cover is read through, and it is
+/// a separate project on purpose: a census whose building carries every input
+/// measures nothing. The building without them is the one that says what the
+/// page refuses for, and the difference between the two is what the wall module
+/// costs.
 Future<Project> censusProject(
   AppState state, {
   required ProjectStore store,
   required bool withWall,
+  bool withCover = false,
 }) async {
   final (Project p, _) = await state.createProject(
     'مبنى سكني نموذجي',
@@ -80,6 +86,14 @@ Future<Project> censusProject(
   }
   for (final MapEntry<String, double> v in _loads.entries) {
     p.setValue('loads', v.key, v.value);
+  }
+  if (withCover) {
+    // The cover the design reads and the table it is raised through. `_slab`'s
+    // 25 mm is the calculator's cover row, not the building's: `wallsInputsOf`
+    // reads `cover/column`, and a project with only the calculator's number is
+    // a project that has not answered.
+    p.setValue('cover', 'column', 30.0);
+    p.setValue('cover', 'crackSection', 'second');
   }
   if (withWall) p.modules['walls'] = censusWall();
   await store.save(p);

@@ -44,8 +44,8 @@ void main() {
       'for a cover it has not been asked for', (WidgetTester t) async {
     final Project p = await _census(t, '/tmp/walls_cover_a');
     final List<String> missing = wallsInputsOf(p, null).missing;
-    expect(missing, contains('Exposure section, Table 4-11'));
-    expect(missing, isNot(contains('cover')));
+    expect(missing, contains('Exposure condition, Table 4-11 — on the Inputs screen, in the cover card'));
+    expect(missing, isNot(contains('the cover — on the Inputs screen, in the cover card')));
   });
 
   testWidgets('with the section and the cover both entered the wall has a '
@@ -59,8 +59,8 @@ void main() {
     // the typed 30 mm.
     expect(inputs.coverMm, isNotNull);
     expect(inputs.coverMm, greaterThanOrEqualTo(30));
-    expect(inputs.missing, isNot(contains('cover')));
-    expect(inputs.missing, isNot(contains('Exposure section, Table 4-11')));
+    expect(inputs.missing, isNot(contains('the cover — on the Inputs screen, in the cover card')));
+    expect(inputs.missing, isNot(contains('Exposure condition, Table 4-11 — on the Inputs screen, in the cover card')));
   });
 
   testWidgets('a section with no cover typed is refused for the cover', (
@@ -72,6 +72,6 @@ void main() {
     // The calculator's 25 mm placeholder is not the building's cover: a wall
     // designed on it is a wall designed on a number nobody entered.
     expect(inputs.coverMm, isNull);
-    expect(inputs.missing, contains('cover'));
+    expect(inputs.missing, contains('the cover — on the Inputs screen, in the cover card'));
   });
 }

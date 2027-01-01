@@ -9,8 +9,10 @@
 //   the vertical bars do not change - 6-5 (0.5 per cent of A_creq, Table 6-14)
 //   governs them in both runs, and the seismic floor of 0.25 per cent is below
 //   what 6-5 already asks for on this wall;
-//   the horizontal bars go from 8 mm to 10 mm - 6-8-3-3-2 (ب) prints a 10 mm
-//   floor for a seismic wall where 6-5-2-2 allows 8;
+//   the horizontal bars stay the 8 mm the project states - the engine does not
+//   raise a stated bar to the 10 mm floor of 6-8-3-3-2 (ب) p.6-91, because a
+//   bar the engineer wrote as 8 and the drawing shows as 10 is a number nobody
+//   can account for. The row is a check, and on the seismic wall it fails;
 //   the ends appear - 6-8-3-3-3 (ب) puts 0.2 per cent of Ac at each end, in
 //   12 mm bars or larger, and 6-5 asks for no concentrated steel at all.
 //
@@ -46,6 +48,15 @@ Project _project({required bool seismic}) {
     'beamWidthM': 0.25,
     'slabThicknessM': 0.14,
   };
+  // The two keys the wall's cover is read through. `wallsInputsOf` reads the
+  // cover as the project's `cover/column` raised to جدول (٤-١٣) through the
+  // project's exposure section, and this fixture entered neither - so the four
+  // measurements below never ran and the numbers in them were never checked
+  // against the engine.
+  p.modules['cover'] = <String, dynamic>{
+    'column': 25.0,
+    'crackSection': 'first',
+  };
   p.modules['walls'] = <String, dynamic>{
     'rows': <Map<String, dynamic>>[
       <String, dynamic>{
@@ -69,7 +80,9 @@ Project _project({required bool seismic}) {
     'dc': 16.0,
     'verticalBarMm': 12.0,
     'verticalSpacingMm': 200.0,
-    'horizontalBarMm': 12.0,
+    // The bar 6-5-2-2 allows and 6-8-3-3-2 (ب) refuses on a seismic wall: the
+    // two tests below are about that difference, so the fixture states 8.
+    'horizontalBarMm': 8.0,
     'horizontalSpacingMm': 200.0,
     'rhoPct': 0.25,
     'design': <String, dynamic>{
@@ -149,18 +162,28 @@ void main() {
   // The wall's two faces: 4.0 m by 3.0 m.
   const double faceM2 = 12.0;
 
-  test('the seismic minimum adds 125.6 kg to a twelve square metre wall', () {
+  test('the seismic wall weighs 306.27 kg, and the section is refused', () {
     final WallDesign withSeismic = _design(_project(seismic: true));
     final WallDesign without = _design(_project(seismic: false));
 
+    // Measured on the engine at this fixture: a 4.0 x 3.0 m face, 200 mm
+    // thick, 12 mm vertical at 200 both faces, 8 mm horizontal at 200.
     final double after = _kg(withSeismic);
     final double before = _kg(without);
-    expect(after, closeTo(292.9, 0.5));
-    expect(before, closeTo(167.3, 0.5));
-    expect(after - before, closeTo(125.6, 0.5));
+    expect(after, closeTo(306.27, 0.01));
+    expect(before, closeTo(206.92, 0.01));
     // Per square metre of face, which is the number that travels to a building.
-    expect(after / faceM2, closeTo(24.4, 0.1));
-    expect(before / faceM2, closeTo(13.9, 0.1));
+    expect(after / faceM2, closeTo(25.52, 0.01));
+    expect(before / faceM2, closeTo(17.24, 0.01));
+    // A weight on a section the clause refuses is a weight, not a design. The
+    // verdict travels with it so a schedule with 306.27 in it cannot be read
+    // as a wall somebody checked.
+    expect(
+      withSeismic.checks
+          .firstWhere((Check c) => c.id == 'seismic_horizontal_bar')
+          .verdict,
+      CheckVerdict.fail,
+    );
   });
 
   test('the vertical bars are the same in both runs, and 6-5 is why', () {
@@ -180,11 +203,21 @@ void main() {
     expect(limitOf(withSeismic), limitOf(without));
   });
 
-  test('the horizontal bars go from 8 mm to 10 mm', () {
+  test('the horizontal bar stays the 8 mm the project states, and the seismic '
+      'floor refuses it rather than lifting it', () {
     final WallDesign withSeismic = _design(_project(seismic: true));
     final WallDesign without = _design(_project(seismic: false));
     expect(_row(without, 'horizontal, each face').diameterMm, 8.0);
-    expect(_row(withSeismic, 'horizontal, each face').diameterMm, 10.0);
+    // Not 10: the engine does not substitute a bar into a section the engineer
+    // stated. It states the shortfall instead, and the wall keeps the bar it
+    // was drawn with until he raises it.
+    expect(_row(withSeismic, 'horizontal, each face').diameterMm, 8.0);
+    Check checkOf(WallDesign d) => d.checks.firstWhere(
+        (Check c) => c.id == 'seismic_horizontal_bar');
+    // Outside the seismic system 6-5-2-2 allows 8 mm and 6-8-3-3-2 (ب) is not
+    // the wall's clause at all: the row is not applicable, not a pass.
+    expect(checkOf(without).verdict, CheckVerdict.notApplicable);
+    expect(checkOf(withSeismic).verdict, CheckVerdict.fail);
   });
 
   test('the ends appear, fifteen 12 mm bars a side', () {

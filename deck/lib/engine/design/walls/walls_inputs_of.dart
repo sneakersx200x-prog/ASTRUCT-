@@ -115,9 +115,13 @@ class WallInputsOfProject {
         // never chosen was told to enter a cover it had already entered, and
         // the wall page was a dead end: a refusal with no way to answer it is
         // a page that never computes.
+        // The words are the field's own label, and they carry the screen it
+        // is on: a refusal that names the item and not the place is a dead end
+        // on a page with no door to the field.
         if (coverMm == null && exposureSection == null)
-          'Exposure condition, Table 4-11',
-        if (coverMm == null && exposureSection != null) 'cover',
+          'Exposure condition, Table 4-11 — on the Inputs screen, in the cover card',
+        if (coverMm == null && exposureSection != null)
+          'the cover — on the Inputs screen, in the cover card',
         if (verticalBarMm == null) 'vertical bar',
         if (verticalSpacingMm == null) 'vertical spacing',
         if (horizontalBarMm == null) 'horizontal bar',
