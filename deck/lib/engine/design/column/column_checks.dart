@@ -358,7 +358,11 @@ List<ColumnCheck> columnChecks(
         // twenty-four rows that are one row. A row with no limit is left out of
         // the utilisation, which is what a decision should be.
         verdict: g.alphaCapGoverns ? CheckVerdict.review : CheckVerdict.pass,
-        source: const SourceRef.code('Eq 6-35 on p.6-44, then 6-33 / 6-34'),
+        // A reference is a citation, not a sentence: 'Eq 6-35 on p.6-44, then
+        // 6-33 / 6-34' printed English words inside an Arabic source line on 24
+        // rows. The clauses and the page are what a reader looks up; the note
+        // beside the row already says what 6-35 and the cap do.
+        source: const SourceRef.code('6-35, 6-33, 6-34', page: '6-44'),
         noteKey: 'The effective length is read at the joint: alpha {0} at the top and {1} at the bottom, from Eq [6-35] on the columns and the beams that meet it, and this group runs on H0/H = {2}. {3}{4}',
         noteArgs: <String>[
           g.alphaTop!.toStringAsFixed(2),

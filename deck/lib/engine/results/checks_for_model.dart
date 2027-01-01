@@ -407,11 +407,14 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
                     'case that produced it: the design moment is that one'
                 : 'no lateral case reached this column, so the design fell back '
                     'to the plane frame and the moment carries no case name',
+            // The Arabic slot held the English sentence, so an Arabic page
+            // printed English on 24 column rows - and it looked translated
+            // because the slot was filled.
             noteAr: named
-                ? 'the largest moment over every case the frame solved, and the '
-                    'case that produced it: the design moment is that one'
-                : 'no lateral case reached this column, so the design fell back '
-                    'to the plane frame and the moment carries no case name',
+                ? 'أكبر عزم في كل الحالات اللي الإطار حلها، والحالة اللي طلّعته: '
+                    'عزم التصميم هو ده'
+                : 'مفيش حالة أفقية وصلت للعمود ده، فالتصميم رجع للإطار المستوي '
+                    'والعزم مالوش اسم حالة',
           ),
         ));
       }
