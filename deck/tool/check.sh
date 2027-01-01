@@ -74,7 +74,8 @@ fi
 # that the tool is not coming back and the gate says so in its own words.
 run_analyze() {
   local out=/tmp/deck-analyze.txt code
-  if timeout "${DECK_ANALYZE_TIMEOUT:-300}" "$FLUTTER" analyze --no-fatal-infos --no-fatal-warnings lib > "$out" 2>&1; then
+  # `tool` is in the gate: a tool that does not compile still looks like a tool.
+  if timeout "${DECK_ANALYZE_TIMEOUT:-300}" "$FLUTTER" analyze --no-fatal-infos --no-fatal-warnings lib tool > "$out" 2>&1; then
     code=0
   else
     code=$?

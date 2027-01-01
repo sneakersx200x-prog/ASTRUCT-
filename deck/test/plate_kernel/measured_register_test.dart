@@ -69,7 +69,16 @@ List<BeamRow> _beamRows(BuildingModel model, List<String> refusals) =>
           bottomCount:
               _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
           topBarMm: design.inputs.topBarMm,
-          topCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+          // The top face is detailed for max(asNeg, asMin): a face whose
+          // moment needs less than the minimum steel is still drawn at the
+          // minimum, so a count from asNegMm2 alone prints fewer bars than the
+          // sheet. Same rule as the engine at beam_design.dart:747.
+          topCount: _barCount(
+            design.design.asNegMm2 > design.design.asMinMm2
+                ? design.design.asNegMm2
+                : design.design.asMinMm2,
+            design.inputs.topBarMm,
+          ),
           stirrupMm: design.design.stirrupBarMm,
           stirrupSpacingMm: design.design.stirrupSpacingMm,
           stirrupLegs: design.design.stirrupLegs.toInt(),

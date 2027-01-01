@@ -160,9 +160,33 @@ void report(String plate, List<PlateView> Function(double) build, {String? note}
   }
 }
 
+/// The bars of one beam line as the sheet prints them.
+///
+/// The top face is detailed for `max(asNegMm2, asMinMm2)`, not for the hogging
+/// area: a face whose moment needs less than the minimum steel is still drawn
+/// at the minimum, so a count taken from `asNegMm2` alone prints fewer bars
+/// than the sheet carries. This tool took the hogging area alone, which read
+/// the same number on the reference building - hogging governs there - and a
+/// different one on any building where the minimum does. The rule is the
+/// engine's own (`barCountFor`), the areas are the design's, and the choice of
+/// `max` is the engine's at beam_design.dart:747.
+({int bottom, int top}) printedBarCounts({
+  required double asPosMm2,
+  required double asNegMm2,
+  required double asMinMm2,
+  required double bottomBarMm,
+  required double topBarMm,
+}) =>
+    (
+      bottom: barCountFor(asPosMm2, bottomBarMm),
+      top: barCountFor(asNegMm2 > asMinMm2 ? asNegMm2 : asMinMm2, topBarMm),
+    );
+
 void main() {
   const bridge = PlateBridge();
   final Project project = referenceProject();
+  // The name the bridge stamps on every block: the project's own, never a blank.
+  final String projectName = project.name;
   final BuildingModel building = referenceBuilding(project);
 
   print('REFERENCE BUILDING: 15 x 12 m, ${building.floors} storeys of '
@@ -191,9 +215,21 @@ void main() {
         depthMm: design.design.depthMm,
         coverMm: design.inputs.coverMm,
         bottomBarMm: design.inputs.bottomBarMm,
-        bottomCount: barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+        bottomCount: printedBarCounts(
+          asPosMm2: design.design.asPosMm2,
+          asNegMm2: design.design.asNegMm2,
+          asMinMm2: design.design.asMinMm2,
+          bottomBarMm: design.inputs.bottomBarMm,
+          topBarMm: design.inputs.topBarMm,
+        ).bottom,
         topBarMm: design.inputs.topBarMm,
-        topCount: barCount(design.design.asNegMm2, design.inputs.topBarMm),
+        topCount: printedBarCounts(
+          asPosMm2: design.design.asPosMm2,
+          asNegMm2: design.design.asNegMm2,
+          asMinMm2: design.design.asMinMm2,
+          bottomBarMm: design.inputs.bottomBarMm,
+          topBarMm: design.inputs.topBarMm,
+        ).top,
         stirrupMm: design.design.stirrupBarMm,
         stirrupSpacingMm: design.design.stirrupSpacingMm,
         stirrupLegs: design.design.stirrupLegs.toInt(),
@@ -207,7 +243,7 @@ void main() {
   }
   if (beamRows.isNotEmpty) {
     final BridgeResult built =
-        bridge.beamSheet(rows: beamRows, sheetNo: 'S-08');
+        bridge.beamSheet(project: projectName, rows: beamRows, sheetNo: 'S-08');
     if (!built.ok) {
       print('S-08: the bridge refused the building: ${built.message}');
     } else {
@@ -231,7 +267,7 @@ void main() {
   }
   if (footingInputs.isNotEmpty) {
     final BridgeResult built =
-        bridge.footingSheet(footings: footingInputs, sheetNo: 'S-03a');
+        bridge.footingSheet(project: projectName, footings: footingInputs, sheetNo: 'S-03a');
     if (!built.ok) {
       print('S-03a: the bridge refused the building: ${built.message}');
     } else {
@@ -276,7 +312,7 @@ void main() {
   }
   if (walls.isNotEmpty) {
     final BridgeResult built =
-        bridge.wallSheet(walls: walls, sheetNo: 'S-11');
+        bridge.wallSheet(project: projectName, walls: walls, sheetNo: 'S-11');
     if (!built.ok) {
       print('S-11: the bridge refused: ${built.message}');
     } else {
@@ -286,7 +322,7 @@ void main() {
   }
 
   // The cover, from the register's own index.
-  final BridgeResult cover = bridge.coverSheet(sheetNo: 'S-00');
+  final BridgeResult cover = bridge.coverSheet(project: project, sheetNo: 'S-00');
   if (!cover.ok) {
     print('S-00: the bridge refused: ${cover.message}');
   } else {
@@ -305,7 +341,7 @@ void main() {
     'Bar marks on the drawings are the marks of the general bar schedule.',
   ];
   final BridgeResult notesPlate =
-      bridge.notesSheet(sheetNo: 'S-01', notes: notes);
+      bridge.notesSheet(project: projectName, sheetNo: 'S-01', notes: notes);
   if (!notesPlate.ok) {
     print('S-01: the bridge refused: ${notesPlate.message}');
   } else {
@@ -325,7 +361,7 @@ void main() {
     print('   refused: $r');
   }
   if (found != null) {
-    final BridgeResult built = bridge.generalPlanSheet(
+    final BridgeResult built = bridge.generalPlanSheet(project: projectName,
       plan: found,
       sheetNo: 'S-02',
       title: 'FOUNDATION PLAN',
@@ -349,7 +385,7 @@ void main() {
     print('   refused: $r');
   }
   if (beamPlan != null) {
-    final BridgeResult built = bridge.generalPlanSheet(
+    final BridgeResult built = bridge.generalPlanSheet(project: projectName,
       plan: beamPlan,
       sheetNo: 'S-07',
       title: 'BEAM PLAN',
@@ -371,7 +407,7 @@ void main() {
   }
   if (columnRows.isNotEmpty) {
     final BridgeResult built =
-        bridge.columnSheet(rows: columnRows, sheetNo: 'S-06');
+        bridge.columnSheet(project: projectName, rows: columnRows, sheetNo: 'S-06');
     if (!built.ok) {
       print('S-06: the bridge refused the building: ${built.message}');
     } else {
@@ -393,7 +429,7 @@ void main() {
       print('   refused: $r');
     }
   } else {
-    final BridgeResult built = bridge.columnPlanSheet(
+    final BridgeResult built = bridge.columnPlanSheet(project: projectName,
       plan: columnPlan,
       rows: columnRows,
       sheetNo: 'S-05',
@@ -414,7 +450,7 @@ void main() {
   }
   if (barRows.isNotEmpty) {
     final BridgeResult built =
-        bridge.generalScheduleSheet(rows: barRows, sheetNo: 'S-12');
+        bridge.generalScheduleSheet(project: projectName, rows: barRows, sheetNo: 'S-12');
     if (!built.ok) {
       print('S-12: the bridge refused the building: ${built.message}');
     } else {
@@ -439,7 +475,7 @@ void main() {
     // The plan's own sheet is S-07, the beam plan: the register has no
     // general-arrangement sheet, and a plate measured under a number the
     // register does not hold is a number for a sheet that does not exist.
-    final BridgeResult ga = bridge.generalPlanSheet(
+    final BridgeResult ga = bridge.generalPlanSheet(project: projectName,
         plan: plan, sheetNo: 'S-07', title: 'Beam plan');
     if (!ga.ok) {
       print('S-07 BEAM PLAN: the bridge refused: ${ga.message}');
@@ -482,7 +518,7 @@ void main() {
       print('   refused: $r');
     }
   } else {
-    final BridgeResult built = bridge.slabPlanSheet(
+    final BridgeResult built = bridge.slabPlanSheet(project: projectName,
       plan: slabPlan,
       rows: slabRows,
       sheetNo: 'S-09',
@@ -501,13 +537,13 @@ void main() {
   print('--- samples: one element each, not the building ---');
   final s = stair();
   report('S-08 BEAM DETAILS',
-      bridge.beamSheet(rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt,
+      bridge.beamSheet(project: projectName, rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt,
       note: '1 row, a sample');
   report('S-06 COLUMN DETAILS',
-      bridge.columnSheet(rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt,
+      bridge.columnSheet(project: projectName, rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt,
       note: '1 column, a sample');
   report('S-09 SLAB PLATE',
-      bridge.slabPlate(row: slab, sheetNo: 'S-09').plates.first.viewsAt,
+      bridge.slabPlate(project: projectName, row: slab, sheetNo: 'S-09').plates.first.viewsAt,
       note: '1 panel, a sample');
   report('S-10 STAIR',
       (_) => StairPlate(mark: 'ST1', input: s.input, detail: s.detail,

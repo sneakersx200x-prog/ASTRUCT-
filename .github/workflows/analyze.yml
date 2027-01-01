@@ -134,7 +134,11 @@ jobs:
           # case as the first: a tool that never ran prints no error line, so
           # the count came out 0 and the job went green on the crash.
           set +e
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib test > analyze.txt 2>&1
+          # `tool` is in the gate because a tool that does not compile still
+          # looks like a tool: tool/measure_plates.dart carried fifteen
+          # missing_required_argument errors on 76e32e9cb, and the plate numbers
+          # in the register were believed to have come from it.
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib test tool > analyze.txt 2>&1
           CODE=$?
           set -e
           E=$(grep -c 'error •' analyze.txt || true)
