@@ -15,6 +15,7 @@ export 'bridge/footing_rows.dart';
 export 'bridge/model_rows.dart';
 export 'bridge/plate_marks.dart';
 export 'bridge/plate_bridge.dart';
+export 'bridge/stair_notes.dart';
 export 'bridge/reference_building.dart';
 export 'bridge/wall_rows.dart';
 export '../../engine/design/walls/walls_inputs_of.dart';

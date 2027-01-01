@@ -24,6 +24,8 @@ import '../plate_kernel.dart';
 import '../src/generators/stair_plate.dart' show StairPlate;
 import '../src/generators/stair_plate_notes.dart' show stairViewsWithNotes;
 import '../../engine/input/project/crack_section.dart';
+import 'stair_notes.dart';
+import '../src/geom.dart';
 
 /// One beam as the app's model states it. Millimetres throughout.
 class BeamRow {
@@ -1035,6 +1037,18 @@ class PlateBridge {
       revision: revision,
     );
     final List<PlateView> views = stairViewsWithNotes(plate);
+    // S-01, from the same detail the stair sheet is drawn from. The note sheet
+    // had a builder and no caller, so the register counted a plate the pack did
+    // not carry. Its lines are the checks, each with the rule behind it, and a
+    // check whose rule was never recorded is dropped and counted at the foot.
+    final StairNotes stairNotes = stairNotesOf(detail.checks);
+    final BridgeResult notesPlate = notesSheet(
+      sheetNo: PlateRegister.generalNotes,
+      notes: stairNotes.lines,
+      project: project.name,
+      revision: revision,
+      language: language,
+    );
     return BridgeResult(
       plates: <BridgePlate>[
         BridgePlate(
@@ -1056,7 +1070,9 @@ class PlateBridge {
               'All dimensions in millimetres.',
           ],
         ),
+        ...notesPlate.plates,
       ],
+      refusals: <String>[...notesPlate.refusals],
     );
   }
 
@@ -1568,6 +1584,31 @@ class PlateBridge {
   /// the grade the design used, the scale rule - and none of them is invented
   /// for the page. A note that states a number the drawings do not carry is a
   /// second source for it, and the two drift apart.
+  /// A note split at word boundaries to fit [widthMm] at [textMm].
+  ///
+  /// Never cuts inside a word and never drops a word: the clause is the point of
+  /// the sheet, so a note that does not fit is wrapped, not truncated. A single
+  /// word longer than the column is left whole and the table widens for it -
+  /// which the set's own fit check will then refuse by name.
+  static List<String> _wrapNote(String note, double widthMm, double textMm) {
+    final List<String> out = <String>[];
+    for (final String paragraph in note.split('\n')) {
+      String line = '';
+      for (final String word in paragraph.split(' ')) {
+        if (word.isEmpty) continue;
+        final String next = line.isEmpty ? word : '$line $word';
+        if (line.isEmpty || TextMetrics.widthMm(next, textMm) <= widthMm) {
+          line = next;
+        } else {
+          out.add(line);
+          line = word;
+        }
+      }
+      if (line.isNotEmpty) out.add(line);
+    }
+    return out.isEmpty ? <String>[''] : out;
+  }
+
   BridgeResult notesSheet({
     required String sheetNo,
     // The project whose name goes on every block. Required, not defaulted: a
@@ -1587,17 +1628,69 @@ class PlateBridge {
             : 'There is no note to print, so there is no sheet',
       ]);
     }
-    PlateView tableAt(double d) => ScheduleTable(
+    // A note is a sentence, and the column is 150 mm wide. The table widens a
+    // column to hold its widest word, so an unwrapped clause - the riser note is
+    // over 600 characters - printed 1320 mm wide and the set refused to export.
+    // The note is wrapped at the column width and never shortened: a clause cut
+    // mid-sentence on a construction document is worse than no note at all.
+    const double itemColMm = 16;
+    const double noteColMm = 150;
+    const double textMm = 2.5;
+    final double wrapMm = noteColMm - textMm * (0.8 + 0.33);
+    final List<List<String>> noteRows = <List<String>>[];
+    for (var i = 0; i < notes.length; i++) {
+      final List<String> lines = _wrapNote(notes[i], wrapMm, textMm);
+      for (var k = 0; k < lines.length; k++) {
+        // The item number sits on the note's first line: the continuation lines
+        // belong to it and a number against each would read as several notes.
+        noteRows.add(<String>[k == 0 ? '${i + 1}' : '', lines[k]]);
+      }
+    }
+    // The sheet holds 58 note rows at 9 mm and these notes need 82. A plate that
+    // needs more than one sheet takes a letter - the register's own rule, S-08A
+    // and S-03A-C, where a lettered number inherits its base plate's entry - so
+    // the overflow continues on S-01A rather than the rows shrinking or a clause
+    // being cut. A 9 mm row is the smallest a note stays readable at on a
+    // printed and folded A1, and the clause sentences are the sheet.
+    const double rowMm = 9;
+    final BBox area =
+        const Paper(size: PaperSize.a1, landscape: true).drawingBox;
+    final double areaH = area.maxY - area.minY;
+    // A sheet's height is not rows x row height: the table carries a heading
+    // row and the composer adds a margin around the placed view, and neither is
+    // in the division. The constant below is solved from a measurement on the
+    // head, not counted by hand: 58 note rows printed 559 mm, so
+    // 559 = 58 x 9 + 37, and the per-sheet constant is 37 mm. The split and the
+    // fit check then come from one formula, which is the point - they were two
+    // before, and they disagreed by 25 mm.
+    const double sheetOverheadMm = 37;
+    final int rowsPerSheet =
+        ((areaH - sheetOverheadMm) / rowMm).floor();
+    final List<List<List<String>>> pages = <List<List<String>>>[];
+    for (var i = 0; i < noteRows.length; i += rowsPerSheet) {
+      final int end = (i + rowsPerSheet) > noteRows.length
+          ? noteRows.length
+          : i + rowsPerSheet;
+      final List<List<String>> page = <List<String>>[];
+      if (i > 0) {
+        // The continuation says where it came from: a reader who opens the
+        // second sheet first has to know it is not the beginning.
+        page.add(<String>['', 'Continued from $sheetNo']);
+      }
+      page.addAll(noteRows.sublist(i, end));
+      pages.add(page);
+    }
+    PlateView tableAt(double d, List<List<String>> pageRows) => ScheduleTable(
           title:
               language == PlateLanguage.arabic ? 'ملاحظات عامة' : 'GENERAL NOTES',
           columns: <ScheduleColumn>[
-            ScheduleColumn(language == PlateLanguage.arabic ? 'بند' : 'ITEM', 16),
             ScheduleColumn(
-                language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE', 150),
+                language == PlateLanguage.arabic ? 'بند' : 'ITEM', itemColMm),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE',
+                noteColMm),
           ],
-          rows: <List<String>>[
-            for (var i = 0; i < notes.length; i++) <String>['${i + 1}', notes[i]],
-          ],
+          rows: pageRows,
           scaleDenominator: d,
           // A notes page read at arm's length: the rows are set wider apart
           // than a schedule's, because a note is a sentence read once and not a
@@ -1606,27 +1699,34 @@ class PlateBridge {
         ).view();
     return BridgeResult(
       plates: <BridgePlate>[
-        BridgePlate(
-          viewsAt: (d) {
-            final PlateView table = tableAt(d);
-            return <PlateView>[
-              PlateView(
-                label: table.label,
-                view: table.view,
-                notes: table.notes,
-                notToScale: true,
-              ),
-            ];
-          },
-          block: TitleBlock(
-            project: project,
-            title: language == PlateLanguage.arabic
-                ? 'ملاحظات عامة'
-                : 'GENERAL NOTES',
-            sheetNo: sheetNo,
-            revision: revision,
-            language: language,
-          ),
+        for (var i = 0; i < pages.length; i++)
+          BridgePlate(
+            viewsAt: (d) {
+              final PlateView table = tableAt(d, pages[i]);
+              return <PlateView>[
+                PlateView(
+                  label: table.label,
+                  view: table.view,
+                  notes: table.notes,
+                  notToScale: true,
+                ),
+              ];
+            },
+            block: TitleBlock(
+              project: project,
+              title: language == PlateLanguage.arabic
+                  ? 'ملاحظات عامة'
+                  : 'GENERAL NOTES',
+              // The first sheet keeps the plate's own number and the rest take
+              // letters from it: S-01, S-01A, S-01B. The register resolves a
+              // lettered number to its base plate's entry, so the cover counts
+              // the plate once and the pack carries every sheet of it.
+              sheetNo: i == 0
+                  ? sheetNo
+                  : '$sheetNo${String.fromCharCode(64 + i)}',
+              revision: revision,
+              language: language,
+            ),
           notes: <String>[
             language == PlateLanguage.arabic
                 ? 'الملاحظات مش على مقياس.'
