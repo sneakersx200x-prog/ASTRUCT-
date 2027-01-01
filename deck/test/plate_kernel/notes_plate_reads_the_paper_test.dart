@@ -10,6 +10,7 @@ import 'dart:typed_data';
 
 import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart' hide referenceProject;
+import 'package:astruct/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Uint8List? _face() => File('assets/fonts/IBMPlexSansArabic-Regular.ttf').existsSync()
@@ -40,6 +41,28 @@ void main() {
       expect(r.plates, hasLength(sheets),
           reason: '$rows notes printed as ${r.plates.length} plates');
     }
+  });
+
+  test('the real S-01 carries its real notes onto A2', () {
+    // Built the way the app builds it: the notes come from the stair detail's
+    // own checks, not from a fixture, so a plate that prints placeholder text
+    // fails here rather than looking composed.
+    final AppState app = AppState(isAr: false, webFonts: false);
+    app.openProject(referenceProject());
+    addTearDown(app.dispose);
+    final BridgeResult r = const PlateBridge().stairSheet(
+      model: app.model!,
+      project: app.project!,
+      fcu: 30,
+      fy: 420,
+      paper: const Paper(size: PaperSize.a2, landscape: true),
+    );
+    expect(r.refusals, isEmpty, reason: r.refusals.join(' | '));
+    expect(r.plates, hasLength(2));
+    final ExportResult out = const PlateExporter()
+        .write(<BridgePlate>[r.plates[1]], size: PaperSize.a2, fontTtf: _face());
+    expect(out.ok, isTrue, reason: out.refusals.join(' | '));
+    expect(out.pdfs, hasLength(1));
   });
 
   test('a refusal says the paper, the size it needs and which way it is over',

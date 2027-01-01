@@ -967,6 +967,10 @@ class PlateBridge {
     String sheetNo = 'S-10',
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
+    // The paper the set will print on, carried to the notes plate: S-01 is
+    // built in the same call as the stair sheet, and its column is the drawing
+    // box of the paper it lands on.
+    Paper paper = const Paper(size: PaperSize.a1, landscape: true),
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -1048,6 +1052,7 @@ class PlateBridge {
       project: project.name,
       revision: revision,
       language: language,
+      paper: paper,
     );
     return BridgeResult(
       plates: <BridgePlate>[
