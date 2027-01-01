@@ -1,0 +1,6 @@
+# The suite has this many reds today, and tomorrow it may have this many or fewer.
+# Measured at 86a1a3167 (the last Analyze run that reached the end): 186.
+# Fifteen of those were the runner having no /downloads and are now fixed in the
+# workflow; the goldens that were stale are regenerated. Lower this number to the
+# measurement the next complete run prints.
+186

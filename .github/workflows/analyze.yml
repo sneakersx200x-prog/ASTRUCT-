@@ -339,7 +339,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(cat /tmp/suite.code 2>/dev/null || echo 1)
-          python3 tool/known_reds.py /tmp/suite.log tool/known_reds.txt "$CODE"
+          python3 tool/suite_ceiling.py /tmp/suite.log tool/suite_ceiling.txt "$CODE"
 
       - name: the app opens, on a phone, and the way in is on the first frame
         # Runs even when the suite above is red: "the app does not open" and
