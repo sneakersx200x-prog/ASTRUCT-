@@ -2230,7 +2230,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
           ? 'say whether the wall is part of the seismic-resisting system'
           : '',
       fillInAr: nonSeismic.state == ClauseState.undetermined
-          ? 'قول إذا كان الحائط جزء من النظام المقاوم للزلازل'
+          ? tr('say whether the wall is part of the seismic-resisting system')
           : '',
     ),
     // 6-8-3-7, printed p.6-93 and p.6-94: the ratio decides the route, and the
