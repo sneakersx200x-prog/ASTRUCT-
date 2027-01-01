@@ -161,21 +161,20 @@ def main():
                 ok = True
             literal.append(dict(case=cid, ok=ok, kind=kind, reason=reason))
 
-    npass=sum(1 for r in rows if r["ok"]); nfail=len(rows)-npass
-    nfail += sum(1 for t in rej if not t["ok"])
-    npass += sum(1 for t in rej if t["ok"])
-    nfail += sum(1 for t in computed if not t["ok"])
-    npass += sum(1 for t in computed if t["ok"])
-    nfail += sum(1 for t in literal if not t["ok"])
-    npass += sum(1 for t in literal if t["ok"])
-    # a closed-form twin that fails was named in FAILED but never counted, so the
-    # summary could read "0 failed" with a failing pair listed underneath it
-    nfail += sum(1 for t in twins if not t["ok"])
-    npass += sum(1 for t in twins if t["ok"])
-    nfail += sum(1 for t in dupes if not t["ok"])
-    npass += sum(1 for t in dupes if t["ok"])
+    # One derivation for both numbers. nfail IS the length of the FAILED list and
+    # npass is what is left of the checks made, so the summary and the list under
+    # it cannot disagree - which they did once, when a failing twin was named in
+    # FAILED but never counted and the summary read "0 failed".
+    total_checks = (len(rows) + len(rej) + len(computed) + len(literal)
+                    + len(dupes) + len(twins))
+    nfail = len(fails)
+    npass = total_checks - nfail
+    if nfail < 0 or npass + nfail != total_checks:
+        print("INTERNAL: %d checks made, %d passed + %d failed do not add up"
+              % (total_checks, npass, nfail))
+        return 2
     if a.json:
-        print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
+        print(json.dumps(dict(passed=npass, failed=nfail, total=total_checks,
                               failures=fails, rows=rows, twins=twins, rejects=rej,
                               computed=computed, literal=literal, duplicate_tolerances=dupes), indent=1))
     else:
@@ -205,7 +204,7 @@ def main():
             for t in literal:
                 print("%-4s %-14s %s" % (t["case"], t["kind"] or "-",
                       t["reason"] or "NO REASON GIVEN"))
-        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
+        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (total_checks, len(rows), len(rej), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))
             print("(each name is case.quantity; compare that single quantity, not the whole case)")

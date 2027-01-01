@@ -758,7 +758,8 @@
      "name": "gravity_M_beam_end_closed_form",
      "value": -31.153846153846153,
      "unit": "kN*m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "gravity_M_midspan",
@@ -794,7 +795,8 @@
      "name": "lateral_M_col_top_closed_form",
      "value": 40.0,
      "unit": "kN*m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "lateral_sway",
@@ -806,7 +808,8 @@
      "name": "lateral_sway_closed_form",
      "value": 0.012444444444444445,
      "unit": "m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "lateral_R_Dy",
@@ -859,7 +862,8 @@
      "name": "gravity_M_beam_end_closed_form",
      "value": -33.75,
      "unit": "kN*m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "gravity_M_col_base",
@@ -872,7 +876,7 @@
      "value": 16.875,
      "unit": "kN*m",
      "tol": 0.01,
-     "tolWhy": "the closed form sits 0.58 % from the stiffness solve on this row (16.875 against 16.7764): 0.01 is the measured gap, not a chosen margin, and why the two roads part is a question for the engine"
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md - this row is the largest of the family at 0.584%"
     },
     {
      "name": "gravity_M_midspan",
@@ -896,7 +900,8 @@
      "name": "lateral_M_col_base_closed_form",
      "value": -24.0,
      "unit": "kN*m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "lateral_M_col_top",
@@ -914,7 +919,8 @@
      "name": "lateral_sway_closed_form",
      "value": 0.0028444444444444446,
      "unit": "m",
-     "tol": 0.005
+     "tol": 0.005,
+     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
     },
     {
      "name": "combined_R_Ax",
