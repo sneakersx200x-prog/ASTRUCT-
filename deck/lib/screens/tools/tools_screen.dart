@@ -105,9 +105,15 @@ class _Row {
 }
 
 class _CaseResult {
-  _CaseResult(this.title, this.note, this.rows, this.nodeCount, this.memberCount);
+  _CaseResult(this.title, this.note, this.rows, this.nodeCount, this.memberCount,
+      this.referenceCase);
 
   final String title;
+
+  /// The reference case this page's numbers are held to (C02, C06, C07 in
+  /// test/reference/structural-cases.json). It is on the page because a number
+  /// a reader cannot trace is the defect the whole reference exists to stop.
+  final String referenceCase;
 
   /// The card's description, one line per entry. Each line is written to close
   /// at its own end: a single long string broke where the width ran out, and
@@ -139,8 +145,34 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        Text(tr('Stiffness kernel'),
-            style: ts(context, size: 20, weight: FontWeight.w600, color: t.text)),
+        Row(
+          children: <Widget>[
+            Text(tr('Stiffness kernel'),
+                style: ts(context, size: 20, weight: FontWeight.w600, color: t.text)),
+            const SizedBox(width: 8),
+            // The mark the reader can see without taking anyone's word for it:
+            // this number came out of the app's own kernel, and no workbook was
+            // opened to produce it. It is a chip and not a sentence in a
+            // manual, because a claim in a manual is not visible on the page.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: t.bg,
+                border: Border.all(color: t.border),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              // The case id sits inside the chip rather than on a line of its
+              // own: the same sentence on every page is clutter, and the one
+              // thing that changes page to page is the case the number belongs
+              // to. Latin and digits are isolated so a right-to-left layout
+              // cannot reorder them into the Arabic.
+              child: Text(
+                  '\u2066${result.referenceCase}\u2069 · '
+                  '${tr('computed by the app, from its own kernel: no workbook was opened for this number')}',
+                  style: ts(context, size: 10.5, color: t.muted)),
+            ),
+          ],
+        ),
         const SizedBox(height: 6),
         Text(
             tr('One solver for every line: nodes, members, supports and loads in, '
@@ -351,6 +383,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       ],
       2,
       1,
+      'C02',
     );
   }
 
@@ -379,6 +412,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       ],
       2,
       1,
+      'C07',
     );
   }
 
@@ -409,6 +443,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       ],
       3,
       2,
+      'C06',
     );
   }
 }
