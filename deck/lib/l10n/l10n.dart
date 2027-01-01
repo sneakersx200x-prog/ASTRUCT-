@@ -26,6 +26,10 @@ const Map<String, String> _ar = {
       'ΣF_i = {0} kN وF_b = {1} kN — {2} (8-18 p.138)',
   'matching': 'مطابق',
   'not matching': 'غير مطابق',
+  'S_d(T₁) = {0} — Eq ({1}) p.126{2}':
+      'S_d(T₁) = {0} — المعادلة ({1}) ص.126{2}',
+  ' · the floor 0.20 a_g γ_I governs (the value before it {0})':
+      ' · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها {0})',
   'T₁ = {0} s — {1} (appendix 8-B p.156)':
       'T₁ = {0} ث — {1} (ملحق 8-ب ص.156)',
   'the code formula (B-1): C_t {0} × H^0.75':

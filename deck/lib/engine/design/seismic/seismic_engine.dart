@@ -1976,8 +1976,20 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'sd',
-        '\u2066S_d\u2069\u2066(\u2066T\u2069₁)\u2069 = ${_g(sd.sd)} — المعادلة \u2066(\u2066${sd.branch}\u2069)\u2069 \u2066p.126\u2069'
-            '${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
+        arf(kDisplacementStep, <String>[
+          _g(sd.sd),
+          '${sd.branch}',
+          sd.floorApplied
+              ? arf(kDisplacementFloor, <String>[_g(sd.beforeFloor)])
+              : '',
+        ]),
+        textEn: enf(kDisplacementStep, <String>[
+          _g(sd.sd),
+          '${sd.branch}',
+          sd.floorApplied
+              ? enf(kDisplacementFloor, <String>[_g(sd.beforeFloor)])
+              : '',
+        ]),
         clause: '8-4-2-5',
         page: 'p.126',
       ),
@@ -2145,6 +2157,13 @@ const String _storeyHeightEn =
 /// formula, or the analysis with the code's cap on it. The two branches were an
 /// Arabic ternary inside an Arabic sentence, so neither language ever read it
 /// whole.
+/// The displacement step, and the floor note it can carry: the floor is a
+/// clause of its own and it printed inside an Arabic sentence, so an English
+/// page read the number and then an Arabic reason for it.
+const String kDisplacementStep = 'S_d(T₁) = {0} — Eq ({1}) p.126{2}';
+const String kDisplacementFloor =
+    ' · the floor 0.20 a_g γ_I governs (the value before it {0})';
+
 const String kPeriodStep = 'T₁ = {0} s — {1} (appendix 8-B p.156)';
 const String kPeriodFormula = 'the code formula (B-1): C_t {0} × H^0.75';
 const String kPeriodAnalysis =
