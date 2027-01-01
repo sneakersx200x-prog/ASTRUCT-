@@ -24,6 +24,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/value_source_badge.dart';
+import 'package:astruct/plan_editor/plan_source.dart';
 
 /// الحوائط — the walls the model holds, entered, designed, checked, detailed
 /// and drawn.
@@ -277,8 +278,17 @@ class _WallsScreenState extends State<WallsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  tr('the model holds no wall yet: draw the walls on the plan '
-                      'and they arrive here'),
+                  // The model holding no wall is not the same as the plan
+                  // holding none: a row whose coordinate is not a number never
+                  // reaches the model, and a page that says "no wall yet" over
+                  // a plan with walls on it is a lie the reader cannot see
+                  // through. The rows are counted from the project.
+                  wallRows(project).isEmpty
+                      ? tr('the model holds no wall yet: draw the walls on the '
+                          'plan and they arrive here')
+                      : tr('the plan holds {0} wall rows and none of them '
+                              'reached the model: a coordinate is not a number')
+                          .replaceAll('{0}', '${wallRows(project).length}'),
                   style: TextStyle(color: t.muted, height: 1.45),
                 ),
                 const SizedBox(height: 10),

@@ -21,6 +21,17 @@ List<WallNode>? modelWalls(List<WallInput>? walls) {
     final t = w.t, h = w.height;
     if (t == null || h == null) continue;
     final x0 = w.x0!, y0 = w.y0!, x1 = w.x1!, y1 = w.y1!;
+    // A coordinate that is not a number is not a wall, and it must not reach
+    // the model as one: the DXF writer drops a non-finite run in silence
+    // (wall_dxf.dart), and the page then says the building has no walls - an
+    // element that exists on the plan and not in the model is missing from the
+    // take-off, the report and the plates as well. The editor checks this
+    // before the model (plan_source.dart:244-249); that is a courtesy to the
+    // reader, not the gate, because an import, a saved project or a generated
+    // model never passes through the editor.
+    if (!x0.isFinite || !y0.isFinite || !x1.isFinite || !y1.isFinite) {
+      continue;
+    }
     // A run with no length is a point, and a point is not a wall.
     if ((x1 - x0).abs() < 1e-9 && (y1 - y0).abs() < 1e-9) continue;
     if (t <= 0 || h <= 0) continue;
