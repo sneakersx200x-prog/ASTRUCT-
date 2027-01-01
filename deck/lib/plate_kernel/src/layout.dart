@@ -551,6 +551,9 @@ class LayoutEngine {
   /// the same sheet, byte for byte: the split below runs only after the whole
   /// plate has been refused on this paper.
   List<SheetLayout> _onSize(PlateRequest plate, Paper p, {List<String>? noFit}) {
+    // The gate that refused the last attempt, kept out of the loop below so
+    // the no-fit sentence can print the number that decided rather than the ink.
+    String? lastGate;
     SheetLayout? best;
     for (final d in SheetScale.denominators) {
       final List<PlateView> built =
@@ -614,7 +617,10 @@ class LayoutEngine {
             'gate=${sheet == null ? 'no sheet' : sheet.smallestPrintedTextMm >= readableTextMm - 1e-6 ? 'open' : 'text'}'
             '${failed.isEmpty ? '' : ' check=${failed.join(' | ')}'}');
       }
-      if (sheet == null) continue;
+      if (sheet == null) {
+        if (failed.isNotEmpty) lastGate = failed.last;
+        continue;
+      }
       if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
       if (best == null || _better(sheet, best)) best = sheet;
     }
@@ -638,14 +644,24 @@ class LayoutEngine {
         final double stuckD =
             _denominatorOf(stuck, SheetScale.denominators.last);
         final _InkBox ink = _inkOf(stuck, stuckD);
-        final double h = ink.h + titleGapMm + _bandMm(stuck, ink.w);
+        final double band = _bandMm(stuck, ink.w);
+        // The number that decided is the total the gate compared, not the ink.
+        // This sentence printed the ink and the box - 783 x 532 against an
+        // 811 x 534 area - and it read as a fit, so the reader went looking for
+        // a 2 mm shortfall in a sheet that had refused the view on a total
+        // 1.4 mm over. It prints the total, then what makes up the difference.
+        final double h = placedHeightMm(stuck, SheetScale.denominators.last);
         noFit?.add('${plate.block.sheetNo}: ${stuck.label} does not fit '
             '${p.size.code} (drawing area '
             '${p.drawingBox.w.toStringAsFixed(0)} x '
-            '${p.drawingBox.h.toStringAsFixed(0)} mm). It prints '
-            '${ink.w.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} mm, '
-            '${stuck.notToScale ? 'and it is not to scale, so it is placed at '
-                'the size it was built' : 'at 1:${stuckD.toStringAsFixed(0)}'}.');
+            '${p.drawingBox.h.toStringAsFixed(0)} mm). It needs '
+            '${ink.w.toStringAsFixed(1)} x ${h.toStringAsFixed(1)} mm: '
+            '${ink.h.toStringAsFixed(1)} mm of ink, '
+            '${titleGapMm.toStringAsFixed(1)} mm to its title and '
+            '${band.toStringAsFixed(1)} mm of band under it, '
+            '${(h - p.drawingBox.h).toStringAsFixed(1)} mm against the box'
+            '${stuck.notToScale ? '' : ', placed at 1:${stuckD.toStringAsFixed(0)}'}.'
+            '${lastGate == null ? '' : ' The gate that refused it: $lastGate'}');
       }
       return const <SheetLayout>[];
     }
@@ -1375,6 +1391,16 @@ class LayoutEngine {
 
   double _bandMm(PlateView v, double widthMm) =>
       titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
+
+  /// The height one placed view takes on the paper at the denominator it
+  /// declares: its ink, the gap to its title and the band under it. A caller
+  /// that has to divide a sheet into rows - the notes sheet does - divides by
+  /// this, so the split and the fit check cannot disagree about the paper.
+  double placedHeightMm(PlateView v, double denominator) {
+    final double vd = _denominatorOf(v, denominator);
+    final _InkBox ink = _inkOf(v, vd);
+    return ink.h + titleGapMm + _bandMm(v, ink.w);
+  }
 
   /// The box a view really covers on the paper.
   ///

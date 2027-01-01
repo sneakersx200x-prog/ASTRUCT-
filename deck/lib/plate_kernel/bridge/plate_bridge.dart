@@ -1660,19 +1660,42 @@ class PlateBridge {
     // being cut. A 9 mm row is the smallest a note stays readable at on a
     // printed and folded A1, and the clause sentences are the sheet.
     const double rowMm = 9;
+    final String tableTitle = language == PlateLanguage.arabic
+        ? 'ملاحظات عامة'
+        : 'GENERAL NOTES';
+    final List<ScheduleColumn> cols = <ScheduleColumn>[
+      ScheduleColumn(language == PlateLanguage.arabic ? 'بند' : 'ITEM', itemColMm),
+      ScheduleColumn(
+          language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE', noteColMm),
+    ];
+    PlateView tableAt(double d, List<List<String>> pageRows) => ScheduleTable(
+          title: tableTitle,
+          columns: cols,
+          rows: pageRows,
+          scaleDenominator: d,
+          // A notes page read at arm's length: the rows are set wider apart
+          // than a schedule's, because a note is a sentence read once and not a
+          // number looked up in a column.
+          rowHeightMm: rowMm,
+        ).view();
     final BBox area =
         const Paper(size: PaperSize.a1, landscape: true).drawingBox;
     final double areaH = area.maxY - area.minY;
-    // A sheet's height is not rows x row height: the table carries a heading
-    // row and the composer adds a margin around the placed view, and neither is
-    // in the division. The constant below is solved from a measurement on the
-    // head, not counted by hand: 58 note rows printed 559 mm, so
-    // 559 = 58 x 9 + 37, and the per-sheet constant is 37 mm. The split and the
-    // fit check then come from one formula, which is the point - they were two
-    // before, and they disagreed by 25 mm.
-    const double sheetOverheadMm = 37;
-    final int rowsPerSheet =
-        ((areaH - sheetOverheadMm) / rowMm).floor();
+    // A sheet's height is not rows x row height: the composer adds a gap to the
+    // title and a band under the view, and neither is in the division. The
+    // split and the fit check have to divide by one number, so the number comes
+    // from the composer's own gate on the view that will print: one row, asked
+    // what it needs on the paper, less the row itself is the per-sheet
+    // overhead. The constant this replaces (37 mm, solved by hand from one
+    // measurement) left the gate 3.4 mm of band it did not know about, and 55
+    // notes were refused on an 811 x 534 sheet that the formula said held 55.
+    final double sheetOverheadMm =
+        const LayoutEngine().placedHeightMm(
+              tableAt(1, <List<String>>[<String>['1', 'note']]),
+              1,
+            ) -
+            rowMm;
+    final int rowsPerSheet = ((areaH - sheetOverheadMm) / rowMm).floor();
     final List<List<List<String>>> pages = <List<List<String>>>[];
     for (var i = 0; i < noteRows.length; i += rowsPerSheet) {
       final int end = (i + rowsPerSheet) > noteRows.length
@@ -1687,23 +1710,6 @@ class PlateBridge {
       page.addAll(noteRows.sublist(i, end));
       pages.add(page);
     }
-    PlateView tableAt(double d, List<List<String>> pageRows) => ScheduleTable(
-          title:
-              language == PlateLanguage.arabic ? 'ملاحظات عامة' : 'GENERAL NOTES',
-          columns: <ScheduleColumn>[
-            ScheduleColumn(
-                language == PlateLanguage.arabic ? 'بند' : 'ITEM', itemColMm),
-            ScheduleColumn(
-                language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE',
-                noteColMm),
-          ],
-          rows: pageRows,
-          scaleDenominator: d,
-          // A notes page read at arm's length: the rows are set wider apart
-          // than a schedule's, because a note is a sentence read once and not a
-          // number looked up in a column.
-          rowHeightMm: 9,
-        ).view();
     return BridgeResult(
       plates: <BridgePlate>[
         for (var i = 0; i < pages.length; i++)
