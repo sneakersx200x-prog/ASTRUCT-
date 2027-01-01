@@ -1654,6 +1654,7 @@ class PlateBridge {
     // notes did, one of them a bracket inside a bracket. The plate says so by
     // name rather than printing it: a citation that is not clean is a defect in
     // the caller, and printing it hides it on paper.
+    final List<String> citing = <String>[];
     for (var i = 0; i < notes.length; i++) {
       final String n = notes[i];
       // A parenthesis is not a citation by itself: a rule may say "centres at
@@ -1666,14 +1667,20 @@ class PlateBridge {
           RegExp(r'\([^)]*(?:\d+-\d|ECP|\bart\.|PDF|p\.\d)[^)]*\)')
               .hasMatch(n);
       if (cites) {
-        return BridgeResult(refusals: <String>[
-          language == PlateLanguage.arabic
-              ? 'الملاحظة ${i + 1} فيها استشهاد جوه الجملة: الملاحظة قاعدة، '
-                  'والاستشهاد عمود لوحده'
-              : 'note ${i + 1} carries its citation inside the sentence: a note '
-                  'is the rule, and the reference prints in its own column',
-        ]);
+        citing.add('${i + 1}: ${n.length > 60 ? '${n.substring(0, 60)}...' : n}');
       }
+    }
+    if (citing.isNotEmpty) {
+      // Every one of them, not the first: a sheet refused one note at a time
+      // takes as many runs to clean as it has notes.
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'الملاحظات دي فيها استشهاد جوه الجملة، والملاحظة قاعدة والاستشهاد '
+                'عمود لوحده: ${citing.join(' | ')}'
+            : 'these notes carry their citation inside the sentence, and a note '
+                'is the rule with the reference in its own column: '
+                '${citing.join(' | ')}',
+      ]);
     }
     // A note is a sentence, and the column is 150 mm wide. The table widens a
     // column to hold its widest word, so an unwrapped clause - the riser note is
