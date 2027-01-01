@@ -30,6 +30,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
+import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
@@ -146,6 +147,14 @@ Project _project({required bool seismic}) {
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
   p.setValue('cover', 'slab', 20);
+  // The place: the seismic page refuses to design without one, because the
+  // zone, the exposure and the wind speed all come from it. `cairo` is a row
+  // of ECP 201's tables, not a name invented here.
+  p.modules[kClimateModule] = <String, dynamic>{
+    kClimateInputKey: encodeClimateInput(
+      const ClimateInput(placeId: 'cairo', windSite: 'cairo'),
+    ),
+  };
   // The column's cover: `footings.cover` is the pad's own and `cover/slab` is
   // the slab's, and neither is the cell the column design reads.
   p.setValue('cover', 'column', 25);
@@ -277,11 +286,28 @@ void main() {
       lateralCases: cases,
     );
     expect(seismic.results, isNotEmpty, reason: whyNoFootings(seismic));
-    expect(seismic.results.length, gravity.results.length);
+    // A case can push a pad's resultant outside its own base, and that pad is
+    // refused by name rather than designed on a pressure nobody can build - so
+    // the two sets can differ, and the difference is the named skips. The count
+    // of designed plus refused pads is what has to stay the same: a pad that
+    // vanished without a reason is the defect this asserts against.
+    expect(seismic.results.length + seismic.skipped.length,
+        gravity.results.length,
+        reason: 'a pad that a case pushes outside its base is refused by name, '
+            'not dropped from the set');
+    for (final FootingSkipped sk in seismic.skipped) {
+      expect(sk.reasons.map((FootingReason r) => r.key), contains(footingOutsideBase),
+          reason: 'the skipped pad has to say why it has no design');
+    }
     var changed = 0;
-    for (var i = 0; i < gravity.results.length; i++) {
-      final FootingResult a = gravity.results[i];
-      final FootingResult b = seismic.results[i];
+    // By code, not by index: a pad the case refused is not in the list, and
+    // indexing the shorter list compares one pad's numbers with another's.
+    final Map<String, FootingResult> underCase = <String, FootingResult>{
+      for (final FootingResult r in seismic.results) r.code: r,
+    };
+    for (final FootingResult a in gravity.results) {
+      final FootingResult? b = underCase[a.code];
+      if (b == null) continue;
       if (a.sizeBM != b.sizeBM ||
           a.sizeLM != b.sizeLM ||
           a.thicknessMm != b.thicknessMm) {
@@ -318,7 +344,10 @@ void main() {
       lateralCases: const <LateralCase>[],
     );
     expect(withCases.results, isNotEmpty);
-    expect(noCases.results.length, withCases.results.length);
+    expect(withCases.results.length + withCases.skipped.length,
+        noCases.results.length,
+        reason: 'the lateral case can refuse a pad that the gravity case sized, '
+            'and the refusal is named: no pad leaves the set without a reason');
     var computed = 0;
     var slidingFailures = 0;
     var overturningFailures = 0;
