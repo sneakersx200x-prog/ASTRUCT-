@@ -141,6 +141,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   void dispose() {
+    // The page is going: the timer it armed goes with it, and a read that
+    // answers later finds a different id and is not applied.
+    _listTimer?.cancel();
+    _listTimer = null;
+    _readId++;
     for (final TextEditingController c in <TextEditingController>[
       _name, _xBays, _xBay, _yBays, _yBay, _floors, _storeyH,
       _columnSide, _beamWidth, _slabT, _fcu, _fy,
@@ -195,6 +200,18 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     }
   }
 
+  /// The read, and the timer that gives up on it.
+  ///
+  /// `Future.timeout` keeps a Timer of its own and nothing cancels it when the
+  /// page goes: a page closed while the list was still being read left a timer
+  /// pending after its tree was disposed, and the test that closes the page
+  /// caught it. The timer is this page's here, and dispose cancels it.
+  Timer? _listTimer;
+
+  /// Which read is the current one. An answer that lands after a newer read
+  /// started, or after the page went, is not applied.
+  int _readId = 0;
+
   /// Reads the projects, and says so when it cannot.
   ///
   /// It had no timeout and no catch: a `store.list()` that threw or never
@@ -205,25 +222,48 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   Future<void> _reload() async {
     final AppState app = context.app;
     final Duration limit = widget.listTimeout;
+    final int id = ++_readId;
+    _listTimer?.cancel();
+
     List<Project>? listed;
     Object? failure;
-    try {
-      listed = await app.store.list().timeout(limit);
-    } catch (e) {
-      failure = e;
+    final Completer<void> settled = Completer<void>();
+    void settle(List<Project>? value, Object? error) {
+      if (settled.isCompleted) return;
+      listed = value;
+      failure = error;
+      settled.complete();
     }
-    if (!mounted) return;
+
+    _listTimer = Timer(limit, () {
+      settle(
+        null,
+        TimeoutException('the list did not arrive in ${limit.inSeconds} s'),
+      );
+    });
+    app.store.list().then(
+      (List<Project> value) => settle(value, null),
+      onError: (Object e) => settle(null, e),
+    );
+
+    await settled.future;
+    _listTimer?.cancel();
+    _listTimer = null;
+    if (!mounted || id != _readId) return;
+
     final List<Project>? got = listed;
     if (got == null) {
+      final Object? why = failure;
+      final String reason = why is TimeoutException
+          ? (why.message ?? 'the list did not arrive in ${limit.inSeconds} s')
+          : '$why';
       setState(() {
         _loading = false;
-        _failure = failure is TimeoutException
-            ? 'the list did not arrive in ${limit.inSeconds} s'
-            : '$failure';
+        _failure = reason;
       });
       // Printed as well as shown: the box says what a person can act on, the
       // log keeps the object that came out of the store.
-      debugPrint('projects: reading the list failed: $failure');
+      debugPrint('projects: reading the list failed: $why');
       return;
     }
     setState(() {
