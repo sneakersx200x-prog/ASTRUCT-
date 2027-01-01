@@ -229,7 +229,7 @@ class SourceRef {
       case SourceKind.entered:
         return _t('▷ entered', '▷ مدخل');
       case SourceKind.method:
-        return _t('◆ method', '◆ طريقة');
+        return _t('◆ method', '◆ ${tr('method')}');
       case SourceKind.office:
         return _t('◇ office', '◇ قيمة من التطبيق');
       case SourceKind.unaccounted:
