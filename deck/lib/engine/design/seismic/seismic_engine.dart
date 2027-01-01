@@ -38,6 +38,21 @@ const String kOverturningText =
     'Overturning: the moment {0} kN·m against a resistance of {1} kN·m '
     '(0.90D + S) = a factor of {2} against the limit {3}. The factor is the '
     "project's input: 8-8-2-4 p.151 asks for the check and prints no factor.";
+const String kLambdaStep =
+    'λ = {0} — T1 {1} s {2} 2T_C = {3} s and the storey count {4} '
+    '(8-7-3-2-2 p.137) [claim: not a transcribed reading — the page was '
+    'visited, the text was not copied]';
+const String kSimplifiedRefused =
+    'T1 = {0} s > 4T_C = {1} s and > 2.0 s — the simplified method is refused, '
+    'and the multimode analysis it asks for (8-7-3-3 p.139) is not implemented '
+    'here. [claim: not a transcribed reading — the page was visited, the text '
+    'was not copied]';
+const String kIrregularRefused =
+    'The building is irregular — the simplified method is refused by the text, '
+    'and the multimode analysis it puts in its place (8-7-3-3 p.139) is not '
+    'implemented here. No base shear, no distribution and no displacement come '
+    'out of this module. [claim: not a transcribed reading — the page was '
+    'visited, the text was not copied]';
 const String kZoneStep =
     'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116';
 const String kZoneFloorNote =
@@ -1211,9 +1226,8 @@ extension SeismicRun on SeismicActions {
     if (i.regularInPlan == false || i.regularInElevation == false) {
       gates.add(
         seismicGate('regularityMethod',
-            message: 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
-                'والبديل تحليل مركب متعدد الأنماط \u2066(8-7-3-3 p.139)\u2069 مش منفذ هنا. '
-                'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.'),
+            message: arf(kIrregularRefused, const <String>[]),
+            messageEn: enf(kIrregularRefused, const <String>[])),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1476,9 +1490,14 @@ extension SeismicRun on SeismicActions {
     if (!simplifiedByTc && !simplifiedByTime) {
       gates.add(
         seismicGate('simplifiedMethod',
-            message: '\u2066T\u2069₁ = ${_n(t1, 3)} ث > 4\u2066T_C\u2069 = ${_n(4 * factors.tc, 3)} ث '
-                'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
-                '\u2066(8-7-3-3 p.139)\u2069 مش منفذ هنا.'),
+            message: arf(kSimplifiedRefused, <String>[
+              _n(t1, 3),
+              _n(4 * factors.tc, 3),
+            ]),
+            messageEn: enf(kSimplifiedRefused, <String>[
+              _n(t1, 3),
+              _n(4 * factors.tc, 3),
+            ])),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1490,9 +1509,20 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'lambda',
-        'λ = ${_n(lambda, 2)} — \u2066T\u2069₁ ${_n(t1, 4)} ث '
-            '\u2066${lambda == 0.85 ? "≤" : ">"}\u2069 2\u2066T_C\u2069 = ${_n(2 * factors.tc, 3)} ث '
-            'وعدد الأدوار \u2066$storeyCount\u2069 \u2066(8-7-3-2-2 \u2066p.137\u2069)\u2069',
+        arf(kLambdaStep, <String>[
+          _n(lambda, 2),
+          _n(t1, 4),
+          lambda == 0.85 ? '≤' : '>',
+          _n(2 * factors.tc, 3),
+          '$storeyCount',
+        ]),
+        textEn: enf(kLambdaStep, <String>[
+          _n(lambda, 2),
+          _n(t1, 4),
+          lambda == 0.85 ? '≤' : '>',
+          _n(2 * factors.tc, 3),
+          '$storeyCount',
+        ]),
         clause: '8-7-3-2-2',
         page: 'p.137',
       ),

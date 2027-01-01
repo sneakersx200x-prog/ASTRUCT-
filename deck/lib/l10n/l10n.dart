@@ -18,6 +18,28 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'λ = {0} — T1 {1} s {2} 2T_C = {3} s and the storey count {4} '
+      '(8-7-3-2-2 p.137) [claim: not a transcribed reading — the page was '
+      'visited, the text was not copied]':
+      'λ = {0} — T₁ {1} ث {2} 2T_C = {3} ث وعدد الأدوار {4} '
+      '(8-7-3-2-2 p.137) [claim: not a transcribed reading — the page was '
+      'visited, the text was not copied]',
+  'T1 = {0} s > 4T_C = {1} s and > 2.0 s — the simplified method is refused, '
+      'and the multimode analysis it asks for (8-7-3-3 p.139) is not implemented '
+      'here. [claim: not a transcribed reading — the page was visited, the text '
+      'was not copied]':
+      'T₁ = {0} ث > 4T_C = {1} ث و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب '
+      'تحليل مركب (8-7-3-3 p.139) مش منفذ هنا. [claim: not a transcribed '
+      'reading — the page was visited, the text was not copied]',
+  'The building is irregular — the simplified method is refused by the text, '
+      'and the multimode analysis it puts in its place (8-7-3-3 p.139) is not '
+      'implemented here. No base shear, no distribution and no displacement come '
+      'out of this module. [claim: not a transcribed reading — the page was '
+      'visited, the text was not copied]':
+      'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مركب '
+      'متعدد الأنماط (8-7-3-3 p.139) مش منفذ هنا. مفيش قص قاعدي ولا توزيع ولا '
+      'إزاحة من الموديول ده. [claim: not a transcribed reading — the page was '
+      'visited, the text was not copied]',
   'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116':
       'المنطقة {0} ← a_g = {1}{2} — جدول (8-2-a) p.116',
   ' (floor, 8-4-2-1-4 p.120: a_g is not below 0.15) [claim: not a transcribed '

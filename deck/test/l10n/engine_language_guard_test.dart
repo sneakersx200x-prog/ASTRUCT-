@@ -84,7 +84,7 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // the results board and adds ten Arabic lines, no more.
   'lib/engine/design/quantities/member_inventory.dart': 8,
   'lib/engine/design/seismic/seismic_detailing.dart': 65,
-  'lib/engine/design/seismic/seismic_engine.dart': 105,
+  'lib/engine/design/seismic/seismic_engine.dart': 96,
   'lib/engine/design/slab/slab_engine.dart': 14,
   // Three files that carried Arabic with no entry at all. The number is what
   // the guard's own counter reads today, and it only comes down: a file that
