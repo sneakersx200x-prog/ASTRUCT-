@@ -45,9 +45,13 @@ def run(root, guard, *args):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+CAUGHT = []
+
+
 def expect(label, root, guard, want, args=()):
     code, out = run(root, guard, *args)
     ok = (code == 0) if want == 'green' else (code != 0)
+    CAUGHT.append(ok)
     print('%-58s %s (exit %d)' % (label, 'as expected' if ok else 'WRONG', code))
     if not ok:
         print(out[-2000:])
@@ -83,8 +87,12 @@ def main():
                     "  });\n}\n")
         ok &= expect('shot clock guard, the same picture with saveClock', root, 'shot_clock_guard.py', 'green')
 
-    print('gate selftest: %s' % ('every guard caught the red it was given' if ok
-                                 else 'A GUARD DID NOT CATCH ITS RED'))
+    # The number, because a self-test that prints only a verdict cannot be told
+    # from one that ran no fixtures at all.
+    print('gate selftest: %d of %d reds caught, %s'
+          % (sum(1 for c in CAUGHT if c), len(CAUGHT),
+             'every guard caught the red it was given' if ok
+             else 'A GUARD DID NOT CATCH ITS RED'))
     return 0 if ok else 1
 
 

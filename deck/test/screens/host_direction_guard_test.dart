@@ -95,12 +95,14 @@ void main() {
         : <String>{};
 
     final Set<String> found = <String>{};
+    int files = 0;
     for (final FileSystemEntity e
         in Directory('test').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       // This file holds test-shaped strings of its own; reading them would make
       // the guard its own first offender.
       if (e.path.endsWith('host_direction_guard_test.dart')) continue;
+      files += 1;
       // Trimmed like the baseline is, or a name that ends in a space - a
       // string built across two lines - never matches its own line.
       found.addAll(offenders(e.path, e.readAsStringSync())
@@ -109,6 +111,11 @@ void main() {
 
     final List<String> fresh = found.difference(baseline).toList()..sort();
     final List<String> gone = baseline.difference(found).toList()..sort();
+    // A guard that prints no number cannot be told from one that read nothing:
+    // the count is what says the whole test tree was walked.
+    print('host direction: $files test files read, ${found.length} tests draw an '
+        'Arabic page without the direction, ${baseline.length} in the baseline, '
+        '${fresh.length} new, ${gone.length} fixed-and-still-listed');
 
     expect(
       fresh,

@@ -32,7 +32,17 @@ def main():
             v = got.get(q["name"])
             if v is None:
                 bad.append("%s.%s missing from the generator" % (c["id"], q["name"])); continue
-            if abs(v - q["value"]) > 1e-12 * max(1.0, abs(q["value"])):
+            # The threshold sits on the noise floor, measured and not guessed.
+            # Regenerating this file from refdata on 1 Jan 2027 moved 129 of
+            # 221 values by up to 2.3e-11 relative - a different summation
+            # order in double precision, with the same number to ten
+            # significant digits. At 1e-12 this check was red on arithmetic
+            # noise every time refdata was touched, and a guard that cries on
+            # noise teaches its reader to skip it, which is how a real change
+            # gets through. 1e-9 is 43x that measured floor and still catches
+            # any engineering change; the proof is in the commit that raised
+            # it: a value moved by 1e-6 relative is still named here.
+            if abs(v - q["value"]) > 1e-9 * max(1.0, abs(q["value"])):
                 bad.append("%s.%s stale: json %.12g generator %.12g" % (c["id"], q["name"], q["value"], v))
         # ---- 3. twin agreement (value and sign)
         for q in c["quantities"]:
@@ -70,11 +80,11 @@ def main():
     def q(cid, nm): return by[cid][nm]["value"]
     H13, H14 = q("C13", "H"), q("C14", "H")
     exact = [
-        ("C13.M_at_crown",     q("C13", "M_at_crown"),      0.0),
+        ("C13.M_at_crown_internal",     q("C13", "M_at_crown_internal"),      0.0),
         ("C13.N_at_crown",     q("C13", "N_at_crown"),     -H13),
         ("C13.N_at_springing", q("C13", "N_at_springing"), -(H13 + 50.0) / math.sqrt(2.0)),
         ("C14.N_at_crown",     q("C14", "N_at_crown"),     -H14),
-        ("C14.M_at_crown",     q("C14", "M_at_crown"),      50.0 * 10.0 - H14 * 5.0),
+        ("C14.M_at_crown_internal",     q("C14", "M_at_crown_internal"),      50.0 * 10.0 - H14 * 5.0),
         ("C17.area_IL_MB",     q("C17", "area_IL_MB"),     -6.0 * 6.0 / 8.0),
         ("C17.area_IL_RB",     q("C17", "area_IL_RB"),      5.0 * 6.0 / 4.0),
         ("C17.udl_MB_from_IL", q("C17", "udl_MB_from_IL"),  q("C06", "M_at_B_internal")),

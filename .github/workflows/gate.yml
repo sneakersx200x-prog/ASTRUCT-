@@ -87,6 +87,14 @@ jobs:
           python3 tool/gen_pending_clauses.py --check
           python3 tool/gen_clause_readings.py --check
 
+      # The reference audit, in the gate, because nothing called it: it died at
+      # 00:59 today when refdata renamed a key, and the branch went on looking
+      # audited for seventeen hours. It reads JSON and Python, so it costs three
+      # seconds and belongs here rather than in the suite.
+      - name: the reference audit prints a number
+        if: always()
+        run: python3 tool/reference_audit.py
+
       - name: a shot test that saves fixes the clock it saves with
         if: always()
         run: python3 tool/shot_clock_guard.py

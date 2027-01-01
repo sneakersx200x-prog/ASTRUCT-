@@ -4,7 +4,7 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T23:51:55",
+  "generated": "2027-01-01T18:20:00",
   "station_origin_rule": "every x or z station in a case is measured from one declared origin, named in the case as station_origin; a case that mixes two origins is a wrong label"
  },
  "conventions": {
@@ -158,7 +158,7 @@
     },
     {
      "name": "stiff_theta_A",
-     "value": -0.003749999999999992,
+     "value": -0.0037500000000000107,
      "unit": "rad",
      "tol": 1e-09
     },
@@ -170,7 +170,7 @@
     },
     {
      "name": "stiff_delta_midspan",
-     "value": -0.007499999999999983,
+     "value": -0.0075000000000000275,
      "unit": "m",
      "tol": 1e-09
     }
@@ -234,7 +234,7 @@
     },
     {
      "name": "stiff_delta_midspan",
-     "value": -0.005624999999999988,
+     "value": -0.005625000000000014,
      "unit": "m",
      "tol": 1e-09
     }
@@ -285,7 +285,7 @@
     },
     {
      "name": "stiff_delta_tip",
-     "value": -0.006000000000000035,
+     "value": -0.006000000000000004,
      "unit": "m",
      "tol": 1e-09
     }
@@ -330,7 +330,7 @@
     },
     {
      "name": "stiff_delta_tip",
-     "value": -0.0033750000000000208,
+     "value": -0.0033749999999999987,
      "unit": "m",
      "tol": 1e-09
     }
@@ -351,13 +351,13 @@
    "quantities": [
     {
      "name": "R_A",
-     "value": 6.666666666666667,
+     "value": 6.666666666667055,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_B",
-     "value": -6.666666666666667,
+     "value": -6.666666666666629,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -369,49 +369,49 @@
     },
     {
      "name": "M_at_B_internal",
-     "value": 40.0,
+     "value": 40.00000000000006,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_member_end_on_joint_at_B",
-     "value": -40.0,
+     "value": -40.00000000000006,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "V_internal",
-     "value": 6.666666666666667,
+     "value": 6.666666666667055,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "delta_max",
-     "value": -0.0030792014356780043,
+     "value": -0.003079201435678037,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "x_delta_max",
-     "value": 3.464101615137755,
+     "value": 3.464101615118621,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "theta_A",
-     "value": -0.0013333333333333333,
+     "value": -0.0013333333333333459,
      "unit": "rad",
      "tol": 1e-09
     },
     {
      "name": "theta_B",
-     "value": 0.0026666666666666666,
+     "value": 0.002666666666666685,
      "unit": "rad",
      "tol": 1e-09
     },
     {
      "name": "stiff_delta_max",
-     "value": -0.0030792014356771217,
+     "value": -0.003079201435678037,
      "unit": "m",
      "tol": 1e-09
     }
@@ -434,31 +434,31 @@
    "quantities": [
     {
      "name": "R_A",
-     "value": 22.5,
+     "value": 22.50000000000017,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_B",
-     "value": 75.0,
+     "value": 75.00000000000011,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_C",
-     "value": 22.5,
+     "value": 22.500000000000057,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "M_at_B_internal",
-     "value": -45.0,
+     "value": -45.000000000000185,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_max_positive",
-     "value": 25.3125,
+     "value": 25.31249999999999,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -470,19 +470,19 @@
     },
     {
      "name": "delta_max",
-     "value": -0.002339764533718011,
+     "value": -0.0023397645337180193,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "x_delta_max",
-     "value": 2.5292109924517607,
+     "value": 2.5292109923928177,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "stiff_delta_max",
-     "value": -0.0023397645336676065,
+     "value": -0.0023397645337180193,
      "unit": "m",
      "tol": 1e-09
     }
@@ -504,25 +504,25 @@
    "quantities": [
     {
      "name": "R_A",
-     "value": 37.5,
+     "value": 37.50000000000006,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_B",
-     "value": 22.5,
+     "value": 22.500000000000114,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "M_at_A_internal",
-     "value": -45.0,
+     "value": -45.000000000000085,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_max_positive",
-     "value": 25.3125,
+     "value": 25.31250000000009,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -534,25 +534,25 @@
     },
     {
      "name": "delta_max",
-     "value": -0.0023397645337180114,
+     "value": -0.0023397645337180167,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "x_delta_max",
-     "value": 3.4707890075482393,
+     "value": 3.4707890075163195,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "theta_B",
-     "value": 0.0015,
+     "value": 0.0015000000000000048,
      "unit": "rad",
      "tol": 1e-09
     },
     {
      "name": "stiff_delta_max",
-     "value": -0.002339764533667807,
+     "value": -0.0023397645337180167,
      "unit": "m",
      "tol": 1e-09
     }
@@ -769,25 +769,25 @@
     },
     {
      "name": "gravity_R_Ay",
-     "value": 45.0,
+     "value": 44.99999999999999,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "gravity_R_Ax",
-     "value": 7.784718885151369,
+     "value": 7.784718885151367,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "gravity_delta_midspan",
-     "value": -0.0038333353355758447,
+     "value": -0.003833335335575845,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "lateral_M_col_top",
-     "value": 40.019221528111686,
+     "value": 40.019221528110755,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -800,7 +800,7 @@
     },
     {
      "name": "lateral_sway",
-     "value": 0.012481887664801924,
+     "value": 0.012481887664801641,
      "unit": "m",
      "tol": 1e-09
     },
@@ -813,25 +813,25 @@
     },
     {
      "name": "lateral_R_Dy",
-     "value": 13.333333333333396,
+     "value": 13.33333333333309,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ax",
-     "value": -2.2200864968765543,
+     "value": -2.220086496876327,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ay",
-     "value": 31.666666666666615,
+     "value": 31.66666666666689,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Dy",
-     "value": 58.333333333333385,
+     "value": 58.33333333333309,
      "unit": "kN",
      "tol": 1e-09
     }
@@ -854,7 +854,7 @@
    "quantities": [
     {
      "name": "gravity_M_beam_end",
-     "value": -33.71055707051032,
+     "value": -33.71055707051031,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -867,7 +867,7 @@
     },
     {
      "name": "gravity_M_col_base",
-     "value": 16.77639267627581,
+     "value": 16.776392676275805,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -880,19 +880,19 @@
     },
     {
      "name": "gravity_M_midspan",
-     "value": 33.78944292948968,
+     "value": 33.789442929489695,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "gravity_delta_midspan",
-     "value": -0.003447583106090118,
+     "value": -0.0034475831060901178,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "lateral_M_col_base",
-     "value": -24.09369883664374,
+     "value": -24.093698836644165,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -905,13 +905,13 @@
     },
     {
      "name": "lateral_M_col_top",
-     "value": 16.015377906635678,
+     "value": 16.015377906635962,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "lateral_sway",
-     "value": 0.0028597350903690486,
+     "value": 0.0028597350903690993,
      "unit": "m",
      "tol": 1e-09
     },
@@ -924,13 +924,13 @@
     },
     {
      "name": "combined_R_Ax",
-     "value": 2.5944682508766768,
+     "value": 2.5944682508765062,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ay",
-     "value": 39.671928959052885,
+     "value": 39.671928959052785,
      "unit": "kN",
      "tol": 1e-09
     }
@@ -954,19 +954,19 @@
    "quantities": [
     {
      "name": "gravity_M_rafter_at_B",
-     "value": -87.74071301702976,
+     "value": -87.74071301703017,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "gravity_M_ridge",
-     "value": 48.388930474454725,
+     "value": 48.38893047445512,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "gravity_R_Ax",
-     "value": 21.935178254257444,
+     "value": 21.93517825425754,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -978,55 +978,55 @@
     },
     {
      "name": "gravity_ux_B",
-     "value": -0.006892296075750181,
+     "value": -0.006892296075750247,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "gravity_uy_ridge",
-     "value": -0.020990194673399753,
+     "value": -0.020990194673399843,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "lateral_M_col_top",
-     "value": 35.58217030347235,
+     "value": 35.58217030347233,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "lateral_ux_B",
-     "value": 0.014323747501386696,
+     "value": 0.014323747501386638,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ax",
-     "value": 13.039635678389356,
+     "value": 13.039635678389445,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ay",
-     "value": 54.99999999999991,
+     "value": 55.000000000000085,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ex",
-     "value": -28.039635678389345,
+     "value": -28.039635678389317,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_R_Ey",
-     "value": 64.99999999999986,
+     "value": 64.99999999999983,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "combined_M_rafter_CD_at_D",
-     "value": -112.1585427135573,
+     "value": -112.15854271355715,
      "unit": "kN*m",
      "tol": 1e-09
     }
@@ -1083,7 +1083,7 @@
     },
     {
      "name": "N_at_springing",
-     "value": -106.06601717798212,
+     "value": -106.0660171779821,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1095,7 +1095,7 @@
     },
     {
      "name": "delta_crown",
-     "value": -0.013321250497208887,
+     "value": -0.013321250497208873,
      "unit": "m",
      "tol": 0.0001,
      "source": "ASTRUCT-structural-reference-cases.md, Case 13/14: crown deflection by the unit-load integral over the true arc, stated at 1e-4"
@@ -1118,7 +1118,7 @@
    "quantities": [
     {
      "name": "H",
-     "value": 77.10533743816937,
+     "value": 77.1053374381695,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1130,37 +1130,37 @@
     },
     {
      "name": "M_at_x_2.5",
-     "value": -43.667925645995496,
+     "value": -43.66792564599578,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_at_x_5",
-     "value": -39.14501539313517,
+     "value": -39.14501539313562,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_at_crown_internal",
-     "value": 114.47331280915313,
+     "value": 114.4733128091525,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "N_at_springing",
-     "value": -89.87704602753391,
+     "value": -89.87704602753399,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "N_at_crown",
-     "value": -77.10533743816937,
+     "value": -77.1053374381695,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "delta_crown",
-     "value": -0.0033573681875973802,
+     "value": -0.0033573681875974804,
      "unit": "m",
      "tol": 0.0001,
      "source": "ASTRUCT-structural-reference-cases.md, Case 13/14: crown deflection by the unit-load integral over the true arc, stated at 1e-4"
@@ -1182,7 +1182,7 @@
    "quantities": [
     {
      "name": "R_A",
-     "value": 16.875,
+     "value": 16.875000000000007,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1200,13 +1200,13 @@
     },
     {
      "name": "M_at_B_internal",
-     "value": -78.75,
+     "value": -78.74999999999996,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_at_x_3",
-     "value": 5.625,
+     "value": 5.625000000000021,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1242,13 +1242,13 @@
     },
     {
      "name": "stiff_R_B",
-     "value": 96.87499999999983,
+     "value": 96.875,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "stiff_R_B_case2",
-     "value": 61.87499999999983,
+     "value": 61.875,
      "unit": "kN",
      "tol": 1e-09
     }
@@ -1272,85 +1272,85 @@
    "quantities": [
     {
      "name": "R_Ax",
-     "value": -12.946968223621088,
+     "value": -12.946968223620782,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_Ay",
-     "value": 56.0060741886163,
+     "value": 56.00607418861677,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_Az",
-     "value": 34.2058369206605,
+     "value": 34.20583692065975,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "R_Dx",
-     "value": -22.053031776379306,
+     "value": -22.053031776378994,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_Dy",
-     "value": 87.99392581138369,
+     "value": 87.99392581138324,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "R_Dz",
-     "value": 44.830608211039774,
+     "value": 44.83060821103902,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "drift_1st",
-     "value": 0.0038997958013695525,
+     "value": 0.003899795801369471,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "drift_2nd",
-     "value": 0.0037453691017961133,
+     "value": 0.003745369101795999,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "M_colAB_base",
-     "value": -34.20583692066051,
+     "value": -34.20583692065975,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_colAB_top",
-     "value": 11.1085518620133,
+     "value": 11.108551862012987,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_beamBC_left",
-     "value": -1.9830597300649373,
+     "value": -1.9830597300656976,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_beamBC_right",
-     "value": -63.82096035516285,
+     "value": -63.82096035516207,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_colDC_base",
-     "value": -44.830608211,
+     "value": -44.83060821103902,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "M_beamEF_right",
-     "value": -46.05101721658653,
+     "value": -46.05101721658596,
      "unit": "kN*m",
      "tol": 1e-09
     }
@@ -1370,61 +1370,61 @@
    "quantities": [
     {
      "name": "IL_RA_z3",
-     "value": 0.40625,
+     "value": 0.40624999999938893,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "IL_RB_z3",
-     "value": 0.6875,
+     "value": 0.6874999999997016,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "IL_RC_z3",
-     "value": -0.09375,
+     "value": -0.09374999999998579,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "IL_MB_z3",
-     "value": -0.5625,
+     "value": -0.5624999999998567,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "IL_M3_z3",
-     "value": 1.21875,
+     "value": 1.2187499999998495,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "IL_V3_z1.5",
-     "value": -0.30859375,
+     "value": -0.30859374999984013,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "IL_MB_min",
-     "value": -0.5773502691896257,
+     "value": -0.5773502691891639,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "IL_MB_min_at_z",
-     "value": 3.464101615137755,
+     "value": 3.4641016151374386,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "IL_RA_min",
-     "value": -0.09622504486493762,
+     "value": -0.09622504486517602,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "IL_RC_min",
-     "value": -0.09622504486493762,
+     "value": -0.09622504486491756,
      "unit": "-",
      "tol": 1e-09
     },
@@ -1436,61 +1436,61 @@
     },
     {
      "name": "IL_M3_max",
-     "value": 1.21875,
+     "value": 1.2187499999998495,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "area_IL_MB",
-     "value": -4.5,
+     "value": -4.499999999999745,
      "unit": "m^2",
      "tol": 1e-09
     },
     {
      "name": "area_IL_RB",
-     "value": 7.5,
+     "value": 7.499999999999726,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "udl_MB_from_IL",
-     "value": -45.0,
+     "value": -44.99999999999745,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "udl_RB_from_IL",
-     "value": 75.0,
+     "value": 74.99999999999727,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "moving_P100_M3_max",
-     "value": 121.875,
+     "value": 121.87499999998495,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "moving_P100_MB_hog",
-     "value": -57.735026918962575,
+     "value": -57.73502691891639,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "stiff_IL_RA_z3",
-     "value": 0.40624999999890576,
+     "value": 0.40624999999938893,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "stiff_IL_RB_z3",
-     "value": 0.6874999999988773,
+     "value": 0.6874999999997016,
      "unit": "-",
      "tol": 1e-09
     },
     {
      "name": "stiff_IL_MB_z3",
-     "value": -0.5624999999991648,
+     "value": -0.5624999999998567,
      "unit": "m",
      "tol": 1e-09
     }
@@ -1515,13 +1515,13 @@
    "quantities": [
     {
      "name": "point_R_B_support_force",
-     "value": 10.37037037037037,
+     "value": 10.370370370370368,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "point_M_A_internal",
-     "value": -17.77777777777778,
+     "value": -17.777777777777782,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1533,7 +1533,7 @@
     },
     {
      "name": "udl_M_A_internal",
-     "value": -45.0,
+     "value": -44.99999999999999,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1545,7 +1545,7 @@
     },
     {
      "name": "tri_M_A_internal",
-     "value": -21.0,
+     "value": -20.999999999999996,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1563,7 +1563,7 @@
     },
     {
      "name": "tri3_R_B_support_force",
-     "value": 8.61111111111111,
+     "value": 8.611111111111112,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1575,13 +1575,13 @@
     },
     {
      "name": "partial_R_B_support_force",
-     "value": 6.388888888888889,
+     "value": 6.388888888888888,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "partial_M_A_internal",
-     "value": -21.666666666666668,
+     "value": -21.666666666666664,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1593,25 +1593,25 @@
     },
     {
      "name": "moment_M_A_internal",
-     "value": -13.333333333333334,
+     "value": -13.33333333333333,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "moment_M_A_reaction",
-     "value": 13.333333333333334,
+     "value": 13.33333333333333,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "integral_point_R_B",
-     "value": 10.370370370370376,
+     "value": 10.370370370370368,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "integral_udl_R_B",
-     "value": 22.499999999999975,
+     "value": 22.500000000000004,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1623,19 +1623,19 @@
     },
     {
      "name": "integral_partial_R_B",
-     "value": 6.388888888888895,
+     "value": 6.388888888888889,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "integral_moment_R_B",
-     "value": -8.888888888888896,
+     "value": -8.888888888888891,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "integral_tri2_R_B",
-     "value": 6.0000000000000036,
+     "value": 6.000000000000001,
      "unit": "kN",
      "tol": 1e-09
     }
@@ -1662,7 +1662,7 @@
     },
     {
      "name": "R_By",
-     "value": 15.0,
+     "value": 14.999999999999998,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1674,7 +1674,7 @@
     },
     {
      "name": "N_diagonal",
-     "value": -21.213203435596423,
+     "value": -21.21320343559642,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1716,25 +1716,25 @@
     },
     {
      "name": "stiff_N_diagonal",
-     "value": -21.213203435596427,
+     "value": -21.21320343559642,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "stiff_N_bottom_chord",
-     "value": 15.000000000000002,
+     "value": 15.0,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "stiff_delta_crown_y",
-     "value": -0.0028713203435596422,
+     "value": -0.002871320343559642,
      "unit": "m",
      "tol": 1e-09
     },
     {
      "name": "stiff_delta_crown_x",
-     "value": 0.0007500000000000001,
+     "value": 0.00075,
      "unit": "m",
      "tol": 1e-09
     }
