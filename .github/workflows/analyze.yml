@@ -289,7 +289,10 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          python3 tool/declared_vs_executed.py /tmp/suite.json test
+          # The suite runs with --exclude-tags golden, so every test in a golden-tagged
+          # file is excluded by instruction. Counting those as declared-and-never-ran
+          # made this step accuse 126 files of running nothing on a complete run.
+          python3 tool/declared_vs_executed.py /tmp/suite.json test --exclude-tags golden
 
       - name: no test is written after a return and never registered
         # Nine tests in element_summary_pages_test sat after a return inside a

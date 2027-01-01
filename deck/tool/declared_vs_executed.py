@@ -64,8 +64,23 @@ LITERAL = re.compile(r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""")
 SKIP = re.compile(r"""\s+|//[^\n]*\n""")
 
 
-def declared_names(root):
+TAGS = re.compile(r"""^@Tags\(\s*(?:<String>\s*)?\[([^\]]*)\]\s*\)""", re.M)
+
+
+def file_tags(src):
+    """The tags a file declares at the top, which the runner applies to every test in it."""
+    out = set()
+    for m in TAGS.finditer(src):
+        for part in m.group(1).split(','):
+            part = part.strip().strip("'\"")
+            if part:
+                out.add(part)
+    return out
+
+
+def declared_names(root, excluded=frozenset()):
     out = []
+    skipped_files = []
     for base, _dirs, files in os.walk(root):
         for f in sorted(files):
             if not f.endswith('_test.dart'):
@@ -74,6 +89,13 @@ def declared_names(root):
             try:
                 src = open(path, encoding='utf-8', errors='replace').read()
             except OSError:
+                continue
+            if excluded and (file_tags(src) & set(excluded)):
+                # The runner was told to leave this tag out, so every test in this
+                # file is excluded by instruction, not missing. Counting them as
+                # "declared and never ran" is how the gate reported 126 files that
+                # had run nothing when the suite had simply been asked to skip them.
+                skipped_files.append(os.path.relpath(path, os.path.dirname(root)))
                 continue
             for name in names_in(src):
                 if '$' in name:
@@ -140,7 +162,7 @@ def executed_names(path):
 
 def main():
     if len(sys.argv) < 2:
-        print('usage: declared_vs_executed.py <json-report> [test-dir]')
+        print('usage: declared_vs_executed.py <json-report> [test-dir] [--exclude-tags a,b]')
         return 2
     report = sys.argv[1]
     root = sys.argv[2] if len(sys.argv) > 2 else 'test'
@@ -150,7 +172,11 @@ def main():
     if not os.path.exists(report):
         print(f'::error::no json report at {report}: the suite did not run')
         return 1
-    declared = declared_names(root)
+    excluded = frozenset()
+    if '--exclude-tags' in sys.argv:
+        raw = sys.argv[sys.argv.index('--exclude-tags') + 1]
+        excluded = frozenset(t.strip() for t in raw.split(',') if t.strip())
+    declared = declared_names(root, excluded)
     ran, loaded = executed_names(report)
     missing = [(n, f) for (n, f) in declared if n not in ran]
     for n, f in missing:
@@ -179,6 +205,9 @@ def main():
     if short > 0:
         print(f'::error::{short} fewer tests ran than the tree declares '
               f'({len(ran)} executed, {len(declared)} declared): a partial run')
+    if excluded:
+        print(f'excluded by tag {sorted(excluded)}: the files that declare it are not '
+              f'counted as declared')
     print(f'{len(declared)} declared, {len(ran)} executed, {len(missing)} never ran, '
           f'{len(silent)} files ran none')
     return 1 if (missing or silent) else 0
