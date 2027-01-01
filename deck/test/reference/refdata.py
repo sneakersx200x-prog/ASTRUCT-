@@ -23,6 +23,76 @@ def q(name, value, unit):
     # will disagree with itself the first time somebody edits one of them.
     return dict(name=name, value=float(value), unit=unit)
 
+
+# Every quantity in a case that computes must move when that case's load is
+# nudged, and this is the only list of exceptions. A quantity that stays put
+# because nobody computed it is indistinguishable from one that cannot move, so
+# the reason is written here by hand: adding an entry is a decision someone has
+# to put in words, not a note in a report. verify.py fails a still quantity
+# that is not here, and fails an entry here that has started to move.
+STILL = {
+    'C05': {
+        'x_delta_max': 'a station, not a response: it is where the extreme sits, and a 1% load change moves it by less than 1e-12',
+    },
+    'C06': {
+        'x_M_max': 'a station, not a response: it is where the extreme sits, and a 1% load change moves it by less than 1e-12',
+    },
+    'C07': {
+        'x_M_max': 'a station, not a response: it is where the extreme sits, and a 1% load change moves it by less than 1e-12',
+    },
+    'C08': {
+        'N_vertical_B2T1': 'zero for every value of the load: statics decides it, not the magnitude',
+    },
+    'C09': {
+        'R_Ay': 'no vertical load, so the vertical reactions stay zero for any P',
+        'R_By': 'no vertical load, so the vertical reactions stay zero for any P',
+    },
+    'C10': {
+        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_M_col_top_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_sway': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_sway_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_R_Dy': "driven by H, which this case's perturbation does not touch (p enters w)",
+    },
+    'C11': {
+        'lateral_M_col_base': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_M_col_base_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_sway': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_sway_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
+    },
+    'C12': {
+        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
+        'lateral_ux_B': "driven by H, which this case's perturbation does not touch (p enters w)",
+    },
+    'C13': {
+        'M_at_crown_internal': 'the crown hinge: the moment there is zero for any load',
+    },
+    'C17': {
+        'IL_RA_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_RB_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_RC_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_MB_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_M3_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_V3_z1.5': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_MB_min': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_MB_min_at_z': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_RA_min': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_RC_min': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_RB_max': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'IL_M3_max': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'area_IL_MB': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'area_IL_RB': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'stiff_IL_RA_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'stiff_IL_RB_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+        'stiff_IL_MB_z3': 'an influence-line ordinate is the response to a UNIT load; the case load scales the result, not the ordinate',
+    },
+    'C19': {
+        'R_Ax': 'no horizontal load, so the horizontal reaction stays zero',
+        'member_length_diagonal': 'a length of the model, not a response',
+        'member_length_bottom': 'a length of the model, not a response',
+    },
+}
 # ============================================================ the solver
 # The file's own direct-stiffness solver. It is written here, with no imports
 # (a square root is **0.5), so the module stays standalone - and it is
@@ -667,21 +737,30 @@ def _portal(loads, udls):
 
 def c10(p=0.0):
     w, H = 15.0 + p, 20.0
+    h, L, EI = 4.0, 6.0, 3.0e4
     grav = _portal([], {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
     lat = _portal([(1, H, 0.0, 0.0)], {})
     both = _portal([(1, H, 0.0, 0.0)],
                    {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
     return [
         q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_beam_end_closed_form', -31.153846153846153, 'kN*m'),
+        # slope-deflection with axially rigid members, the assumption the case
+        # document states: the joint rotation is (wL^2/12)/(3EI/h + 2EI/L) and
+        # the beam end moment is (2EI/L)theta - wL^2/12
+        q('gravity_M_beam_end_closed_form',
+          (2.0 * EI / L) * ((w * L * L / 12.0) / (3.0 * EI / h + 2.0 * EI / L))
+          - w * L * L / 12.0, 'kN*m'),
         q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
         q('gravity_R_Ay', grav['R'][1], 'kN'),
         q('gravity_R_Ax', grav['R'][0], 'kN'),
         q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
         q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
-        q('lateral_M_col_top_closed_form', 40.0, 'kN*m'),
+        q('lateral_M_col_top_closed_form', H * h / 2.0, 'kN*m'),
         q('lateral_sway', lat['u'][3], 'm'),
-        q('lateral_sway_closed_form', 0.012444444444444445, 'm'),
+        # each column carries H/2 of the story shear, so its top moment is
+        # (H/2)h; the sway is that rotation plus the column's own share
+        q('lateral_sway_closed_form',
+          H * h * h * L / (12.0 * EI) + H * h ** 3 / (6.0 * EI), 'm'),
         q('lateral_R_Dy', lat['R'][3 * 4 + 1], 'kN'),
         q('combined_R_Ax', both['R'][0], 'kN'),
         q('combined_R_Ay', both['R'][1], 'kN'),
@@ -696,6 +775,19 @@ def c10(p=0.0):
 def c11(p=0.0):
     """The same portal frame with fixed bases: the only change is theta at A and D."""
     w, H = 15.0 + p, 20.0
+    h, L, EI = 4.0, 6.0, 3.0e4
+    # slope-deflection, axially rigid beam: no sway under gravity, and both tops
+    # rotate the same way under a lateral load
+    theta_g = (w * L * L / 12.0) / (4.0 * EI / h + 2.0 * EI / L)
+    k1, kb = 2.0 * EI / h, 2.0 * EI / L
+    # lateral: joint equilibrium and story shear, two unknowns theta and psi
+    #   k1(2theta - 3psi) + 3kb theta = 0   and   k1(3theta - 6psi) = H h / 2
+    den = (2.0 * k1 + 3.0 * kb) * (-6.0 * k1) - (3.0 * k1) * (-3.0 * k1)
+    # the solve above carries the load with the opposite sign to the case's
+    # convention (sway positive to the right, base moment hogging negative), so
+    # both unknowns take the sign of the case once, here
+    psi_l = -((2.0 * k1 + 3.0 * kb) * (H * h / 2.0)) / den
+    theta_l = (3.0 * k1 * psi_l) / (2.0 * k1 + 3.0 * kb)
     h, L, E, A, I = 4.0, 6.0, 3.0e7, 0.09, 1.0e-3
     nodes = [(0.0, 0.0), (0.0, h), (L / 2, h), (L, h), (L, 0.0)]
     members = [(0, 1, E, A, I), (1, 2, E, A, I), (2, 3, E, A, I), (3, 4, E, A, I)]
@@ -706,16 +798,17 @@ def c11(p=0.0):
     both = _solve(nodes, members, fixed, loads=[(1, H, 0.0, 0.0)], udls=udls)
     return [
         q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_beam_end_closed_form', -33.75, 'kN*m'),
+        q('gravity_M_beam_end_closed_form',
+          (2.0 * EI / L) * theta_g - w * L * L / 12.0, 'kN*m'),
         q('gravity_M_col_base', _sec(grav, 0, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_col_base_closed_form', 16.875, 'kN*m'),
+        q('gravity_M_col_base_closed_form', (2.0 * EI / h) * theta_g, 'kN*m'),
         q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
         q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
         q('lateral_M_col_base', _sec(lat, 0, 0.0, 'right')[2], 'kN*m'),
-        q('lateral_M_col_base_closed_form', -24.0, 'kN*m'),
+        q('lateral_M_col_base_closed_form', k1 * (theta_l - 3.0 * psi_l), 'kN*m'),
         q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
         q('lateral_sway', lat['u'][3], 'm'),
-        q('lateral_sway_closed_form', 0.0028444444444444446, 'm'),
+        q('lateral_sway_closed_form', psi_l * h, 'm'),
         q('combined_R_Ax', both['R'][0], 'kN'),
         q('combined_R_Ay', both['R'][1], 'kN'),
     ]

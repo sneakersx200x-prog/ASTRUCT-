@@ -112,6 +112,39 @@ def main():
             if not ok:
                 fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
 
+    # Does every quantity in a computed case actually move? The case-level guard
+    # above only asks whether SOMETHING moved, so a quantity that is a typed
+    # constant hides inside a case that is otherwise alive - seven of them did,
+    # in C10 and C11. The exceptions live in refdata.STILL with a reason each.
+    stills=[]
+    if a.selftest:
+        declared=getattr(refdata,"COMPUTED",set())
+        why=getattr(refdata,"STILL",{})
+        for cid in sorted(declared):
+            fn=getattr(refdata,"c%d"%int(cid[1:]))
+            try:
+                base={q["name"]:q["value"] for q in fn()}
+                nudged={q["name"]:q["value"] for q in fn(p=0.01)}
+            except TypeError:
+                continue
+            named=why.get(cid,{})
+            for k, v in base.items():
+                if k not in nudged:
+                    continue
+                moved = abs(nudged[k]-v) > 1e-12*max(1.0,abs(v))
+                if not moved and k not in named:
+                    stills.append(dict(case=cid, ok=False))
+                    fails.append("%s.%s(did not move when the load was nudged, and no STILL reason)"
+                                 % (cid, k))
+                elif moved and k in named:
+                    stills.append(dict(case=cid, ok=False))
+                    fails.append("%s.%s(is in STILL but moves now: remove the entry)" % (cid, k))
+                else:
+                    stills.append(dict(case=cid, ok=True))
+            for k in named:
+                if not str(named[k]).strip():
+                    fails.append("%s.%s(STILL entry has no reason)" % (cid, k))
+
     # Does every tolerance looser than the default say where it came from? A
     # number allowed to be 1e-4 off with nothing behind it is not a tolerance,
     # it is a cover - so the source is a field that gets read, not a comment.
@@ -181,7 +214,7 @@ def main():
     # it cannot disagree - which they did once, when a failing twin was named in
     # FAILED but never counted and the summary read "0 failed".
     total_checks = (len(rows) + len(rej) + len(computed) + len(literal)
-                    + len(dupes) + len(twins) + len(unsourced))
+                    + len(dupes) + len(twins) + len(unsourced) + len(stills))
     nfail = len(fails)
     npass = total_checks - nfail
     if nfail < 0 or npass + nfail != total_checks:
@@ -236,6 +269,8 @@ def main():
             parts.append("%d duplicate-tolerance rows" % len(dupes))
         if unsourced:
             parts.append("%d tolerance sources" % len(unsourced))
+        if stills:
+            parts.append("%d quantity-movement rows" % len(stills))
         print("\n%d checks (%s): %d passed, %d failed"
               % (total_checks, " + ".join(parts), npass, nfail))
         if fails:
