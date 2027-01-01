@@ -681,7 +681,15 @@ class AppState extends ChangeNotifier {
     }
     if (p.modules['meta']?['materialsSeen'] != true) {
       final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
-      if (m.unset.isNotEmpty) navId = 'project';
+      if (m.unset.isNotEmpty && navId != 'project') {
+        // The jump to Project data follows the page instead of replacing it.
+        // It used to set `navId` and leave the trail empty, so the reader
+        // arrived on a page with no page behind it: the top bar draws its back
+        // arrow from `canGoBack`, and Project data was the one page in the app
+        // with no way out except the system button - which reads as a hang.
+        _trail.add(navId);
+        navId = 'project';
+      }
       // Marked in memory and written with the project's next save: this method
       // is synchronous and a save fired from here would race the one the screen
       // is already making. If nothing is saved, the screen opens once more, which
