@@ -159,16 +159,19 @@ class _BeamsScreenState extends State<BeamsScreen> {
     // there. One solve for the building, looked up per line - the frame is
     // solved once, not once per line.
     final MaterialsReadiness grades = materialsReadiness(model.inputs);
-    final Map<String, BeamLineDesign> onFrame = beamDesignsFor(
+    // The frame is solved once per building state, off the UI thread, and this
+    // page reads the answer: it used to solve it here, in `build`, which is a
+    // whole frame solve on every scroll and every tap (287-301 ms on the
+    // reference building, measured on `4a270f0`).
+    final Map<String, BeamLineDesign>? onFrame = app.frameBeamDesigns(
       model,
       fcu: grades.fcu,
       fy: grades.fy,
-      lateralCases: app.project == null
-          ? const <LateralCase>[]
-          : lateralCasesOf(app.project!, model: model).cases,
     );
-    final BeamLineDesign? design = onFrame[line.name] ??
-        designBeamLineWithLoads(model, line);
+    final bool computing = onFrame == null;
+    final BeamLineDesign? design = computing
+        ? null
+        : onFrame[line.name] ?? designBeamLineWithLoads(model, line);
     // The rows the verification tab lists for this beam, from the same
     // `beamChecks` the tab calls: the element's verdict is the worst of them,
     // and the count says how many did not pass. The page and the list cannot
@@ -189,15 +192,18 @@ class _BeamsScreenState extends State<BeamsScreen> {
     return DesignScreen(
       titleEn: 'Beams',
       subtitle: '${arCount(lines.length, en: "beam line", enPlural: "beam lines", one: tr('beam line one'), two: tr('two beam lines'), few: tr('beam line few'), many: tr('beam line many'))} · ${tr('from the grid')}',
-      statusWord: design == null ? tr('Not computed') : null,
-      statusColor: design == null ? t.amber : null,
+      statusWord: computing || design == null ? tr('Not computed') : null,
+      statusColor: computing || design == null ? t.amber : null,
       // A refused line shows the engine's reason where the drawing would be,
       // and the card shrinks to it: a 190-point empty box with a dash in it
       // reads as a hang, not as a refusal.
       drawingHeight: design == null ? 54 : 190,
       drawing: design == null
           ? Text(
-              refusal ?? tr('Not computed'),
+              computing
+                  ? tr('computing the design - the answers arrive when it '
+                      'lands')
+                  : refusal ?? tr('Not computed'),
               textAlign: TextAlign.center,
               style: ts(context, size: 12.5, color: t.amber),
             )
@@ -248,7 +254,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
             builder: (BuildContext c) {
               if (design == null) {
                 return CheckRow(
-                  name: tr('Not computed'),
+                  name: computing
+                      ? tr('computing the design - the answers arrive when it '
+                          'lands')
+                      : tr('Not computed'),
                   value: tr('no row is computed for this beam'),
                   verdict: CheckVerdict.notComputed.label(),
                 );

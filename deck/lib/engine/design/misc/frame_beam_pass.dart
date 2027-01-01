@@ -130,6 +130,14 @@ Map<String, BeamLineDesign> beamDesignsForModel(
   );
 }
 
+/// How many times a whole frame has been solved for the beam lines.
+///
+/// The beams page solved the frame inside its own `build`, so it solved it
+/// again on every scroll and every tap: 287-301 ms a time on the reference
+/// building. This counter is how a guard proves the solve happens once per
+/// building state and not once per frame drawn.
+int beamDesignsRuns = 0;
+
 /// the gravity envelope's moment alone.
 Map<String, BeamLineDesign> beamDesignsFor(
   BuildingModel model, {
@@ -137,6 +145,7 @@ Map<String, BeamLineDesign> beamDesignsFor(
   double? fy,
   List<LateralCase> lateralCases = const <LateralCase>[],
 }) {
+  beamDesignsRuns++;
   // A line the engine cannot design has no load to give the frame, and the
   // frame refuses to solve without it - rightly, because columns alone are not
   // the building and their reactions are not its reactions. The reading still

@@ -27,6 +27,8 @@ import '../engine/design/foundation/footing_engine.dart';
 import '../engine/design/model/footings_for_3d.dart';
 import '../engine/design/column/effective_length.dart';
 import '../engine/design/misc/frame3_for_model.dart';
+import '../engine/design/misc/frame_beam_pass.dart' show beamDesignsFor;
+import '../engine/design/loads/beam_loads.dart' show BeamLineDesign;
 import '../engine/results/footing_seismic.dart';
 import '../engine/results/project_reading.dart';
 import '../engine/results/required_inputs.dart';
@@ -336,6 +338,84 @@ class AppState extends ChangeNotifier {
       lastDesignError = '$e';
     } finally {
       _padsInflight.remove(key);
+      _notifyIfAlive();
+    }
+  }
+
+  /// The beam designs the page prints, keyed by the building and its grades.
+  ///
+  /// `beamDesignsFor` solves the frame and designs every line: 287-301 ms on
+  /// the reference building, measured on `4a270f0`. The beams page ran it
+  /// inside `build`, so it ran again on every scroll, every tap and every
+  /// rebuild - a whole frame solve per movement on the screen. The key is the
+  /// revision pair plus the two grades the designs are made with, which is
+  /// every input that changes an answer: the lateral cases come from the
+  /// project the revision pair already covers.
+  ///
+  /// Null means "not yet", never "no beams": a page that drew an empty section
+  /// for it would be drawing a beam it had not designed.
+  final Map<int, Map<String, BeamLineDesign>> _beamDesignsCache =
+      <int, Map<String, BeamLineDesign>>{};
+  final Set<int> _beamDesignsInflight = <int>{};
+
+  /// True while the frame is being solved off the main isolate.
+  bool get computingBeamDesigns => _beamDesignsInflight.isNotEmpty;
+
+  Map<String, BeamLineDesign>? frameBeamDesigns(
+    BuildingModel base, {
+    required double? fcu,
+    required double? fy,
+  }) {
+    final Project? p = _project;
+    // A page handed a building and no project - a test, a preview - has no
+    // lateral cases to read, and it is not the app: nothing is being edited
+    // under it, so it is solved where it stands and never waits.
+    final List<LateralCase> cases = p == null
+        ? const <LateralCase>[]
+        : lateralCasesOf(p, model: base).cases;
+    final int key = Object.hash(
+      revision.value,
+      valueRevision.value,
+      fcu,
+      fy,
+      p == null,
+    );
+    final Map<String, BeamLineDesign>? hit = _beamDesignsCache[key];
+    if (hit != null) return hit;
+    if (_beamDesignsInflight.contains(key)) return null;
+    if (!computeOffMain || p == null) {
+      final Map<String, BeamLineDesign> design =
+          beamDesignsFor(base, fcu: fcu, fy: fy, lateralCases: cases);
+      if (_beamDesignsCache.length > 8) _beamDesignsCache.clear();
+      _beamDesignsCache[key] = design;
+      return design;
+    }
+    _beamDesignsInflight.add(key);
+    _runBeamDesigns(key, base, fcu, fy, cases);
+    return null;
+  }
+
+  /// The frame off the main isolate, same rule as the reading: the in-flight
+  /// flag clears in a finally, and a failure is kept where a page can read it
+  /// instead of being swallowed.
+  Future<void> _runBeamDesigns(
+    int key,
+    BuildingModel base,
+    double? fcu,
+    double? fy,
+    List<LateralCase> cases,
+  ) async {
+    try {
+      final Map<String, BeamLineDesign> design = await Isolate.run(
+        () => beamDesignsFor(base, fcu: fcu, fy: fy, lateralCases: cases),
+      );
+      if (_beamDesignsCache.length > 8) _beamDesignsCache.clear();
+      _beamDesignsCache[key] = design;
+      lastDesignError = null;
+    } catch (e) {
+      lastDesignError = '$e';
+    } finally {
+      _beamDesignsInflight.remove(key);
       _notifyIfAlive();
     }
   }
