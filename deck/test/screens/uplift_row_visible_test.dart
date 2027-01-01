@@ -287,26 +287,6 @@ void main() {
         .length;
     expect(notComputed, greaterThan(withoutUplift),
         reason: 'the uplift rows are in the count, not beside it');
-    // The header names every state it holds and the row count, so this test
-    // builds the whole sentence: a count that sums to less than the rows is the
-    // defect the header was fixed for.
-    int countOf(CheckVerdict v) =>
-        rows.where((ElementCheck r) => r.check.verdict == v).length;
-    final String counted = trf(
-      '{0} failed · {1} not computed · {2} under review · {3} not applicable · '
-      '{4} not checked · {5} silent · {6} passed · {7} rows in all',
-      <String>[
-        '${countOf(CheckVerdict.fail)}',
-        '$notComputed',
-        '${countOf(CheckVerdict.review)}',
-        '${countOf(CheckVerdict.notApplicable)}',
-        '${countOf(CheckVerdict.notChecked)}',
-        '${countOf(CheckVerdict.silent)}',
-        '${countOf(CheckVerdict.pass)}',
-        '${rows.length}',
-      ],
-    );
-
     await tester.pumpWidget(
       AppScope(
         state: state,
@@ -320,7 +300,26 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(counted), findsOneWidget,
-        reason: 'the verification tab printed a count that is not the rows\'');
+    // The header the reader sees, checked as a sum rather than as a string: a
+    // state with rows is named, and the numbers add up to the row count. The
+    // sentence shape changed when the zeros were dropped, and a test that pins
+    // the shape would fail for a change that made the line shorter and still
+    // correct - what must not change is that it adds up.
+    final Finder header = find.textContaining('صف في الإجمالي');
+    expect(header, findsWidgets,
+        reason: 'the verification tab printed no total to check against');
+    final String line = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((Text t) => t.data ?? '')
+        .firstWhere((String d) => d.contains('صف في الإجمالي'));
+    final List<int> nums = RegExp(r'\d+')
+        .allMatches(line)
+        .map((RegExpMatch m) => int.parse(m.group(0)!))
+        .toList();
+    expect(nums.last, rows.length,
+        reason: 'the header total is not the number of rows: $line');
+    expect(nums.take(nums.length - 1).fold<int>(0, (int a, int b) => a + b),
+        rows.length,
+        reason: 'the states the header names do not add up to its total: $line');
   });
 }

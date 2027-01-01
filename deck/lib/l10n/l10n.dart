@@ -6358,6 +6358,15 @@ const Map<String, String> _ar = {
   '{0} checks computed · {1} pass{2}': '{0} فحص محسوب · {1} مطابق{2}',
   '{0} checks · {1} failing{2}': '{0} فحص · {1} إخفاق{2}',
   '{0} not computed': '{0} مش محسوب',
+  // The header's states, one fragment each: a state with no rows in it is left
+  // out and the total closes the line.
+  '{0} failed': 'فشل \u2066{0}\u2069',
+  '{0} under review': 'مراجعة \u2066{0}\u2069',
+  '{0} not applicable': 'مش منطبق \u2066{0}\u2069',
+  '{0} not checked': 'مش مفحوص \u2066{0}\u2069',
+  '{0} silent': 'ساكت \u2066{0}\u2069',
+  '{0} passed': 'عدّى \u2066{0}\u2069',
+  '{0} rows in all': '\u2066{0}\u2069 صف في الإجمالي',
   'limit {0}': 'الحد {0}',
   'required {0}': 'المطلوب {0}',
   'utilisation {0}': 'الاستغلال {0}',

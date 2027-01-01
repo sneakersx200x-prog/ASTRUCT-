@@ -235,20 +235,28 @@ class _VerificationScreenState extends State<VerificationScreen> {
     // not checked, silent. A header that names four states and shows a fifth
     // total is a label that describes part of what it covers, which is the
     // defect this page's card exists for.
-    final String counts = trf(
-      '{0} failed · {1} not computed · {2} under review · {3} not applicable · '
-      '{4} not checked · {5} silent · {6} passed · {7} rows in all',
-      <String>[
-        '${of(CheckVerdict.fail)}',
-        '${of(CheckVerdict.notComputed)}',
-        '${of(CheckVerdict.review)}',
-        '${of(CheckVerdict.notApplicable)}',
-        '${of(CheckVerdict.notChecked)}',
-        '${of(CheckVerdict.silent)}',
-        '${of(CheckVerdict.pass)}',
-        '${rows.length}',
-      ],
-    );
+    // A state with no rows in it is not information: "0 not checked · 0 silent"
+    // costs the reader a scan and tells him nothing. Every state that exists is
+    // named, the zeros are left out, and the total stays so the line still adds
+    // up - 1 + 59 + 20 + 39 + 421 = 540 on the reference building.
+    String state(int n, String key) =>
+        trf(key, <String>['$n']);
+    final List<String> parts = <String>[
+      if (of(CheckVerdict.fail) > 0) state(of(CheckVerdict.fail), '{0} failed'),
+      if (of(CheckVerdict.notComputed) > 0)
+        state(of(CheckVerdict.notComputed), '{0} not computed'),
+      if (of(CheckVerdict.review) > 0)
+        state(of(CheckVerdict.review), '{0} under review'),
+      if (of(CheckVerdict.notApplicable) > 0)
+        state(of(CheckVerdict.notApplicable), '{0} not applicable'),
+      if (of(CheckVerdict.notChecked) > 0)
+        state(of(CheckVerdict.notChecked), '{0} not checked'),
+      if (of(CheckVerdict.silent) > 0)
+        state(of(CheckVerdict.silent), '{0} silent'),
+      if (of(CheckVerdict.pass) > 0) state(of(CheckVerdict.pass), '{0} passed'),
+      state(rows.length, '{0} rows in all'),
+    ];
+    final String counts = parts.join(' · ');
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -281,12 +289,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       ),
                   ],
                 ))
-              : Text(
-                  trf('{0} rows, the ones that failed first', <String>[
-                    '${rows.length}',
-                  ]),
-                  style: ts(context, size: 12.5, color: t.muted),
-                ),
+              // The row count moved into the header line, where it can be
+              // checked against the states beside it. A second line repeating
+              // the total was the shape before the header named every state.
+              : const SizedBox.shrink(),
         ),
         const SizedBox(height: 12),
         VerificationList(rows: rows),
