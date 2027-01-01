@@ -1149,7 +1149,7 @@ class _CoverMemberFieldsState extends State<CoverMemberFields> {
   Future<void> _write(String key, String raw) async {
     final Project? p = context.app.project;
     if (p == null) return;
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear('cover', key);
     } else {

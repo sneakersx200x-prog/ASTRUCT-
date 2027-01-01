@@ -632,7 +632,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
   /// the beam as a number, printed NaN rows, or thrown at the first `.round()`
   /// on the way to the drawing. The reading is the app's one gate, so a word is
   /// "no number here" and the page keeps the zero it already used.
-  double _num(String key) => parseFinite(_c[key]?.text ?? '') ?? 0;
+  double _num(String key) => parseFieldNumber(_c[key]?.text ?? '') ?? 0;
 
   int _barCount(double asMm2, double diaMm) {
     final double area = math.pi * diaMm * diaMm / 4;

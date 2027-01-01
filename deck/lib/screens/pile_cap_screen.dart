@@ -73,7 +73,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         continue;
       }
       final double? shown =
-          parseFinite(_c[key]!.text.trim().replaceAll(',', '.'));
+          parseFieldNumber(_c[key]!.text.trim().replaceAll(',', '.'));
       if (shown != null) toWrite.add(MapEntry<String, double>(key, shown));
     }
     if (toWrite.isNotEmpty) {
@@ -204,7 +204,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // The dash is the card's mark for a number nobody entered; it is not a
     // value, and it never reaches the engine.
     if (t.isEmpty || t == '\u2014') return null;
-    return parseFinite(t);
+    return parseFieldNumber(t);
   }
 
   PileCapInput? get _input {
@@ -341,7 +341,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 // Written as it is typed, so the cap the sheet
                                 // prints is the cap on the page. An emptied
                                 // field is cleared, not read as zero.
-                                final double? v = parseFinite(
+                                final double? v = parseFieldNumber(
                                   raw.trim().replaceAll(',', '.'),
                                 );
                                 context.app.writeValue(_module, k, v);

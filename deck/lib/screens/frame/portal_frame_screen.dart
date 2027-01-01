@@ -83,7 +83,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// One field, written into the open project through the app's one store. An
   /// emptied field is cleared, not read as zero.
   void _persist(String key, String raw) {
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     context.app.writeValue(_module, key, v);
   }
 

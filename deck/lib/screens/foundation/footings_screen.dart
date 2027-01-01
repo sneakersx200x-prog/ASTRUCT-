@@ -229,7 +229,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
   }
 
   double? _value(int i) =>
-      parseFinite(_c[i].text.trim().replaceAll(',', '.'));
+      parseFieldNumber(_c[i].text.trim().replaceAll(',', '.'));
 
   /// The number the project holds for this field, wherever it lives now: the
   /// soil card's key for the two numbers that moved there, this module's key
@@ -896,7 +896,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // draws is the pad this screen designed. An emptied field is
                 // cleared, not set to zero.
                 final double? v =
-                    parseFinite(text.trim().replaceAll(',', '.'));
+                    parseFieldNumber(text.trim().replaceAll(',', '.'));
                 // The two numbers that live on the soil card are written where
                 // they live, and an older copy in this module goes out with the
                 // write: one key, so this page and the soil card cannot show

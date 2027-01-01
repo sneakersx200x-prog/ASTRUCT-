@@ -138,7 +138,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   double? _num(TextEditingController c) =>
-      parseFinite(c.text.trim().replaceAll(',', '.'));
+      parseFieldNumber(c.text.trim().replaceAll(',', '.'));
 
   List<double>? _spans(TextEditingController count, TextEditingController bay) {
     final double? n = _num(count);
@@ -909,8 +909,8 @@ class _NewProjectPlace extends StatelessWidget {
   final AppTokens t;
 
   CoverInputs? get _covers {
-    final double? g = parseFinite(fcu.text.trim().replaceAll(',', '.'));
-    final double? s = parseFinite(fy.text.trim().replaceAll(',', '.'));
+    final double? g = parseFieldNumber(fcu.text.trim().replaceAll(',', '.'));
+    final double? s = parseFieldNumber(fy.text.trim().replaceAll(',', '.'));
     if (section == null || g == null || s == null) return null;
     final Project probe = Project(name: '_', modules: <String, Map<String, dynamic>>{
       'cover': <String, dynamic>{kCrackSectionKey: section},

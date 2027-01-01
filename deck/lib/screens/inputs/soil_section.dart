@@ -250,7 +250,7 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
       Navigator.of(context).pop<double>();
       return;
     }
-    final double? v = parseFinite(raw.replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.replaceAll(',', '.'));
     if (v == null) {
       setState(() => _error = tr('Not a number'));
       return;

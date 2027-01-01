@@ -106,7 +106,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     final Project? p = widget.project;
     setState(() {});
     if (p == null) return;
-    final double? typed = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? typed = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     if (typed == null || typed <= 0) {
       p.clear(widget.module, widget.keyName);
     } else {

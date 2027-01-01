@@ -101,7 +101,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
     // written: the load model stayed incomplete, and every page below this one
     // refused with "the loads are not entered" while this page showed a load.
     if (p.maybeNumber(_module, 'gConc') == null) {
-      final double? start = parseFinite(_c['gConc']!.text.trim());
+      final double? start = parseFieldNumber(_c['gConc']!.text.trim());
       if (start != null) {
         p.setValue(_module, 'gConc', start);
         // No revision bump here: this runs while the page is first built, and
@@ -116,7 +116,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   double? _num(String key) {
     final String raw = _c[key]!.text.trim();
     if (raw.isEmpty) return null;
-    return parseFinite(raw.replaceAll(',', '.'));
+    return parseFieldNumber(raw.replaceAll(',', '.'));
   }
 
   /// The slab's thickness is the model's, not this page's: two homes for one
@@ -162,7 +162,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   void _persist(String key, String raw) {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear(_module, key);
     } else {

@@ -299,7 +299,7 @@ class _SlabScreenState extends State<SlabScreen> {
       'blockKnm3' => _blockKnm.text,
       _ => '',
     };
-    return parseFinite(raw.trim().replaceAll(',', '.'));
+    return parseFieldNumber(raw.trim().replaceAll(',', '.'));
   }
 
   /// One of cl 4-3-2's two declarations: true, false, or null for "not stated",
@@ -327,7 +327,7 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     setState(() {});
     if (p == null) return;
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear('slab', key);
     } else {
@@ -1138,7 +1138,7 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   double? _typed(int i) =>
-      parseFinite(_c[i].text.trim().replaceAll(',', '.'));
+      parseFieldNumber(_c[i].text.trim().replaceAll(',', '.'));
 
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
@@ -1282,7 +1282,7 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     setState(() {});
     if (p == null) return;
-    final double? v = parseFinite(_durability.text.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(_durability.text.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear(_coverModule, 'durability');
     } else {
@@ -1452,7 +1452,7 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     setState(() {});
     if (p == null) return;
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     final SlabField f = kSlabFields[i];
     if (v == null) {
       p.clear(f.module, f.store);

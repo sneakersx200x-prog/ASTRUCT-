@@ -912,7 +912,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    final double? v = parseFinite(text.trim().replaceAll('٫', '.'));
+    final double? v = parseFieldNumber(text.trim().replaceAll('٫', '.'));
     if (v == null) return;
     final List<Map<String, dynamic>> rows = opening ? openingRows(p) : wallRows(p);
     final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
@@ -947,7 +947,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    final double? v = parseFinite(text.trim().replaceAll('٫', '.'));
+    final double? v = parseFieldNumber(text.trim().replaceAll('٫', '.'));
     if (v == null) return;
     final List<Map<String, dynamic>> rows = itemRows(p);
     final List<Map<String, dynamic>> next = <Map<String, dynamic>>[

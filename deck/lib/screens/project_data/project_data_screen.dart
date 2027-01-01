@@ -164,7 +164,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     final double? stored =
         widget.project?.maybeNumber(widget.module, widget.keyName);
     final double? current =
-        stored ?? parseFinite(_c.text.trim().replaceAll(',', '.'));
+        stored ?? parseFieldNumber(_c.text.trim().replaceAll(',', '.'));
     // The chips, and then the one that opens the field.
     final int total = widget.choices.length + 1;
     // Four to a row, and three when four would leave one alone on the last row:
@@ -209,7 +209,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                     ),
                     onChanged: (String raw) {
                       final double? v =
-                          parseFinite(raw.trim().replaceAll(',', '.'));
+                          parseFieldNumber(raw.trim().replaceAll(',', '.'));
                       _set(v == null || v <= 0 ? null : v);
                     },
                   ),
@@ -1224,7 +1224,7 @@ class _MemberNumberState extends State<_MemberNumber> {
   void _set(String raw) {
     final Project? p = widget.project;
     if (p == null) return;
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear('model', widget.keyName);
     } else {

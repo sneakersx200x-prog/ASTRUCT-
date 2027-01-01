@@ -81,6 +81,19 @@ double? finiteNum(num? v) {
   return d.isFinite ? d : null;
 }
 
+/// A number read from a field the engineer typed into.
+///
+/// [parseFinite] takes the text exactly as written, which is right for a value
+/// the app stored itself and wrong for a keystroke: his keyboard offers ٠١٢٣٤٥٦٧٨٩ and ٫, and `double.tryParse` answers null for every one of them, so
+/// the field reads as empty. This is [parseNumber], which normalizes the digits
+/// and reads a decimal comma as a decimal comma, and it is what a screen calls
+/// for a keystroke.
+///
+/// [parseFinite] itself is left alone: it also reads values the app wrote into
+/// the project, and rewriting digits on that path would change a stored value
+/// nobody typed.
+double? parseFieldNumber(String? raw) => parseNumber(raw);
+
 /// One number, or null if what he typed is not one. A decimal comma is
 /// accepted as well as a point, because a numeric keypad set to Arabic often
 /// produces one.

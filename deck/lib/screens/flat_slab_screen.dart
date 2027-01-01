@@ -90,7 +90,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// Writes one field into the project as it is typed. An emptied field is
   /// cleared, not read as zero: a zero thickness is a number somebody typed.
   void _persist(String key, String raw) {
-    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
     context.app.writeValue(_module, key, v);
   }
 
@@ -113,7 +113,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     super.dispose();
   }
 
-  double _v(String k) => parseFinite(_c[k]!.text.trim()) ?? 0;
+  double _v(String k) => parseFieldNumber(_c[k]!.text.trim()) ?? 0;
 
   /// The fields the engine cannot design without. A field left empty is not a
   /// zero: a panel with no thickness is a panel nobody described, and a design
@@ -130,7 +130,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// number the engineer never gave.
   List<String> get _missingRequired => <String>[
         for (final String k in _required)
-          if (parseFinite(_c[k]!.text) == null) tr(_label(k)),
+          if (parseFieldNumber(_c[k]!.text) == null) tr(_label(k)),
       ];
 
   String _label(String key) {
@@ -165,7 +165,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   double? _optional(String k) {
     final text = _c[k]!.text.trim();
     if (text.isEmpty) return null;
-    return parseFinite(text);
+    return parseFieldNumber(text);
   }
 
   FlatSlabInput? get _input =>

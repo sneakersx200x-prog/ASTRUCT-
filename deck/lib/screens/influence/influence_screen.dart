@@ -98,7 +98,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
   double _v(String key, double fallback) =>
-      parseFinite(_c[key]!.text.trim().replaceAll(',', '.')) ?? fallback;
+      parseFieldNumber(_c[key]!.text.trim().replaceAll(',', '.')) ?? fallback;
 
   @override
   void dispose() {

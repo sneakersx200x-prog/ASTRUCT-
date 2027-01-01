@@ -133,7 +133,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       (CombinedFootingField f) => f.key == key,
     );
     if (i < 0) return null;
-    return parseFinite(_c[i].text.trim().replaceAll(',', '.'));
+    return parseFieldNumber(_c[i].text.trim().replaceAll(',', '.'));
   }
 
   /// The input the screen is showing: the project's own footing with the

@@ -168,7 +168,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
   }
 
   double? _value(int i) =>
-      parseFinite(_c[i].text.trim().replaceAll(',', '.'));
+      parseFieldNumber(_c[i].text.trim().replaceAll(',', '.'));
 
   List<TieBeamField> get _missing => <TieBeamField>[
     for (int i = 0; i < kTieBeamFields.length; i++)
@@ -514,7 +514,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                 // Written as it is typed. An emptied field is cleared, not read
                 // as zero: a tie with no depth is not a tie of depth 0.
                 final double? v =
-                    parseFinite(raw.trim().replaceAll(',', '.'));
+                    parseFieldNumber(raw.trim().replaceAll(',', '.'));
                 context.app.writeValue(_module, f.key, v);
                 setState(() {});
               },

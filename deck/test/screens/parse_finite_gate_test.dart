@@ -83,7 +83,12 @@ void main() {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
-        if (lines[i].contains('parseFinite(') &&
+        // Both entry points are the gate: `parseFinite` for a value the app
+        // already holds, `parseFieldNumber` for a keystroke. A field that
+        // reads with neither is the one this counts, and it is the one that
+        // reads a word or an Arabic digit as nothing.
+        if ((lines[i].contains('parseFinite(') ||
+                lines[i].contains('parseFieldNumber(')) &&
             !lines[i].trimLeft().startsWith('//')) {
           sites.add('${e.path}:${i + 1}');
         }
@@ -92,9 +97,9 @@ void main() {
     expect(
       sites.length,
       greaterThanOrEqualTo(36),
-      reason: 'the screens read their numbers through parseFinite in 36 places '
-          'when the gate went in; a screen that stopped is a field that went '
-          'back to reading a word as a number. Found: $sites',
+      reason: 'the screens read their numbers through the gate in 36 places '
+          'when it went in; a screen that stopped is a field that went back to '
+          'reading a word as a number. Found: $sites',
     );
     for (final FileSystemEntity e
         in Directory('lib/screens').listSync(recursive: true)) {

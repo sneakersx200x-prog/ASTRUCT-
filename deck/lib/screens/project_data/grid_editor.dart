@@ -91,7 +91,7 @@ List<double>? parseSpans(String raw) {
   for (final String part in raw.split(RegExp(r'[,،;؛\s]+'))) {
     final String s = part.trim();
     if (s.isEmpty) continue;
-    final double? v = parseFinite(s);
+    final double? v = parseFieldNumber(s);
     if (v == null || v <= 0) return null;
     out.add(v);
   }

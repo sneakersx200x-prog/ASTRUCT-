@@ -109,7 +109,7 @@ class _MixScreenState extends State<MixScreen> {
     for (final String key in kMixNumberKeys) {
       final String raw = _c[key]?.text.trim() ?? '';
       if (raw.isEmpty) continue;
-      final double? v = parseFinite(raw.replaceAll(',', '.'));
+      final double? v = parseFieldNumber(raw.replaceAll(',', '.'));
       if (v != null) out[key] = v;
     }
     final SlumpClass? s = _slump;

@@ -188,7 +188,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   double? _v(TextEditingController c) =>
-      parseFinite(c.text.trim().replaceAll(',', '.'));
+      parseFieldNumber(c.text.trim().replaceAll(',', '.'));
 
 
   /// The column as the inputs describe it, before the design runs.
@@ -1192,7 +1192,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           onChanged: (String raw) {
             // Written as it is typed, so the number the design reads is the
             // number on the page. An emptied field is cleared, not read as zero.
-            final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
+            final double? v = parseFieldNumber(raw.trim().replaceAll(',', '.'));
             context.app.writeValue(_module, key, v);
             setState(() {});
           },
@@ -1534,7 +1534,7 @@ class _AlphaFieldState extends State<_AlphaField> {
 
   Future<void> _commit() async {
     final String text = _c.text.trim().replaceAll(',', '.');
-    final double? n = text.isEmpty ? null : parseFinite(text);
+    final double? n = text.isEmpty ? null : parseFieldNumber(text);
     if (text.isNotEmpty && n == null) return;
     if (n == _lastCommitted) return;
     _lastCommitted = n;
