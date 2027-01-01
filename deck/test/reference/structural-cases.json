@@ -871,7 +871,8 @@
      "name": "gravity_M_col_base_closed_form",
      "value": 16.875,
      "unit": "kN*m",
-     "tol": 0.01
+     "tol": 0.01,
+     "tolWhy": "the closed form sits 0.58 % from the stiffness solve on this row (16.875 against 16.7764): 0.01 is the measured gap, not a chosen margin, and why the two roads part is a question for the engine"
     },
     {
      "name": "gravity_M_midspan",

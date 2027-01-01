@@ -168,6 +168,12 @@ def main():
     npass += sum(1 for t in computed if t["ok"])
     nfail += sum(1 for t in literal if not t["ok"])
     npass += sum(1 for t in literal if t["ok"])
+    # The pairs are checks too. A failing twin was written into FAILED and into
+    # the table below, and the summary did not count it: "0 failed" printed over
+    # a named failure. A summary that says zero when it is not zero is worse than
+    # a red - it is a red nobody reads.
+    nfail += sum(1 for t in twins if not t["ok"])
+    npass += sum(1 for t in twins if t["ok"])
     if a.json:
         print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
                               failures=fails, rows=rows, twins=twins, rejects=rej,
@@ -199,7 +205,7 @@ def main():
             for t in literal:
                 print("%-4s %-14s %s" % (t["case"], t["kind"] or "-",
                       t["reason"] or "NO REASON GIVEN"))
-        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
+        print("\n%d checks (%d quantities + %d rejection tests + %d pairs): %d passed, %d failed" % (len(rows)+len(rej)+len(twins), len(rows), len(rej), len(twins), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))
             print("(each name is case.quantity; compare that single quantity, not the whole case)")
