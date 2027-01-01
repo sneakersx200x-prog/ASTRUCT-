@@ -27,6 +27,7 @@ import '../../engine/results/check.dart';
 import '../../engine/results/crack_card.dart';
 import '../../widgets/beam_section_drawing.dart';
 import '../../widgets/check_row.dart';
+import '../../widgets/crack_card_panel.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
@@ -313,6 +314,40 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 child: Text(tr('Change in inputs')),
               ),
             ],
+          ),
+        ),
+        // The crack width, on its own card beside the section checks the way
+        // the deflection row sits in them: the number, the limit the code sets,
+        // the ratio between them, the face the moment came from, and the
+        // clause and page both numbers stand on. The row is the engine's own
+        // (`crackCardChecks`), so the card cannot print a width the design did
+        // not compute or a verdict the row did not reach. When the check
+        // refused, the card names every input it is waiting for.
+        CrackCardPanel(
+          data: crackCardFor(
+            result: design?.design.crack,
+            widthMm: design?.design.widthMm ?? 0,
+            depthMm: design?.design.depthMm ?? 0,
+            coverMm: design?.inputs.coverMm ?? 0,
+            barDiaMm: design == null
+                ? 0
+                : (design.inputs.serviceMomentHogging ?? false)
+                ? design.inputs.topBarMm
+                : design.inputs.bottomBarMm,
+            barCount: design == null
+                ? 0
+                : (design.inputs.serviceMomentHogging ?? false)
+                ? _layouts(design).top.count
+                : _layouts(design).bottom.count,
+            fcu: design?.inputs.fcu,
+            fy: design?.inputs.fy,
+            serviceMomentKnm: design?.inputs.serviceMomentKnm,
+            // The class the building holds, read through the one place the
+            // cover table and the crack table both read it: a beam with no
+            // design yet still knows whether the class is chosen.
+            section: design?.inputs.exposureSection ??
+                projectExposureClass(app.project),
+            elementId: design == null ? 'beam' : line.name,
           ),
         ),
         SectionCard(

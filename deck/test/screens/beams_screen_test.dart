@@ -45,6 +45,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 1400));
     await tester.pumpWidget(_host(BeamsScreen(model: _model())));
     await tester.pump();
+    // The page holds one more card above the table than it did - the crack
+    // width, on its own card - so the table is further down the scroll than
+    // the window reaches. The reader scrolls to it and so does the test: what
+    // is asserted is still that every line is in the table, not where on the
+    // page the table starts.
+    await tester.dragUntilVisible(
+      find.text('X1'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pump();
     // two X lines (one per y grid line) and three Y lines (one per x grid line)
     expect(find.text('X1'), findsWidgets);
     expect(find.text('Y1'), findsWidgets);

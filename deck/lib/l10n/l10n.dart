@@ -522,8 +522,8 @@ const Map<String, String> _ar = {
       'التصميم مالوش فحص شرخ، فعرض الشرخ مش محتسب',
   'the engine returned a width with no limit to compare it against, so nothing has been checked':
       'المحرك رجع عرض شرخ من غير حد يتقارن بيه، فمفيش حاجة اتفحصت',
-  'the limit is Table 4-12, p.4-69: w_kmax for the exposure section':
-      'الحد من جدول \u20684-12\u2069 ص.\u20684-69\u2069: \u2068w_kmax\u2069 لفئة التعرض',
+  'the limit is Table 4-12, p.4-69: w_kmax for the exposure condition':
+      'الحد من جدول \u20684-12\u2069 ص.\u20684-69\u2069: \u2068w_kmax\u2069 لشرط التعرض',
   'Nominal maximum aggregate': 'أقصى مقاس اسمي للركام',
   // Six literals the deck handed to tr() with no entry behind them. They were
   // on the screen in English inside an Arabic page, and a key with no entry is
@@ -2817,7 +2817,6 @@ const Map<String, String> _ar = {
   'Clear cover': 'الغطاء الصافي',
   'Concrete  fcu': 'الخرسانة ⁦fcu⁩',
   'Steel  fy': 'الحديد ⁦fy⁩',
-  'Width': 'العرض',
   'Depth': 'العمق',
   'Span': 'البحر',
   'Load': 'الحمل',
@@ -6539,8 +6538,8 @@ const Map<String, String> _ar = {
       'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
   'the beam has no concrete or steel grade, and the crack width follows both':
       'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
-  'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
-      'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'the exposure condition is not chosen: Table 4-11 gives four and the app does not pick one':
+      'شرط التعرض مش مختار: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'Section {0}': 'القسم {0}',
   'the limit {0}': 'الحد {0}',
   'no exposure section is defined: the cover is read from table 4-13 '
@@ -8420,6 +8419,28 @@ const Map<String, String> _ar = {
   // one key a screen translates and the map did not carry
   'the drawing page stopped': 'صفحة الرسم وقفت',
 
+  // The crack card on the beam page: the two numbers, the ratio between them,
+  // the face the moment came from, and the source line. Each Latin run inside
+  // an Arabic sentence is isolated, or the numbers reorder and read backwards.
+  'the computed width': 'العرض المحسوب',
+  'the limit, Table 4-12': 'الحد المسموح، جدول \u20664-12\u2069',
+  'the ratio, width to limit': 'النسبة، العرض للحد',
+  'the moment is taken on the {0} face': 'العزم مأخوذ على الوش {0}',
+  'top (hogging)': 'العلوي (سالب)',
+  'bottom (sagging)': 'السفلي (موجب)',
+  'the width the section cracks against the limit the code sets':
+      'عرض الشرخ مقابل الحد اللي الكود بيحدده',
+  'cl. 4-3-2 · eq [4-83] · Table 4-12 w_kmax · printed p.4-67, the limit p.4-69':
+      'بند \u20664-3-2\u2069 · معادلة \u2066[4-83]\u2069 · جدول \u20664-12\u2069 '
+          '\u2066w_kmax\u2069 · مطبوع ص \u20664-67\u2069، والحد ص \u20664-69\u2069',
+  // What the card is waiting for, named field by field.
+  'the cover': 'الغطا',
+  'the number of bars': 'عدد الأسياخ',
+  'the service moment': 'عزم التشغيل',
+  'the exposure condition, Table 4-11':
+      'شرط التعرض، جدول \u20664-11\u2069',
+  'Width': 'العرض',
+  'the section width and depth': 'عرض المقطع وعمقه',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

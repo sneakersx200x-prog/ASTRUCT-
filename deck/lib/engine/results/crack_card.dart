@@ -21,6 +21,7 @@
 
 import '../../l10n/l10n.dart';
 import '../design/beam/beam_crack.dart';
+import '../input/tools/crack_width.dart' show ExposureSection;
 import 'check.dart';
 import 'source_ref.dart';
 
@@ -31,7 +32,7 @@ const String kCrackPage = '4-67';
 /// Where the limit comes from. The clause says a width shall not exceed
 /// w_kmax; the number itself is the table's.
 const String kCrackLimitNote =
-    'the limit is Table 4-12, p.4-69: w_kmax for the exposure section';
+    'the limit is Table 4-12, p.4-69: w_kmax for the exposure condition';
 
 /// Said when the section did not crack: the width is a computed zero, not a
 /// measurement, so the row prints no number and says why. {0} is the limit.
@@ -168,4 +169,86 @@ List<Check> crackCardChecks(
       source: const SourceRef.code(kCrackClause, page: kCrackPage),
     ),
   ];
+}
+
+/// What the crack card prints for one beam, in one object.
+///
+/// The card is more than the row: the width and the limit it is held to, the
+/// ratio between them, the face the moment was taken from, and - when the
+/// check refused - every input that is missing, by name. A screen that built
+/// those itself would be a second reader of the same result, and the two would
+/// drift.
+class CrackCardData {
+  const CrackCardData({
+    required this.check,
+    this.missing = const <String>[],
+    this.face,
+  });
+
+  /// The row: the width, the limit, the verdict, the clause and the page.
+  final Check check;
+
+  /// The dictionary keys of every input the check needs and does not hold.
+  /// Empty when the check ran.
+  final List<String> missing;
+
+  /// The face the service moment was taken from: 'top (hogging)' or 'bottom
+  /// (sagging)'. Null when the caller did not say, and then the card says so
+  /// rather than printing a width with no steel behind it.
+  final String? face;
+
+  bool get computed => check.verdict != CheckVerdict.notComputed;
+
+  /// The width over the limit, or null when either is absent. A ratio with a
+  /// zero limit under it is not a ratio: it is a division by a number nobody
+  /// set, and it prints as one.
+  double? get ratio {
+    final double? v = check.value;
+    final double? l = check.limit;
+    if (v == null || l == null || l <= 0) return null;
+    return v / l;
+  }
+}
+
+/// The crack card's own data for one beam.
+///
+/// `result` is the engine's answer, or null when the design holds none. The
+/// geometry is passed as well because the missing inputs are the caller's: the
+/// engine's refusal names the group that stopped it, and the card names every
+/// field.
+CrackCardData crackCardFor({
+  required BeamCrackResult? result,
+  required double widthMm,
+  required double depthMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required double? fcu,
+  required double? fy,
+  required double? serviceMomentKnm,
+  required ExposureSection? section,
+  String elementId = 'beam',
+}) {
+  final Check check =
+      crackCardChecksOrRefusal(result, elementId: elementId).single;
+  return CrackCardData(
+    check: check,
+    // A design that holds no crack check at all names no input: the row's own
+    // note says the check never ran, and a list of every field would read as a
+    // beam whose cover is missing when the beam was never designed.
+    missing: result != null && !result.computed
+        ? crackMissingInputs(
+            bMm: widthMm,
+            hMm: depthMm,
+            coverMm: coverMm,
+            barDiaMm: barDiaMm,
+            barCount: barCount,
+            fcu: fcu,
+            fy: fy,
+            serviceMomentKnm: serviceMomentKnm,
+            section: section,
+          )
+        : const <String>[],
+    face: result?.serviceMomentFace,
+  );
 }

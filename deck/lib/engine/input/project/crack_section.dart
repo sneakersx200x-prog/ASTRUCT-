@@ -20,6 +20,25 @@ import 'project.dart';
 /// `cover/crackSection`, holding an [ExposureSection] name.
 const String kCrackSectionKey = 'crackSection';
 
+/// The building's exposure section, read from the one key the crack check uses.
+///
+/// جدول (4-11) p.4-68 sorts the member by how exposed its tension face is,
+/// جدول (4-12) p.4-69 gives w_kmax for that section, and جدول (4-13) p.4-72
+/// reads the cover off the same section. A card that needs the section asks for
+/// it by this name and reads it here, so the cover and the crack width cannot
+/// be read off two different classes without the page saying so.
+///
+/// It is **not** `cover/exposure`. That key holds the durability class of
+/// tables (2-21) to (2-23) - carbonation, chlorides, sea water - and the two
+/// are different classifications of the code: one sorts a member by what
+/// attacks it, the other by how exposed its tension face is. Reading one across
+/// to the other is a conversion with no table behind it, which is why
+/// `durability_table.dart`'s own header and `crack_width.dart` both refuse it.
+/// Until a printed table that makes the conversion is transcribed here, this
+/// function returns null for a project that has only the durability class: the
+/// card refuses and names the class, and nothing is chosen for the engineer.
+ExposureSection? projectExposureClass(Project? p) => projectExposureSection(p);
+
 /// The project's exposure section, or null when it holds none.
 ExposureSection? projectExposureSection(Project? p) {
   final String? v = p?.value<String>('cover', kCrackSectionKey);

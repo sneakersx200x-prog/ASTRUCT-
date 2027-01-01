@@ -31,8 +31,8 @@ enum BeamCrackRefusal {
     'the beam has no concrete or steel grade, and the crack width follows both',
   ),
   exposure(
-    'the exposure section is not chosen: Table 4-11 gives four and the app does '
-    'not pick one',
+    'the exposure condition is not chosen: Table 4-11 gives four and the app '
+    'does not pick one',
   ),
   moment(
     'the service moment is not held, so there is nothing that cracks the '
@@ -221,4 +221,38 @@ BeamCrackResult beamCrack({
     serviceMomentKnm: serviceMomentKnm,
     serviceMomentFace: serviceMomentFace,
   );
+}
+
+/// Every input the crack check needs and does not hold, by name.
+///
+/// [BeamCrackRefusal] says which group stopped the check: a card that prints
+/// only that group sends the reader back to the page once per field, when the
+/// engine knew all of them before the first trip. The names are dictionary
+/// keys, not sentences, because `lib/engine` carries no Arabic of its own.
+///
+/// A zero is the same state as a missing number here: a cover of 0 mm is not a
+/// cover, and a service moment of 0 kN.m is not a moment the section carries.
+List<String> crackMissingInputs({
+  required double bMm,
+  required double hMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required double? fcu,
+  required double? fy,
+  required double? serviceMomentKnm,
+  required ExposureSection? section,
+}) {
+  final List<String> missing = <String>[];
+  if (bMm <= 0 || hMm <= 0) missing.add('the section width and depth');
+  if (coverMm <= 0) missing.add('the cover');
+  if (barDiaMm <= 0) missing.add('the bar diameter');
+  if (barCount <= 0) missing.add('the number of bars');
+  if (fcu == null || fcu <= 0) missing.add('the concrete grade');
+  if (fy == null || fy <= 0) missing.add('the steel grade');
+  if (serviceMomentKnm == null || serviceMomentKnm <= 0) {
+    missing.add('the service moment');
+  }
+  if (section == null) missing.add('the exposure condition, Table 4-11');
+  return missing;
 }
