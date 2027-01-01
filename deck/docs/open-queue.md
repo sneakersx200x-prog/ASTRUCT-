@@ -23,15 +23,24 @@ In this order, easiest first, and each one on its own commit:
 Done before this note: `theta` (it switched language mid-sentence at the band),
 `zone`, `spectrum`, `distribution`, `foundation_r`.
 
-## 2. One number written in two files
+## 2. A test that waits for a calculation that never arrives
+
+In `flutter_test` the isolate's answer does not come back: waiting 15 s inside
+`runAsync` left the reading null. So the final state is not measurable in a
+test, and what a test measures is the first second - which is what the user
+sees, but it is not the same claim. Every test that measures a time, or that
+assumes a calculation finished after `pump`, has to say which state it measured
+in.
+
+## 3. One number written in two files
 
 `test/reference/refdata.py` and `test/reference/structural-cases.json` both
 carry a tolerance for each quantity. Measured at 49 quantities: one disagrees -
 C11 `gravity_M_col_base_closed_form`, 0.005 in `refdata.py` and 0.01 in the
-JSON. The fix is not to pick a number: `refdata.py` reads the tolerance from the
-JSON, and a guard fails if a tolerance is written in both files at all.
+JSON. Done: `q()` reads the tolerance from the case file, and verify fails if
+`refdata.py` writes one of its own.
 
-## 3. A button that promises and does nothing
+## 4. A button that promises and does nothing
 
 `lib/shell/top_bar.dart`: the bell is `onTap: () {}` and wears a red dot. A
 button that takes a press and does nothing is the fault the export button was
