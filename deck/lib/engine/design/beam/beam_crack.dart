@@ -59,6 +59,7 @@ class BeamCrackResult {
     required this.ecMpa,
     required this.ecSource,
     this.serviceMomentKnm,
+    this.serviceMomentFace,
     this.refusal,
   });
 
@@ -75,6 +76,12 @@ class BeamCrackResult {
   /// equation was fed and the combination that produced it, instead of a width
   /// with no moment behind it.
   final double? serviceMomentKnm;
+
+  /// Which face the moment was taken from: 'top (hogging)' or 'bottom
+  /// (sagging)'. A crack width without the face named is the same class as a
+  /// moment without a combination - the reader cannot tell which steel was
+  /// checked, and the two faces carry different steel.
+  final String? serviceMomentFace;
 
   /// Null when the check ran.
   final BeamCrackRefusal? refusal;
@@ -164,6 +171,7 @@ BeamCrackResult beamCrack({
   required ExposureSection? section,
   double? ecMpa,
   bool sustainedLoad = false,
+  String? serviceMomentFace,
 }) {
   BeamCrackRefusal? refused() {
     if (bMm <= 0 || hMm <= 0 || barCount <= 0 || barDiaMm <= 0) {
@@ -186,6 +194,7 @@ BeamCrackResult beamCrack({
       ecMpa: ecMpa,
       ecSource: ecMpa == null ? null : BeamCrackEcSource.supplied,
       serviceMomentKnm: serviceMomentKnm,
+      serviceMomentFace: serviceMomentFace,
       refusal: refusal,
     );
   }
@@ -210,5 +219,6 @@ BeamCrackResult beamCrack({
     ecMpa: ec,
     ecSource: fromCode ? BeamCrackEcSource.code : BeamCrackEcSource.supplied,
     serviceMomentKnm: serviceMomentKnm,
+    serviceMomentFace: serviceMomentFace,
   );
 }

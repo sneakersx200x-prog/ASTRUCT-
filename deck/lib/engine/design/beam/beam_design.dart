@@ -41,6 +41,7 @@ class BeamDesignInputs {
     required this.coverMm,
     this.bottomBarMm = 16,
     this.topBarMm = 16,
+    this.serviceMomentHogging,
     this.stirrupMm = 8,
     this.flangeWidthMm = 0,
     this.flangeLimitMm = 0,
@@ -79,6 +80,18 @@ class BeamDesignInputs {
   final DuctilityLevel? ductility;
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
+
+  /// Which face the service moment acts on: true hogging (the top face), false
+  /// sagging (the bottom), null when the caller did not say.
+  ///
+  /// The crack check needs the steel and the bar diameter of the face the
+  /// moment is in. It used the bottom face's for both, and the service moment
+  /// is the largest absolute one - which at most supports is the hogging one -
+  /// so a beam was checked with the steel of the face the moment was not on.
+  /// On the reference building that read 3 bars where the drawing has 4 and
+  /// reported a width of 0.222 mm against a limit of 0.200 on a section that
+  /// passes at 0.156 with the steel it actually carries.
+  final bool? serviceMomentHogging;
 
   /// cl 4-2-1-2-4-ج: whether this beam's bars are mild steel, because the
   /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
@@ -949,13 +962,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // this read `max(1, round(area / one))` while the bar call read
   // `max(2, ceil(area / one))`, so a beam could be checked with two bars and
   // drawn with three.
-  final int crackBarCount = barCountFor(chosen.asPos, inp.bottomBarMm);
+  final bool crackOnTop = inp.serviceMomentHogging ?? false;
+  final double crackBarDia = crackOnTop ? inp.topBarMm : inp.bottomBarMm;
+  final int crackBarCount =
+      barCountFor(crackOnTop ? chosen.asNegRight : chosen.asPos, crackBarDia);
   final BeamCrackResult crackResult = beamCrack(
     bMm: bestWidth,
     hMm: bestDepth,
     coverMm: inp.coverMm,
-    barDiaMm: inp.bottomBarMm,
+    barDiaMm: crackBarDia,
     barCount: crackBarCount,
+    serviceMomentFace: crackOnTop ? 'top (hogging)' : 'bottom (sagging)',
     fcu: inp.fcu,
     fy: inp.fy,
     serviceMomentKnm: inp.serviceMomentKnm,
@@ -973,7 +990,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           bMm: bestWidth,
           startDepthMm: bestDepth,
           coverMm: inp.coverMm,
-          barDiaMm: inp.bottomBarMm,
+          barDiaMm: crackBarDia,
           barCount: crackBarCount,
           fcu: inp.fcu,
           fy: inp.fy,

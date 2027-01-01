@@ -582,6 +582,7 @@ BeamLineDesign? designBeamLineWithLoads(
     // a load the member never sees in service. Nothing held a service moment
     // for a beam before this, so cl. 4-3-2 refused every beam with «the service
     // moment is not held» and no width was ever printed.
+    bool serviceMomentHogging = false;
     final double? serviceMomentKNm = switch (serviceLoadKnm2) {
       null => null,
       final double serviceLoad => () {
@@ -601,6 +602,10 @@ BeamLineDesign? designBeamLineWithLoads(
           columnWidthM: beamColumnWidthM,
           freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
         );
+        // The largest absolute moment, and the face it is on. The crack check
+        // needs the second: the steel it must be given is the steel of that
+        // face, and this returned the moment without it.
+        serviceMomentHogging = e.maxHoggingKNm.abs() >= e.maxSaggingKNm.abs();
         return e.maxAbsMomentKNm;
       }(),
     };
@@ -634,6 +639,7 @@ BeamLineDesign? designBeamLineWithLoads(
       coverMm: designCoverOfBeam.mm,
       designCover: designCoverOfBeam,
       serviceMomentKnm: serviceMomentKNm,
+      serviceMomentHogging: serviceMomentHogging,
       // The cantilever's load was built on a width, and a two-way panel over it
       // is the case that width is an approximation for. Carried into the design
       // so the row holds REVIEW and prints the width.
