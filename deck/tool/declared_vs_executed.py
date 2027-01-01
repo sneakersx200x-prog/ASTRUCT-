@@ -140,6 +140,7 @@ def executed_names(path):
     tree and hid the real question, which is which declared name never ran.
     """
     seen = set()
+    matchable = set()
     loading = set()
     for line in open(path, encoding='utf-8', errors='replace'):
         line = line.strip()
@@ -157,7 +158,17 @@ def executed_names(path):
                 loading.add(name[len('loading '):])
             else:
                 seen.add(name)
-    return seen, loading
+                # The JSON reporter composes a test's name as its group
+                # descriptions followed by the test's own name:
+                #   "a number cannot exist without its clause and page a computed answer carries both"
+                # The tree declares only the last part. Every suffix after a space
+                # is therefore a name the source can declare, and the comparison
+                # has to be made against those or every grouped test is reported
+                # as never run - which is what 1152 of 3896 were.
+                parts = name.split(' ')
+                for i in range(1, len(parts)):
+                    matchable.add(' '.join(parts[i:]))
+    return seen | matchable, loading, seen
 
 
 def main():
@@ -177,7 +188,7 @@ def main():
         raw = sys.argv[sys.argv.index('--exclude-tags') + 1]
         excluded = frozenset(t.strip() for t in raw.split(',') if t.strip())
     declared = declared_names(root, excluded)
-    ran, loaded = executed_names(report)
+    ran, loaded, actual = executed_names(report)
     missing = [(n, f) for (n, f) in declared if n not in ran]
     for n, f in missing:
         print(f'::error::declared and never ran: {n} [{f}]')
@@ -190,7 +201,7 @@ def main():
     for n, f in declared:
         by_file.setdefault(f, 0)
         by_file[f] += 1
-    short = len(declared) - len(ran)
+    short = len(declared) - len(actual)
     # Only meaningful on a complete run. On a partial one every file that has
     # not been reached yet looks like a file that ran nothing, which is how a
     # check reports 860 failures that do not exist - the same shape as the
@@ -204,11 +215,11 @@ def main():
 
     if short > 0:
         print(f'::error::{short} fewer tests ran than the tree declares '
-              f'({len(ran)} executed, {len(declared)} declared): a partial run')
+              f'({len(actual)} executed, {len(declared)} declared): a partial run')
     if excluded:
         print(f'excluded by tag {sorted(excluded)}: the files that declare it are not '
               f'counted as declared')
-    print(f'{len(declared)} declared, {len(ran)} executed, {len(missing)} never ran, '
+    print(f'{len(declared)} declared, {len(actual)} executed, {len(missing)} never ran, '
           f'{len(silent)} files ran none')
     return 1 if (missing or silent) else 0
 
