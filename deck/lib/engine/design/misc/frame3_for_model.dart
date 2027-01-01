@@ -243,6 +243,8 @@ ModelFrame3 frame3ForModel(
   // the failure surfaces far away as "the frame does not balance". The frame
   // refuses here, naming the lines, instead of solving a building without them.
   final undDesignedLines = <String>[];
+  // Spans the frame has no member for: a cantilever past the last column.
+  final unsolvedSpans = <String>[];
   for (final line in lines) {
     final design = designBeamLineWithLoads(
       model,
@@ -292,7 +294,6 @@ ModelFrame3 frame3ForModel(
     for (var s = 0; s < line.beams.length; s++) {
       final span = line.beams[s].spanM;
       final w = wFor(s);
-      totalLoad += w * span * bandFloors;
       // The two columns this span joins: the line's own supports, because a
       // span between two grid lines is a span between two columns only while
       // every column on the line exists. Reading support s as grid index s
@@ -300,7 +301,25 @@ ModelFrame3 frame3ForModel(
       // beam that runs past it out of the frame entirely.
       final a = _columnIndexIn(columns, line, s);
       final b = _columnIndexIn(columns, line, s + 1);
-      if (a == null || b == null) continue;
+      // A span with no column at its far end is a cantilever, and this frame
+      // has no member for it: it is solved between two columns or not at all.
+      // So its load is not counted either. The line used to add the load before
+      // this test, and the member was then dropped here - a load in
+      // `totalLoadKN` with nothing under it, which is a difference in every
+      // equilibrium check on the building that appears in no member, and a root
+      // moment that reaches no column above it.
+      //
+      // Refused by name rather than dropped: a frame that is the building minus
+      // its cantilevers is not the building, and a sum that carries a load no
+      // member takes is a number that lies. No project can enter an overhang
+      // today (`beamOverhangsM` is written by nothing), so this refuses nothing
+      // that exists; it refuses the day one does, instead of designing it wrong.
+      if (a == null || b == null) {
+        unsolvedSpans.add('${line.name} span ${s + 1}'
+            '${line.beams[s].endIsFree ? ' (a cantilever)' : ''}');
+        continue;
+      }
+      totalLoad += w * span * bandFloors;
       for (var l = firstLevel; l <= lastLevel && l < levels; l++) {
         if (nodeOf[l][a] < 0 || nodeOf[l][b] < 0) continue;
         members.add(
@@ -329,6 +348,15 @@ ModelFrame3 frame3ForModel(
       'the model has no beam line, so the frame has no beam to solve: '
       'columns alone are not the building and their reactions are not its '
       'reactions. Give the model its beam lines before the frame is solved.',
+    );
+  }
+  if (unsolvedSpans.isNotEmpty) {
+    throw StateError(
+      'the frame has ${unsolvedSpans.length} span(s) it cannot solve '
+      '(${unsolvedSpans.join(", ")}): a span with no column at its far end is a '
+      'cantilever, and this frame solves a member between two columns or not at '
+      'all. Its load is not counted either, so the sum and the members agree. '
+      'Design the cantilever as its own member before the frame is solved.',
     );
   }
   if (undDesignedLines.isNotEmpty) {
