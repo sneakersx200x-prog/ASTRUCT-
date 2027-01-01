@@ -38,6 +38,11 @@ const String kOverturningText =
     'Overturning: the moment {0} kN·m against a resistance of {1} kN·m '
     '(0.90D + S) = a factor of {2} against the limit {3}. The factor is the '
     "project's input: 8-8-2-4 p.151 asks for the check and prints no factor.";
+const String kZoneStep =
+    'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116';
+const String kZoneFloorNote =
+    ' (floor, 8-4-2-1-4 p.120: a_g is not below 0.15) [claim: not a transcribed '
+    'reading — the page was visited, the text was not copied]';
 const String kSlidingText =
     'Sliding: the horizontal force {0} kN against a friction of {1} kN '
     '(μ = {2}) = a factor of {3} against the limit {4} (8-8-2-4 p.151)';
@@ -169,6 +174,7 @@ class SeismicStep {
   const SeismicStep(
     this.key,
     this.text, {
+    this.textEn,
     this.clause,
     this.page,
     this.computed = true,
@@ -176,6 +182,13 @@ class SeismicStep {
 
   final String key;
   final String text;
+
+  /// The same step in English, written beside the Arabic: a step is printed on
+  /// the page, and an English reader got an Arabic paragraph where the numbers
+  /// were the only thing he could read.
+  final String? textEn;
+
+  String textIn({required bool arabic}) => arabic ? text : (textEn ?? text);
   final String? clause;
   final String? page;
   final bool computed;
@@ -1035,27 +1048,11 @@ class SeismicColumnActions {
 /// ductility levels plus 203's discount, and the mapping is printed beside each
 /// value so the number is never separated from its clause.
 enum BeamFrameType {
-  ordinary(
-    'إطار عادي — من غير تفاصيل 6-8-2-2',
-    kUngradedResponseFactor,
-    '6-8-2-1',
-    'p.6-81',
-  ),
-  intermediate(
-    'إطار متوسط — مطاولية محدودة 6-8-2-2',
-    kLimitedResponseFactor,
-    '8-8',
-    'p.155',
-  ),
-  special(
-    'إطار خاص — مطاولية كافية 6-8-2-3',
-    kAdequateResponseFactor,
-    '8-8',
-    'p.155',
-  );
+  ordinary(kUngradedResponseFactor, '6-8-2-1', 'p.6-81'),
+  intermediate(kLimitedResponseFactor, '8-8', 'p.155'),
+  special(kAdequateResponseFactor, '8-8', 'p.155');
 
-  const BeamFrameType(this.label, this.r, this.clause, this.page);
-  final String label;
+  const BeamFrameType(this.r, this.clause, this.page);
   final double r;
   final String clause;
 
@@ -1064,6 +1061,20 @@ enum BeamFrameType {
   /// reader cannot check.
   final String page;
 }
+
+/// The frame's name as a dictionary key, and its reader.
+///
+/// The enum carries values, not display text: a label inside an enum is a
+/// sentence written by the engine in one language, and a page that prints it in
+/// the other has nowhere to look it up.
+String frameTypeLabelKey(BeamFrameType t) => switch (t) {
+  BeamFrameType.ordinary => 'Ordinary frame — no 6-8-2-2 detailing',
+  BeamFrameType.intermediate =>
+    'Intermediate frame — limited ductility 6-8-2-2',
+  BeamFrameType.special => 'Special frame — adequate ductility 6-8-2-3',
+};
+
+String frameTypeLabel(BeamFrameType t) => tr(frameTypeLabelKey(t));
 
 /// The joint's capacity check, 6-8-2-3-2 item c, printed p.6-87: where the
 /// axial compression exceeds 0.04 A_g f_cu the column moments must exceed 1.2
@@ -1307,12 +1318,14 @@ extension SeismicRun on SeismicActions {
     final soil = i.soil!;
     var type = i.spectralType!;
     var factors = SeismicActions.soilFactors(type, soil);
+    final String zoneName = entry?.zone ?? '—';
+    final String floorAr = agFloored ? tr(kZoneFloorNote) : '';
+    final String floorEn = agFloored ? enf(kZoneFloorNote, const <String>[]) : '';
     steps.add(
       SeismicStep(
         'zone',
-        'المنطقة \u2066${entry?.zone ?? "—"}\u2069 ← \u2066a_g\u2069 = ${_g(ag)}'
-            '${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
-            ' — جدول \u2066(8-2-a)\u2069 p.116',
+        arf(kZoneStep, <String>[zoneName, _g(ag), floorAr]),
+        textEn: enf(kZoneStep, <String>[zoneName, _g(ag), floorEn]),
         clause: '8-4-1-1',
         page: 'p.116',
       ),
