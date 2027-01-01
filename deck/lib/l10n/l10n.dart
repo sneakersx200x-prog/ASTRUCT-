@@ -1678,6 +1678,10 @@ const Map<String, String> _ar = {
       'مراجعة: القطاع ما غطاش الحمل المطلوب منه في عدد الدورات اللي أخدها ({0} مم ناقصة)',
   'The sheet holds these five': 'الشيت بيحتفظ بالخمسة دول',
   'Results': 'النتائج',
+  'A field still holds the app\'s default value':
+      'خانة لسه فيها القيمة الافتراضية بتاعة التطبيق',
+  'drawn on the app\'s default values: this is not a design':
+      'مرسوم على قيم افتراضية — مش تصميم',
   'Not computed': 'مش محسوب',
   'Each row with its own cell': 'كل صف بخانته',
   'Concrete fcu': 'الخرسانة ⁦fcu⁩',

@@ -287,8 +287,21 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 2 => _loads(),
                 // Nothing to show and a reason, instead of the numbers of a
                 // panel whose own fields are empty.
-                3 => r == null ? <Widget>[_missing(missing)] : _results(r),
-                _ => r == null ? <Widget>[_missing(missing)] : _checks(r),
+                // A design printed over the app's own numbers is a verdict on
+                // a building nobody described. The drawing stays - a picture of
+                // the defaults is a picture, and the engineer needs it to see
+                // what he is entering - but the results and the checks are the
+                // verdict, and they wait for his numbers.
+                3 => r == null
+                    ? <Widget>[_missing(missing)]
+                    : (_defaultCount() > 0
+                        ? <Widget>[_onDefaults(_defaultFields)]
+                        : _results(r)),
+                _ => r == null
+                    ? <Widget>[_missing(missing)]
+                    : (_defaultCount() > 0
+                        ? <Widget>[_onDefaults(_defaultFields)]
+                        : _checks(r)),
               },
             ),
           ),
@@ -387,6 +400,26 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     );
   }
 
+  /// The fields whose number the engineer has not written: the app's own
+  /// suggestions, still standing in the controllers.
+  List<String> get _defaultFields => <String>[
+        for (final String k in _c.keys)
+          if (_c[k]!.text.trim().isNotEmpty && !_touched.contains(k)) tr(_label(k)),
+      ];
+
+  /// The card the results tabs show while a field still holds the app's
+  /// number. A suggestion on the input is not enough: the tab under it printed
+  /// a design the engineer did not ask for, and a mark beside a field cannot
+  /// un-print a result.
+  Widget _onDefaults(List<String> fields) => SectionCard(
+        title: tr('Not computed'),
+        subtitle: tr('A field still holds the app\'s default value'),
+        child: Text(
+          '${tr('missing')}: ${fields.join(' · ')}',
+          style: TextStyle(fontSize: 12.5, color: context.tokens.amber),
+        ),
+      );
+
   /// The card the results tabs show while a required field is empty.
   Widget _missing(List<String> fields) => SectionCard(
         title: tr('Not computed'),
@@ -398,6 +431,17 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
       );
 
   List<Widget> _section() => [
+    // One strip, not a mark on every number: the drawing is a picture of the
+    // app's suggestions, and the reader has to know that before he reads it as
+    // his own section.
+    if (_defaultCount() > 0)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          tr('drawn on the app\'s default values: this is not a design'),
+          style: TextStyle(fontSize: 12, color: context.tokens.amber),
+        ),
+      ),
     SectionCard(
       title: tr('SECTION'),
       subtitle: tr('the two groups of top steel are drawn apart on purpose'),
