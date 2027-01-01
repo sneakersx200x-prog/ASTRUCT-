@@ -115,7 +115,10 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     // A size typed here is a building that has to be designed again: the pages
     // that cache a design are told, so their numbers are this project's.
     context.app.noteValueWritten();
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
+    // The app's own store: a store made here would carry its own write chain,
+    // and two chains writing one file is the race that fails the second save.
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? context.app.store.save;
     writer(p);
     widget.onSaved?.call();
   }

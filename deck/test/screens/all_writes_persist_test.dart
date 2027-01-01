@@ -46,7 +46,6 @@ import 'package:astruct/screens/mix/mix_screen.dart';
 import 'package:astruct/screens/panelled/panelled_screen.dart';
 import 'package:astruct/screens/pile_cap_screen.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
-import 'package:astruct/screens/project_data/grid_editor.dart';
 import 'package:astruct/screens/project_data/project_data_screen.dart';
 import 'package:astruct/screens/projects_screen.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
@@ -100,39 +99,43 @@ bool _onPage(WidgetTester tester, double v) => tester
     });
 
 class _Page {
-  const _Page(this.name, this.build);
+  const _Page(this.name, this.file, this.build);
 
   /// The name the run prints. It is the screen's name, because a failure that
   /// says "a page lost its number" sends nobody anywhere.
   final String name;
+
+  /// The file this case guards, so the guard at the bottom compares pages with
+  /// pages instead of counting them.
+  final String file;
+
   final Widget Function(Project project) build;
 }
 
 final List<_Page> _pages = <_Page>[
-  _Page('columns', (Project p) => const ColumnsScreen()),
-  _Page('flat slab', (Project p) => const FlatSlabScreen()),
-  _Page('combined footing', (Project p) => const CombinedFootingScreen()),
-  _Page('footings', (Project p) => const FootingsScreen()),
-  _Page('tie beams', (Project p) => const TieBeamsScreen()),
-  _Page('geotech', (Project p) => const GeotechScreen()),
-  _Page('influence', (Project p) => const InfluenceScreen()),
-  _Page('inputs', (Project p) => const InputsScreen()),
-  _Page('floors section', (Project p) => FloorsSection(project: p)),
-  _Page('materials section', (Project p) => MaterialsSection(project: p)),
-  _Page('loads', (Project p) => LoadsScreen(project: p)),
-  _Page('mix', (Project p) => MixScreen(project: p)),
-  _Page('panelled', (Project p) => PanelledScreen(project: p)),
-  _Page('pile cap', (Project p) => const PileCapScreen()),
-  _Page('plan editor', (Project p) => const PlanEditorScreen()),
-  _Page('grid editor', (Project p) => GridEditor(project: p)),
-  _Page('project data', (Project p) => ProjectDataScreen(project: p)),
-  _Page('projects', (Project p) => const ProjectsScreen()),
-  _Page('portal frame', (Project p) => const PortalFrameScreen()),
-  _Page('seismic', (Project p) => const SeismicScreen()),
-  _Page('site', (Project p) => SiteScreen(project: p)),
-  _Page('stair', (Project p) => const StairScreen()),
-  _Page('tank', (Project p) => const TankScreen()),
-  _Page('wind', (Project p) => WindScreen(project: p)),
+  _Page('columns', 'lib/screens/column/columns_screen.dart', (Project p) => const ColumnsScreen()),
+  _Page('flat slab', 'lib/screens/flat_slab_screen.dart', (Project p) => const FlatSlabScreen()),
+  _Page('combined footing', 'lib/screens/foundation/combined_footing_screen.dart', (Project p) => const CombinedFootingScreen()),
+  _Page('footings', 'lib/screens/foundation/footings_screen.dart', (Project p) => const FootingsScreen()),
+  _Page('tie beams', 'lib/screens/foundation/tie_beams_screen.dart', (Project p) => const TieBeamsScreen()),
+  _Page('geotech', 'lib/screens/geotech/geotech_screen.dart', (Project p) => const GeotechScreen()),
+  _Page('influence', 'lib/screens/influence/influence_screen.dart', (Project p) => const InfluenceScreen()),
+  _Page('inputs', 'lib/screens/inputs_screen.dart', (Project p) => const InputsScreen()),
+  _Page('floors section', 'lib/screens/inputs/floors_section.dart', (Project p) => FloorsSection(project: p)),
+  _Page('materials section', 'lib/screens/inputs/materials_section.dart', (Project p) => MaterialsSection(project: p)),
+  _Page('loads', 'lib/screens/loads/loads_screen.dart', (Project p) => LoadsScreen(project: p)),
+  _Page('mix', 'lib/screens/mix/mix_screen.dart', (Project p) => MixScreen(project: p)),
+  _Page('panelled', 'lib/screens/panelled/panelled_screen.dart', (Project p) => PanelledScreen(project: p)),
+  _Page('pile cap', 'lib/screens/pile_cap_screen.dart', (Project p) => const PileCapScreen()),
+  _Page('plan editor', 'lib/screens/plan_editor_screen.dart', (Project p) => const PlanEditorScreen()),
+  _Page('project data', 'lib/screens/project_data/project_data_screen.dart', (Project p) => ProjectDataScreen(project: p)),
+  _Page('projects', 'lib/screens/projects_screen.dart', (Project p) => const ProjectsScreen()),
+  _Page('portal frame', 'lib/screens/frame/portal_frame_screen.dart', (Project p) => const PortalFrameScreen()),
+  _Page('seismic', 'lib/screens/seismic/seismic_screen.dart', (Project p) => const SeismicScreen()),
+  _Page('site', 'lib/screens/site/site_screen.dart', (Project p) => SiteScreen(project: p)),
+  _Page('stair', 'lib/screens/stair/stair_screen.dart', (Project p) => const StairScreen()),
+  _Page('tank', 'lib/screens/tank_screen.dart', (Project p) => const TankScreen()),
+  _Page('wind', 'lib/screens/wind/wind_screen.dart', (Project p) => WindScreen(project: p)),
 ];
 
 
@@ -155,6 +158,19 @@ Future<Finder> _firstField(WidgetTester tester) async {
   }
   return find.byType(TextField);
 }
+
+/// Pages whose writes are measured somewhere else, with where.
+///
+/// The grid editor is opened from the project data page and by nothing else, so
+/// the case above types into it through the page that opens it - the path a
+/// person takes. The slab page and the soil section are in kept_persist_test,
+/// which has its own round trip for them.
+const Map<String, String> _coveredElsewhere = <String, String>{
+  'lib/screens/project_data/grid_editor.dart':
+      'through the project data page, the only path that opens it',
+  'lib/screens/slab/slab_screen.dart': 'kept_persist_test.dart',
+  'lib/screens/inputs/soil_section.dart': 'kept_persist_test.dart',
+};
 
 void main() {
   for (final _Page page in _pages) {
@@ -203,25 +219,89 @@ void main() {
   // The two pages that are guarded elsewhere are the slab page and the soil
   // section, both in kept_persist_test.dart, which is why the number below is
   // the cases here plus two.
-  test('every screen file that writes into the project is guarded somewhere', () {
-    final ProcessResult r = Process.runSync('git', <String>[
-      'grep',
-      '-l',
-      'writeValue\\|saveProject\\|setValue',
-      '--',
-      'lib/screens',
-    ]);
-    expect(r.exitCode, 0,
-        reason: 'git grep could not read the tree: ${r.stderr}');
-    final List<String> files = <String>[
-      for (final String line in (r.stdout as String).split('\n'))
-        if (line.trim().isNotEmpty) line.trim().split(':').last,
+
+  // The guard is a register, not a count.
+  //
+  // It used to compare one number with another, and it read the tree with git.
+  // So a page with no case was a number that did not match, and the message
+  // named every file the tree holds - a demand for twenty-three tests nobody
+  // had written. A count cannot say which page is uncovered, and a test that
+  // fails because git is missing fails for a reason nobody can act on.
+  //
+  // It reads the tree itself now, compares pages with pages, and keeps the debt
+  // in a file: test/screens/persist_baseline.txt, one line per page that writes
+  // into the project and has no case, the path, a bar, and the reason. The
+  // register only shrinks. A page in neither a case nor the register fails by
+  // name; a register line whose page is covered now fails too, because it has
+  // earned its exit and a line that stays after the work is done hides the next.
+  test('every page that writes into the project has a case or a named debt', () {
+    final RegExp writes =
+        RegExp(r'writeValue\s*\(|saveProject\s*\(|setValue\s*\(');
+    final List<String> writing = <String>[
+      for (final FileSystemEntity e
+          in Directory('lib/screens').listSync(recursive: true))
+        if (e is File && e.path.endsWith('.dart'))
+          if (writes.hasMatch(_code(e.readAsStringSync())))
+            e.path.replaceAll('\\', '/'),
     ]..sort();
-    expect(files.length, _pages.length + 2,
-        reason: 'screens that write into the project, measured in this run:\n'
-            '${files.join('\n')}\n'
-            '${_pages.length} cases here plus the 2 in kept_persist_test.dart '
-            'do not cover them. Add a case for the page that appeared.');
+
+    final Set<String> covered = <String>{
+      for (final _Page p in _pages) p.file,
+      ..._coveredElsewhere.keys,
+    };
+
+    final Map<String, String> baseline = <String, String>{};
+    final List<String> thin = <String>[];
+    final File register = File('test/screens/persist_baseline.txt');
+    if (register.existsSync()) {
+      for (final String raw in register.readAsLinesSync()) {
+        final String line = raw.trim();
+        if (line.isEmpty || line.startsWith('#')) continue;
+        final int bar = line.indexOf('|');
+        if (bar < 0) {
+          thin.add(line);
+          continue;
+        }
+        final String path = line.substring(0, bar).trim();
+        final String reason = line.substring(bar + 1).trim();
+        if (reason.length < 12) {
+          thin.add(line);
+          continue;
+        }
+        baseline[path] = reason;
+      }
+    }
+
+    final List<String> uncovered = <String>[
+      for (final String f in writing)
+        if (!covered.contains(f) && !baseline.containsKey(f)) f,
+    ];
+    expect(uncovered, isEmpty,
+        reason: 'these pages write into the project and have neither a case '
+            'here nor a line in test/screens/persist_baseline.txt:\n'
+            '${uncovered.join('\n')}\n'
+            'Add a case, or add the line with the reason it is not covered '
+            'yet.');
+
+    final List<String> stale = <String>[
+      for (final String path in baseline.keys)
+        if (covered.contains(path)) path,
+    ];
+    expect(stale, isEmpty,
+        reason: 'these pages are covered now, so their lines come out of the '
+            'register in the same commit:\n${stale.join('\n')}');
+
+    final List<String> gone = <String>[
+      for (final String path in baseline.keys)
+        if (!writing.contains(path)) path,
+    ];
+    expect(gone, isEmpty,
+        reason: 'these lines name a page that no longer writes into the '
+            'project:\n${gone.join('\n')}');
+
+    expect(thin, isEmpty,
+        reason: 'a line with no reason is not a line. Each one is '
+            '"<path>|<why it is not covered yet>":\n${thin.join('\n')}');
   });
 
   // The three numbers, printed once, because a report that says "11 of 24" and
@@ -240,3 +320,9 @@ void main() {
     expect(unmeasured, lessThanOrEqualTo(total));
   });
 }
+
+/// The source with its comments removed, so a page that only mentions a write
+/// in prose is not counted as writing.
+String _code(String source) => source
+    .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+    .replaceAll(RegExp(r'//[^\n]*'), '');

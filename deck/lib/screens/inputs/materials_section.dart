@@ -219,8 +219,11 @@ class MaterialsSection extends StatelessWidget {
       p.setValue(MaterialInputs.module, key, value);
     }
     context.app.noteValueWritten();
+    // The app's own store, not a new one: a store made here has its own write
+    // chain, and two chains writing one file is the temp-file race the store's
+    // own comment names - a save that fails with the file already on disk.
     final Future<SaveResult> Function(Project) writer =
-        save ?? ProjectStore().save;
+        save ?? context.app.store.save;
     final SaveResult r = await writer(p);
     if (r.ok) onChanged?.call();
   }

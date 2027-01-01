@@ -144,7 +144,10 @@ class WallsSection extends StatelessWidget {
     if (next == null) return;
     p.modules['walls'] ??= <String, dynamic>{};
     p.modules['walls']![f.key] = next;
-    final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
+    // The app's own store, not a new one: a second store has a second write
+    // chain, and two chains on one file is the race the store warns about.
+    final Future<SaveResult> Function(Project) writer =
+        save ?? context.app.store.save;
     final SaveResult r = await writer(p);
     if (r.ok) onChanged?.call();
   }

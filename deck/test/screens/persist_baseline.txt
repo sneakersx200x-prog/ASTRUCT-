@@ -1,0 +1,12 @@
+# Pages that write into the project and have no case in
+# all_writes_persist_test.dart.
+#
+# One line each: the path, a bar, and the reason it is not covered yet. The
+# register only shrinks. A line whose page gains a case comes out in the same
+# commit, a line whose page stops writing comes out too, and a page that writes
+# and is in neither a case nor this file fails the guard by name.
+#
+# A line with no reason is not a line. The register is empty today: every page
+# that writes into the project has a case, or is measured through the page that
+# opens it. That is the point of the file - the next page that writes without a
+# case has to say why, here, in the commit that adds it.

@@ -108,7 +108,10 @@ class _WallsScreenState extends State<WallsScreen> {
     } else {
       one[key] = value;
     }
-    final SaveResult r = await ProjectStore().save(p);
+    // The app's own store: a store made here would carry its own write
+    // chain, and two chains writing one file is the race that fails the
+    // second save.
+    final SaveResult r = await context.app.store.save(p);
     if (!context.mounted) return;
     if (r.ok) {
       setState(() {});
@@ -142,7 +145,10 @@ class _WallsScreenState extends State<WallsScreen> {
     } else {
       one[key] = value;
     }
-    final SaveResult r = await ProjectStore().save(p);
+    // The app's own store: a store made here would carry its own write
+    // chain, and two chains writing one file is the race that fails the
+    // second save.
+    final SaveResult r = await context.app.store.save(p);
     if (!context.mounted) return;
     if (r.ok) {
       setState(() {});
