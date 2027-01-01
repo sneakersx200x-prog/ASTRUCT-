@@ -2253,6 +2253,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         });
       }
       p.setValue('model', 'beams', gaps);
+      // The building model is cached on the value revision, and a write
+      // straight to the project does not move it: the tap took the beam out of
+      // the project and every screen kept reading a building that still had it.
+      context.app.valueRevision.value++;
       _selectedMember = null;
     });
   }
@@ -2275,6 +2279,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         cells.add(<String, dynamic>{'i': i, 'j': j});
       }
       p.setValue('model', 'columns', cells);
+      // Same as the beam tool: the cache keys on the value revision.
+      context.app.valueRevision.value++;
       _selectedMember = null;
     });
   }
