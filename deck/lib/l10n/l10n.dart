@@ -18,6 +18,23 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — type ({4}) and soil class {5} '
+      '(table 8-3 p.123)':
+      'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — النوع ({4}) وفئة {5} '
+      '(جدول 8-3 p.123)',
+  'ΣF_i = {0} kN and F_b = {1} kN — {2} (8-18 p.138)':
+      'ΣF_i = {0} kN وF_b = {1} kN — {2} (8-18 p.138)',
+  'matching': 'مطابق',
+  'not matching': 'غير مطابق',
+  'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
+      '(8-8-2-6 p.152) [claim: not a transcribed reading — the page was visited, '
+      'the text was not copied]':
+      'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} (8-8-2-6 p.152) '
+      '[claim: not a transcribed reading — the page was visited, the text was '
+      'not copied]',
+  '100 % + 0.30 (figure 8-4)':
+      '100٪ + 0.30 (شكل 8-4) [claim: not a transcribed reading — the page was '
+      'visited, the text was not copied]',
   'method': 'طريقة',
   'say whether the wall is part of the seismic-resisting system':
       'قول إذا كان الحائط جزء من النظام المقاوم للزلازل',

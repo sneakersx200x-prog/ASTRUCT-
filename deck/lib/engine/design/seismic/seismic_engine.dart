@@ -53,6 +53,15 @@ const String kIrregularRefused =
     'implemented here. No base shear, no distribution and no displacement come '
     'out of this module. [claim: not a transcribed reading — the page was '
     'visited, the text was not copied]';
+const String kSpectrumStep =
+    'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — type ({4}) and soil class {5} '
+    '(table 8-3 p.123)';
+const String kDistributionStep =
+    'ΣF_i = {0} kN and F_b = {1} kN — {2} (8-18 p.138)';
+const String kFoundationRStep =
+    'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
+    '(8-8-2-6 p.152) [claim: not a transcribed reading — the page was visited, '
+    'the text was not copied]';
 const String kZoneStep =
     'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116';
 const String kZoneFloorNote =
@@ -1926,10 +1935,22 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'spectrum',
-        'S = ${_n(factors.s, 3)} · T_B = ${_n(factors.tb, 2)} · '
-            'T_C = ${_n(factors.tc, 2)} · T_D = ${_n(factors.td, 2)} — '
-            'النوع \u2066(\u2066${type == SpectralType.type1 ? "1" : "2"}\u2069)\u2069 وفئة ${soil.name.toUpperCase()} '
-            '\u2066(جدول 8-3 p.123)\u2069',
+        arf(kSpectrumStep, <String>[
+          _n(factors.s, 3),
+          _n(factors.tb, 2),
+          _n(factors.tc, 2),
+          _n(factors.td, 2),
+          type == SpectralType.type1 ? '1' : '2',
+          soil.name.toUpperCase(),
+        ]),
+        textEn: enf(kSpectrumStep, <String>[
+          _n(factors.s, 3),
+          _n(factors.tb, 2),
+          _n(factors.tc, 2),
+          _n(factors.td, 2),
+          type == SpectralType.type1 ? '1' : '2',
+          soil.name.toUpperCase(),
+        ]),
         clause: '8-4-2-2',
         page: 'p.123',
       ),
@@ -1966,9 +1987,20 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'distribution',
-        'Σ\u2066F_i\u2069 = ${_n(sumForces, 2)} \u2066kN\u2069 و\u2066F_b\u2069 = ${_n(baseShear, 2)} \u2066kN\u2069 — '
-            '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
-            '(8-18 p.138)',
+        arf(kDistributionStep, <String>[
+          _n(sumForces, 2),
+          _n(baseShear, 2),
+          (sumForces - baseShear).abs() < 0.01
+              ? tr('matching')
+              : tr('not matching'),
+        ]),
+        textEn: enf(kDistributionStep, <String>[
+          _n(sumForces, 2),
+          _n(baseShear, 2),
+          (sumForces - baseShear).abs() < 0.01
+              ? enf('matching', const <String>[])
+              : enf('not matching', const <String>[]),
+        ]),
         // Eq (8-18) belongs to the distribution clause 8-7-3-2-3, not the
         // torsional one: 8-7-3-2-4 begins on the same printed page with Eq
         // (8-19), and its item 4 (1.2 instead of 0.6) is on 139. Read on
@@ -2001,8 +2033,16 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'foundation_r',
-        '\u2066R\u2069 الأساس = \u2066max\u2069(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} · '
-            'الخوازيق \u2066R\u2069 = ${_n(pileR, 1)} \u2066(8-8-2-6 \u2066p.152\u2069)\u2069',
+        arf(kFoundationRStep, <String>[
+          _n(r, 2),
+          _n(foundationR, 2),
+          _n(pileR, 1),
+        ]),
+        textEn: enf(kFoundationRStep, <String>[
+          _n(r, 2),
+          _n(foundationR, 2),
+          _n(pileR, 1),
+        ]),
         clause: '8-8-2-6',
         page: 'p.152',
       ),
@@ -2169,7 +2209,9 @@ extension SeismicElements on SeismicActions {
       combined: math.max(srss, thirty),
       srss: srss,
       thirtyPercent: thirty,
-      governs: srss >= thirty ? 'SRSS (8-7-3-5-1)' : '100٪ + 0.30 (شكل 8-4)',
+      governs: srss >= thirty
+          ? 'SRSS (8-7-3-5-1)'
+          : tr('100 % + 0.30 (figure 8-4)'),
     );
   }
 
