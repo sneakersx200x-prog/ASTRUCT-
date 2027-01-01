@@ -16,6 +16,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/reference_project.dart' show referenceProject;
+import 'package:astruct/engine/design/loads/beam_loads.dart'
+    show BeamLine, designBeamLineWithLoads;
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/results/lateral_cases.dart' show lateralCasesOf;
+import 'package:astruct/engine/results/project_reading.dart' show ProjectReading;
+import 'package:astruct/plate_kernel/bridge/reference_building.dart'
+    show referenceBuilding;
+import 'package:astruct/report/report_inputs.dart' show ReportInputs;
 import 'package:astruct/engine/design/misc/frame_beam_pass.dart'
     show beamDesignsRuns;
 import 'package:astruct/shell/app_shell.dart';
@@ -54,6 +63,21 @@ const Map<String, Map<String, String>> _allowed = <String, Map<String, String>>{
         'each line\'s refusal to name it',
   },
 };
+
+/// What each approved call cost when it was approved, in ms, on the reference
+/// project. The guard measures again and fails at twice the number: a list
+/// without a number is a permission, and a permission outlives the reason it
+/// was given for.
+const Map<String, int> _recordedMs = <String, int>{
+  'lateralCasesOf': 0,
+  'ReportInputs.of': 0,
+  'designBeamLineWithLoads': 11,
+};
+
+int _median3(int Function() f) {
+  final List<int> v = <int>[f(), f(), f()]..sort();
+  return v[1];
+}
 
 String _withoutComments(String s) {
   final StringBuffer out = StringBuffer();
@@ -147,12 +171,59 @@ void main() {
     expect(seen, isNotEmpty);
   });
 
+  test('an approved call that got slower fails the guard', () {
+    final Project p = referenceProject(name: 'reference');
+    final BuildingModel m = referenceBuilding(p);
+    final ProjectReading r = ProjectReading.read(project: p, model: m);
+
+    final Map<String, int> measured = <String, int>{
+      'lateralCasesOf': _median3(() {
+        final Stopwatch s = Stopwatch()..start();
+        lateralCasesOf(p, model: m);
+        return s.elapsedMilliseconds;
+      }),
+      'ReportInputs.of': _median3(() {
+        final Stopwatch s = Stopwatch()..start();
+        ReportInputs.of(p, model: m, lang: 'ar');
+        return s.elapsedMilliseconds;
+      }),
+      'designBeamLineWithLoads': _median3(() {
+        final Stopwatch s = Stopwatch()..start();
+        for (final BeamLine line in m.beamLines) {
+          designBeamLineWithLoads(m, line);
+        }
+        return s.elapsedMilliseconds;
+      }),
+    };
+    // The reading is not on the approved list at all: nothing in a frame may
+    // solve it, so it is not measured here.
+    expect(r.grades, isNotNull);
+
+    for (final MapEntry<String, int> e in _recordedMs.entries) {
+      final int now = measured[e.key]!;
+      // Twice the recorded number, plus ten ms for a slower machine: the
+      // number is what the list was approved for, and the list is not a
+      // permission to grow.
+      final int ceiling = e.value * 2 + 10;
+      expect(
+        now,
+        lessThanOrEqualTo(ceiling),
+        reason: '${e.key}: approved at ${e.value} ms inside build(), now '
+            '$now ms. Take it out of the frame or re-approve it with its '
+            'reason.',
+      );
+    }
+  });
+
   testWidgets('opening the beams page solves no frame on the main isolate',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
+    // The counter is the process's, and the tests above solve designs of
+    // their own: what this test measures is the growth the page causes.
+    final int before = beamDesignsRuns;
     final AppState s = AppState(
       webFonts: false,
       isAr: true,
@@ -173,10 +244,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(
-      beamDesignsRuns,
+      beamDesignsRuns - before,
       0,
       reason: 'the beams page solved the frame itself: '
-          'beamDesignsRuns=$beamDesignsRuns',
+          'beamDesignsRuns grew by ${beamDesignsRuns - before}',
     );
     s.dispose();
   });
