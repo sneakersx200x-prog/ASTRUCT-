@@ -206,7 +206,13 @@ void main() {
   final Project project = referenceProject();
   // The name the bridge stamps on every block: the project's own, never a blank.
   final String projectName = project.name;
-  final BuildingModel building = referenceBuilding(project);
+  // The bay the app's own project stands its stair in: `AppState.openProject`
+  // reaches the model with stairI = 0, stairJ = 0, and the app prints that
+  // stair on S-10 and its bars on S-12. A fixture that marks no bay is a
+  // building nobody built, and this tool reported the missing stair as a
+  // refusal of the building's for a day.
+  final BuildingModel building =
+      referenceBuilding(project, stairBay: (0, 0));
 
   print('REFERENCE BUILDING: 15 x 12 m, ${building.floors} storeys of '
       '${building.storeyHeightM} m, '
