@@ -562,6 +562,16 @@ class PlanCanvasState extends State<PlanCanvas> {
       _cursor = null;
       _hit = null;
     });
+    // DONE ends the command, so the pen comes up with it. A pen left armed after
+    // the run ends draws the next drag that was meant to look around the sheet:
+    // the user finishes a wall, drags to see the rest of the plan, and gets a
+    // wall he did not ask for. That is the fault the hand button exists to work
+    // around, and it should not need working around.
+    if (widget.onPenArmed == null) {
+      setState(() => _ownPen = false);
+    } else {
+      widget.onPenArmed!.call(false);
+    }
   }
 
   void _updateCursor(Offset screen) {
