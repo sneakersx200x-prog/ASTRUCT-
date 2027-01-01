@@ -30,6 +30,13 @@ def q(name, value, unit):
 # the reason is written here by hand: adding an entry is a decision someone has
 # to put in words, not a note in a report. verify.py fails a still quantity
 # that is not here, and fails an entry here that has started to move.
+#
+# Two different things are called still, and they must not be confused:
+#   * does not move at all - a zero by statics, a length, a hinge moment, an
+#     influence-line ordinate. The number is the same for every load.
+#   * moves by less than 1e-12 - a station, where the extreme sits. It does
+#     move; the movement is below the resolution anyone reads. Calling it
+#     "still" is a shortcut, and the entry says which of the two it is.
 STILL = {
     'C05': {
         'x_delta_max': 'a station, not a response: it is where the extreme sits, and a 1% load change moves it by less than 1e-12',
