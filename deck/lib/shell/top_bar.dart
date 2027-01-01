@@ -52,10 +52,13 @@ class TopBar extends StatelessWidget {
       tooltip: context.tr('Settings', 'الإعدادات'),
       onTap: () => app.setNav('settings'),
     );
+    // No dot: the bell takes a press and does nothing yet, and a red dot on a
+    // button that does nothing is a promise. A button that promises and does
+    // nothing is the fault the export button was removed for; it is worse here,
+    // because the dot is the promise. The dot comes back with the page.
     final Widget bellBtn = _IconBtn(
       icon: Icons.notifications_none_rounded,
       tooltip: context.tr('Notifications', 'الإشعارات'),
-      dot: true,
       onTap: () {},
     );
 
