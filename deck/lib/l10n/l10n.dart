@@ -7172,6 +7172,9 @@ const Map<String, String> _ar = {
   'Concrete, member by member': 'الخرسانة، عضوا عضوا',
   'Volume m³': 'الحجم م³',
   'Checks': 'الفحوصات',
+  'Section checks': 'فحوصات القطاع',
+  'every row this section is checked on, and what decided it':
+      'كل صف بيتفحص عليه القطاع، واللي حكم عليه',
   'Results board': 'لوحة النتائج',
   'no project is open': 'مفيش مشروع مفتوح',
   'open a project, or make one, and this page is made from its own numbers':

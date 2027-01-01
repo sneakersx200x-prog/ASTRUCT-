@@ -30,7 +30,14 @@ import 'beam_engine.dart';
 /// carried this sentence in English only. An Arabic page printed it as it
 /// stood, because `Check.note()` falls back to `noteEn` when `noteAr` is empty.
 const String kBeamDuctilityNoteAr =
-    'البند 6-8-2-3-1 مكتوب لكمرة في إطار مفصّل لمطاولة كافية، والكمرة دي مش كده';
+    'البند 6-8-2-3-1 مكتوب لكمرة في إطار مفصّل لمطاوعة كافية، والكمرة دي مش كده';
+
+/// The same sentence in English. It was the Arabic constant in both slots, so
+/// an English screen printed Arabic under a NOT APPLICABLE row - the mirror of
+/// the note that printed English under an Arabic one.
+const String kBeamDuctilityNoteEn =
+    'clause 6-8-2-3-1 is written for a beam in a frame detailed for adequate '
+    'ductility, and this beam is not one';
 
 /// The quarter-met row, in Arabic: the ratio is 1.00 because the engine draws
 /// no curtailment (the dictionary's word for it is الكمس), so the row is a
@@ -106,7 +113,7 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
           ? 'the clause asks for at least half: ${r.muLimBottom.toStringAsFixed(1)} '
                 'kNm positive against ${r.muLimTop.toStringAsFixed(1)} kNm negative '
                 'at the face'
-          : kBeamDuctilityNoteAr,
+          : kBeamDuctilityNoteEn,
       noteAr: ductile
           ? 'البند بيطلب النص على الأقل: ${r.muLimBottom.toStringAsFixed(1)} '
                 'kNm موجب مقابل ${r.muLimTop.toStringAsFixed(1)} kNm سالب '
@@ -132,7 +139,7 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
           ? 'the quarter is met on the steel the engine holds, and the ratio is '
                 '1.00 because no curtailment is drawn: the span carries the same '
                 'steel as the face. REVIEW until a cut is represented'
-          : kBeamDuctilityNoteAr,
+          : kBeamDuctilityNoteEn,
       noteAr: ductile ? kBeamQuarterNoteAr : kBeamDuctilityNoteAr,
     ),
     // The two faces carry different capacities: the top steel sits on the

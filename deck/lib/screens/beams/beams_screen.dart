@@ -316,8 +316,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
           ),
         ),
         SectionCard(
-          title: tr('Crack width'),
-          subtitle: tr('clause 4-3-2, eq [4-83], printed p.4-67'),
+          // The card holds the whole check list - moment capacity, the two
+          // flexure faces, lateral stability, bearing, deflection, shear, the
+          // longitudinal maximum and the crack width at the end of it - and it
+          // was titled 'Crack width' with the crack clause under that, so a man
+          // looking for the crack width opened the card named after it and
+          // found it last. The title names the list; each row carries its own
+          // clause, which the crack row already does.
+          title: tr('Section checks'),
+          subtitle: tr('every row this section is checked on, and what decided '
+              'it'),
           // The design's own refusal is said once, above, where the drawing
           // would be. A card that repeats the same sentence a third time is
           // noise: the reader meets the same reason three times and reads the
