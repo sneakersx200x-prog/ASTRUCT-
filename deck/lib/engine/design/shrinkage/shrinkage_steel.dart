@@ -317,14 +317,25 @@ Check footingShrinkageCheck({
   // only the first hides a footing whose main steel is heavy enough to ask for
   // more shrinkage steel than the ratio does.
   double required = 0.001 * thicknessMm * 1000;
+  // The limbs are keys with their numbers in the slots, and each has an Arabic
+  // side, because the row prints them inside a sentence the page reads. They
+  // were English strings joined by hand, so an Arabic page read the whole
+  // requirement in English - and the sentence differed only by the two numbers,
+  // which is one sentence with slots and not six sentences.
+  const String kRatioLimb =
+      '{0} per cent of the gross section, {1} mm2 a metre';
+  const String kMainSteelLimb =
+      '{0} per cent of the main steel, {1} mm2 a metre';
   final List<String> limbs = <String>[
-    '0.10 per cent of the gross section, ${required.toStringAsFixed(0)} mm2 a '
-        'metre',
+    enf(kRatioLimb, <String>['0.10', required.toStringAsFixed(0)]),
+  ];
+  final List<String> limbsAr = <String>[
+    arf(kRatioLimb, <String>['0.10', required.toStringAsFixed(0)]),
   ];
   if (mainSteelMm2PerMetre != null) {
     final double fromMain = 0.2 * mainSteelMm2PerMetre;
-    limbs.add('20 per cent of the main steel, ${fromMain.toStringAsFixed(0)} '
-        'mm2 a metre');
+    limbs.add(enf(kMainSteelLimb, <String>['20', fromMain.toStringAsFixed(0)]));
+    limbsAr.add(arf(kMainSteelLimb, <String>['20', fromMain.toStringAsFixed(0)]));
     if (fromMain > required) required = fromMain;
   }
   return Check(
@@ -341,7 +352,10 @@ Check footingShrinkageCheck({
     ),
     source: source,
     atMost: false,
-    noteEn: 'the requirement is the greater of ${limbs.join(', and ')}',
+    noteKey: 'the requirement is the greater of {0}',
+    noteArgs: <String>[
+      isArabic ? limbsAr.join('، و') : limbs.join(', and '),
+    ],
   );
 }
 

@@ -19,6 +19,23 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
   'computed here, not from a workbook': 'محسوبة هنا، مش من ملف شيت',
+
+  // The footing's shrinkage row: one sentence with two slots, and the two limbs
+  // it takes the greater of. The row printed them as English strings joined by
+  // hand, so the Arabic page read the requirement in English, and the six rows
+  // that differed only by their numbers were six sentences instead of one.
+  'the requirement is the greater of {0}':
+      'المطلوب هو الأكبر من {0}',
+  '{0} per cent of the main steel, {1} mm2 a metre':
+      '{0}% من التسليح الرئيسي، \u2066{1}\u2069 مم2 في المتر',
+
+  // The bearing row's method sentence: the page printed the symbol and not the
+  // value, and the Arabic field asked the dictionary for a sentence the
+  // dictionary did not hold.
+  "0.67 A1 f_cu/gamma_c, times sqrt(A2/A1) capped at 2; gamma_c is the caller's reading, the page prints the symbol and not the value":
+      '0.67 \u2066A1 f_cu/gamma_c\u2069، مضروبة في \u2066sqrt(A2/A1)\u2069 '
+          'بحد أقصى 2؛ و\u2066gamma_c\u2069 هي قراءة اللي بيحسب، والصفحة '
+          'بتطبع الرمز مش القيمة',
   'computing the design - the answers arrive when it lands':
       'بيحسب التصميم — الإجابات بتيجي لما يخلص',
 
