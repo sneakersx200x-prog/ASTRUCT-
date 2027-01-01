@@ -289,6 +289,52 @@ List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
                 .toStringAsFixed(0),
           ],
   ),
+  // The top face's utilisation: the hogging moment over what the printed top
+  // bars carry at dT. The row above does this for the bottom face; the top face
+  // had no such row, so a section at 0.96 of its capacity read as a pass with
+  // nothing saying how near the edge it was. 1.00 is where the steel runs out,
+  // not a clause limit, so the verdict is a plain comparison and the note
+  // carries both moments and the width the capacity used: the top face over a
+  // support is in tension, so the width is the web's and the flange does not
+  // carry it.
+  Check(
+    nameKey: 'Top face utilisation',
+    value: design.design.result == null ||
+            design.design.muHogCarriedKNm <= 0
+        ? null
+        : design.design.result!.muTop / design.design.muHogCarriedKNm,
+    limit: design.design.result == null ||
+            design.design.muHogCarriedKNm <= 0
+        ? null
+        : 1.0,
+    unit: '',
+    verdict: design.design.result == null ||
+            design.design.muHogCarriedKNm <= 0
+        ? CheckVerdict.notComputed
+        : (design.design.result!.muTop / design.design.muHogCarriedKNm <= 1.0
+            ? CheckVerdict.pass
+            : CheckVerdict.fail),
+    source: const SourceRef.code('4-2-1-2-3'),
+    id: 'top-face-utilisation',
+    elementId: name,
+    atMost: true,
+    noteKey: design.design.result == null ||
+            design.design.muHogCarriedKNm <= 0
+        ? 'no printed top bars, so there is no ratio to print'
+        : 'the hogging moment over what the printed top bars carry at d = '
+              '{0} mm on the web width {1} mm - the top face over a support '
+              'is in tension, so the flange does not carry it · {2} kNm over '
+              '{3} kNm',
+    noteArgs: design.design.result == null ||
+            design.design.muHogCarriedKNm <= 0
+        ? const <String>[]
+        : <String>[
+            design.design.dTopMm.toStringAsFixed(0),
+            design.design.widthMm.toStringAsFixed(0),
+            design.design.result!.muTop.toStringAsFixed(1),
+            design.design.muHogCarriedKNm.toStringAsFixed(1),
+          ],
+  ),
   Check(
     nameKey: 'Balanced limit',
     value: design.design.muLimKNm,
@@ -315,6 +361,7 @@ List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
 List<Check> beamRowsInReadingOrder(List<Check> rows) {
   const List<String> order = <String>[
     'moment-capacity',
+    'top-face-utilisation',
     'balanced-limit',
     'steel-max',
     'sagging',

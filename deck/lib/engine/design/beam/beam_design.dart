@@ -272,6 +272,7 @@ class BeamDesign {
     required this.muLimKNm,
     required this.muLimHogKNm,
     required this.muKNm,
+    required this.muHogCarriedKNm,
     this.muCarriedKNm = 0,
     required this.qMPa,
     required this.qcuMPa,
@@ -328,6 +329,12 @@ class BeamDesign {
   /// face. Both are checked: a beam whose support moment governs is not
   /// accepted on its span moment alone.
   final double muLimKNm, muLimHogKNm, muKNm;
+
+  /// What the printed TOP bars carry at dT, kN.m - the hogging twin of
+  /// [muCarriedKNm]. The section is chosen as the least steel that carries the
+  /// moment, so it sits near its capacity by construction; this is the number
+  /// that says where, and the screen prints the ratio it gives against [muTop].
+  final double muHogCarriedKNm;
 
   /// The moment the steel this design asks for carries, computed where the
   /// section's fcu, fy and width were in scope. Zero on a design that gave no
@@ -885,6 +892,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       muLimKNm: 0,
       muLimHogKNm: 0,
       muKNm: mu,
+      muHogCarriedKNm: 0,
       qMPa: 0,
       qcuMPa: 0,
       qUmaxMPa: 0,
@@ -1029,6 +1037,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       asMm2: printedBarAreaMm2(chosen.asPos, inp.bottomBarMm),
       dMm: chosen.dBottom,
       bMm: inp.flangeWidthMm > bestWidth ? inp.flangeWidthMm : bestWidth,
+      fcu: inp.fcu,
+      fy: inp.fy,
+    ),
+    // The hogging face is the web, not the flange: the flange is in tension
+    // over a support, so the width that carries it is the web's. Using the
+    // flange width here (as the sagging face legitimately does) read 93.3 kNm
+    // where the section carries 87.3, and printed 0.911 for a 0.973.
+    muHogCarriedKNm: momentCarriedKNm(
+      asMm2: printedBarAreaMm2(chosen.asNegRight, inp.topBarMm),
+      dMm: chosen.dTop,
+      bMm: bestWidth,
       fcu: inp.fcu,
       fy: inp.fy,
     ),

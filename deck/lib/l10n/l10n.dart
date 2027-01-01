@@ -981,6 +981,19 @@ const Map<String, String> _ar = {
       'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه · نسبة الاستغلال {0}٪',
   // The beam card, the two flexure questions.
   'Moment capacity': 'مقاومة العزم',
+  // The top face's utilisation, the sagging row's twin. Without these the row
+  // reached an Arabic screen in English: the key is the row's name and the
+  // note is what makes the number checkable.
+  'Top face utilisation': 'استغلال الوجه العلوي',
+  'no printed top bars, so there is no ratio to print':
+      'مفيش حديد علوي مطبوع، فمفيش نسبة تتطبع',
+  'the hogging moment over what the printed top bars carry at d = '
+          '{0} mm on the web width {1} mm - the top face over a support '
+          'is in tension, so the flange does not carry it · {2} kNm over '
+          '{3} kNm':
+      'عزم الارتكاز مقابل ما يحمله الحديد العلوي المطبوع عند d = {0} مم على '
+          'عرض القطاع {1} مم — الوجه العلوي عند الارتكاز في الشد، فالجانحة مش '
+          'هي اللي شايلاه · {2} ك.نيوتن.متر مقابل {3} ك.نيوتن.متر',
   'Balanced limit': 'حد التوازن',
   'the moment the section carries, over the moment it was designed for':
       'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه',
