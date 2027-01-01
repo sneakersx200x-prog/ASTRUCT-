@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_gates.dart';
+import 'package:astruct/engine/input/project/climate_project.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
@@ -56,8 +58,19 @@ const SeismicInput _stated = SeismicInput(
   requiredSlidingFactor: 1.5,
 );
 
+/// The page is behind the site gate since the place became an input: a project
+/// with no place is refused before the run, so a test that counted gates on an
+/// empty state counted the gate card. Cairo is a place in the code's own table.
+Project _placed() {
+  final Project p = Project(name: 'مبنى');
+  p.setValue('climate', kClimateInputKey,
+      encodeClimateInput(const ClimateInput(placeId: 'cairo')));
+  return p;
+}
+
 Widget _app(Widget child) {
   final AppState s = AppState(webFonts: false)..isAr = true;
+  s.openProject(_placed());
   return AppScope(
     state: s,
     child: MaterialApp(

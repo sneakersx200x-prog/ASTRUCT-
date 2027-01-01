@@ -97,8 +97,18 @@ class SeismicGate {
   String printedIn({required bool arabic}) =>
       arabic ? printed : (printedEn ?? printed);
 
+  /// True when the clause this gate stands on was visited and its text was
+  /// never copied off the page.
+  bool get claimOnly =>
+      message.contains(kClaimMarker) ||
+      (messageEn?.contains(kClaimMarker) ?? false);
+
+  /// The message as the page prints it: the claim marker is a state and is
+  /// shown beside the clause, never inside the sentence.
   String messageIn({required bool arabic}) =>
-      arabic ? message : (messageEn ?? message);
+      (arabic ? message : (messageEn ?? message))
+          .replaceAll(kClaimMarker, '')
+          .trim();
 
   /// The clause as the print numbers it.
   final String clause;
@@ -167,6 +177,17 @@ SeismicGate seismicGate(
   );
 }
 
+/// The words the engine used to carry inside a sentence whose clause was
+/// visited but whose text was never copied off the page.
+///
+/// It is a state, not a sentence: the page prints it as a badge beside the
+/// clause and the page, and the sentence it belongs to does not carry it. A
+/// reader who saw it inline read an English editorial note inside an Arabic
+/// line - the same leak as a storage key printed on a card.
+const String kClaimMarker =
+    '[claim: not a transcribed reading — the page was visited, the text was '
+    'not copied]';
+
 /// One note of the run, in the two languages it is printed in.
 ///
 /// The notes were plain strings, and half of them were written in Arabic and
@@ -203,7 +224,15 @@ class SeismicStep {
   /// were the only thing he could read.
   final String? textEn;
 
-  String textIn({required bool arabic}) => arabic ? text : (textEn ?? text);
+  /// True when the clause behind this step was visited and its text was never
+  /// copied off the page: the number is a claim, not a reading.
+  bool get claimOnly =>
+      text.contains(kClaimMarker) || (textEn?.contains(kClaimMarker) ?? false);
+
+  /// The sentence as the page prints it: the claim marker is a state and is
+  /// shown beside the clause, never inside the line the engineer reads.
+  String textIn({required bool arabic}) =>
+      (arabic ? text : (textEn ?? text)).replaceAll(kClaimMarker, '').trim();
   final String? clause;
   final String? page;
   final bool computed;
@@ -1962,6 +1991,11 @@ extension SeismicRun on SeismicActions {
               }} (8-8-2-2 p.150–151)',
         clause: '8-8-2-2',
         page: 'p.151',
+        // No band is no answer: θ was not computed, because no storey carries
+        // the elastic drift it is made of. The step stays in the trace and says
+        // so - a trace that drops it makes the run look more finished than it
+        // is, and the reader is left thinking the second-order check passed.
+        computed: band != null,
       ),
     );
     steps.add(

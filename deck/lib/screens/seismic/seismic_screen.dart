@@ -700,6 +700,70 @@ class _SeismicScreenState extends State<SeismicScreen> {
               ),
             ),
           ],
+          // The trace the engine already built and nothing read.
+          //
+          // `SeismicReport.steps` carries one sentence per step with the clause
+          // and the page behind it, and `computed` for the step that did not
+          // run. The page printed the numbers and hid how they were made, and
+          // the one thing this engineer asks of every number is where it came
+          // from. A step that did not compute stays in the list with its state:
+          // a list that drops it makes the run look more finished than it is.
+          if (report.steps.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            SectionCard(
+              title: tr('HOW EACH NUMBER WAS MADE'),
+              subtitle: tr(
+                'every step the run took, with the clause and the page behind it',
+              ),
+              trailing: Text('${report.steps.length}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (final SeismicStep st in report.steps)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(st.textIn(arabic: isArabic)),
+                          Row(
+                            children: <Widget>[
+                              if (st.clause != null)
+                                Text(
+                                  '${st.clause} · ${st.page ?? ''}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall,
+                                ),
+                              // The claim is a badge, not a sentence inside the
+                              // line: the engineer is told which numbers were
+                              // read off the page and which only had their page
+                              // visited, in his own language and in one phrase.
+                              if (st.claimOnly) ...<Widget>[
+                                const SizedBox(width: 6),
+                                _claimBadge(context),
+                              ],
+                              const SizedBox(width: 8),
+                              if (!st.computed)
+                                Text(
+                                  tr('not computed'),
+                                  style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .error,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SectionCard(
             title: tr('THE SHARE OF EACH ELEMENT'),
@@ -1016,9 +1080,24 @@ class _SeismicScreenState extends State<SeismicScreen> {
       // under a gate that was answered is a row that contradicts itself.
       note: fired == null
           ? (numbers == null ? null : '${spec.clause} · ${spec.page}')
-          : rtlSentence(fired.messageIn(arabic: isArabic)),
+          : '${rtlSentence(fired.messageIn(arabic: isArabic))}'
+              '${fired.claimOnly ? '  ·  ${tr('page visited, text not copied')}' : ''}',
     );
   }
+
+  /// The badge a step or a gate wears when its clause was visited and its text
+  /// was never copied off the page.
+  Widget _claimBadge(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(
+      tr('page visited, text not copied'),
+      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+    ),
+  );
 
   String _numberPair(SeismicCheck c) {
     final String a = c.value.toStringAsFixed(2);
