@@ -14,7 +14,10 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/covers/cover_inputs.dart';
+import 'package:astruct/engine/input/covers/durability_table.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/state/app_state.dart';
 
 Project _project({required bool withCover}) {
@@ -79,5 +82,41 @@ void main() {
     expect(beamLineRefusalKey(model, model.beamLines.first, fcu: 30, fy: 420),
         'beam.refusal.cover',
         reason: 'the line must not be designed on a cover nobody entered');
+  });
+
+  // The case the first fixture does not cover: the durability table IS chosen,
+  // so the code holds a number for the environment, and the cover is still not
+  // entered. A table entry is not the engineer's cover, and the design must not
+  // let it stand in for one.
+  test('a durability condition chosen does not stand in for a cover', () {
+    final Project p = _project(withCover: false);
+    p.setValue('cover', kDurabilityConditionKey, kDurabilityConditions.first.id);
+    final AppState app = AppState(webFonts: false)..openProject(p);
+    addTearDown(app.dispose);
+
+    // The table does answer: this is not a case of nothing being known.
+    final CoverInputs c = coverInputs(ProjectInputs(project: p));
+    expect(c.durabilityFromTableMm, isNotNull,
+        reason: 'the condition chosen is one the table prints a cover for');
+    expect(c.durabilityFromTableMm, greaterThan(0));
+
+    // And the cover the design reads is still the project's, which it does not
+    // hold: the column refuses and names it.
+    final ColumnsConfig col = columnsConfigOf(
+      model: app.model,
+      project: p,
+      fcu: 30,
+      fy: 420,
+    );
+    expect(col.coverNotEntered, isTrue);
+    expect(col.coverMm, 0,
+        reason: 'the table entry is not the cover the engineer enters');
+    expect(col.missing, contains('the concrete cover'));
+
+    // The beam refuses by the same rule.
+    expect(
+      beamLineRefusalKey(app.model!, app.model!.beamLines.first, fcu: 30, fy: 420),
+      'beam.refusal.cover',
+    );
   });
 }
