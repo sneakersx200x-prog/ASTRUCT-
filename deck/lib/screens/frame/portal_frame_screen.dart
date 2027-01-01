@@ -65,15 +65,20 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// and the frame he had entered opened again on the app's suggestions.
   static const String _module = 'portalFrame';
 
-  bool _loadedFromProject = false;
+  /// The project the fields were filled from, not a bool that closed on the
+  /// first frame. The gate used to shut before the project was even looked at,
+  /// so a page opened before a project existed never read one: it kept the
+  /// app's own frame numbers for the rest of its life, and a frame entered in
+  /// the project opened again on the suggestions. Same shape as
+  /// `footings_screen`: the identity is the gate, and null does not close it.
+  Project? _loadedFromProject;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loadedFromProject) return;
-    _loadedFromProject = true;
     final Project? p = context.app.project;
-    if (p == null) return;
+    if (p == null || identical(_loadedFromProject, p)) return;
+    _loadedFromProject = p;
     for (final String k in _fields.keys) {
       final double? v = p.maybeNumber(_module, k);
       if (v != null) _fields[k]!.text = _num(v);

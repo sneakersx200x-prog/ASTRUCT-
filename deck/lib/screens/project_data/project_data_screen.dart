@@ -387,7 +387,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
   final GlobalKey _gridField = GlobalKey();
 
 
-  bool _filled = false;
+  /// The project the two fields were filled from, not a bool that closed on
+  /// the first frame: the page could be opened before a project existed, and
+  /// then it showed an empty name for ever - the project's own name never
+  /// reached the field that edits it.
+  Project? _filledFor;
 
   @override
   void initState() {
@@ -401,11 +405,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     super.didChangeDependencies();
     // The open project comes from the app, and the app is an inherited widget:
     // it can be read here and not in initState.
-    if (_filled) return;
-    _filled = true;
     final Project? p = widget.project ?? context.app.project;
-    _name.text = p?.name ?? '';
-    _client.text = p?.modules['meta']?['client'] as String? ?? '';
+    if (p == null || identical(_filledFor, p)) return;
+    _filledFor = p;
+    _name.text = p.name;
+    _client.text = p.modules['meta']?['client'] as String? ?? '';
   }
 
   @override
