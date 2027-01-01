@@ -47,24 +47,6 @@ STILL = {
         'R_Ay': 'no vertical load, so the vertical reactions stay zero for any P',
         'R_By': 'no vertical load, so the vertical reactions stay zero for any P',
     },
-    'C10': {
-        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_M_col_top_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_sway': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_sway_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_R_Dy': "driven by H, which this case's perturbation does not touch (p enters w)",
-    },
-    'C11': {
-        'lateral_M_col_base': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_M_col_base_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_sway': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_sway_closed_form': "driven by H, which this case's perturbation does not touch (p enters w)",
-    },
-    'C12': {
-        'lateral_M_col_top': "driven by H, which this case's perturbation does not touch (p enters w)",
-        'lateral_ux_B': "driven by H, which this case's perturbation does not touch (p enters w)",
-    },
     'C13': {
         'M_at_crown_internal': 'the crown hinge: the moment there is zero for any load',
     },
@@ -736,7 +718,8 @@ def _portal(loads, udls):
 
 
 def c10(p=0.0):
-    w, H = 15.0 + p, 20.0
+    s = 1.0 + p                      # one knob: gravity and lateral scale together
+    w, H = 15.0 * s, 20.0 * s
     h, L, EI = 4.0, 6.0, 3.0e4
     grav = _portal([], {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
     lat = _portal([(1, H, 0.0, 0.0)], {})
@@ -774,7 +757,8 @@ def c10(p=0.0):
 # inputs: {"h_m": 4.0, "L_m": 6.0, "w_kN_m": 15.0, "H_kN": 20.0, "E_kN_m2": 30000000.0, "A_m2": 0.09, "I_m4": 0.001}
 def c11(p=0.0):
     """The same portal frame with fixed bases: the only change is theta at A and D."""
-    w, H = 15.0 + p, 20.0
+    s = 1.0 + p                      # one knob: gravity and lateral scale together
+    w, H = 15.0 * s, 20.0 * s
     h, L, EI = 4.0, 6.0, 3.0e4
     # slope-deflection, axially rigid beam: no sway under gravity, and both tops
     # rotate the same way under a lateral load
@@ -842,7 +826,8 @@ def _gable(w, H):
 
 
 def c12(p=0.0):
-    w, H = 10.0 + p, 15.0
+    s = 1.0 + p                      # one knob: gravity and lateral scale together
+    w, H = 10.0 * s, 15.0 * s
     Lr = 40.0 ** 0.5
     grav = _gable(w, H)['grav']
     lat = _gable(w, H)['lat']
