@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 
 /// The project the reference building is designed on, with the wall inputs a
 /// wall design needs. They are entered here rather than defaulted, because the
@@ -147,8 +148,11 @@ void main() {
     );
     // And the sentence is on the sheet, under the table, by the mark: the row
     // prints a dash and a reader who sees it finds the reason there.
-    final BridgeResult built = const PlateBridge()
-        .generalScheduleSheet(rows: rows, sheetNo: 'S-12');
+    final BridgeResult built = const PlateBridge().generalScheduleSheet(
+      rows: rows,
+      sheetNo: 'S-12',
+      project: referenceProject().name,
+    );
     expect(built.plates, isNotEmpty);
     expect(
       built.plates
@@ -175,6 +179,7 @@ void main() {
     ];
     expect(page, contains('W—01'));
     final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+        project: referenceProject().name,
       rows: noWallRows,
       sheetNo: 'S-12',
     );
@@ -201,6 +206,7 @@ void main() {
     );
     expect(refusal.isCounted, isFalse);
     final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+        project: referenceProject().name,
       rows: capRows,
       sheetNo: 'S-12',
     );
@@ -289,6 +295,7 @@ void main() {
     expect(refusal.isCounted, isFalse);
     expect(page, contains(refusal.mark));
     final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+        project: referenceProject().name,
       rows: refusedRows,
       sheetNo: 'S-12',
     );

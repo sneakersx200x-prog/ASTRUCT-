@@ -297,6 +297,7 @@ class ReportSet {
     // and the same project.
     ...beamPlatePages(
       model: model,
+      project: project,
       latin: fonts.latin,
       arabic: fonts.arabic,
       refusals: refusals,

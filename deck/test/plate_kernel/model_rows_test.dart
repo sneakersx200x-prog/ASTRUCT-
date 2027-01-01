@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const BeamSection section = BeamSection(
@@ -117,7 +118,8 @@ void main() {
       section: (BeamLine l) => section,
     );
     final BridgeResult built =
-        const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+        const PlateBridge().beamSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
     final ExportResult out = const PlateExporter().write(built.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));

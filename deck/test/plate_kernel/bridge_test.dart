@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 BeamRow beam({String mark = 'B1', double depth = 600}) => BeamRow(
@@ -24,6 +25,7 @@ BeamRow beam({String mark = 'B1', double depth = 600}) => BeamRow(
 void main() {
   test('a beam with no depth in the model is refused by name', () {
     final r = const PlateBridge().beamSheet(
+        project: referenceProject().name,
       rows: <BeamRow>[beam(depth: 0), beam(mark: 'B2')],
       sheetNo: 'S-08',
     );
@@ -34,6 +36,7 @@ void main() {
 
   test('a column with no main bars is refused by name', () {
     final r = const PlateBridge().columnSheet(
+        project: referenceProject().name,
       rows: const <ColumnRow>[
         ColumnRow(
           mark: 'C1',
@@ -54,6 +57,7 @@ void main() {
 
   test('a slab with no thickness is refused, not drawn empty', () {
     final r = const PlateBridge().slabPlate(
+        project: referenceProject().name,
       row: const SlabRow(
         mark: 'S1',
         shortSpanMm: 4000,
@@ -72,6 +76,7 @@ void main() {
 
   test('a complete beam schedule composes and exports PDF and DXF', () {
     final r = const PlateBridge().beamSheet(
+        project: referenceProject().name,
       rows: <BeamRow>[beam(), beam(mark: 'B3')],
       sheetNo: 'S-08',
     );

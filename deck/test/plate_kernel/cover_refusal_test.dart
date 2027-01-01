@@ -1,4 +1,5 @@
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -7,6 +8,7 @@ void main() {
   // the reader has to chase.
   test('a refused plate is named on the cover with its reason', () {
     final BridgeResult cover = const PlateBridge().coverSheet(
+      project: referenceProject(),
       sheetNo: 'S-00',
       refused: <String, String>{'S-11': 'ka is not entered'},
     );
@@ -22,6 +24,7 @@ void main() {
   // A4 with the refusal on it.
   test('the cover still holds its sheet with a refusal on it', () {
     final BridgeResult cover = const PlateBridge().coverSheet(
+      project: referenceProject(),
       sheetNo: 'S-00',
       refused: <String, String>{'S-11': 'ka is not entered'},
     );

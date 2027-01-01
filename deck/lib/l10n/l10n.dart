@@ -7543,6 +7543,8 @@ const Map<String, String> _ar = {
   'Drawn': 'اترسم',
   'sheets': 'ورقة',
   'numbers': 'رقم',
+  'No project is open, so there is no cover: a cover sheet with no project name is not handed over':
+      'مفيش مشروع مفتوح، فمفيش غلاف: ورقة غلاف بلا اسم مشروع مابتتسلّمش',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
   'Every span is drawn from its own length and its line design. The pile layout and one cap detail per cap size come from the caps the engine designed. The stair, the footings and their schedule, the columns, the beam sheet and the pile caps are exported with this set. The wall and the slab plates are not drawn on this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. مخطط الخوازيق وتفصيلة قاعدة لكل مقاس بتيجي من القواعد اللي المحرك صممها. السلم والقواعد وجدولها والأعمدة ولوحة الكمرات وقواعد الخوازيق بتتصدر مع الطقم ده. لوحات الحوائط والبلاطات لسه مش بترسم على الصفحة دي.',

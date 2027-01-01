@@ -21,6 +21,10 @@ import 'prim_page.dart';
 /// sentence rather than a page nobody can read.
 List<pw.Page> beamPlatePages({
   required BuildingModel model,
+  // The project whose name goes on the block. The report printed the beams
+  // with a blank where the project belongs, so a page handed to a client did
+  // not say which building it was drawn for.
+  required Project project,
 
   /// The two faces the report prints with. Passed as fonts rather than as the
   /// report's font bundle so this file stays free of the Flutter bundle the
@@ -34,7 +38,11 @@ List<pw.Page> beamPlatePages({
   final List<BeamRow> rows = beamRowsForModel(model, refusals: refusals);
   if (rows.isEmpty) return const <pw.Page>[];
   final BridgeResult bridge =
-      const PlateBridge().beamSheet(rows: rows, sheetNo: sheetNo);
+      const PlateBridge().beamSheet(
+        rows: rows,
+        sheetNo: sheetNo,
+        project: project.name,
+      );
   return _pages(bridge, refusals: refusals, paper: paper, latin: latin, arabic: arabic);
 }
 

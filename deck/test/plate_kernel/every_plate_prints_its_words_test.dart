@@ -18,6 +18,7 @@ import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:astruct/state/app_state.dart';
 
 const double kReadableMm = 2.0;
@@ -184,7 +185,8 @@ void main() {
       model,
       section: (BeamLine l) => _section,
     );
-    checkPlate('S-08', const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08').plates);
+    checkPlate('S-08', const PlateBridge().beamSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-08').plates);
   });
 
   test('the footing plate prints its words', () {
@@ -201,7 +203,8 @@ void main() {
     final List<String> why = <String>[];
     final List<BridgeResult> slabs = <BridgeResult>[
       for (final SlabRow row in slabRowsFromModel(model, refusals: why))
-        const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B'),
+        const PlateBridge().slabPlate(
+        project: referenceProject().name,row: row, sheetNo: 'S-09B'),
     ];
     // An empty list of rows would run no assertion at all, which is the same
     // silent pass one level up: the loop would simply not execute.
@@ -230,11 +233,13 @@ void main() {
   test('every placed view keeps the scale it was drawn at', () {
     final List<BridgePlate> plates = <BridgePlate>[
       ...const PlateBridge().beamSheet(
+        project: referenceProject().name,
         rows: beamRowsFromModel(model, section: (BeamLine l) => _section),
         sheetNo: 'S-08',
       ).plates,
       for (final SlabRow row in slabRowsFromModel(model))
-        ...const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B').plates,
+        ...const PlateBridge().slabPlate(
+        project: referenceProject().name,row: row, sheetNo: 'S-09B').plates,
     ];
     final ExportResult out =
         const PlateExporter().write(plates, size: PaperSize.a2);
@@ -284,7 +289,8 @@ void main() {
         stirrupLegs: 2,
       ),
     );
-    final BridgeResult b = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+    final BridgeResult b = const PlateBridge().beamSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-08');
     final List<PlateView> views = b.plates.first.at(10).views;
     final PlateView table = views.firstWhere((PlateView v) => v.notToScale);
     final PlateView section = views.firstWhere((PlateView v) => !v.notToScale);
@@ -340,7 +346,8 @@ void main() {
         stirrupLegs: 2,
       ),
     );
-    final BridgeResult b = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+    final BridgeResult b = const PlateBridge().beamSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-08');
     final ExportResult out = const PlateExporter().write(b.plates, size: PaperSize.a4);
     // The plate is either on the paper or the sheet says what is missing. What
     // it may never do is come back empty with "no single sheet size holds every

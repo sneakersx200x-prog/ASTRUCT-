@@ -33,6 +33,7 @@ void main() {
     final BuildingModel model = referenceBuilding(project);
     final List<String> refusals = <String>[];
     final BridgeResult built = const PlateBridge().beamSheet(
+        project: referenceProject().name,
       rows: beamRowsForModel(model, refusals: refusals),
       sheetNo: 'S-08',
     );

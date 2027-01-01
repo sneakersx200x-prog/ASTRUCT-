@@ -47,7 +47,11 @@ void main() {
     final BuildingModel model = state.model!;
     final List<BeamRow> beams = beamRowsForModel(model);
     final BridgeResult built =
-        const PlateBridge().beamSheet(rows: beams, sheetNo: 'S-08');
+        const PlateBridge().beamSheet(
+          rows: beams,
+          sheetNo: 'S-08',
+          project: project.name,
+        );
     for (final PaperSize p in <PaperSize>[PaperSize.a2, PaperSize.a3]) {
       final ExportResult out =
           const PlateExporter().write(built.plates, size: p);

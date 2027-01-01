@@ -180,6 +180,10 @@ class PlateBridge {
   BridgeResult beamSheet({
     required List<BeamRow> rows,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     String? typicalMark,
     PlateLanguage language = PlateLanguage.english,
@@ -261,12 +265,14 @@ class PlateBridge {
     // details are read in the same hand, and three plates came out as three A1
     // sheets at 9, 6 and 15 per cent fill.
     final BridgePlate schedulePlate = _beamSchedulePlate(
+        project: project,
       number: sheetNo,
       table: table,
       revision: revision,
       language: language,
     );
     final BridgePlate elevationsPlate = _beamElevationsPlate(
+      project: project,
       number: sheetNo,
       sections: sections,
       inputs: inputs,
@@ -274,6 +280,7 @@ class PlateBridge {
       language: language,
     );
     final BridgePlate detailsPlate = _beamDetailsPlate(
+      project: project,
       number: sheetNo,
       sections: sections,
       inputs: inputs,
@@ -306,7 +313,7 @@ class PlateBridge {
             ...elevationsPlate.at(d).views,
           ],
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'BEAMS - ELEVATIONS',
             sheetNo: sheetNo,
             revision: revision,
@@ -320,7 +327,7 @@ class PlateBridge {
         BridgePlate(
           viewsAt: (double d) => detailsPlate.at(d).views,
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'BEAMS - SECTIONS',
             sheetNo: '${sheetNo}B',
             revision: revision,
@@ -365,6 +372,9 @@ class PlateBridge {
 
   /// S-08: the building's beam schedule, every span on one table.
   BridgePlate _beamSchedulePlate({
+    // The project whose name goes on every block. Required: a default is how
+    // the blank got in.
+    required String project,
     required String number,
     required List<List<String>> table,
     required String revision,
@@ -400,7 +410,7 @@ class PlateBridge {
           ];
         },
         block: TitleBlock(
-          project: '',
+          project: project,
           title: 'BEAMS - SCHEDULE',
           sheetNo: number,
           revision: revision,
@@ -412,6 +422,7 @@ class PlateBridge {
   /// 'S-08A': one elevation per section, all four on one sheet, so two sections
   /// can be read against each other without turning a page.
   BridgePlate _beamElevationsPlate({
+    required String project,
     required String number,
     required List<String> sections,
     required List<BeamPlateInput> inputs,
@@ -424,7 +435,7 @@ class PlateBridge {
             BeamPlate(input: inputs[i], scaleDenominator: d).elevation(),
         ],
         block: TitleBlock(
-          project: '',
+          project: project,
           title: 'BEAMS - ELEVATIONS',
           sheetNo: number,
           revision: revision,
@@ -439,6 +450,7 @@ class PlateBridge {
   /// 'S-08B': the typical beam of each section, its support and mid-span
   /// sections, at the scale a section is measured off.
   BridgePlate _beamDetailsPlate({
+    required String project,
     required String number,
     required List<String> sections,
     required List<BeamPlateInput> inputs,
@@ -455,7 +467,7 @@ class PlateBridge {
           ],
         ],
         block: TitleBlock(
-          project: '',
+          project: project,
           title: 'BEAMS - TYPICAL DETAILS',
           sheetNo: number,
           revision: revision,
@@ -472,6 +484,10 @@ class PlateBridge {
   BridgeResult columnSheet({
     required List<ColumnRow> rows,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     List<String> drawMarks = const <String>[],
     PlateLanguage language = PlateLanguage.english,
@@ -544,7 +560,7 @@ class PlateBridge {
               ).views(),
           ],
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'COLUMNS - SCHEDULE AND TYPICAL SECTIONS',
             sheetNo: sheetNo,
             revision: revision,
@@ -565,6 +581,9 @@ class PlateBridge {
 
   /// One slab plate, from the panel the app is showing.
   BridgeResult slabPlate({
+    // The project whose name goes on every block. Required: a default is how
+    // the blank got in.
+    required String project,
     required SlabRow row,
     required String sheetNo,
     String revision = 'A',
@@ -598,7 +617,7 @@ class PlateBridge {
             scaleDenominator: d,
           ).views(),
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'SLAB ${row.mark} - SHOP DRAWING',
             sheetNo: sheetNo,
             revision: revision,
@@ -630,6 +649,10 @@ class PlateBridge {
     required GeneralPlanInput plan,
     required List<ColumnRow> rows,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
@@ -680,7 +703,7 @@ class PlateBridge {
             scaleDenominator: d,
           ).viewsAt(d),
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'COLUMN PLAN AND SCHEDULE',
             sheetNo: sheetNo,
             revision: revision,
@@ -710,6 +733,10 @@ class PlateBridge {
     required GeneralPlanInput plan,
     required List<SlabRow> rows,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
@@ -749,7 +776,7 @@ class PlateBridge {
             scaleDenominator: d,
           ).viewsAt(d),
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'SLAB PLAN AND SCHEDULE',
             sheetNo: sheetNo,
             revision: revision,
@@ -792,7 +819,7 @@ class PlateBridge {
     // string, so every footing sheet went out with a ruled blank where its
     // project name belongs - a sheet that gets printed, filed and handed over
     // without saying which building it is.
-    String project = '',
+    required String project,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
@@ -1093,6 +1120,10 @@ class PlateBridge {
   BridgeResult generalScheduleSheet({
     required List<BarRow> rows,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
     PaperSize paper = PaperSize.a1,
@@ -1197,7 +1228,7 @@ class PlateBridge {
                 ).viewsAt(d),
             ],
             block: TitleBlock(
-              project: '',
+              project: project,
               title: 'GENERAL BAR SCHEDULE',
               sheetNo: sheetNo,
               revision: revision,
@@ -1267,6 +1298,7 @@ class PlateBridge {
       ]);
     }
     return wallSheet(
+      project: project.name,
       walls: walls,
       sheetNo: sheetNo,
       revision: revision,
@@ -1277,6 +1309,10 @@ class PlateBridge {
   BridgeResult wallSheet({
     required List<WallPlateInput> walls,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
@@ -1323,7 +1359,7 @@ class PlateBridge {
                 ),
           ],
           block: TitleBlock(
-            project: '',
+            project: project,
             title: language == PlateLanguage.arabic
                 ? 'تفاصيل الحوائط'
                 : 'WALL DETAILS',
@@ -1363,13 +1399,23 @@ class PlateBridge {
     // seen. A cover cannot count what it is not given, and says so when it is
     // given nothing.
     Set<String> drawn = const <String>{},
-    // The project the set is drawn for. The cover's title block carried an empty
-    // project name: a cover with no name is the one sheet a reader files by
-    // project, and the name lives on the project, not on this page.
-    Project? project,
+    // The project the set is drawn for. Required, not nullable: the cover's
+    // title block used to carry an empty project name, and a cover with no name
+    // is the one sheet a reader files by project. A cover that cannot name the
+    // building refuses instead of printing an empty block.
+    required Project project,
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (project.name.trim().isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'المشروع مفتوح بلا اسم، فمفيش غلاف: ورقة غلاف بلا اسم مشروع '
+                  'مابتتسلّمش'
+            : 'The open project has no name, so there is no cover: a cover '
+                  'sheet with no project name is not handed over',
+      ]);
+    }
     // The index is the set's list, not the list of what is finished: a reader
     // who counts fourteen sheets on the cover and finds twelve in the pack
     // cannot tell which two are missing. Every plate of the register is on it,
@@ -1485,10 +1531,10 @@ class PlateBridge {
             ];
           },
           block: TitleBlock(
-            project: project?.name ?? '',
+            project: project.name,
             // The client is the project's own field, printed only when the
             // project states one - never a placeholder.
-            client: project?.value<String>('project', 'client'),
+            client: project.value<String>('project', 'client'),
             title: language == PlateLanguage.arabic
                 ? 'الغلاف وفهرس اللوحات'
                 : 'COVER AND SHEET INDEX',
@@ -1524,6 +1570,10 @@ class PlateBridge {
   /// second source for it, and the two drift apart.
   BridgeResult notesSheet({
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     required List<String> notes,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
@@ -1569,7 +1619,7 @@ class PlateBridge {
             ];
           },
           block: TitleBlock(
-            project: '',
+            project: project,
             title: language == PlateLanguage.arabic
                 ? 'ملاحظات عامة'
                 : 'GENERAL NOTES',
@@ -1591,6 +1641,10 @@ class PlateBridge {
   BridgeResult generalPlanSheet({
     required GeneralPlanInput plan,
     required String sheetNo,
+    // The project whose name goes on every block. Required, not defaulted: a
+    // default is how the blank got in, and a sheet that does not say which
+    // building it belongs to is a sheet nobody can file.
+    required String project,
     required String title,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
@@ -1612,7 +1666,7 @@ class PlateBridge {
       plates: <BridgePlate>[
         BridgePlate(
           block: TitleBlock(
-            project: '',
+            project: project,
             title: title,
             sheetNo: sheetNo,
             revision: revision,

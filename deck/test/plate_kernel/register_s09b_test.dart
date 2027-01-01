@@ -5,6 +5,7 @@
 // not hold - so a plate that borrowed S-09 either duplicated it or was refused,
 // and the screen that wires the plates stopped on one of the two.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,6 +35,7 @@ void main() {
     // says: a bridge that composes an unregistered number prints a sheet no
     // index can point at.
     final BridgeResult unknown = const PlateBridge().slabPlate(
+        project: referenceProject().name,
       row: const SlabRow(
         mark: 'S1',
         shortSpanMm: 5000,
@@ -50,6 +52,7 @@ void main() {
     expect(unknown.ok, isFalse);
     expect(unknown.refusals.single, contains('S-99'));
     final BridgeResult held = const PlateBridge().slabPlate(
+        project: referenceProject().name,
       row: const SlabRow(
         mark: 'S1',
         shortSpanMm: 5000,

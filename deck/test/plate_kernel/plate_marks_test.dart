@@ -6,6 +6,7 @@
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/painters/sheet_marks.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 BuildingModel model() {
@@ -30,7 +31,8 @@ void main() {
     final GeneralPlanInput plan =
         generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
-        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-05', title: 'GA');
+        const PlateBridge().generalPlanSheet(
+        project: referenceProject().name,plan: plan, sheetNo: 'S-05', title: 'GA');
     expect(built.ok, isTrue, reason: built.message);
 
     final LayoutResult laid = const LayoutEngine().composeSet(
@@ -71,7 +73,8 @@ void main() {
     final GeneralPlanInput plan =
         generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
-        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-05', title: 'GA');
+        const PlateBridge().generalPlanSheet(
+        project: referenceProject().name,plan: plan, sheetNo: 'S-05', title: 'GA');
     final LayoutResult laid = const LayoutEngine().composeSet(
       plates: <PlateRequest>[built.plates.first.at(25)],
       paper: const Paper(size: PaperSize.a2),

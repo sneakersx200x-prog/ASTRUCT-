@@ -1,4 +1,5 @@
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The cover's tally is the number a reader trusts, so the test asserts the
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   String tallyOf(Set<String> drawn) {
     final BridgeResult r = const PlateBridge().coverSheet(
+      project: referenceProject(),
       sheetNo: PlateRegister.cover,
       drawn: drawn,
     );

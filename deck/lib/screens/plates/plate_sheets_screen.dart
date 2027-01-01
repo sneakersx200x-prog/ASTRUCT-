@@ -200,6 +200,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       _tally = const <String>[];
     });
     final AppState app = context.app;
+    final Project? openProject = app.project;
+    final BuildingModel? openModel = app.model;
     final List<String> refusals = <String>[];
     // A set whose column design has not arrived is not a set that can be
     // exported. The column plate and the general bar schedule are both built
@@ -227,10 +229,11 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     }
     final List<BeamRow> rows = _rows(app, refusals);
     BridgeResult built = const BridgeResult();
-    if (rows.isNotEmpty) {
+    if (rows.isNotEmpty && openProject != null) {
       built = const PlateBridge().beamSheet(
         rows: rows,
         sheetNo: PlateRegister.beamSchedule,
+        project: openProject.name,
       );
     }
     // The pile plates come from the caps the engine designed, not from rows
@@ -243,8 +246,6 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // that reads the model - not from a table this page typed. It had no caller
     // for a long time, which is why the one sheet the buyer counts against was
     // never in the set.
-    final Project? openProject = app.project;
-    final BuildingModel? openModel = app.model;
     BridgeResult schedule = const BridgeResult();
     if (openModel != null && openProject != null) {
       final List<BarRow> bars = barRowsForModel(
@@ -256,6 +257,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       schedule = const PlateBridge().generalScheduleSheet(
         rows: bars,
         sheetNo: PlateRegister.barSchedule,
+      project: openProject.name,
       );
     }
 
@@ -294,6 +296,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
         rows: columnRowsForModel(openModel, openProject, refusals: refusals),
         // S-06 is the columns in the register. S-05 is the column plan.
         sheetNo: PlateRegister.columnSchedule,
+      project: openProject.name,
       );
     }
     // The plans the bridge could draw and no page asked for: the general plan,
@@ -315,6 +318,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           const PlateBridge().generalPlanSheet(
             plan: plan,
             sheetNo: PlateRegister.generalPlan,
+      project: openProject.name,
             title: PlateRegister.titleOf(PlateRegister.generalPlan),
           ),
           const PlateBridge().columnPlanSheet(
@@ -325,11 +329,13 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
               refusals: planRefused,
             ),
             sheetNo: PlateRegister.columnPlan,
+      project: openProject.name,
           ),
           const PlateBridge().slabPlanSheet(
             plan: plan,
             rows: slabRowsFromModel(openModel, refusals: planRefused),
             sheetNo: PlateRegister.slabPlan,
+      project: openProject.name,
           ),
           // The walls read the model's own wall nodes and the project's inputs,
           // never a list this page typed. A model with no wall comes back empty
@@ -342,6 +348,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
               project: openProject,
             ),
             sheetNo: PlateRegister.wallSchedule,
+      project: openProject.name,
           ),
         ];
         for (final BridgeResult r in drawnPlans) {
@@ -374,11 +381,24 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // The cover leads the set: a pack that arrives with its first sheet a beam
     // detail is a pack whose reader has to work out what he is holding. A plate
     // this issue could not draw is named in it with the bridge's own reason.
-    final BridgeResult cover = const PlateBridge().coverSheet(
-      sheetNo: PlateRegister.cover,
-      drawn: drawnNumbers,
-      project: openProject,
-      refused: <String, String>{
+    // The cover is the one plate called from outside the block where the
+    // project is guaranteed, so it is the one that can be asked for with no
+    // project open. It refuses in words instead of printing an empty title
+    // block: a cover sheet with no project name is not handed over.
+    final BridgeResult cover = openProject == null
+        ? BridgeResult(
+            refusals: <String>[
+              tr(
+                'No project is open, so there is no cover: a cover sheet with '
+                'no project name is not handed over',
+              ),
+            ],
+          )
+        : const PlateBridge().coverSheet(
+            sheetNo: PlateRegister.cover,
+            drawn: drawnNumbers,
+            project: openProject,
+            refused: <String, String>{
         for (final String r in <String>[
           ...refusals,
           ...stair.refusals,

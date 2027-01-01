@@ -31,6 +31,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const List<PaperSize> _sizes = <PaperSize>[
@@ -250,7 +251,8 @@ void main() {
       () {
     final List<BeamRow> rows = _beamRows(model, <String>[]);
     final BridgeResult built =
-        const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+        const PlateBridge().beamSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
     // Two plates, and the reason is a scale: S-08 carries the schedule and the
     // elevations, S-08B the sections. They were one plate until the sections
@@ -309,7 +311,8 @@ void main() {
   test('S-06: the register holds the building\'s paper, not a sample\'s', () {
     final List<ColumnRow> rows = _columnRows(model, project, <String>[]);
     final BridgeResult built =
-        const PlateBridge().columnSheet(rows: rows, sheetNo: 'S-06');
+        const PlateBridge().columnSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-06');
     expect(built.ok, isTrue, reason: built.message);
     _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-06')!);
   });
@@ -328,7 +331,8 @@ void main() {
     expect(plan, isNotNull);
 
     final BridgeResult built = const PlateBridge()
-        .columnPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-05');
+        .columnPlanSheet(
+        project: referenceProject().name,plan: plan!, rows: rows, sheetNo: 'S-05');
     expect(built.ok, isTrue, reason: built.message);
     _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-05')!);
   });
@@ -358,7 +362,8 @@ void main() {
     expect(rows.length, greaterThan(150));
 
     final BridgeResult built = const PlateBridge()
-        .generalScheduleSheet(rows: rows, sheetNo: 'S-12');
+        .generalScheduleSheet(
+        project: referenceProject().name,rows: rows, sheetNo: 'S-12');
     expect(built.ok, isTrue, reason: built.message);
     _holdsNotToScale(built.plates.first.viewsAt, PlateRegister.byNumber('S-12')!);
   });
@@ -376,7 +381,8 @@ void main() {
     expect(plan, isNotNull);
 
     final BridgeResult built = const PlateBridge()
-        .slabPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-09');
+        .slabPlanSheet(
+        project: referenceProject().name,plan: plan!, rows: rows, sheetNo: 'S-09');
     expect(built.ok, isTrue, reason: built.message);
     _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-09')!);
   });

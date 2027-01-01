@@ -1,3 +1,4 @@
+import 'package:astruct/plate_kernel/bridge/reference_building.dart' hide referenceProject;
 // The set, exported from the tree rather than from the phone.
 //
 // The parent asked for the plates as files, not as a description of them: the
@@ -29,7 +30,8 @@ void main() {
     final List<BridgePlate> plates = <BridgePlate>[];
 
     for (final SlabRow row in slabRowsFromModel(model, refusals: refusals)) {
-      plates.addAll(const PlateBridge().slabPlate(row: row, sheetNo: 'S-09B').plates);
+      plates.addAll(const PlateBridge().slabPlate(
+        project: referenceProject().name,row: row, sheetNo: 'S-09B').plates);
     }
     final BridgeResult wall = const PlateBridge()
         .wallSheetFromProject(project: project, model: model, sheetNo: 'S-11');
@@ -37,6 +39,7 @@ void main() {
     refusals.addAll(wall.refusals);
 
     final BridgeResult beams = const PlateBridge().beamSheet(
+        project: referenceProject().name,
       rows: beamRowsForModel(model),
       sheetNo: 'S-08',
     );
@@ -44,6 +47,7 @@ void main() {
     refusals.addAll(beams.refusals);
 
     final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+        project: referenceProject().name,
       rows: barRowsForModel(model, project, refusals: refusals),
       sheetNo: 'S-12',
     );
