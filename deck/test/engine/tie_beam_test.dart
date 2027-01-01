@@ -78,6 +78,26 @@ BuildingModel _model() {
   final project = Project(name: 'tie beams');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  // The three answers the column design refuses without, pinned here the way
+  // the cover is pinned in `fixtures/cover_fixture.dart`: the fixture states
+  // them so the test measures the footing and the tie, not the refusal.
+  //
+  // They are not defaults and the engine fills none of them in. Measured on
+  // this fixture, the chain is: no `cover/column`, the column design refuses
+  // "the concrete cover"; with the cover and no `cover/crackSection`, it
+  // refuses "the exposure section (the cover is read from Table 4-13 through
+  // it)"; with both and no bracing, every column is skipped "bracing not
+  // stated in directions X and Y". Each is a row the footings table prints,
+  // and each one leaves `footings.results` empty - twelve footings became none
+  // and the seventeen ties with them.
+  project.setValue('cover', 'column', testCoverMm);
+  // Section 1 of Table 4-11: protected tension faces, the ordinary internal
+  // member. Pinned, not chosen for the building.
+  project.setValue('cover', 'crackSection', 'first');
+  // cl 6-4-2, p.6-41: 2 is unbraced, the same answer the sibling test below
+  // passes as `BraceState.unbraced`.
+  project.setValue('model', 'columnBraceX', 2);
+  project.setValue('model', 'columnBraceY', 2);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
