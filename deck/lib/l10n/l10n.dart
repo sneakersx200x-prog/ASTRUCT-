@@ -21,31 +21,31 @@ const Map<String, String> _ar = {
   'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — type ({4}) and soil class {5} '
       '(table 8-3 p.123)':
       'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — النوع ({4}) وفئة {5} '
-      '(جدول 8-3 p.123)',
+      '(جدول ⁦8-3 p.123⁩)',
   'ΣF_i = {0} kN and F_b = {1} kN — {2} (8-18 p.138)':
-      'ΣF_i = {0} kN وF_b = {1} kN — {2} (8-18 p.138)',
+      'ΣF_i = {0} kN وF_b = {1} kN — {2} ⁦(8-18 p.138)⁩',
   'matching': 'مطابق',
   'not matching': 'غير مطابق',
   'S_d(T₁) = {0} — Eq ({1}) p.126{2}':
-      'S_d(T₁) = {0} — المعادلة ({1}) ص.126{2}',
+      'S_d⁦(T₁)⁩ = {0} — المعادلة ({1}) ص.126{2}',
   ' · the floor 0.20 a_g γ_I governs (the value before it {0})':
       ' · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها {0})',
   'T₁ = {0} s — {1} (appendix 8-B p.156)':
       'T₁ = {0} ث — {1} (ملحق 8-ب ص.156)',
   'the code formula (B-1): C_t {0} × H^0.75':
-      'المعادلة (B-1): C_t {0} × H^0.75',
+      'المعادلة ⁦(B-1)⁩: C_t {0} × H^0.75',
   'from the analysis, capped at 1.2 × (B-1) = {0} s':
-      'من التحليل، بسقف 1.2 × (B-1) = {0} ث',
+      'من التحليل، بسقف 1.2 × ⁦(B-1)⁩ = {0} ث',
   'θ = {0} at storey {1} — {2} (8-8-2-2 p.150-151)':
       'θ = {0} في الدور {1} — {2} (8-8-2-2 ص.150-151)',
   'the secondary effects are neglected (θ ≤ 0.10)':
       'التأثيرات الثانوية تهمل (θ ≤ 0.10)',
   'the forces are multiplied by 1/(1−θ) = {0}':
       'القوى مضروبة في 1/(1−θ) = {0}',
-  'a (P-Δ) analysis is required': 'تحليل (P-Δ) مطلوب',
+  'a (P-Δ) analysis is required': 'تحليل ⁦(P-Δ)⁩ مطلوب',
   'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
       '(8-8-2-6 p.152)':
-      'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} (8-8-2-6 p.152)',
+      'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} ⁦(8-8-2-6 p.152)⁩',
   '100 % + 0.30 (figure 8-4)':
       '100٪ + 0.30 (شكل 8-4)',
   'method': 'طريقة',
@@ -58,26 +58,26 @@ const Map<String, String> _ar = {
       '(8-7-3-2-2 p.137) [claim: not a transcribed reading — the page was '
       'visited, the text was not copied]',
   'T1 = {0} s > 4T_C = {1} s and > 2.0 s — the simplified method is refused, '
-      'and the multimode analysis it asks for (8-7-3-3 p.139) is not implemented '
+      'and the multimode analysis it asks for ⁦(8-7-3-3 p.139)⁩ is not implemented '
       'here. [claim: not a transcribed reading — the page was visited, the text '
       'was not copied]':
       'T₁ = {0} ث > 4T_C = {1} ث و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب '
-      'تحليل مركب (8-7-3-3 p.139) مش منفذ هنا. [claim: not a transcribed '
+      'تحليل مركب ⁦(8-7-3-3 p.139)⁩ مش منفذ هنا. [claim: not a transcribed '
       'reading — the page was visited, the text was not copied]',
   'The building is irregular — the simplified method is refused by the text, '
-      'and the multimode analysis it puts in its place (8-7-3-3 p.139) is not '
+      'and the multimode analysis it puts in its place ⁦(8-7-3-3 p.139)⁩ is not '
       'implemented here. No base shear, no distribution and no displacement come '
       'out of this module. [claim: not a transcribed reading — the page was '
       'visited, the text was not copied]':
       'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مركب '
-      'متعدد الأنماط (8-7-3-3 p.139) مش منفذ هنا. مفيش قص قاعدي ولا توزيع ولا '
+      'متعدد الأنماط ⁦(8-7-3-3 p.139)⁩ مش منفذ هنا. مفيش قص قاعدي ولا توزيع ولا '
       'إزاحة من الموديول ده. [claim: not a transcribed reading — the page was '
       'visited, the text was not copied]',
   'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116':
-      'المنطقة {0} ← a_g = {1}{2} — جدول (8-2-a) p.116',
+      'المنطقة {0} ← a_g = {1}{2} — جدول ⁦(8-2-a)⁩ p.116',
   ' (floor, 8-4-2-1-4 p.120: a_g is not below 0.15) [claim: not a transcribed '
       'reading — the page was visited, the text was not copied]':
-      ' (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15) [claim: not a transcribed '
+      ' (أرضية ⁦8-4-2-1-4 p.120: a_g⁩ لا تقل عن 0.15) [claim: not a transcribed '
       'reading — the page was visited, the text was not copied]',
   'Ordinary frame — no 6-8-2-2 detailing': 'إطار عادي — من غير تفاصيل 6-8-2-2',
   'Intermediate frame — limited ductility 6-8-2-2':
@@ -430,7 +430,7 @@ const Map<String, String> _ar = {
   'no stair bay can be marked until the grid exists: the stair stands in a bay of the plan': 'مفيش بحر سلم يتحدد قبل ما الشبكة توجد: السلم واقف في بحر من البلان',
   'enter the spans and the floors on Project data, and the building appears here': 'أدخل البحور والأدوار في بيانات المشروع، والمبنى يظهر هنا',
 
-  'read from tables (7-1) (8-2-a) (8-2-b) · the site page holds it': 'مقروءة من جداول \u2066(7-1) (8-2-a) (8-2-b)\u2069 · صفحة الموقع شايلاها',
+  'read from tables (7-1) (8-2-a) (8-2-b) · the site page holds it': 'مقروءة من جداول \u2066(7-1) ⁦(8-2-a)⁩ ⁦(8-2-b)⁩\u2069 · صفحة الموقع شايلاها',
   'The site': 'الموقع',
   'the site page holds this place: {0}': 'صفحة الموقع شايلة المكان ده: {0}',
   'Your own numbers, if you have them': 'أرقامك إنت، لو عندك',
@@ -1687,10 +1687,10 @@ const Map<String, String> _ar = {
   'Qup from the chain': '\u2068Qup\u2069 من السلسلة',
   'Qup is below the chain': '\u2068Qup\u2069 أقل من السلسلة',
   'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند 4-2-5-3-أ (ص.4-54): ⁦Ld⁩ + 0٫⁦30d⁩ عند كل طرف بيتوقف، و⁦Ld⁩ من المعادلتين [4-66] و[4-67] (ص.4-50، ص.4-51) مع تخفيض نسبة ⁦As⁩ المطلوبة إلى ⁦As⁩ المقدمة في ص.4-51 بند ز. مفيش تراكب مضاف: الكمرة دي متحملة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.4-58 بند ه بيمنعه.',
-  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول \u2066(8-2-b)\u2069 ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة — شكل 8-1 ص.118 —.',
-  'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول \u2066(8-2-a)\u2069 ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
+  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول \u2066⁦(8-2-b)⁩\u2069 ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة — شكل 8-1 ص.118 —.',
+  'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول \u2066⁦(8-2-a)⁩\u2069 ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
   'The a_g typed matches table (8-2-a) p.116 for this governorate.':
-      'a_g المكتوبة مطابقة لجدول \u2066(8-2-a)\u2069 ص.116 للمحافظة دي.',
+      'a_g المكتوبة مطابقة لجدول \u2066⁦(8-2-a)⁩\u2069 ص.116 للمحافظة دي.',
   'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading': 'جدول (7-1) ص.7-86 مافيهوش سطر ل{0}، فالتطبيق ماعندوش سرعة ليها: حدد السرعة بنفسك باختيار الموقع المطبوع اللي المكان أقرب له — بند 7-4-2 —، والسطر هيقول إنها قراءتك',
   'The design temperature range, concrete': 'مدى حرارة التصميم للخرسانة',
   'A range you enter instead': 'مدى تكتبه بدله',
@@ -1709,7 +1709,7 @@ const Map<String, String> _ar = {
   'The basic wind speed': 'سرعة الرياح الأساسية',
   'The copies this app has read print no design temperature range against a governorate, so the screen does not fill one: a number filled here would be a number no page says. What is entered is used as the design range, and the row says it is entered.': 'النسخ اللي التطبيق قراها ماطبعتش مدى حرارة تصميم مقابل محافظة، فالشاشة مابتعبيش رقم: أي رقم يتحط هنا يبقى رقم مفيش صفحة بتقوله. اللي تكتبه هو اللي بيدخل كمدى تصميم، والسطر بيقول إنه مكتوب.',
   'The design temperature range': 'مدى حرارة التصميم',
-  'The governorates, table (8-2-b) p.119': 'المحافظات، جدول \u2066(8-2-b)\u2069 ص.119',
+  'The governorates, table (8-2-b) p.119': 'المحافظات، جدول \u2066⁦(8-2-b)⁩\u2069 ص.119',
   'The height k is read at': 'الارتفاع اللي k بيتقرا عنده',
   'The place': 'الموقع',
   'The seismic zone': 'المنطقة الزلزالية',
@@ -1730,10 +1730,10 @@ const Map<String, String> _ar = {
   'pick a governorate first': 'اختار محافظة الأول',
   'table (7-1) prints {0} m/s for {1}. The number you typed stands in its place on every page that reads this project, and this line is on the report so the difference is not silent.': 'جدول (7-1) بيطبع {0} م/ث ل{1}. الرقم اللي كتبته هو اللي بيتقرا في كل شاشة بتقرا المشروع، والسطر ده في التقرير عشان الفرق مايبقاش ساكت.',
   'table (7-3) stops at {0} m': 'جدول (7-3) بيقف عند {0} م',
-  'table (8-2-a) prints {0} g for zone {1}. The number you typed stands in its place on every page that reads this project.': 'جدول \u2066(8-2-a)\u2069 بيطبع {0} g للمنطقة {1}. الرقم اللي كتبته هو اللي بيتقرا في كل شاشة بتقرا المشروع.',
+  'table (8-2-a) prints {0} g for zone {1}. The number you typed stands in its place on every page that reads this project.': 'جدول \u2066⁦(8-2-a)⁩\u2069 بيطبع {0} g للمنطقة {1}. الرقم اللي كتبته هو اللي بيتقرا في كل شاشة بتقرا المشروع.',
   'table (8-2-b) p.119 prints the governorates':
-      'جدول \u2066(8-2-b)\u2069 ص.119 بيطبع المحافظات',
-  'table (8-2-b) prints {0} rows for this governorate, so the zone depends on the site inside it': 'جدول \u2066(8-2-b)\u2069 بيطبع {0} سطور للمحافظة دي، فالمنطقة بتتوقف على الموقع جواها',
+      'جدول \u2066⁦(8-2-b)⁩\u2069 ص.119 بيطبع المحافظات',
+  'table (8-2-b) prints {0} rows for this governorate, so the zone depends on the site inside it': 'جدول \u2066⁦(8-2-b)⁩\u2069 بيطبع {0} سطور للمحافظة دي، فالمنطقة بتتوقف على الموقع جواها',
   'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for': 'الجدول بيطبع {0} للسطر ده وبيسيب الاختيار جوه المحافظة للموقع؛ وبيتاخد الحاكم — الأعلى — وده اللي بند 8-4-1-4 بيطلبه',
   'this governorate holds {0} printed rows, so the table does not say which one is the site':
       'المحافظة دي فيها {0} سطر مطبوع، فالجدول مابيقولش أنهي واحد الموقع',
@@ -4596,7 +4596,7 @@ const Map<String, String> _ar = {
       '«{0}»: {1} من {2} اشتراط مطبق — 7.0 مش متاح لحد ما الاشتراطات تتطبق',
   'R, and why it is this number': 'R وليه الرقم ده',
   'Where the period comes from': 'مصدر الزمن الدوري',
-  'The period is either the code formula (B-1) or one from an analysis, and the two give different T₁: 5.0 and 7.0 on R are not the only place a wrong T₁ hides. Nothing is computed until the source is chosen.': 'الزمن الدوري يا من معادلة الكود \u2066(B-1)\u2069 يا من تحليل، والاتنين بيدوا T₁ مختلف. مفيش رقم بيتحسب لحد ما المصدر يتحدد.',
+  'The period is either the code formula (B-1) or one from an analysis, and the two give different T₁: 5.0 and 7.0 on R are not the only place a wrong T₁ hides. Nothing is computed until the source is chosen.': 'الزمن الدوري يا من معادلة الكود \u2066⁦(B-1)⁩\u2069 يا من تحليل، والاتنين بيدوا T₁ مختلف. مفيش رقم بيتحسب لحد ما المصدر يتحدد.',
   'the height': 'الارتفاع',
   'the dead load': 'الحمل الدائم',
   'What the building is used for': 'المبنى بيستخدم في إيه',
@@ -4645,7 +4645,7 @@ const Map<String, String> _ar = {
   // the row names and the footnote, English
   // key and Arabic entry, so the table carries one sentence per row.
   'ECP 201/2012, table (4-1), printed pp.31-34 (PDF 52-55)':
-      'الكود المصري 201/2012، جدول (4-1)، ص.31-34 (PDF 52-55)',
+      'الكود المصري 201/2012، جدول (4-1)، ص.31-34 ⁦(PDF 52-55)⁩',
   'For roofs, both the uniform and the concentrated cases of the actual loads are taken, so that the greatest effect on the structural elements is covered.': 'عند حساب الأحمال على الأسقف، يتم أخذ حالات التحميل لكل من الأحمال المنتظمة والمركزة الناتجة عن الأحمال الفعلية بحيث تعطى أقصى تأثير على العناصر الإنشائية.',
   'Roof, horizontal, not accessible: flexible': 'سطح أفقي لا يمكن الوصول إليه: مرن',
   'Roof, horizontal, not accessible: rigid': 'سطح أفقي لا يمكن الوصول إليه: جاسئ',
@@ -4759,7 +4759,7 @@ const Map<String, String> _ar = {
   'Regular in elevation, 8-6-3-3': 'منتظم في المسقط الرأسي، 8-6-3-3',
   'Plan length, L, along the force': 'طول المسقط L في اتجاه القوة',
   'Plan width, B, the resisting lever': 'عرض المسقط B، ذراع المقاومة',
-  'The code formula (B-1)': 'معادلة الكود \u2066(B-1)\u2069',
+  'The code formula (B-1)': 'معادلة الكود \u2066⁦(B-1)⁩\u2069',
   'An analysis': 'تحليل',
   'The period from the analysis': 'الزمن الدوري من التحليل',
   'The participating mass ratio': 'نسبة الكتلة المشاركة',
@@ -4780,10 +4780,10 @@ const Map<String, String> _ar = {
   'class': 'فئة',
   'The period T₁': 'الزمن الدوري T₁',
   'From (B-1): C_t × H^0.75, H from the top of the foundation':
-      'من \u2066(B-1)\u2069: C_t × H^0.75، وH من سطح الأساس',
+      'من \u2066⁦(B-1)⁩\u2069: C_t × H^0.75، وH من سطح الأساس',
   'From the analysis, under the 1.2 × (B-1) cap':
-      'من التحليل، تحت سقف 1.2 × \u2066(B-1)\u2069',
-  'The design spectrum S_d(T₁)': 'الطيف التصميمي S_d\u2066(T₁)\u2069',
+      'من التحليل، تحت سقف 1.2 × \u2066⁦(B-1)⁩\u2069',
+  'The design spectrum S_d(T₁)': 'الطيف التصميمي S_d\u2066⁦(T₁)⁩\u2069',
   'Equation ({0}), and the 0.20 a_g γ_I floor governs it':
       'المعادلة ({0})، والأرضية 0.20 ⁦a_g⁩ γ⁦_I⁩ هي الحاكمة',
   'Equation ({0})': 'المعادلة ({0})',
@@ -4810,7 +4810,7 @@ const Map<String, String> _ar = {
   '0.10 ≤ θ ≤ 0.20: the forces are multiplied by 1/(1-θ)':
       '0.10 ≤ θ ≤ 0.20: القوى مضروبة في 1/(1−θ)',
   '0.20 < θ ≤ 0.30: a P-Delta analysis is required':
-      '0.20 < θ ≤ 0.30: تحليل \u2066(P-Δ)\u2069 مطلوب',
+      '0.20 < θ ≤ 0.30: تحليل \u2066⁦(P-Δ)⁩\u2069 مطلوب',
   'θ > 0.30: not permitted': '\u2066θ > 0.30\u2069: غير مسموح',
   'Base shear': 'القص القاعدي',
   // The seismic drawing.
@@ -4830,7 +4830,7 @@ const Map<String, String> _ar = {
   'Change': 'تغيير',
   'Clear': 'مسح',
   'Table (8-2-b) p.119: the zone of each place':
-      'جدول \u2066(8-2-b)\u2069 p.119: منطقة كل مكان',
+      'جدول \u2066⁦(8-2-b)⁩\u2069 p.119: منطقة كل مكان',
   'Search a governorate or a city': 'دور على محافظة أو مدينة',
   'not entered': 'مش مدخل',
   'Regular': 'منتظم',
@@ -4858,12 +4858,12 @@ const Map<String, String> _ar = {
   'The vertical spectrum has its own table, T_C 0.15 s and a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. It is not computed on this page.': 'الطيف الرأسي له جدوله الخاص: ⁦T_C⁩ = 0.15 ث ومعامل 3.0 مقابل من 0.25 إلى 0.6 و2.5 للأفقي. مش بيتحسب في الصفحة دي.',
   'The multimodal method': 'التحليل متعدد الأنماط',
   'An irregular building is refused above, and the method the chapter sends it to is not implemented, so it gets no base shear here.': 'المبنى غير المنتظم مرفوض فوق، والطريقة اللي الباب بيحوله لها مش منفذة، فمفيش قص قاعدي ليه هنا.',
-  'The P-Delta analysis': 'تحليل \u2066(P-Δ)\u2069',
+  'The P-Delta analysis': 'تحليل \u2066⁦(P-Δ)⁩\u2069',
   'When 0.20 < theta <= 0.30 the chapter asks for a second-order analysis. The module has P_tot and V_tot per storey; the second-order displacement is what is missing.': 'لما \u20660.20 < θ ≤ 0.30\u2069 الباب بيطلب تحليل من الدرجة التانية. الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من الدرجة التانية.',
   'The elastic drift': 'الإزاحة المرنة',
   'The module runs no analysis: d_e per storey is the engineer\'s number from his own model, and without it there is no theta and no drift check.': 'الموديول مابيشغلش تحليل: الإزاحة المرنة ⁦d_e⁩ لكل دور رقم المهندس من موديله، ومن غيرها مفيش θ ولا فحص إزاحة.',
   'The map of figure 8-1': 'خريطة شكل (8-1)',
-  'The contours are not digitised. A place table (8-2-b) does not name needs a_g typed from the map.': 'الكنتورات مش مرقمنة. المكان اللي جدول \u2066(8-2-b)\u2069 مابيسميهوش محتاج a_g مكتوبة من الخريطة.',
+  'The contours are not digitised. A place table (8-2-b) does not name needs a_g typed from the map.': 'الكنتورات مش مرقمنة. المكان اللي جدول \u2066⁦(8-2-b)⁩\u2069 مابيسميهوش محتاج a_g مكتوبة من الخريطة.',
   'The element actions': 'قوى العناصر',
   'The column moments, the joint capacity and the two directions are in the engine and on no screen yet.': 'عزوم الأعمدة وسعة الوصلة والاتجاهين موجودين في المحرك ومفيش شاشة بتعرضهم لسه.',
   'Plan length L is not entered, so e_ai and the torsional moment of every storey are not computed.':
@@ -4881,8 +4881,8 @@ const Map<String, String> _ar = {
   'Stopped here: {0} — {1}': 'وقفت هنا: {0} — {1}',
   'WHAT THE CODE REFUSES': 'اللي الكود بيرفضه',
   'a_g': '‏a_g',
-  'Table (8-2-b) p.119': 'جدول \u2066(8-2-b)\u2069 p.119',
-  'Table (8-2-a) p.116': 'جدول \u2066(8-2-a)\u2069 p.116',
+  'Table (8-2-b) p.119': 'جدول \u2066⁦(8-2-b)⁩\u2069 p.119',
+  'Table (8-2-a) p.116': 'جدول \u2066⁦(8-2-a)⁩\u2069 p.116',
   'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}':
       'T_B {0} · T_D {1} · γ_I {2} · ν {3} · R {4}',
   'The storey drift': 'الحركة النسبية للدور',
@@ -7011,15 +7011,15 @@ const Map<String, String> _ar = {
   'A flat slab is not permitted inside a frame of adequate ductility':
       'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
   'Equation (B-1) for structures up to 60 m high':
-      'المعادلة \u2066(B-1)\u2069 للمنشآت حتى ارتفاع 60 مترا',
+      'المعادلة \u2066⁦(B-1)⁩\u2069 للمنشآت حتى ارتفاع 60 مترا',
   'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis':
-      'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة \u2066(P-Δ)\u2069',
+      'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة \u2066⁦(P-Δ)⁩\u2069',
   'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
       'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
   'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
       'وصلة سطح: عمود واحد تحت العقدة، فΣ⁦M_c⁩ = سعة العمود = {0} ك⁦N.⁩م. الضغط المحوري {1} من ⁦A_g⁩ ⁦f_cu⁩ فوق 0٫04، فالشرط مطلوب: Σ⁦M_c⁩ = {2} ك⁦N.⁩م مقابل 1٫2 × Σ⁦M_g⁩ = {3} ك⁦N.⁩م.',
   'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118':
-      'المناطق الزلزالية — جدول \u2066(8-2-a)\u2069 وخريطة شكل (8-1) p.118',
+      'المناطق الزلزالية — جدول \u2066⁦(8-2-a)⁩\u2069 وخريطة شكل (8-1) p.118',
   'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
       'الضغط المحوري {1} من ⁦A_g⁩ ⁦f_cu⁩ فوق 0٫04، فالشرط مطلوب: Σ⁦M_c⁩ = {2} ك⁦N.⁩م مقابل 1٫2 × Σ⁦M_g⁩ = {3} ك⁦N.⁩م.',
   'The beam axis to the centre of the column section ≤ a quarter of the column dimension, measured perpendicular to the beam axis':
@@ -7041,7 +7041,7 @@ const Map<String, String> _ar = {
   'The least side of the column section is not less than 300 mm':
       'أصغر بعد في قطاع العمود لا يقل عن 300 مم',
   'The period from an analysis may not exceed 1.2 × the (B-1) value':
-      'T من التحليل يجب ألا يزيد عن 1.2 × قيمة \u2066(B-1)\u2069',
+      'T من التحليل يجب ألا يزيد عن 1.2 × قيمة \u2066⁦(B-1)⁩\u2069',
   'The period must come with a participating mass above 90 %':
       'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
   'The ratio of the least side to the greatest is preferably not less than 0.40':
