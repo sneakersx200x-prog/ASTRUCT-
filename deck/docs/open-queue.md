@@ -12,10 +12,14 @@
    so a character changed in a key cuts tr() off from every caller and turns
    every Arabic page English.
 5. `0022` (end releases) then `0023` (C08 and C09) then `0024` (the seven closed
-   forms and the STILL guard). Capabilities, so full review like 0021.
+   forms and the STILL guard) then `0025` (every load perturbed, and the STILL
+   list falls from 39 to 27 because twelve of the entries had stopped being
+   true). Capabilities, so full review like 0021.
 6. `fb` and `w`, the last two seismic steps.
 7. A full CI run, and `suite_ceiling` rebuilt in the shape 0021 prints: every
-   class named, the number and the words from the same lengths.
+   class named, the number and the words from the same lengths. Carry both
+   numbers - 272 facts and 221 movement questions - not one: a single number
+   hides that there are two questions.
 8. Build 67.
 
 ## Rules that came out of this run
