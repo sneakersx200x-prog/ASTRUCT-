@@ -330,7 +330,7 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C13', 'C14', 'C16', 'C17', 'C18', 'C19'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C13', 'C14', 'C16', 'C17', 'C18', 'C19', 'C08', 'C09'}
 
 # Every case that does NOT compute says why. Three kinds, because they mean
 # three different things to whoever reads the count:
@@ -341,10 +341,6 @@ COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12'
 # verify.py refuses a literal case with no entry here, the same way it refuses a
 # computed case whose quantities do not move. Silence used to read as a pass.
 NOT_COMPUTED = {
-    'C08': ('capability',
-            'the solver has no end release: every member is rigidly jointed, so a pin-jointed truss would carry bending at its joints'),
-    'C09': ('capability',
-            'the same missing end release, needed on all four bars of the cross-braced panel'),
 }
 
 # ============================================================ C01  Simply supported beam, central point load
@@ -572,41 +568,88 @@ def c7(p=0.0):
 #   method of joints: R = P/2 ; top chord -P ; diagonals +/-P/sqrt(2) ; bottom chord +P/2
 #   delta_crown_y = -P*L_eff^3/(48 EI_eff) style closed form; see the case text
 # inputs: {"panel_m": 3.0, "height_m": 3.0, "span_m": 12.0, "A_m2": 0.002, "E_kN_m2": 30000000.0, "P_kN": 40.0}
-def c8():
+def _pratt(P):
+    """4-panel Pratt truss: bottom n1..n5 at x = 0,3,6,9,12, top n6..n8 at x = 3,6,9.
+
+    Every member is a bar (I = 0) released at both ends, so the solver carries no
+    bending into it - that is what makes it a truss rather than a rigid frame.
+    """
+    E, A = 3.0e7, 0.002
+    nodes = [(0.0, 0.0), (3.0, 0.0), (6.0, 0.0), (9.0, 0.0), (12.0, 0.0),
+             (3.0, 3.0), (6.0, 3.0), (9.0, 3.0)]
+    pairs = [(0, 1), (1, 2), (2, 3), (3, 4),        # bottom chord
+             (5, 6), (6, 7),                         # top chord
+             (1, 5), (2, 6), (3, 7),                 # verticals
+             (0, 5), (5, 2), (2, 7), (7, 4)]         # diagonals
+    members = [(a, b, E, A, 0.0) for (a, b) in pairs]
+    fixed = {0: (True, True, False), 4: (False, True, False)}
+    rel = {mi: (True, True) for mi in range(len(members))}
+    return _solve(nodes, members, fixed, loads=[(2, 0.0, -P, 0.0)], releases=rel)
+
+
+def c8(p=0.0):
+    """4-panel Pratt truss, 13 bars, statically determinate.
+
+    The bar force is read as -ends_i (the solver's end force is the opposite sign
+    to tension-positive) and the j end is the twin, so the two routes to the same
+    force are the two ends of the same member.
+    """
+    sol = _pratt(40.0 + p)
+    ends = sol['ends']
     return [
-        q('R_Ay', 20.0, 'kN'),
-        q('R_Ey', 20.0, 'kN'),
-        q('N_B1B2', 20.000000000000064, 'kN'),
-        q('N_B2B3', 20.000000000000064, 'kN'),
-        q('N_T1T2', -40.00000000000011, 'kN'),
-        q('N_T2T3', -40.00000000000011, 'kN'),
-        q('N_vertical_B2T1', 0.0, 'kN'),
-        q('N_D1_B1T1', -28.284271247461973, 'kN'),
-        q('N_D2_T1B3', 28.284271247461966, 'kN'),
-        q('N_D4_T3B5', -28.284271247461998, 'kN'),
-        q('delta_crown_y', -0.01165685424949241, 'm'),
-        q('delta_support_E_x', 0.004000000000000014, 'm'),
+        q('R_Ay', sol['R'][1], 'kN'),
+        q('R_Ey', sol['R'][3 * 4 + 1], 'kN'),
+        q('N_B1B2', -ends[0][0], 'kN'),
+        q('N_B2B3', -ends[1][0], 'kN'),
+        q('N_T1T2', -ends[4][0], 'kN'),
+        q('N_T2T3', -ends[5][0], 'kN'),
+        q('N_vertical_B2T1', -ends[6][0], 'kN'),
+        q('N_D1_B1T1', -ends[9][0], 'kN'),
+        q('N_D2_T1B3', -ends[10][0], 'kN'),
+        q('N_D4_T3B5', -ends[12][0], 'kN'),
+        q('delta_crown_y', sol['u'][3 * 2 + 1], 'm'),
+        q('delta_support_E_x', sol['u'][3 * 4], 'm'),
     ]
+
 
 # ============================================================ C09  Statically indeterminate truss (cross-braced panel)
 #   one redundant (force method): the cross-braced panel carries P between the two diagonals
 #   N_AB = 26.893398 kN etc.; exact closed form in the case text
 # inputs: {"panel_m": 3.0, "A_m2": 0.002, "E_kN_m2": 30000000.0, "P_kN": 30.0}
-def c9():
+def _cross_braced(P):
+    """Single square panel with both diagonals: A(0,0) B(3,0) C(3,3) D(0,3)."""
+    E, A = 3.0e7, 0.002
+    nodes = [(0.0, 0.0), (3.0, 0.0), (3.0, 3.0), (0.0, 3.0)]
+    pairs = [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]
+    members = [(a, b, E, A, 0.0) for (a, b) in pairs]
+    fixed = {0: (True, True, False), 1: (False, True, False)}
+    rel = {mi: (True, True) for mi in range(len(members))}
+    return _solve(nodes, members, fixed, loads=[(1, P, 0.0, 0.0)], releases=rel)
+
+
+def c9(p=0.0):
+    """Cross-braced panel: one redundant, both diagonals carrying the shear.
+
+    Six bars, all pin-ended, so the panel is a truss and the redundancy is real -
+    a rigid-jointed square would be a different structure with different forces.
+    """
+    sol = _cross_braced(30.0 + p)
+    ends = sol['ends']
     return [
-        q('R_Ax', -30.0, 'kN'),
-        q('R_Ay', 0.0, 'kN'),
-        q('R_By', 0.0, 'kN'),
-        q('N_AB', 26.89339828220179, 'kN'),
-        q('N_BC', -3.1066017177982146, 'kN'),
-        q('N_CD', -3.106601717798214, 'kN'),
-        q('N_DA', -3.1066017177982146, 'kN'),
-        q('N_AC', 4.393398282201787, 'kN'),
-        q('N_BD', 4.393398282201787, 'kN'),
-        q('delta_B_x', 0.0013446699141100894, 'm'),
-        q('delta_C_x', 0.0005946699141100893, 'm'),
-        q('delta_C_y', -0.00015533008588991074, 'm'),
+        q('R_Ax', sol['R'][0], 'kN'),
+        q('R_Ay', sol['R'][1], 'kN'),
+        q('R_By', sol['R'][3 * 1 + 1], 'kN'),
+        q('N_AB', -ends[0][0], 'kN'),
+        q('N_BC', -ends[1][0], 'kN'),
+        q('N_CD', -ends[2][0], 'kN'),
+        q('N_DA', -ends[3][0], 'kN'),
+        q('N_AC', -ends[4][0], 'kN'),
+        q('N_BD', -ends[5][0], 'kN'),
+        q('delta_B_x', sol['u'][3 * 1], 'm'),
+        q('delta_C_x', sol['u'][3 * 2], 'm'),
+        q('delta_C_y', sol['u'][3 * 2 + 1], 'm'),
     ]
+
 
 # ============================================================ C10  Portal frame, pinned bases
 #   pinned-base portal: slope-deflection with A -> infinity
