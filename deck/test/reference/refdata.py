@@ -63,10 +63,18 @@ def _shape_slope(xi, L):
             -2 * x / L + 3 * x2 / l2]
 
 
-def _fef(L, udls, points, couples):
+def _fef(L, udls, points, couples, audls=()):
     f = [0.0] * 6
     gx = [-0.7745966692414834, 0.0, 0.7745966692414834]
     gw = [5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0]
+    for (a, b, q0, q1) in audls:
+        span = b - a
+        for g in range(3):
+            t = a + span * (gx[g] + 1) / 2
+            q = q0 + (q1 - q0) * ((t - a) / span) if span > 0 else q0
+            w = gw[g] * (span / 2)
+            f[0] += (1 - t / L) * q * w
+            f[3] += (t / L) * q * w
     for (a, b, q0, q1) in udls:
         span = b - a
         for g in range(3):
@@ -87,7 +95,8 @@ def _fef(L, udls, points, couples):
     return f
 
 
-def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=None):
+def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=None,
+           audls=None):
     """nodes [(x,y)]; members [(i,j,E,A,I)]; fixed {node:(fx,fy,fr)}.
 
     udls/points/couples are per member index: {mi: [(a,b,q0,q1)]}, {mi: [(a,p)]},
@@ -98,6 +107,7 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
     udls = udls or {}
     points = points or {}
     couples = couples or {}
+    audls = audls or {}
     n = len(nodes)
     nd = 3 * n
     K = [[0.0] * nd for _ in range(nd)]
@@ -129,7 +139,8 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
                     for qq in range(6):
                         v += T[p][r] * kl[p][qq] * T[qq][cc]
                 kg[r][cc] = v
-        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []))
+        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []),
+                   audls.get(mi, []))
         fefG = [sum(T[p][r] * fef[p] for p in range(6)) for r in range(6)]
         dofs = [3 * i, 3 * i + 1, 3 * i + 2, 3 * j, 3 * j + 1, 3 * j + 2]
         for r in range(6):
@@ -170,10 +181,11 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
         dl = [c * dg[0] + s * dg[1], -s * dg[0] + c * dg[1], dg[2],
               c * dg[3] + s * dg[4], -s * dg[3] + c * dg[4], dg[5]]
         kl = _k_local(E, A_, I, L)
-        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []))
+        fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []),
+                   audls.get(mi, []))
         ends.append([sum(kl[r][k] * dl[k] for k in range(6)) - fef[r] for r in range(6)])
     return dict(u=u, R=R, ends=ends, geo=geo, members=members, udls=udls,
-                points=points, couples=couples)
+                points=points, couples=couples, audls=audls)
 
 
 def _sec(sol, mi, x, side="right"):
@@ -245,7 +257,7 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16'}
 
 # ============================================================ C01  Simply supported beam, central point load
 #   R_A = R_B = P/2 ; M_mid = P*L/4 ; V left/right of the load = +/-P/2
@@ -579,25 +591,54 @@ def c11(p=0.0):
 
 
 # ============================================================ C12  Gable frame, pinned bases
-#   gable frame, pinned bases, 11 free DOF; direct stiffness only
+#   gable frame, pinned bases, 11 free DOF; no closed form once axial is in
+#   the rafter load is w per metre of HORIZONTAL projection, so on the member's
+#   own axes it is a transverse -w cos^2 plus an axial -/+ w sin cos - the axial
+#   part is the reason _solve carries audls at all
 #   flat-ridge limit reproduces the portal frame of case 10 to 0.06 %
 # inputs: {"span_m": 12.0, "eave_m": 4.0, "ridge_m": 6.0, "w_kN_m": 10.0, "H_kN": 15.0, "E_kN_m2": 30000000.0, "A_m2": 0.09, "I_m4": 0.001}
-def c12():
+def _gable(w, H):
+    """Gable frame, pinned bases: A(0,0) B(0,4) C(6,6) D(12,4) E(12,0)."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (0.0, 4.0), (6.0, 6.0), (12.0, 4.0), (12.0, 0.0)]
+    members = [(0, 1, E, A, I), (1, 2, E, A, I), (2, 3, E, A, I), (3, 4, E, A, I)]
+    fixed = {0: (True, True, False), 4: (True, True, False)}
+    # the rafter load is w per metre of HORIZONTAL projection, so on the member's
+    # own axes it is a transverse -w cos^2 and an axial -/+ w sin cos
+    Lr = 40.0 ** 0.5
+    c, s = 6.0 / Lr, 2.0 / Lr
+    trans = {1: [(0.0, Lr, -w * c * c, -w * c * c)],
+             2: [(0.0, Lr, -w * c * c, -w * c * c)]}
+    axial = {1: [(0.0, Lr, -w * s * c, -w * s * c)],
+             2: [(0.0, Lr, w * s * c, w * s * c)]}
+    lat = [(1, H, 0.0, 0.0)]
+    return dict(grav=_solve(nodes, members, fixed, udls=trans, audls=axial),
+                lat=_solve(nodes, members, fixed, loads=lat),
+                both=_solve(nodes, members, fixed, loads=lat, udls=trans, audls=axial))
+
+
+def c12(p=0.0):
+    w, H = 10.0 + p, 15.0
+    Lr = 40.0 ** 0.5
+    grav = _gable(w, H)['grav']
+    lat = _gable(w, H)['lat']
+    both = _gable(w, H)['both']
     return [
-        q('gravity_M_rafter_at_B', -87.74071301702976, 'kN*m', 1e-09),
-        q('gravity_M_ridge', 48.388930474454725, 'kN*m', 1e-09),
-        q('gravity_R_Ax', 21.935178254257444, 'kN', 1e-09),
-        q('gravity_R_Ay', 59.99999999999993, 'kN', 1e-09),
-        q('gravity_ux_B', -0.006892296075750181, 'm', 1e-09),
-        q('gravity_uy_ridge', -0.020990194673399753, 'm', 1e-09),
-        q('lateral_M_col_top', 35.58217030347235, 'kN*m', 1e-09),
-        q('lateral_ux_B', 0.014323747501386696, 'm', 1e-09),
-        q('combined_R_Ax', 13.039635678389356, 'kN', 1e-09),
-        q('combined_R_Ay', 54.99999999999991, 'kN', 1e-09),
-        q('combined_R_Ex', -28.039635678389345, 'kN', 1e-09),
-        q('combined_R_Ey', 64.99999999999986, 'kN', 1e-09),
-        q('combined_M_rafter_CD_at_D', -112.1585427135573, 'kN*m', 1e-09),
+        q('gravity_M_rafter_at_B', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
+        q('gravity_M_ridge', _sec(grav, 1, Lr, 'left')[2], 'kN*m'),
+        q('gravity_R_Ax', grav['R'][0], 'kN'),
+        q('gravity_R_Ay', grav['R'][1], 'kN'),
+        q('gravity_ux_B', grav['u'][3], 'm'),
+        q('gravity_uy_ridge', grav['u'][3 * 2 + 1], 'm'),
+        q('lateral_M_col_top', lat['ends'][0][5], 'kN*m'),
+        q('lateral_ux_B', lat['u'][3], 'm'),
+        q('combined_R_Ax', both['R'][0], 'kN'),
+        q('combined_R_Ay', both['R'][1], 'kN'),
+        q('combined_R_Ex', both['R'][3 * 4], 'kN'),
+        q('combined_R_Ey', both['R'][3 * 4 + 1], 'kN'),
+        q('combined_M_rafter_CD_at_D', _sec(both, 2, Lr, 'left')[2], 'kN*m'),
     ]
+
 
 # ============================================================ C13  Three-hinged parabolic arch
 #   three-hinged parabolic arch, y = 4h x(L-x)/L^2: H = P L/(4h) = 100 kN
@@ -637,43 +678,86 @@ def c14():
 #   two spans 6 + 9 m: M_B = -w(L1^3+L2^3)/(8(L1+L2)) = -78.75
 #   reactions from statics with that M_B; case 2 = only the 9 m span loaded
 # inputs: {"L1_m": 6.0, "L2_m": 9.0, "w_kN_m": 10.0, "EI_kNm2": 30000.0}
-def c15():
+def _beam_two_span(w1, w2):
+    """Two-span continuous beam A(0) - B(6) - C(15): pin at A, rollers at B and C."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (6.0, 0.0), (15.0, 0.0)]
+    members = [(0, 1, E, A, I), (1, 2, E, A, I)]
+    fixed = {0: (True, True, False), 1: (False, True, False), 2: (False, True, False)}
+    udls = {0: [(0.0, 6.0, -w1, -w1)], 1: [(0.0, 9.0, -w2, -w2)]}
+    return _solve(nodes, members, fixed, udls=udls)
+
+
+def c15(p=0.0):
+    w = 10.0 + p
+    both = _beam_two_span(w, w)
+    long_only = _beam_two_span(0.0, w)
     return [
-        q('R_A', 16.875, 'kN', 1e-09),
-        q('R_B', 96.875, 'kN', 1e-09),
-        q('R_C', 36.25, 'kN', 1e-09),
-        q('M_at_B_internal', -78.75, 'kN*m', 1e-09),
-        q('M_at_x_3', 5.625, 'kN*m', 1e-09),
-        q('M_at_x_9', 37.5, 'kN*m', 1e-09),
-        q('case2_M_at_B_internal', -60.75, 'kN*m', 1e-09),
-        q('case2_R_A', -10.125, 'kN', 1e-09),
-        q('case2_R_B', 61.875, 'kN', 1e-09),
-        q('case2_R_C', 38.25, 'kN', 1e-09),
-        q('stiff_R_B', 96.87499999999983, 'kN', 1e-09),
-        q('stiff_R_B_case2', 61.87499999999983, 'kN', 1e-09),
+        q('R_A', both['R'][1], 'kN'),
+        q('R_B', both['R'][3 + 1], 'kN'),
+        q('R_C', both['R'][3 * 2 + 1], 'kN'),
+        q('M_at_B_internal', _sec(both, 0, 6.0, 'left')[2], 'kN*m'),
+        q('M_at_x_3', _sec(both, 0, 3.0, 'right')[2], 'kN*m'),
+        q('M_at_x_9', _sec(both, 1, 3.0, 'right')[2], 'kN*m'),
+        q('case2_M_at_B_internal', _sec(long_only, 0, 6.0, 'left')[2], 'kN*m'),
+        q('case2_R_A', long_only['R'][1], 'kN'),
+        q('case2_R_B', long_only['R'][3 + 1], 'kN'),
+        q('case2_R_C', long_only['R'][3 * 2 + 1], 'kN'),
+        # the twin is a second route to the same reaction: the jump in shear
+        # across B, read from the section forces, not from the reaction vector
+        q('stiff_R_B', _sec(both, 1, 0.0, 'right')[1] - _sec(both, 0, 6.0, 'left')[1], 'kN'),
+        q('stiff_R_B_case2',
+          _sec(long_only, 1, 0.0, 'right')[1] - _sec(long_only, 0, 6.0, 'left')[1], 'kN'),
     ]
+
 
 # ============================================================ C16  Two-storey single-bay frame
 #   two-storey frame, 12 free DOF: direct stiffness only
 #   global equilibrium, joint equilibrium and K.u = P residual checked in the case text
 # inputs: {"h_m": 3.5, "L_m": 6.0, "H1_kN": 20.0, "H2_kN": 15.0, "w_kN_m": 12.0, "EI_kNm2": 30000.0, "EA_kN": 2700000.0}
-def c16():
+def _frame_two_storey(H1, H2, w):
+    """Two-storey single bay, fixed bases: A(0,0) B(0,3.5) C(6,3.5) D(6,0) E(0,7) F(6,7)."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (0.0, 3.5), (6.0, 3.5), (6.0, 0.0), (0.0, 7.0), (6.0, 7.0)]
+    members = [(0, 1, E, A, I), (1, 2, E, A, I), (3, 2, E, A, I),
+               (1, 4, E, A, I), (4, 5, E, A, I), (5, 2, E, A, I)]
+    fixed = {0: (True, True, True), 3: (True, True, True)}
+    loads = [(1, H1, 0.0, 0.0), (4, H2, 0.0, 0.0)]
+    udls = {1: [(0.0, 6.0, -w, -w)], 4: [(0.0, 6.0, -w, -w)]}
+    return _solve(nodes, members, fixed, loads=loads, udls=udls)
+
+
+def c16(p=0.0):
+    """Two-storey single bay, fixed bases.
+
+    Two conventions live in this case, so each key says which one it is:
+      * a beam or column TOP moment is the internal moment on the named side
+        (_sec), the same reading C10, C11 and C12 use;
+      * a column BASE moment is the member-end force at the base - the moment
+        the column delivers to its foundation, which is the reaction moment
+        negated. For A that is ends[0][2] and for D it is -R_Dz; both are
+        written the same way here instead of one being negated to agree.
+    """
+    w = 12.0 + p
+    sol = _frame_two_storey(20.0, 15.0, w)
+    ends = sol['ends']
     return [
-        q('R_Ax', -12.946968223621088, 'kN', 1e-09),
-        q('R_Ay', 56.0060741886163, 'kN', 1e-09),
-        q('R_Az', 34.2058369206605, 'kN*m', 1e-09),
-        q('R_Dx', -22.053031776379306, 'kN', 1e-09),
-        q('R_Dy', 87.99392581138369, 'kN', 1e-09),
-        q('R_Dz', 44.830608211039774, 'kN*m', 1e-09),
-        q('drift_1st', 0.0038997958013695525, 'm', 1e-09),
-        q('drift_2nd', 0.0037453691017961133, 'm', 1e-09),
-        q('M_colAB_base', -34.20583692066051, 'kN*m', 1e-09),
-        q('M_colAB_top', 11.1085518620133, 'kN*m', 1e-09),
-        q('M_beamBC_left', -1.9830597300649373, 'kN*m', 1e-09),
-        q('M_beamBC_right', -63.82096035516285, 'kN*m', 1e-09),
-        q('M_colDC_base', -44.83060821103959, 'kN*m', 1e-09),
-        q('M_beamEF_right', -46.05101721658653, 'kN*m', 1e-09),
+        q('R_Ax', sol['R'][0], 'kN'),
+        q('R_Ay', sol['R'][1], 'kN'),
+        q('R_Az', sol['R'][2], 'kN*m'),
+        q('R_Dx', sol['R'][3 * 3], 'kN'),
+        q('R_Dy', sol['R'][3 * 3 + 1], 'kN'),
+        q('R_Dz', sol['R'][3 * 3 + 2], 'kN*m'),
+        q('drift_1st', sol['u'][3], 'm'),
+        q('drift_2nd', sol['u'][3 * 4] - sol['u'][3], 'm'),
+        q('M_colAB_base', -sol['R'][2], 'kN*m'),
+        q('M_colAB_top', ends[0][5], 'kN*m'),
+        q('M_beamBC_left', _sec(sol, 1, 0.0, 'right')[2], 'kN*m'),
+        q('M_beamBC_right', ends[1][5], 'kN*m'),
+        q('M_colDC_base', -sol['R'][3 * 3 + 2], 'kN*m'),
+        q('M_beamEF_right', ends[4][5], 'kN*m'),
     ]
+
 
 # ============================================================ C17  Moving loads: influence lines, two-span continuous beam
 #   two-span continuous beam, unit load at z, a = distance from the FAR support of the loaded span
