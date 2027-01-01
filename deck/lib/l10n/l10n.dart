@@ -63,6 +63,61 @@ const String kPanelledSlabThicknessBasis =
     'factors are {3}: {4}.';
 
 const Map<String, String> _ar = {
+  // The tools tab's own member: the page the engineer types into, and the
+  // sentences it answers with. Written here and not at the call site because
+  // the map is where a sentence lives in this tree, and a sentence beside the
+  // widget is a sentence nothing translates.
+  'Your member': 'عضو من عندك',
+  'Reference cases': 'حالات مرجعية',
+  'The member you enter': 'العضو اللي بتدخله',
+  'the span, the section and the two supports; every number under it is the '
+      "kernel's answer, not a drawing of it":
+      'البحر والقطاع والركيزتين؛ وكل رقم تحته جواب المحرك نفسه، مش رسمة ليه',
+  'Section width': 'عرض القطاع',
+  'Section depth': 'عمق القطاع',
+  'Modulus of elasticity': 'معامل المرونة',
+  'The load on the member': 'الحمل على العضو',
+  'leave a field empty and its load is not on the member':
+      'سيب أي خانة فاضية وحملها مش على العضو',
+  'Uniform load': 'حمل منتظم',
+  'Its position from the left end': 'مكانه من الطرف الشمال',
+  'Applied moment, counter-clockwise positive':
+      'عزم مسلط، عكس عقارب الساعة بالموجب',
+  'The station the section is read at': 'القطاع اللي بيتقرا عنده',
+  'every load is entered downward-positive; the sign is turned over once, '
+      'where the model is built':
+      'كل حمل بيتكتب لتحت بالموجب؛ والإشارة بتتقلب مرة واحدة عند بناء الموديل',
+  'The answer': 'الجواب',
+  'No load on the model, so there is nothing to analyse':
+      'مفيش حمل على الموديل، فمفيش حاجة تتحلل',
+  'the geometry above stands; the numbers wait for a load':
+      'الهندسة اللي فوق زي ما هي، والأرقام مستنية حمل',
+  'the count the kernel refuses on': 'العد اللي المحرك بيرفض عنده',
+  'Reactions': 'ردود الفعل',
+  'Internal forces at the member ends': 'القوى الداخلية عند نهايات العضو',
+  'At the station': 'عند القطاع',
+  'The governing values': 'القيم الحاكمة',
+  "the kernel's numbers, each one named with its end and the face it was "
+      'read on':
+      'أرقام المحرك، وكل واحد منها مكتوب باسم طرفه والوش اللي اتقرا عليه',
+  'the internal moment is sagging positive and the reaction moment is the '
+      'one the support applies to the member':
+      'العزم الداخلي بالموجب لما يكون سفلي، وعزم رد الفعل هو اللي الركيزة '
+      'بتطبقه على العضو',
+  'there is no closed form beside these rows: this is the member you '
+      'entered, and the check on it is the reference cases':
+      'مفيش معادلة مغلقة جنب الصفوف دي: ده العضو اللي انت دخلته، والتحقق منه '
+      'في الحالات المرجعية',
+  'A member of zero length': 'عضو طوله صفر',
+  'Not enough support: the model is a mechanism':
+      'مفيش سند كافي: الموديل ميكانيزم',
+  'A moment at a pinned node': 'عزم عند عقدة مفصلية',
+  'A load outside the member': 'حمل بره العضو',
+  'Two supports at one point': 'ركيزتين في نقطة واحدة',
+  'A negative stiffness or area': 'عزم قصور أو مساحة سالبة',
+  'The kernel refused the model': 'المحرك رفض الموديل',
+  'the span and the section have to be lengths before the member exists':
+      'البحر والقطاع لازم يكونوا أطوال قبل ما العضو يبقى موجود',
   kPanelledDepthBasis:
       'تطبيق | الرمز من الكود: الملحق 3، البند م-3-5، صفحة \u2066PDF '
       '410\u2069 بتطبع \u2066d = «العمق الفعال للقطاع»\u2069، ومفيش بند '

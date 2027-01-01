@@ -5,6 +5,8 @@ import '../../l10n/l10n.dart';
 import '../../diagnostics/frame_log.dart';
 import '../../diagnostics/frame_summary_card.dart';
 import 'feedback_card.dart';
+import 'kernel_number.dart';
+import 'own_member.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -57,25 +59,7 @@ class _Row {
   /// `37.5`, `-45`, `25.31`, `3.471`. A fixed four decimals printed `-0.0023`
   /// for 0.002335 - the digits that carry the answer were rounded away - and
   /// `6.0000` for a span that is exactly six.
-  static String fmt(double v) {
-    if (v.isNaN || v.isInfinite) return '—';
-    final double a = v.abs();
-    if (a == 0) return '0';
-    String s;
-    if (a >= 100000) {
-      s = v.toStringAsExponential(3);
-    } else if (a >= 1000) {
-      s = v.toStringAsFixed(0);
-    } else {
-      s = v.toStringAsPrecision(4);
-    }
-    if (s.contains('e')) return s;
-    if (s.contains('.')) {
-      s = s.replaceAll(RegExp(r'0+$'), '');
-      if (s.endsWith('.')) s = s.substring(0, s.length - 1);
-    }
-    return s;
-  }
+  static String fmt(double v) => kernelNumber(v);
 
   String get valueText => '${fmt(shownValue)} $unit';
   String get closedText =>
@@ -128,6 +112,11 @@ class _CaseResult {
 class _ToolsScreenState extends State<ToolsScreen> {
   String _caseId = 'propped';
 
+  /// Whether the page is the member the engineer enters or the reference cases
+  /// the kernel is held to. The member is first: it is the one the tab exists
+  /// for, and the cases are the proof behind it.
+  bool _own = true;
+
   // The three number columns, in one place: the header and every row read the
   // same three, so a header cannot drift off the column it names. The widths
   // are what a 360-wide card leaves after the label, and the value column
@@ -171,7 +160,13 @@ class _ToolsScreenState extends State<ToolsScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                  '\u2066${result.referenceCase}\u2069 · ${tr('computed here, not from a workbook')}',
+                  // The case id belongs to the reference card. On the member
+                  // the reader entered there is no reference case behind it,
+                  // and a chip that named C07 there would say the number was
+                  // checked against a case it has nothing to do with.
+                  _own
+                      ? tr('computed here, not from a workbook')
+                      : '\u2066${result.referenceCase}\u2069 · ${tr('computed here, not from a workbook')}',
                   style: ts(context, size: 10.5, color: t.muted)),
             ),
           ],
@@ -185,20 +180,41 @@ class _ToolsScreenState extends State<ToolsScreen> {
         Wrap(
           spacing: 8,
           children: <Widget>[
-            for (final (String id, String en) c in <(String, String)>[
-              ('simple', 'Simple beam'),
-              ('propped', 'Propped cantilever'),
-              ('two_span', 'Two spans'),
-            ])
-              ChoiceChip(
-                label: Text(tr(c.$2)),
-                selected: _caseId == c.$1,
-                onSelected: (_) => setState(() => _caseId = c.$1),
-              ),
+            ChoiceChip(
+              label: Text(tr('Your member')),
+              selected: _own,
+              onSelected: (_) => setState(() => _own = true),
+            ),
+            ChoiceChip(
+              label: Text(tr('Reference cases')),
+              selected: !_own,
+              onSelected: (_) => setState(() => _own = false),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        _card(context, t, ar, result),
+        if (_own) ...<Widget>[
+          const SizedBox(height: 12),
+          const OwnMemberPanel(),
+        ] else ...<Widget>[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: <Widget>[
+              for (final (String id, String en) c in <(String, String)>[
+                ('simple', 'Simple beam'),
+                ('propped', 'Propped cantilever'),
+                ('two_span', 'Two spans'),
+              ])
+                ChoiceChip(
+                  label: Text(tr(c.$2)),
+                  selected: _caseId == c.$1,
+                  onSelected: (_) => setState(() => _caseId = c.$1),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _card(context, t, ar, result),
+        ],
         // Only in a build made to be measured: the numbers have to leave the
         // phone as a picture, and this page is already a list of cards.
         if (kFrameLogEnabled) ...<Widget>[

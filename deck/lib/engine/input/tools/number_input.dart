@@ -6,7 +6,12 @@
 // "the app does not save" or "adding a project does nothing". Every number the
 // app reads from a text field goes through here.
 
-const String _arabicIndic = '0123456789';
+// The Arabic-Indic set, not the ASCII one. The constant held '0123456789'
+// while the comment above said ٠١٢٣٤٥٦٧٨٩: every digit he typed on an Arabic
+// keyboard fell through unchanged, `double.tryParse` answered null, and the
+// field read as empty. ASCII digits still pass: they are not in this set, so
+// they are written out as they came.
+const String _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
 const String _extendedIndic = '۰۱۲۳۴۵۶۷۸۹';
 
 /// The ASCII form of a number typed in any of the digit sets an Arabic keyboard
