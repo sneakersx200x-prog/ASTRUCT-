@@ -404,8 +404,6 @@ class _QuantityCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               card.markText,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: ts(context, size: 11, weight: FontWeight.w600, color: t.warn),
             ),
           ],
@@ -413,8 +411,6 @@ class _QuantityCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               card.note!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: ts(context, size: 11, color: t.muted, height: 1.3),
             ),
           ],
@@ -422,8 +418,6 @@ class _QuantityCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               card.missing ?? '',
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
               style: ts(context, size: 10.5, color: t.faint, height: 1.3),
             ),
           ],
@@ -793,10 +787,12 @@ class _FamilyTile extends StatelessWidget {
       style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.text),
     );
 
+    // The detail is where the row says what it is waiting for. Cutting it at
+    // two or three lines cut the list of missing inputs mid-sentence, and a man
+    // reading it has to know exactly what to go and fill: the row is allowed
+    // the lines it needs.
     final Widget detail = Text(
       row.computed ? (row.note ?? '') : (row.missing == null ? '' : tr(row.missing!)),
-      maxLines: narrow ? 3 : 2,
-      overflow: TextOverflow.ellipsis,
       style: ts(context,
           size: 10.5, color: failed ? t.warn : t.faint, height: 1.35),
     );
