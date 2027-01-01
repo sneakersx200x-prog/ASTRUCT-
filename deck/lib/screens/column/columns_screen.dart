@@ -227,6 +227,31 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     );
   }
 
+  /// How many columns the design holds, or why it holds none.
+  ///
+  /// The subtitle printed `0 columns` for every state that was not a design
+  /// with rows - not asked for yet, being computed, and a design that came back
+  /// empty - and a reader takes a zero as a fact about the building. The design
+  /// already knows why it is empty: [ColumnsDesign.whyEmptyReasons] names the
+  /// exit, in order, as dictionary keys with their slots. This page prints that
+  /// and does not keep a second list of its own.
+  String _columnsLine(ColumnsDesign? design, AppState app) {
+    if (design == null) {
+      return app.computingColumns
+          ? tr('Computing')
+          : tr('the column design did not run');
+    }
+    if (design.activeColumns > 0) {
+      return '${design.activeColumns} ${tr('columns')}';
+    }
+    final List<({String key, List<String> args})> reasons =
+        design.whyEmptyReasons;
+    if (reasons.isEmpty) return tr('0 columns');
+    return reasons
+        .map((({String key, List<String> args}) r) => trf(r.key, r.args))
+        .join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -426,7 +451,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           subtitle: section
               ? tr('The engine sizes the section, or you do and the rows judge it')
               : '${engineConfig.nFloors} ${tr('floors')} · '
-                  '${(design?.activeColumns ?? 0) == 0 ? tr('0 columns') : '${design!.activeColumns} ${tr('columns')}'}',
+                  '${_columnsLine(design, app)}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
