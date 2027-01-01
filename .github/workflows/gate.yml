@@ -204,7 +204,11 @@ jobs:
             exit 1
           fi
           echo "deck/test holds $total test files"
-          uncovered=$((total - 2))
+          # Three Dart guards run here (the language ceiling, the host
+          # direction, and the output path), so three files are measured and
+          # the rest are not. Two was one short, and the line under-reported
+          # how much of the suite the gate does not measure.
+          uncovered=$((total - 3))
           if [ "${{ job.status }}" = "success" ]; then
             state=success
             desc="6 checks passed · suite $suite $when · $uncovered test files not measured here"
