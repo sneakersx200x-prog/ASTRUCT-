@@ -5281,6 +5281,15 @@ const Map<String, String> _ar = {
   'the app\'s demo values: no project is open':
       'قيم التطبيق التجريبية: مفيش مشروع مفتوح',
   'the project\'s slab inputs': 'مدخلات البلاطة في المشروع',
+  // The names `WallInputsOfProject.missing` hands to `trf`, so a wall refusal
+  // reads as a sentence in Arabic instead of a list of field names. The Latin
+  // symbol stays beside the Arabic: an engineer knows `fcd` from the code, and
+  // a translation that hides it moves the information instead of carrying it.
+  'fcd': 'مقاومة التصميم للخرسانة ⁦(fcd)⁩',
+  'dc': 'قطر سيخ العمود ⁦(dc)⁩',
+  'dcs': 'قطر كانة العمود ⁦(dcs)⁩',
+  'ka': 'المعامل ⁦k_a (ka)⁩',
+  'cbd': 'المعامل ⁦cb_d (cbd)⁩',
   'cover': 'الغطاء',
   'bottom steel': 'الحديد السفلي',
   'cover \u2265 MAX(durability, fire), the durability cell is not established yet':
