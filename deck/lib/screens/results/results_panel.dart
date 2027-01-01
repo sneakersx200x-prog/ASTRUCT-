@@ -126,21 +126,6 @@ class _ResultsPanelState extends State<ResultsPanel> {
     return out;
   }
 
-  /// The rows whose number is past its own limit, whatever the engine called
-  /// them. The headline prints the worst ratio, so the count beside it is
-  /// counted from the same numbers: a board cannot say 132 % and «nothing
-  /// failed» in one breath.
-  static int _overLimit(List<ElementCheck> rows) {
-    // The count is the verdict's, not a second comparison of the same two
-    // numbers: the row the engine called FAIL is the row over its limit. Counting
-    // `value / limit` here said 54 over on a set where nothing failed - the
-    // floor rows whose value is far above their minimum were counted as past a
-    // ceiling, and the board said 54 over and «nothing failed» in one breath.
-    return rows
-        .where((ElementCheck r) => r.check.verdict == CheckVerdict.fail)
-        .length;
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -234,17 +219,41 @@ class _ResultsPanelState extends State<ResultsPanel> {
                 style: ts(context, size: 11.5, color: t.muted, height: 1.35),
               ),
             const SizedBox(height: 8),
-            Text(
-              trf('{0} over its limit · {1} not computed · {2} under review · '
-                  '{3} passed',
-                  <String>[
-                    '${_overLimit(rows)}',
-                    '${of(CheckVerdict.notComputed)}',
-                    '${of(CheckVerdict.review)}',
-                    '${of(CheckVerdict.pass)}',
-                  ]),
-              style: ts(context, size: 12, weight: FontWeight.w600, color: t.text),
-            ),
+            // One line per verdict, the number first and the verdict's own word
+            // after it.
+            //
+            // The line this replaces was a sentence joined with ' · ', and its
+            // four counters were written by hand: pass, fail, review and
+            // notComputed. The enum has seven states, so every row that came out
+            // `silent`, `notChecked` or `notApplicable` was in the list and in
+            // none of the counts - 39 rows of the reference building, and a
+            // board whose numbers added up to 501 over a list of 540. A count
+            // that is written by hand goes stale the day the enum grows.
+            //
+            // The loop is over CheckVerdict.values, so a state added to the enum
+            // appears here without anyone remembering it, and the numbers always
+            // add up to the rows. A count of zero is not printed: «0 passed»
+            // costs a look and says nothing.
+            for (final CheckVerdict v in CheckVerdict.values)
+              if (of(v) > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: <Widget>[
+                      Text('${of(v)}',
+                          style: ts(context,
+                              size: 13.5, weight: FontWeight.w700, color: t.text)),
+                      const SizedBox(width: 6),
+                      Text(v.label(),
+                          style: ts(context,
+                              size: 12.5,
+                              weight: FontWeight.w600,
+                              color: v == CheckVerdict.fail ? t.warn : t.muted)),
+                    ],
+                  ),
+                ),
             if (reviewing != null) ...<Widget>[
               const SizedBox(height: 6),
               Text(
