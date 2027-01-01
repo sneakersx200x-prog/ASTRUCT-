@@ -102,6 +102,21 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              // The export: it was a button in the top bar that did nothing, and
+              // only on the wide layout, while the page that actually makes the
+              // file had no door from here. It is a row on this page and it
+              // opens that page - the file is built in one place, and this is
+              // the way to it, not a second button that builds its own.
+              Pressable(
+                onTap: () => app.setNav('reports'),
+                radius: 10,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _Row(
+                  label: tr('Export report'),
+                  trailing: Icon(Icons.chevron_right, size: 18, color: t.muted),
+                ),
+              ),
             ],
           ),
         ),

@@ -7,7 +7,6 @@ import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/pressable.dart';
-import '../widgets/segmented.dart';
 import '../screens/tools/feedback_card.dart';
 
 /// The bar names the page, not the nav item.
@@ -40,14 +39,14 @@ class TopBar extends StatelessWidget {
     final double width = MediaQuery.sizeOf(context).width;
     final String page = _pageTitle(context, app.navId, ar);
 
-    final Widget themeBtn = _IconBtn(
-      icon: t.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-      tooltip: context.tr('Toggle theme', 'تبديل الوضع'),
-      onTap: app.toggleTheme,
-    );
-    // The door to the settings page, in the bar he was already looking at: the
-    // language and the theme were two buttons here, and the page they belong to
-    // had no way in from any screen.
+    // The door to the settings page, in the bar he was already looking at.
+    //
+    // The language and the theme used to be buttons here as well as rows on
+    // that page, and the export was a third button that did nothing. Two places
+    // for one setting is two answers to the same question, and the one in the
+    // bar was the one that could drift. The bar keeps the door; the page keeps
+    // the setting. On a 360 phone the three buttons were also eating the page's
+    // own name - the title had sixteen pixels left beside them.
     final Widget settingsBtn = _IconBtn(
       icon: Icons.settings_outlined,
       tooltip: context.tr('Settings', 'الإعدادات'),
@@ -68,13 +67,19 @@ class TopBar extends StatelessWidget {
     final Widget reportBtn = _IconBtn(
       icon: Icons.bug_report_outlined,
       tooltip: context.tr('Report a defect', 'بلّغ عن عيب'),
+      // The keyboard is over the sheet the moment he taps the note, so the
+      // sheet is lifted by the inset it reports: a note field under the
+      // keyboard is a field he types into blind.
       onTap: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (BuildContext c) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: SingleChildScrollView(child: const FeedbackCard()),
+        builder: (BuildContext c) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: SingleChildScrollView(child: const FeedbackCard()),
+            ),
           ),
         ),
       ),
@@ -109,25 +114,6 @@ class TopBar extends StatelessWidget {
                 ),
               ),
             ),
-            Pressable(
-              onTap: () => app.setArabic(!ar),
-              radius: 10,
-              color: t.surface,
-              border: Border.all(color: t.border),
-              child: SizedBox(
-                width: 42,
-                height: 38,
-                child: Center(
-                  child: Text(
-                    ar ? 'EN' : 'ع',
-                    style: ts(context, size: ar ? 12.5 : 15, weight: FontWeight.w700, color: t.muted),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            themeBtn,
-            const SizedBox(width: 8),
             settingsBtn,
             const SizedBox(width: 8),
             bellBtn,
@@ -186,22 +172,11 @@ class TopBar extends StatelessWidget {
             const _SearchBox(),
             const SizedBox(width: 12),
           ],
-          Segmented<bool>(
-            options: const <SegOption<bool>>[
-              SegOption<bool>(false, 'EN'),
-              SegOption<bool>(true, 'عربي'),
-            ],
-            value: ar,
-            onChanged: app.setArabic,
-          ),
-          const SizedBox(width: 10),
-          themeBtn,
+          settingsBtn,
           const SizedBox(width: 8),
           bellBtn,
           const SizedBox(width: 8),
           reportBtn,
-          const SizedBox(width: 12),
-          _ExportButton(label: context.tr('Export report', 'تصدير التقرير')),
         ],
       ),
     );
@@ -300,38 +275,6 @@ class _SearchBox extends StatelessWidget {
     );
   }
 }
-
-class _ExportButton extends StatelessWidget {
-  const _ExportButton({Key? key, required this.label}) : super(key: key);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    return SizedBox(
-      height: 38,
-      child: Pressable(
-        onTap: () {},
-        radius: 10,
-        color: t.inverse,
-        hoverColor: t.inverse.op(0.88),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(Icons.file_download_outlined, size: 17, color: t.onInverse),
-              const SizedBox(width: 8),
-              Text(label, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, color: t.onInverse)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 
 /// The way back, on every screen that was reached from another one.
 ///
