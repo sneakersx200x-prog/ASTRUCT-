@@ -33,6 +33,8 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+
+import '../fixtures/cover_fixture.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
@@ -54,11 +56,10 @@ BuildingModel _model({int? endCase}) {
   final Project project = Project(name: 'footing ends');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
-  // The bracing, which the column design refuses without: unknown is not a
-  // licence to design, and a footing on a column that was never designed is
-  // a footing with no load. Unbraced is the answer that claims nothing.
-  project.setValue('model', 'columnBraceX', 2);
-  project.setValue('model', 'columnBraceY', 2);
+  // The cover and the bracing, from the one place a fixture states them: the
+  // column design refuses without either, and that refusal comes before the
+  // ends are looked at.
+  stateDesignCells(project);
   if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
@@ -75,12 +76,7 @@ BuildingModel _model({int? endCase}) {
 Project _project({int? endCase}) {
   final Project project = Project(name: 'footing ends');
   if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
-  // The cover, which the column design refuses without: `columnsConfigOf` builds
-  // `coverMm = 0` when the project has not written `cover/column`, and that
-  // refusal comes before the ends are ever looked at.
-  project.setValue('cover', 'column', 25);
-  project.setValue('cover', 'beam', 25);
-  project.setValue('cover', 'crackSection', 'second');
+  stateDesignCells(project);
   return project;
 }
 
