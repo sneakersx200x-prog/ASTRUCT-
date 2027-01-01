@@ -70,6 +70,32 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
   static String _plain(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
+  /// The stored number, filled in when the project arrives.
+  ///
+  /// The controller is built once, in `initState`, from the project the field
+  /// was born with. A page that draws its fields before the project is open
+  /// builds them against null, and the field then keeps the empty text it was
+  /// born with: the key is in the project, the page prints "not defined", and
+  /// what the screen saved is not what the screen reads. The beam width was the
+  /// smallest case of it - `model/beamWidthM` written by this same field and
+  /// read back by this same field, printing «Beam width — not defined» with the
+  /// value in the file.
+  ///
+  /// Only a change of project, module or key refills it, so a number being
+  /// typed is never overwritten by a rebuild.
+  @override
+  void didUpdateWidget(ModelSizeField old) {
+    super.didUpdateWidget(old);
+    if (old.project == widget.project &&
+        old.module == widget.module &&
+        old.keyName == widget.keyName) {
+      return;
+    }
+    final double? stored = widget.project?.maybeNumber(widget.module, widget.keyName);
+    final String next = stored == null ? '' : _plain(stored * widget.factor);
+    if (next != _c.text) _c.text = next;
+  }
+
   @override
   void dispose() {
     _c.dispose();
