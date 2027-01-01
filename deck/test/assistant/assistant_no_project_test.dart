@@ -21,6 +21,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/state/project_store.dart';
 
 Future<void> _fonts() async {
   for (final MapEntry<String, String> e in <String, String>{
@@ -39,6 +40,12 @@ Future<void> _fonts() async {
 
 void main() {
   setUpAll(_fonts);
+
+  // The page prints when it saved, so a picture taken on the wall clock is a
+  // baseline that fails a minute later. The clock is frozen the way the other
+  // shot tests freeze it, and the golden is taken once on it.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
+  tearDown(() => saveClock = DateTime.now);
 
   testWidgets('the assistant opens with no project open, Arabic',
       (WidgetTester t) async {

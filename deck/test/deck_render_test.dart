@@ -31,6 +31,7 @@ import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'fixtures/cover_fixture.dart';
+import 'package:astruct/state/project_store.dart';
 
 /// The deck asks Google Fonts for Inter and IBM Plex Sans Arabic. A test has no
 /// network, so both names are registered against real faces on disk: Manrope
@@ -65,6 +66,12 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The page prints when it saved, so a picture taken on the wall clock is a
+  // baseline that fails a minute later. The clock is frozen the way the other
+  // shot tests freeze it, and the golden is taken once on it.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
+  tearDown(() => saveClock = DateTime.now);
 
   Future<void> shoot(
     WidgetTester t,

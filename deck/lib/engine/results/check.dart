@@ -165,6 +165,8 @@ class Check {
     required this.source,
     this.value,
     this.limit,
+    this.requirement,
+    this.provided,
     this.noteEn = '',
     this.noteAr = '',
     this.noteKey = '',
@@ -207,7 +209,20 @@ class Check {
 
   /// The limit it was compared with, in [unit]. Null where the check has no
   /// numeric limit to state.
+  ///
+  /// `value` and `limit` are the old pair, and they carry two conventions in the
+  /// same column: one row puts the capacity in `value` and the demand in `limit`,
+  /// the next does the opposite. A reader cannot tell which without knowing the
+  /// row. [provided] and [requirement] name the two numbers instead of their
+  /// positions, and every row that fills them reads the same way: provided over
+  /// requirement, and one or more is met.
   final double? limit;
+
+  /// What the section provides, and what the clause asks for. Filled together or
+  /// not at all: a row with one and not the other has no ratio, and says so
+  /// rather than comparing a number with its own position in the row.
+  final double? provided;
+  final double? requirement;
 
   final String unit;
 
@@ -385,6 +400,12 @@ class Check {
   /// there would be an invention.
   double? get ratio {
     if (qualitative) return null;
+    // The named pair first: provided over requirement, one direction for every
+    // row that states its two numbers this way.
+    if (provided != null && requirement != null) {
+      if (requirement == 0) return null;
+      return provided! / requirement!;
+    }
     final v = value, l = limit;
     if (v == null || l == null || v == 0 || l == 0) return null;
     // A floor against a non-positive value is not met, and it is not a small

@@ -26,6 +26,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/check_row.dart';
+import 'package:astruct/state/project_store.dart';
 
 // Without the app's fonts every glyph in the picture is a box, and a golden of
 // boxes is an empty picture that looks like a pass. Same faces, same files as
@@ -137,6 +138,12 @@ Future<(Rect, Rect, ScrollPosition)> _scrollToTheEnd(WidgetTester tester) async 
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The page prints when it saved, so a picture taken on the wall clock is a
+  // baseline that fails a minute later. The clock is frozen the way the other
+  // shot tests freeze it, and the golden is taken once on it.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
+  tearDown(() => saveClock = DateTime.now);
 
   testWidgets('the frame tab scrolls to its last row at 1080x2400',
       (WidgetTester tester) async {
