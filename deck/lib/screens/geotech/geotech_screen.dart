@@ -76,7 +76,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
     if (p == null) return;
     _founding.text = fieldText(foundingDepthOf(p).value);
     _gwt.text = fieldText(p.maybeNumber(kGeotechModule, 'gwt'));
-    _level.text = fieldText(p.maybeNumber(kGeotechModule, 'groundLevel'));
+    // Zero is the block's "the report gave no levels", not a level of 0.00 m
+    // above the sea: the field opens empty, and an empty field clears the key.
+    final double? level = p.maybeNumber(kGeotechModule, 'groundLevel');
+    _level.text = fieldText(level == null || level == 0 ? null : level);
     final int? kind = p.maybeNumber(kGeotechModule, 'soilKind')?.round();
     _kind = kind != null && kind >= 0 && kind < SoilKind.values.length
         ? SoilKind.values[kind]
@@ -92,6 +95,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           phi: l.phiDeg,
           gamma: l.gammaKnm3,
           spt: l.sptN,
+          description: l.description,
         ),
       );
     }
@@ -174,6 +178,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           phiDeg: _n(r.phi) ?? 0,
           gammaKnm3: _n(r.gamma) ?? 0,
           sptN: _n(r.spt)?.round() ?? 0,
+          description: r.description.text.trim(),
         ),
       );
     }
@@ -455,6 +460,28 @@ class _GeotechScreenState extends State<GeotechScreen> {
               _small(context, 'SPT', r.spt, ''),
             ],
           ),
+          const SizedBox(height: 6),
+          // The report's own words for the layer. Nothing computes from it: it
+          // is what makes a row typed today recognisable against the paper it
+          // came from, and it is written under the same key `layersOf` reads.
+          TextField(
+            controller: r.description,
+            onChanged: (_) {
+              _changed();
+              _writeLayers();
+            },
+            textDirection: TextDirection.rtl,
+            style: ts(context, size: 12),
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: tr('description'),
+              hintText: tr('as the report words it'),
+              hintStyle: ts(context, size: 10.5, color: t.faint),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
         ],
       ),
     );
@@ -710,6 +737,18 @@ class _GeotechScreenState extends State<GeotechScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          // What the ground is still missing, by name, before the refusal or the
+          // recommendation: "not computed" is a sentence about the app, and the
+          // reader's next move is the name of the input that is absent.
+          if (g.missing.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                trf('still missing: {0}',
+                    <String>[g.missing.map(tr).join(' · ')]),
+                style: ts(context, size: 11, color: t.warn, height: 1.4),
+              ),
+            ),
           if (refusal != null)
             Text(refusal,
                 style: ts(context, size: 12.5, color: t.warn, height: 1.45))
@@ -798,7 +837,9 @@ class _LayerRow {
     double? phi,
     double? gamma,
     int? spt,
+    String description = '',
   })  : from = TextEditingController(text: fieldText(from)),
+        description = TextEditingController(text: description),
         to = TextEditingController(text: fieldText(to)),
         qAll = TextEditingController(text: fieldText(qAll)),
         cu = TextEditingController(text: fieldText(cu)),
@@ -806,7 +847,7 @@ class _LayerRow {
         gamma = TextEditingController(text: fieldText(gamma)),
         spt = TextEditingController(text: spt == null ? '' : '$spt');
 
-  final TextEditingController from, to, qAll, cu, phi, gamma, spt;
+  final TextEditingController from, to, qAll, cu, phi, gamma, spt, description;
   SoilKind? kind;
 
   void dispose() {
@@ -817,7 +858,8 @@ class _LayerRow {
       cu,
       phi,
       gamma,
-      spt
+      spt,
+      description,
     ]) {
       c.dispose();
     }

@@ -62,6 +62,12 @@ const List<String> kGeotechLayerKeys = <String>[
   'phi',
   'gamma',
   'spt',
+  // The report's own words for the layer: 'stiff brown clay, traces of sand'.
+  // Read by nothing that computes - the design reads the strengths - and held
+  // so the row a man typed can be recognised a month later against the paper
+  // it came from. A key written and read by nothing would be a trap; this one
+  // is read back by `layersOf` and printed by the page.
+  'description',
 ];
 
 /// The ground as the design reads it: the borehole the project holds, and the
@@ -176,6 +182,9 @@ List<SoilLayer> layersOf(Project? p) {
         phiDeg: (_num(row['phi']) ?? 0).toDouble(),
         gammaKnm3: (_num(row['gamma']) ?? 0).toDouble(),
         qAllKpa: (_num(row['qAll']) ?? 0).toDouble(),
+        description: row['description'] is String
+            ? row['description'] as String
+            : '',
       ),
     );
   }
@@ -192,6 +201,7 @@ Map<String, dynamic> geotechLayerRow({
   double phiDeg = 0,
   double gammaKnm3 = 0,
   int sptN = 0,
+  String description = '',
 }) => <String, dynamic>{
   'from': fromM,
   'to': toM,
@@ -201,6 +211,7 @@ Map<String, dynamic> geotechLayerRow({
   'phi': phiDeg,
   'gamma': gammaKnm3,
   'spt': sptN,
+  'description': description,
 };
 
 /// The bearing pressure the ground gives, and where it came from.

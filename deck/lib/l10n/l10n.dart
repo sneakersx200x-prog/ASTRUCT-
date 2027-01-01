@@ -8332,6 +8332,9 @@ const Map<String, String> _ar = {
   // The nav row's label, the same page under the name the sidebar gives it.
   'Soil report': 'تقرير التربة',
   'from the soil card': 'من كارت التربة',
+  'description': 'الوصف',
+  'as the report words it': 'زي ما التقرير صايغها',
+  'still missing: {0}': 'لسه ناقص: {0}',
   'open the soil card': 'افتح كارت التربة',
   'the boreholes, their layers, the water, and the foundation the ground supports':
       'الجسات وطبقاتها ومنسوب المياه، والأساس اللي الأرض شايلاه',

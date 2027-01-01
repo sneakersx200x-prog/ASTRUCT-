@@ -233,6 +233,47 @@ void main() {
     );
   });
 
+  test('a layer carries the report\'s own description, written and read back',
+      () {
+    final Project p = Project(
+      name: 'described',
+      modules: <String, Map<String, dynamic>>{
+        kGeotechModule: <String, dynamic>{
+          'layers': <Map<String, dynamic>>[
+            geotechLayerRow(
+              fromM: 0,
+              toM: 2,
+              kind: SoilKind.clay,
+              cuKpa: 60,
+              gammaKnm3: 18,
+              qAllKpa: 120,
+              description: 'stiff brown clay with traces of sand',
+            ),
+          ],
+        },
+      },
+    );
+    // The key the page writes is the key the reader reads: a description typed
+    // on the screen and dropped on the way in would be a field that ignores
+    // what is typed into it.
+    expect(layersOf(p).single.description,
+        'stiff brown clay with traces of sand');
+  });
+
+  testWidgets('an empty ground names the inputs it is missing, not "not computed"',
+      (WidgetTester tester) async {
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(Project(name: 'empty'));
+    await _pump(tester, state);
+
+    expect(
+      find.text('still missing: the founding level \u00b7 the borehole layers'),
+      findsOneWidget,
+      reason: 'the two inputs the ground is missing, named one after the other',
+    );
+  });
+
   test('the nav carries the page and the router opens it', () {
     expect(Nav.byId('geotech').en, 'Soil report');
     expect(navIdRouted('geotech'), isTrue);
