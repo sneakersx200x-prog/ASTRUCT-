@@ -1,0 +1,122 @@
+name: Gate
+
+# The gate every push gets, and the only one that always finishes.
+#
+# The suite (analyze.yml) is the deep measurement and it takes twenty-odd
+# minutes. Pushes during a working evening come every one to five minutes, so
+# the suite lives behind them and dies there: on 1 Jan 2027, 65 Analyze runs
+# started on integ/staging between midnight and 16:26 and 49 were cancelled,
+# none finished green. A head whose run was cancelled has no result at all, and
+# a branch that shows nothing reads as fine.
+#
+# This job is short, and it has **no concurrency block on purpose**. GitHub
+# keeps one pending run per concurrency group and cancels the pending one when
+# a newer run is queued, so `cancel-in-progress: false` does not stop a head
+# from losing its run - it only changes who gets cancelled. The suite carries
+# the group; this gate carries nothing, so every push is measured by it.
+#
+# What it runs is the guards that read text: the engine Arabic ceiling, the
+# direction an Arabic page is drawn in, the clock a shot test saves with, the
+# generators and the Arabic baseline. The three Dart guards are the suite's own
+# files, not a copy of them: a second implementation of a rule is how this
+# repository got two readers that disagreed about the same line.
+#
+# A red step fails the run. Nothing here is continue-on-error, and nothing here
+# prints a warning where a verdict belongs.
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deck
+    steps:
+      - uses: actions/checkout@v4
+
+      # The status the head carries while this runs. It starts pending and the
+      # last step sets the verdict, so a head whose gate never finished is
+      # neither blank nor green - it stays pending, which is what it is.
+      - name: the head is not measured until this run says so
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -n --arg s pending --arg c gate/fast \
+            --arg d 'the text guards are running on this head' \
+            '{state:$s,context:$c,description:$d}' |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data @- \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            > /dev/null
+
+      # These read files and need no toolchain, so they answer in seconds and
+      # they answer first: a red here is the cheapest red this repository can
+      # print.
+      - name: the generators match what they generate
+        run: |
+          set -euo pipefail
+          python3 tool/gen_pending_clauses.py --check
+          python3 tool/gen_clause_readings.py --check
+
+      - name: the Arabic baseline is what the tree says
+        run: python3 tool/arabic_baseline.py --check
+
+      - name: a shot test that saves fixes the clock it saves with
+        run: python3 tool/shot_clock_guard.py
+
+      # A gate that has never been seen to fail is a gate nobody has measured.
+      # This hands each text guard a red it was built to catch, in a copy of the
+      # tree, and fails if the guard stays green.
+      - name: the gate catches a red it is given
+        run: python3 tool/gate_selftest.py
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: dependencies
+        run: flutter pub get
+
+      - name: no engine file gains Arabic
+        run: flutter test test/l10n/engine_language_guard_test.dart --reporter expanded
+
+      - name: an Arabic page is drawn in the direction the app draws it
+        run: flutter test test/screens/host_direction_guard_test.dart --reporter expanded
+
+      - name: the verdict, on the head
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ job.status }}" = "success" ]; then
+            state=success
+            desc='the text guards ran on this head and it is green'
+          else
+            state=failure
+            desc='a text guard is red on this head'
+          fi
+          jq -n --arg s "$state" --arg c gate/fast --arg d "$desc" \
+            '{state:$s,context:$c,description:$d}' |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data @- \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            > /dev/null

@@ -1,0 +1,15 @@
+# Shot tests that take a picture through AppShell and do not fix saveClock.
+#
+# These are the files that were in that shape when tool/shot_clock_guard.py was
+# written. The list may only shrink: a file that stops offending is taken out in
+# the commit that fixes it, and a new file in this shape fails the gate by name.
+#
+# None of the three saves through the shell in its own body today - they mount
+# the shell with a project that is already on disk - so none of them is known to
+# carry the wall clock into a picture. They are listed rather than fixed because
+# adding saveClock to a picture test changes the pixels of that picture when the
+# page prints a date, and a golden can only be re-taken by the machine that draws
+# it. Whoever re-takes them removes the line.
+test/assistant/assistant_chat_shot_test.dart
+test/screens/projects_screen_shot_test.dart
+test/screens/stair_drawing_shot_test.dart
