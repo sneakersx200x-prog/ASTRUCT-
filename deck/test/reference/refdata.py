@@ -15,8 +15,42 @@ Tolerance rule used by the harness:  abs(actual - ref) <= tol * max(1, abs(ref))
     name starting integral_    : the same number by numerical integration (not a target)
 """
 
-def q(name, value, unit, tol=1e-9):
-    return dict(name=name, value=float(value), unit=unit, tol=tol)
+# The tolerance is the case file's, not this file's.
+#
+# It was written here as well as in structural-cases.json, and the two drifted:
+# C11's closed form carried 0.005 here and 0.01 there, so the mutation tool and
+# verify.py judged the same number against two different margins. A number
+# written twice is two numbers on the day someone edits one of them, and the
+# only fix that holds is one place to read it from.
+_TOL = None
+
+
+def _tolerances():
+    global _TOL
+    if _TOL is None:
+        import json
+        import os
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "structural-cases.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        _TOL = {q["name"]: q.get("tol")
+                for c in doc["cases"] for q in c.get("quantities", [])}
+    return _TOL
+
+
+def q(name, value, unit, tol=None):
+    """One reference quantity, with the tolerance the case file states.
+
+    Passing a tolerance here is refused, not ignored: this file may not carry a
+    second copy of a number that lives in the case file.
+    """
+    stated = _tolerances().get(name)
+    if stated is None:
+        raise KeyError("%s has no tolerance in structural-cases.json" % name)
+    if tol is not None and abs(float(tol) - float(stated)) > 1e-15:
+        raise ValueError("%s: tolerance %r here, %r in the case file"
+                         % (name, tol, stated))
+    return dict(name=name, value=float(value), unit=unit, tol=stated)
 
 # ============================================================ the solver
 # The file's own direct-stiffness solver. It is written here, with no imports
@@ -503,18 +537,18 @@ def c7(p=0.0):
 # inputs: {"panel_m": 3.0, "height_m": 3.0, "span_m": 12.0, "A_m2": 0.002, "E_kN_m2": 30000000.0, "P_kN": 40.0}
 def c8():
     return [
-        q('R_Ay', 20.0, 'kN', 1e-09),
-        q('R_Ey', 20.0, 'kN', 1e-09),
-        q('N_B1B2', 20.000000000000064, 'kN', 1e-09),
-        q('N_B2B3', 20.000000000000064, 'kN', 1e-09),
-        q('N_T1T2', -40.00000000000011, 'kN', 1e-09),
-        q('N_T2T3', -40.00000000000011, 'kN', 1e-09),
-        q('N_vertical_B2T1', 0.0, 'kN', 1e-09),
-        q('N_D1_B1T1', -28.284271247461973, 'kN', 1e-09),
-        q('N_D2_T1B3', 28.284271247461966, 'kN', 1e-09),
-        q('N_D4_T3B5', -28.284271247461998, 'kN', 1e-09),
-        q('delta_crown_y', -0.01165685424949241, 'm', 1e-09),
-        q('delta_support_E_x', 0.004000000000000014, 'm', 1e-09),
+        q('R_Ay', 20.0, 'kN'),
+        q('R_Ey', 20.0, 'kN'),
+        q('N_B1B2', 20.000000000000064, 'kN'),
+        q('N_B2B3', 20.000000000000064, 'kN'),
+        q('N_T1T2', -40.00000000000011, 'kN'),
+        q('N_T2T3', -40.00000000000011, 'kN'),
+        q('N_vertical_B2T1', 0.0, 'kN'),
+        q('N_D1_B1T1', -28.284271247461973, 'kN'),
+        q('N_D2_T1B3', 28.284271247461966, 'kN'),
+        q('N_D4_T3B5', -28.284271247461998, 'kN'),
+        q('delta_crown_y', -0.01165685424949241, 'm'),
+        q('delta_support_E_x', 0.004000000000000014, 'm'),
     ]
 
 # ============================================================ C09  Statically indeterminate truss (cross-braced panel)
@@ -523,18 +557,18 @@ def c8():
 # inputs: {"panel_m": 3.0, "A_m2": 0.002, "E_kN_m2": 30000000.0, "P_kN": 30.0}
 def c9():
     return [
-        q('R_Ax', -30.0, 'kN', 1e-09),
-        q('R_Ay', 0.0, 'kN', 1e-09),
-        q('R_By', 0.0, 'kN', 1e-09),
-        q('N_AB', 26.89339828220179, 'kN', 1e-09),
-        q('N_BC', -3.1066017177982146, 'kN', 1e-09),
-        q('N_CD', -3.106601717798214, 'kN', 1e-09),
-        q('N_DA', -3.1066017177982146, 'kN', 1e-09),
-        q('N_AC', 4.393398282201787, 'kN', 1e-09),
-        q('N_BD', 4.393398282201787, 'kN', 1e-09),
-        q('delta_B_x', 0.0013446699141100894, 'm', 1e-09),
-        q('delta_C_x', 0.0005946699141100893, 'm', 1e-09),
-        q('delta_C_y', -0.00015533008588991074, 'm', 1e-09),
+        q('R_Ax', -30.0, 'kN'),
+        q('R_Ay', 0.0, 'kN'),
+        q('R_By', 0.0, 'kN'),
+        q('N_AB', 26.89339828220179, 'kN'),
+        q('N_BC', -3.1066017177982146, 'kN'),
+        q('N_CD', -3.106601717798214, 'kN'),
+        q('N_DA', -3.1066017177982146, 'kN'),
+        q('N_AC', 4.393398282201787, 'kN'),
+        q('N_BD', 4.393398282201787, 'kN'),
+        q('delta_B_x', 0.0013446699141100894, 'm'),
+        q('delta_C_x', 0.0005946699141100893, 'm'),
+        q('delta_C_y', -0.00015533008588991074, 'm'),
     ]
 
 # ============================================================ C10  Portal frame, pinned bases
@@ -559,15 +593,15 @@ def c10(p=0.0):
                    {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
     return [
         q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_beam_end_closed_form', -31.153846153846153, 'kN*m', 5e-03),
+        q('gravity_M_beam_end_closed_form', -31.153846153846153, 'kN*m'),
         q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
         q('gravity_R_Ay', grav['R'][1], 'kN'),
         q('gravity_R_Ax', grav['R'][0], 'kN'),
         q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
         q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
-        q('lateral_M_col_top_closed_form', 40.0, 'kN*m', 5e-03),
+        q('lateral_M_col_top_closed_form', 40.0, 'kN*m'),
         q('lateral_sway', lat['u'][3], 'm'),
-        q('lateral_sway_closed_form', 0.012444444444444445, 'm', 5e-03),
+        q('lateral_sway_closed_form', 0.012444444444444445, 'm'),
         q('lateral_R_Dy', lat['R'][3 * 4 + 1], 'kN'),
         q('combined_R_Ax', both['R'][0], 'kN'),
         q('combined_R_Ay', both['R'][1], 'kN'),
@@ -592,16 +626,16 @@ def c11(p=0.0):
     both = _solve(nodes, members, fixed, loads=[(1, H, 0.0, 0.0)], udls=udls)
     return [
         q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_beam_end_closed_form', -33.75, 'kN*m', 5e-03),
+        q('gravity_M_beam_end_closed_form', -33.75, 'kN*m'),
         q('gravity_M_col_base', _sec(grav, 0, 0.0, 'right')[2], 'kN*m'),
-        q('gravity_M_col_base_closed_form', 16.875, 'kN*m', 5e-03),
+        q('gravity_M_col_base_closed_form', 16.875, 'kN*m'),
         q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
         q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
         q('lateral_M_col_base', _sec(lat, 0, 0.0, 'right')[2], 'kN*m'),
-        q('lateral_M_col_base_closed_form', -24.0, 'kN*m', 5e-03),
+        q('lateral_M_col_base_closed_form', -24.0, 'kN*m'),
         q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
         q('lateral_sway', lat['u'][3], 'm'),
-        q('lateral_sway_closed_form', 0.0028444444444444446, 'm', 5e-03),
+        q('lateral_sway_closed_form', 0.0028444444444444446, 'm'),
         q('combined_R_Ax', both['R'][0], 'kN'),
         q('combined_R_Ay', both['R'][1], 'kN'),
     ]
@@ -778,7 +812,7 @@ def c14(p=0.0):
         q('M_at_crown_internal', a['section'](10.0, H)[0], 'kN*m'),
         q('N_at_springing', a['section'](0.0, H)[1], 'kN'),
         q('N_at_crown', a['section'](10.0, H)[1], 'kN'),
-        q('delta_crown', a['delta'](H), 'm', 1e-4),
+        q('delta_crown', a['delta'](H), 'm'),
     ]
 
 
@@ -1066,20 +1100,20 @@ def c18(p=0.0):
 # inputs: {"span_m": 6.0, "height_m": 3.0, "P_kN": 30.0, "A_m2": 0.002, "E_kN_m2": 30000000.0}
 def c19():
     return [
-        q('R_Ay', 15.0, 'kN', 1e-09),
-        q('R_By', 15.0, 'kN', 1e-09),
-        q('R_Ax', 0.0, 'kN', 1e-09),
-        q('N_diagonal', -21.213203435596423, 'kN', 1e-09),
-        q('N_bottom_chord', 15.0, 'kN', 1e-09),
-        q('member_length_diagonal', 4.242640687119285, 'm', 1e-09),
-        q('member_length_bottom', 6.0, 'm', 1e-09),
-        q('delta_crown_y', -0.002871320343559642, 'm', 1e-09),
-        q('delta_crown_x', 0.00075, 'm', 1e-09),
-        q('delta_support_B_x', 0.0015, 'm', 1e-09),
-        q('stiff_N_diagonal', -21.213203435596427, 'kN', 1e-09),
-        q('stiff_N_bottom_chord', 15.000000000000002, 'kN', 1e-09),
-        q('stiff_delta_crown_y', -0.0028713203435596422, 'm', 1e-09),
-        q('stiff_delta_crown_x', 0.0007500000000000001, 'm', 1e-09),
+        q('R_Ay', 15.0, 'kN'),
+        q('R_By', 15.0, 'kN'),
+        q('R_Ax', 0.0, 'kN'),
+        q('N_diagonal', -21.213203435596423, 'kN'),
+        q('N_bottom_chord', 15.0, 'kN'),
+        q('member_length_diagonal', 4.242640687119285, 'm'),
+        q('member_length_bottom', 6.0, 'm'),
+        q('delta_crown_y', -0.002871320343559642, 'm'),
+        q('delta_crown_x', 0.00075, 'm'),
+        q('delta_support_B_x', 0.0015, 'm'),
+        q('stiff_N_diagonal', -21.213203435596427, 'kN'),
+        q('stiff_N_bottom_chord', 15.000000000000002, 'kN'),
+        q('stiff_delta_crown_y', -0.0028713203435596422, 'm'),
+        q('stiff_delta_crown_x', 0.0007500000000000001, 'm'),
     ]
 
 CASES = {

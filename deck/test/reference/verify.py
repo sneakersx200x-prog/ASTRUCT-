@@ -112,6 +112,20 @@ def main():
             if not ok:
                 fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
 
+    # Does the reference file carry its own copy of a tolerance? It did, and the
+    # copy drifted: C11's closed form read 0.005 here and 0.01 in the case file,
+    # so the mutation tool and this harness judged one number against two
+    # margins. The tolerance lives in structural-cases.json and q() reads it;
+    # a number written twice is two numbers the day someone edits one of them.
+    if a.selftest:
+        import re as _re
+        src=open(__file__.replace("verify.py","refdata.py"),encoding="utf-8").read()
+        written=_re.findall(r"q\('[^']+', *[^,]+, *'[^']*', *[0-9][0-9.eE+-]*\)", src)
+        for hit in written:
+            fails.append("refdata.py writes its own tolerance: %s"%hit)
+        if written:
+            print("refdata.py carries %d tolerance(s) of its own"%len(written))
+
     # Does a case that does NOT compute say why? A literal case used to print a
     # row of PASS with nothing to distinguish it from a computed one, so the
     # count of what the file actually checks was invisible. Silence is a failure
