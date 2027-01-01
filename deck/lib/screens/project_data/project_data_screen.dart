@@ -96,7 +96,17 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     super.initState();
     final double? v =
         widget.project?.maybeNumber(widget.module, widget.keyName);
-    _c = TextEditingController(text: v == null ? '' : _plain(v));
+    _c = TextEditingController(text: _fieldTextFor(v));
+  }
+
+  /// The field is the place a grade outside the list is typed. A value one of
+  /// the chips already shows is printed there, and printing it here as well
+  /// would put the same number on the line twice.
+  String _fieldTextFor(double? v) {
+    if (v == null) return '';
+    final bool onAChip =
+        widget.choices.any((double c) => (c - v).abs() < 1e-9);
+    return onAChip ? '' : _plain(v);
   }
 
   static String _plain(double v) =>
@@ -111,7 +121,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   void _set(double? v) {
     final Project? p = widget.project;
     setState(() {
-      _c.text = v == null ? '' : _plain(v);
+      _c.text = _fieldTextFor(v);
     });
     if (p == null) return;
     if (v == null) {
@@ -139,8 +149,18 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    // The chosen grade lives on the project, not in the field's text: the field
+    // is empty while one of the chips holds the value, so the highlight is read
+    // from the value the project carries.
+    final double? stored =
+        widget.project?.maybeNumber(widget.module, widget.keyName);
     final double? current =
-        parseFinite(_c.text.trim().replaceAll(',', '.'));
+        stored ?? parseFinite(_c.text.trim().replaceAll(',', '.'));
+    // A value one of the chips holds is not a value the field is missing. The
+    // hint says "not defined", and a field that says that beside a lit chip
+    // would be telling him the grade is unset when the chip says it is set.
+    final bool onAChip = current != null &&
+        widget.choices.any((double c) => (c - current).abs() < 1e-9);
     // Four to a row, and three when four would leave one alone on the last row:
     // a line with one chip in it reads as a field missing its other values.
     final int perRow = widget.choices.length % 4 == 1 ? 3 : 4;
@@ -177,7 +197,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                   ),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: tr('not defined'),
+                    hintText: onAChip ? null : tr('not defined'),
                     hintStyle: ts(context, size: 11, color: t.amber),
                   ),
                   onChanged: (String raw) {
