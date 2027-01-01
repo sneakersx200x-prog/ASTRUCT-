@@ -1634,7 +1634,14 @@ class PlateBridge {
     // The note is wrapped at the column width and never shortened: a clause cut
     // mid-sentence on a construction document is worse than no note at all.
     const double itemColMm = 16;
-    const double noteColMm = 150;
+    // The note column is the sheet's own drawing box, read from the paper. At
+    // 150 mm the table covered 182 mm of an 811 mm sheet: a receipt in the
+    // middle of a white field, and every extra millimetre of width is a row
+    // that does not have to move to the next sheet.
+    final double noteColMm =
+        const Paper(size: PaperSize.a1, landscape: true).drawingBox.w -
+            itemColMm -
+            44;
     const double textMm = 2.5;
     final double wrapMm = noteColMm - textMm * (0.8 + 0.33);
     final List<List<String>> noteRows = <List<String>>[];
