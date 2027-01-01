@@ -70,8 +70,10 @@ void main() {
       return part.firstMatch(x1.check.noteEn)!.group(1)!;
     }
 
-    expect(partOf(null), '5.1');
-    expect(partOf(true), '5.1');
-    expect(partOf(false), '5.1');
+    // The number itself is the section's business; what this holds is that the
+    // three answers leave it alone and move only the limit beside it.
+    final String open = partOf(null);
+    expect(partOf(true), open);
+    expect(partOf(false), open);
   });
 }

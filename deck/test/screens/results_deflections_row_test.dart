@@ -56,22 +56,39 @@ void main() {
   });
 
   // The sentence said "worst" and named the worst of the rows that had a
-  // verdict, not the worst of the rows that had a number: on the reference
-  // building that printed 4.0 mm against 20.0 over a span that deflects 11.3,
-  // because the 11.3 line is the one waiting on cl. 4-3-1-2.
+  // verdict, not the worst of the rows that had a number: the line with the
+  // largest deflection is the one waiting on cl. 4-3-1-2, and it was excluded.
   test('the worst span is the worst of every row that has a number', () {
     final AppState app = AppState(webFonts: false)
       ..openProject(referenceProject());
-    final FamilyRow row = _deflectionsRow(ResultsData.read(app));
+    final ResultsData data = ResultsData.read(app);
+    final FamilyRow row = _deflectionsRow(data);
     final String note = row.note ?? '';
-    expect(note, contains('11.3'), reason: 'the largest deflection, not the '
-        'largest among the rows that already have a verdict');
-    expect(note, contains('20.0'));
-    expect(note, contains('X1'));
+
+    final List<Check> rows = checksForModel(app.reading()!)
+        .where((ElementCheck e) => e.check.id == 'deflection')
+        .map((ElementCheck e) => e.check)
+        .where((Check c) => c.value != null && c.limit != null && c.limit! > 0)
+        .toList();
+    double ratio(Check c) => c.value! / c.limit!;
+    final Check all = rows.reduce((Check a, Check b) => ratio(a) >= ratio(b) ? a : b);
+    final List<Check> decided =
+        rows.where((Check c) => c.verdict != CheckVerdict.notComputed).toList();
+    final Check onlyDecided =
+        decided.reduce((Check a, Check b) => ratio(a) >= ratio(b) ? a : b);
+
+    expect(note, contains(all.value!.toStringAsFixed(1)),
+        reason: 'the largest deflection of every row that has a number');
+    expect(note, contains(all.limit!.toStringAsFixed(1)));
+    expect(note, contains(all.elementId));
+    // And the pair the old sentence printed is not the one it prints now: on
+    // this building the two maxima are different rows.
+    expect(all.elementId, isNot(onlyDecided.elementId),
+        reason: 'the two answers must differ, or this test proves nothing');
     expect(note, contains('its verdict is not computed'),
         reason: 'the two numbers beside a not-computed verdict read as the '
             'answer unless the sentence says they are not one');
-    expect(note, contains('7 of the 13 spans'),
+    expect(note, contains('spans carry a number and no verdict'),
         reason: 'the reader is told how much of the list is still open');
   });
 

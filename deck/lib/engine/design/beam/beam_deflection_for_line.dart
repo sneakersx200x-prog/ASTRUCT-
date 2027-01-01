@@ -119,6 +119,11 @@ BeamSpanDeflection beamSpanDeflection({
   /// the deflection (L/480, Eq 4-78), false where they are not (L/240,
   /// Eq 4-79), null where the project has not said. Null is not a limb.
   bool? adjoiningAffected,
+  /// The section the span actually is: I_g and y_t from `teeSection`, for the
+  /// face the moment puts in tension. Null is a rectangle, and the engine says
+  /// so rather than guessing a flange.
+  double? igMm4,
+  double? ytMm,
 }) {
   if (sustainedLiveFraction == null || zeta1 == null || zeta2 == null) {
     return BeamSpanDeflection(
@@ -169,6 +174,8 @@ BeamSpanDeflection beamSpanDeflection({
         modularRatio: 200000 / ec,
         wDeadKnm: deadKnm,
         wLiveKnm: liveKnm,
+        igMm4: igMm4,
+        ytMm: ytMm,
         sustainedLiveFraction: sustainedLiveFraction,
         zeta1: zeta1,
         zeta2: zeta2,

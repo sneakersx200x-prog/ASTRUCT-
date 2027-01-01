@@ -6,6 +6,7 @@ import '../torsion/torsion_input.dart';
 
 import '../../input/project/crack_section.dart';
 import '../beam/beam_deflection_for_line.dart';
+import '../beam/tee_section.dart';
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -777,6 +778,20 @@ BeamLineDesign? designBeamLineWithLoads(
         (deadLine == null ? 0.0 : deadLine.momentKNm[i]) + wall + self;
     final double serviceLive =
         liveLine == null ? 0.0 : liveLine.momentKNm[i];
+    // The section the span is, from the same geometry the design used: the
+    // width is min(b_e of cl 6-3-1-8, the entered flange width) and the flange
+    // is the slab over the beam. A sagging span has its flange in compression,
+    // so the whole T carries; the web's rectangle would understate I_g and
+    // overstate the deflection.
+    final ({double ytMm, double igMm4, double yBarMm}) section = teeSection(
+      bwMm: model.beamWidthM * 1000,
+      hMm: d.depthMm,
+      bfMm: usedInputs.flangeLimitMm > 0
+          ? math.min(usedInputs.flangeWidthMm, usedInputs.flangeLimitMm)
+          : usedInputs.flangeWidthMm,
+      hfMm: usedInputs.flangeThicknessMm,
+      flangeInCompression: true,
+    );
     deflections.add(
       beamSpanDeflection(
         spanIndex: i,
@@ -797,6 +812,8 @@ BeamLineDesign? designBeamLineWithLoads(
         fy: gradeFy,
         deadKnm: serviceDead,
         liveKnm: serviceLive,
+        igMm4: section.igMm4,
+        ytMm: section.ytMm,
         sustainedLiveFraction: sustained,
         adjoiningAffected:
             inputs.project?.maybeBool('slab', 'deflectionAdjoiningAffected'),
