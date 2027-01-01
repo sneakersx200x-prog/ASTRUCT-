@@ -506,7 +506,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                 decimal: true,
               ),
               inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\u0660-\u0669\-]')),
               ],
               style: ts(context, size: 14, weight: FontWeight.w600),
               decoration: const InputDecoration(isDense: true),

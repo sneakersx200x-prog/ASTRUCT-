@@ -277,7 +277,7 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\u0660-\u0669\-]')),
                 ],
                 decoration: InputDecoration(
                   labelText: widget.title,
