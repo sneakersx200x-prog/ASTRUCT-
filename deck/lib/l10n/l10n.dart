@@ -118,6 +118,9 @@ const Map<String, String> _ar = {
   'The kernel refused the model': 'المحرك رفض الموديل',
   'the span and the section have to be lengths before the member exists':
       'البحر والقطاع لازم يكونوا أطوال قبل ما العضو يبقى موجود',
+  'the member you enter is not saved in the project: close the app and you '
+      'type it again':
+      'العضو اللي بتدخله مش محفوظ في المشروع: لو قفلت التطبيق هترجع تكتبه من الأول',
   kPanelledDepthBasis:
       'تطبيق | الرمز من الكود: الملحق 3، البند م-3-5، صفحة \u2066PDF '
       '410\u2069 بتطبع \u2066d = «العمق الفعال للقطاع»\u2069، ومفيش بند '

@@ -113,6 +113,13 @@ void main() {
     });
   });
 
+  testWidgets('a mechanism with no load, Arabic', (WidgetTester tester) async {
+    await shoot(tester, 'tools-after-mech-noload-ar', before: (WidgetTester t) async {
+      await t.tap(find.widgetWithText(ChoiceChip, 'رولر').first);
+      await t.enterText(find.byKey(const ValueKey<String>('own-member-q')), '');
+    });
+  });
+
   testWidgets('the reference cases, Arabic', (WidgetTester tester) async {
     await shoot(tester, 'tools-after-cases-ar', before: (WidgetTester t) async {
       await t.tap(find.widgetWithText(ChoiceChip, 'حالات مرجعية'));

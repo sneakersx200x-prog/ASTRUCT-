@@ -122,9 +122,19 @@ void main() {
     await _pump(tester);
     await _pick(tester, 'Roller'); // the first roller chip is support A
     expect(find.text('Not enough support: the model is a mechanism'), findsOneWidget);
-    // m + r - 2j = 1 + 2 - 4
-    expect(find.text(ltrIsolate('m + r - 2j = 1 + 2 - 4 = -1')), findsOneWidget);
+    // 3m + r - 3j = 3 + 2 - 6, the plane frame's own count.
+    expect(find.text(ltrIsolate('3m + r - 3j = 3 + 2 - 6 = -1')), findsOneWidget);
     expect(find.text(ltrIsolate('R_A_y')), findsNothing);
+  });
+
+  testWidgets('a mechanism with no load is a beam with no load, not a mechanism',
+      (WidgetTester tester) async {
+    await _pump(tester);
+    await _pick(tester, 'Roller'); // both ends on rollers
+    await _type(tester, 'q', '');
+    expect(find.text('No load on the model, so there is nothing to analyse'),
+        findsOneWidget);
+    expect(find.text('Not enough support: the model is a mechanism'), findsNothing);
   });
 
   testWidgets('Arabic-Indic digits are read as numbers', (WidgetTester tester) async {

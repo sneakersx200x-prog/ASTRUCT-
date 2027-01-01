@@ -211,29 +211,36 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
     }
     final KModel model = built.model;
     final double span = built.span;
+
+    // A beam with no load is still a beam: its reactions, its moments and its
+    // deflection are zero, and that is an answer. It is checked before the
+    // solve because a model that is also a mechanism would otherwise be
+    // reported as one - and "the geometry does not hold together" is a
+    // different sentence from "nothing is on it", about a model that has no
+    // load to hold together.
+    if (!built.loaded) return const _Solve.noLoad();
+
     final KResult result;
     try {
       result = solveKernel(model);
     } on StiffnessReject catch (r) {
-      // m + r - 2j, with the numbers this model is made of: one member, the
-      // restraints the two supports give, two nodes. The count says why the
-      // matrix was singular, which the code alone does not.
+      // The plane frame's own count, with the numbers this model is made of:
+      // 3m + r - 3j, three degrees at every node. A two-node beam with a pin
+      // and a roller is 3 + 3 - 6 = 0, which is determinate; with a roller at
+      // each end it is 3 + 2 - 6 = -1, which is the mechanism the kernel
+      // refused. The count says why the matrix was singular, which the code
+      // alone does not - and it says it with the arithmetic beside it, so a
+      // reader can check the sum on the page.
       final int members = model.members.length;
       final int nodes = model.nodes.length;
-      final int count = members + built.restraints - 2 * nodes;
+      final int count = 3 * members + built.restraints - 3 * nodes;
       return _Solve.refused(
         _refusal(r.code),
         r.code == 'R03'
-            ? '$members + ${built.restraints} - ${2 * nodes} = $count'
+            ? '3m + r - 3j = ${3 * members} + ${built.restraints} - ${3 * nodes} = $count'
             : null,
       );
     }
-
-    // The kernel solved. A model with no load solves to zeros, and a table of
-    // zeros is a claim that the analysis ran and everything is zero - which is
-    // a claim about a model nobody loaded. The geometry stays on the page and
-    // the numbers do not.
-    if (!built.loaded) return const _Solve.noLoad();
 
     final KMemberState st = result.members.first;
     final double x = _or('x', span / 2).clamp(0.0, span).toDouble();
@@ -327,6 +334,14 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
             tr('every load is entered downward-positive; the sign is turned '
                 'over once, where the model is built'),
             style: ts(context, size: 10.5, color: t.faint, height: 1.35),
+          ),
+          const SizedBox(height: 6),
+          // Said out loud, and not left for him to find out: ten numbers
+          // typed and then lost is the quietest way to lose a reader.
+          Text(
+            tr('the member you enter is not saved in the project: close the '
+                'app and you type it again'),
+            style: ts(context, size: 11, color: t.amber, height: 1.35),
           ),
         ],
       ),
@@ -431,7 +446,7 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
               Text(tr('the count the kernel refuses on'),
                   style: ts(context, size: 11.5, color: t.muted)),
               const SizedBox(height: 2),
-              Text(ltrIsolate('m + r - 2j = ${answer.count}'),
+              Text(ltrIsolate(answer.count!),
                   style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.text)),
             ],
           ],
