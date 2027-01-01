@@ -1,5 +1,34 @@
 # What is left, and in what order
 
+## Next: the five missing plan goldens
+
+`plan_armed_360`, `plan_first_screen_360`, `drag_before_360`,
+`beam_tool_removed_360`, `beam_tool_restored_360`, `beam_tool_undo_360`,
+`column_removed_3d_360` are referenced by four tests and none of them is in the
+repo: the tests fail with "Could not be compared against non-existent file",
+which is a test that never measured anything, not a stale picture.
+
+Generate them, open every one and say what it shows (pen lifted, hand working,
+no stray wall), then commit them. Then a guard that walks every golden test in
+the repo and fails by name when its file is missing.
+
+## After that: 0022, member end releases
+
+A real capability, not a fix: static condensation (`k_kk - k_kr inv(k_rr) k_rk`,
+with fixed-end forces the same way), so a released member end carries exactly
+zero moment because the member cannot take one - not because something was
+zeroed afterwards. A bar with I = 0 is a legitimate truss member, not a small
+stiffness. The guard raises by name on a missing member or a non-boolean
+release.
+
+Why it matters: with rigid joints the node carried 11.88 kNm in a bar that
+cannot take moment, and the rigid-joint model understated the crown
+displacement by 24 % (-2.195 against -2.871). The error was in the displacement
+and the moments, which is where it stays hidden.
+
+It takes C19 and leaves C08 and C09 - seventeen of nineteen.
+
+
 ## 0. The reference-harness chain: 0019, 0020, 0021 (do this first)
 
 Three patches from the engine's author supersede parts of what is on the head
