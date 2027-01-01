@@ -92,9 +92,12 @@ Check slabTopMeshCheck({
       limit: kSlabTopMeshThicknessMm,
       unit: 'mm',
       atMost: false,
-      noteEn: 'the clause reaches slabs thicker than 160 mm, and this one is '
-          '${_mm(thicknessMm)} mm, so no top mesh is asked for',
-      noteAr: arf(kTopMeshNotApplicable, <String>[_mm(thicknessMm)]),
+      // A key with its slot, not a pair of sentences: the English and the
+      // Arabic were two hand-kept copies of one sentence, and the row reads it
+      // in the page's language from one entry. The Arabic is the one `arf`
+      // already resolved, so nothing new is written here.
+      noteKey: kTopMeshNotApplicable,
+      noteArgs: <String>[_mm(thicknessMm)],
       evidence: CheckEvidence.code,
     );
   }
