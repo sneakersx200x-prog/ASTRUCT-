@@ -919,7 +919,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1)',
       assumptions: const [
-        'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
+        'No section up to 1400 mm deep and 600 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
       ],
     );
