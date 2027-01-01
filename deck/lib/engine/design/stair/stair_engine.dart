@@ -679,18 +679,6 @@ class StairEngine {
     final m = i.restraint == StairRestraint.cantilever
         ? wu * span * span / 2
         : wu * span * span / 8;
-    // The same expression on the unfactored loads: the moment the flight
-    // carries in service, which is what Eq [4-83] asks for. It used to be
-    // `m * (serviceLoad / wu)` - a design moment multiplied by a ratio - and
-    // that is the class of arithmetic that reads right and is wrong: it is
-    // equal to this only while the moment stays linear in w, and it makes the
-    // service moment depend on the design combination that happened to govern.
-    // The two are the same number here, and this one is the one that stays
-    // right when a second term enters the expression.
-    final double wService = dead + i.liveKnm2;
-    final double mService = i.restraint == StairRestraint.cantilever
-        ? wService * span * span / 2
-        : wService * span * span / 8;
     final mDesign = m * math.cos(theta);
     // The design is refused by [missing] before this line runs, so the cover is
     // here: a stair with no cover has no effective depth and is not designed.
@@ -797,10 +785,12 @@ class StairEngine {
       momentKnmPerM: m,
       momentDesignKnmPerM: mDesign,
       // The waist is a slab: the crack rule is the beam's on a one-metre
-      // strip, on the service moment - built from the unfactored dead and live
-      // above, not from the design moment and a ratio.
+      // strip, on the service moment. `m` is the factored one (wu), so the
+      // unfactored load over it turns it into the moment the stair carries in
+      // service - the same ratio the slab and the footing use.
       crack: () {
-        if (wService <= 0 || i.coverMm == null) return null;
+        final double serviceLoad = dead + i.liveKnm2;
+        if (wu <= 0 || serviceLoad <= 0 || i.coverMm == null) return null;
         return beamCrack(
           bMm: 1000,
           hMm: t,
@@ -811,7 +801,7 @@ class StairEngine {
               .clamp(1, 100),
           fcu: i.fcu,
           fy: i.fy,
-          serviceMomentKnm: mService,
+          serviceMomentKnm: m * (serviceLoad / wu),
           section: i.exposureSection,
         );
       }(),
