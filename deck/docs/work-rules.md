@@ -133,14 +133,18 @@ appeared and the names that disappeared; if both lists are non-empty the change
 is a swap until proven otherwise, and "the count went down" is not a sentence a
 report may contain without its names beside it.
 
-## A red-list entry travels as a line, not as a hunk
+## The suite has a ceiling, not a list of names
 
-`known_reds.txt` is edited by every patch that closes or opens a red, so a
-patch that carries it as context plus a line collides with the next patch that
-does the same, and with the integrator's own edit an hour earlier. The entry is
-sent as the one line to append, with the test's name as the reporter prints it,
-and the integrator places it. A file every change touches cannot be merged by
-whoever got there first.
+`tool/suite_ceiling.txt` holds one number: how many tests the suite may fail
+today. `tool/suite_ceiling.py` fails the run when the count rises, passes it
+when the count holds or falls, and fails it when there is no log to read - a
+cancelled run and a run that printed nothing both measured nothing, whatever
+their exit code says. The names still print, as work rather than as permission.
+
+It replaced `known_reds.txt`, which named 113 tests that were allowed to fail:
+by the time it went, 85 of the failures were on it and 28 of its lines were
+about tests that had gone green. A list that says "this red is fine" is a list
+nobody reads, and it had become a reason for the run to fail.
 
 ## A regenerated golden is a reviewed picture, not a command
 

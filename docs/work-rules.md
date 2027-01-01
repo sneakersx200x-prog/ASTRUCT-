@@ -101,8 +101,9 @@ A guard that is read for more than it measures is worse than no guard.
     card printed one cause and named it as the first._
 
 15. Regenerating a reference blind bakes the error in. Name the reason,
-    then regenerate. Every `known_reds` line carries its measured delta
-    and its reason, and the list only shrinks.
+    then regenerate. The suite carries one number - `tool/suite_ceiling.txt` -
+    and it only shrinks; a run at or under it passes, a run above it fails, and
+    a run with no log at all fails too, because absence is not zero.
     _31 Dec: the reference documents said 222 while the tree held 221; and the
     known-red line for the wall NaN input names its measurement, not "not read
     yet"._

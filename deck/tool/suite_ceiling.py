@@ -24,10 +24,14 @@ A number below the ceiling is not an error and is not silently accepted either:
 the run prints it, so the next commit can lower the file to it. The names of the
 failures are printed too - as work, not as permission.
 """
+import os
 import re
 import sys
 
 FAIL = re.compile(r'^\d+:\d+ \+\d+(?: ~\d+)?(?: -\d+)?: (.*?)(?: \[E\])$')
+
+
+TALLY = re.compile(r'^\d+:\d+ \+\d+')
 
 
 def failing(path):
@@ -45,6 +49,21 @@ def main(argv):
         return 2
     log, ceiling_path = argv[1], argv[2]
     code = argv[3] if len(argv) > 3 else '0'
+    # A cancelled run leaves no log, and a run that never started leaves an
+    # empty one. Both are absence, and absence is not zero: a gate that reads a
+    # missing log as "no failures" is the gate that let nine cancelled runs in a
+    # row look like nine clean ones.
+    if not os.path.exists(log):
+        print(f'FAIL: no suite log at {log} - a run that did not finish measured nothing')
+        return 1
+    ran = 0
+    for raw in open(log, encoding='utf-8', errors='replace'):
+        if TALLY.match(raw):
+            ran += 1
+    if ran == 0:
+        print(f'FAIL: {log} holds no test result at all - a suite that printed '
+              'nothing measured nothing, whatever its exit code says')
+        return 1
     text = open(ceiling_path, encoding='utf-8').read()
     numbers = re.findall(r'^\s*(\d+)\s*$', text, re.M)
     if not numbers:
