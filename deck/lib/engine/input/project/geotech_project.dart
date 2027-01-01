@@ -192,7 +192,6 @@ List<SoilLayer> layersOf(Project? p) {
 }
 
 /// One layer row as the project stores it.
-/// One layer row as the project stores it.
 ///
 /// The strengths are nullable and a null writes **no key**: a number the
 /// engineer did not enter is not a zero. Zero is a measurement here - a layer

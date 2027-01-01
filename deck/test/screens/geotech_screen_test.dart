@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/geotech/geotech_screen.dart';
 import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
@@ -152,6 +153,97 @@ void main() {
     // shown a row and the project is not handed a layer nobody described.
     expect(raw, isNull);
     expect(find.text('Layer 1'), findsOneWidget);
+  });
+
+  testWidgets('a ground level the report did not give opens empty, not 0.00',
+      (WidgetTester tester) async {
+    // The block's zero is "the report gave no levels", not a level of 0.00 m
+    // above the sea. A field that prints it makes a level nobody measured look
+    // measured, and the number is the one the depths are read against.
+    //
+    // The project carries the zero the older page wrote, which is the row this
+    // has to survive: a project with no key at all opens empty either way.
+    final Project project = Project(
+      name: 'no levels',
+      modules: <String, Map<String, dynamic>>{
+        kGeotechModule: <String, dynamic>{'groundLevel': 0.0},
+      },
+    );
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(project);
+    await _pump(tester, state);
+
+    final Finder row = find
+        .ancestor(
+          of: find.text(tr('The ground level')),
+          matching: find.byType(Row),
+        )
+        .first;
+    final TextField level = tester.widget<TextField>(
+      find.descendant(of: row, matching: find.byType(TextField)),
+    );
+    expect(
+      level.controller!.text,
+      isEmpty,
+      reason: 'an empty level is not a level of zero',
+    );
+  });
+
+  testWidgets('the report\'s description of a layer is read into its field and '
+      'written back with the row', (WidgetTester tester) async {
+    // The description is written under the same key `layersOf` reads. A page
+    // that shows the field but does not read the stored value wipes the words
+    // the moment any other field of the row is touched.
+    final Project project = Project(
+      name: 'described',
+      modules: <String, Map<String, dynamic>>{
+        kGeotechModule: <String, dynamic>{
+          'layers': <Map<String, dynamic>>[
+            geotechLayerRow(
+              fromM: 0,
+              toM: 3,
+              kind: SoilKind.clay,
+              cuKpa: 60,
+              gammaKnm3: 18,
+              description: 'stiff brown clay with gravel',
+            ),
+          ],
+        },
+      },
+    );
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(project);
+    await _pump(tester, state);
+
+    final Finder described = find.byWidgetPredicate(
+      (Widget w) => w is TextField && w.decoration?.labelText == tr('description'),
+    );
+    expect(
+      tester.widget<TextField>(described.first).controller!.text,
+      'stiff brown clay with gravel',
+      reason: 'the stored words are on the page, not only in the project',
+    );
+
+    // Touch another field of the same row: the description is written back with
+    // it, so the row that reaches the reader still carries the report's words.
+    final Finder cu = find.descendant(
+      of: find
+          .ancestor(of: find.text(tr('cu')), matching: find.byType(Column))
+          .first,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(cu, '70');
+    await tester.pump();
+
+    final SoilLayer layer = layersOf(state.project!).single;
+    expect(layer.cuKpa, 70);
+    expect(
+      layer.description,
+      'stiff brown clay with gravel',
+      reason: 'an edit to the row does not wipe the words the report gave it',
+    );
   });
 
   testWidgets('the recommendation is the engine\'s, with its reasons',

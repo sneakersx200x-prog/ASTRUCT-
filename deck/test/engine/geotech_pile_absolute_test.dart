@@ -192,6 +192,49 @@ void main() {
     );
   });
 
+  test('a cohesive layer with no cu is named, and the capacity is incomplete', () {
+    // Zero is a measurement here: cu = 0 kPa is a clay with no cohesion. A row
+    // that carried 0 for "not entered" lost the whole skin friction without a
+    // word, so the note is the only thing that tells the two apart.
+    const SoilLayer noCu = SoilLayer(
+      fromM: 0,
+      toM: 12,
+      kind: SoilKind.clay,
+      gammaKnm3: 18,
+    );
+    final r = pileCapacity(_pile([noCu]));
+    expect(
+      r.review,
+      isTrue,
+      reason: 'a capacity missing its cohesion is printed as incomplete, '
+          'not as a result',
+    );
+    expect(
+      r.notes.any((n) => n.contains('cu')),
+      isTrue,
+      reason: 'the note names the missing cohesion',
+    );
+    expect(
+      r.notesEn.any((n) => n.contains('no cu')),
+      isTrue,
+      reason: 'the same note in English',
+    );
+    _pin(
+      'the skin with no cohesion',
+      'alpha x 0 x perimeter x length = 0',
+      0,
+      r.skinKN,
+      tolerance: 1e-12,
+    );
+    _pin(
+      'the unit end bearing with no cohesion',
+      '9 x 0 kPa',
+      0,
+      r.baseUnitKpa,
+      tolerance: 1e-12,
+    );
+  });
+
   test('a sand layer with SPT and no phi is refused, not read as zero', () {
     const sptOnly = SoilLayer(
       fromM: 0,
