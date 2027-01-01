@@ -119,7 +119,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       double areaM2,
       double averageKnm2,
       String basis,
-      String basisAr,
+      List<String> basisArgs,
     })?
     average = (longSpan == null ||
             shortSpan == null ||
@@ -148,7 +148,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
       double dShortMm,
       double dLongMm,
       String basis,
-      String basisAr,
+      List<String> basisArgs,
     })?
     slab = (shortSpan == null ||
             _n('thickness') == null ||
@@ -256,7 +256,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _basis(shares.basis, shares.basisAr),
+                  _basis(shares.basis, shares.basisArgs),
                   style: ts(context, size: 9.5, color: t.faint),
                 ),
               ],
@@ -335,7 +335,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 _row(context, tr('The panel area'), 'm2', average.areaM2.toStringAsFixed(2)),
                 _row(context, tr('The average, which the design uses'), 'kN/m2', average.averageKnm2.toStringAsFixed(2)),
                 const SizedBox(height: 4),
-                Text(_basis(average.basis, average.basisAr), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(average.basis, average.basisArgs), style: ts(context, size: 9.5, color: t.faint)),
                 const SizedBox(height: 6),
                 Text(
                   typedLoad == null
@@ -395,9 +395,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 const SizedBox(height: 8),
                 _row(context, tr('The slab steel, each way'), 'mm2/m', panelledSlabSteelMm2PerM.toStringAsFixed(0)),
                 const SizedBox(height: 4),
-                Text(_basis(panelledSlabSteelBasis, panelledSlabSteelBasisAr), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(panelledSlabSteelBasis), style: ts(context, size: 9.5, color: t.faint)),
                 const SizedBox(height: 4),
-                Text(_basis(slab.basis, slab.basisAr), style: ts(context, size: 9.5, color: t.faint)),
+                Text(_basis(slab.basis, slab.basisArgs), style: ts(context, size: 9.5, color: t.faint)),
               ],
             ],
           ),
@@ -641,14 +641,13 @@ class _PanelledScreenState extends State<PanelledScreen> {
 
   /// A basis sentence in the page's language.
   ///
-  /// The basis is built in the engine beside the numbers it explains, and it
-  /// used to be printed as it stood: an Arabic page carried a paragraph of
-  /// English under the numbers, and the language guard never saw it because a
-  /// sentence built in a builder is neither a `tr()` literal nor a `noteAr`
-  /// field. The English side is isolated as a whole, the Arabic side keeps its
-  /// own direction with the Latin references inside it isolated one by one.
-  String _basis(String en, String ar) =>
-      currentLanguage == 'ar' ? ltrRefs(ar) : ltrIsolate(en);
+  /// The engine holds the key and its slots, not the sentence. It held both
+  /// languages for a while and the page picked one, which put a paragraph of
+  /// Arabic in an engine and left the guard blind to it: a sentence built in a
+  /// builder is neither a `tr()` literal nor a `noteAr` field. `trf` looks the
+  /// key up in the dictionary and fills the slots.
+  String _basis(String key, [List<String> args = const <String>[]]) =>
+      trf(key, args);
 
   Widget _row(BuildContext context, String label, String unit, String value) {
     final AppTokens t = context.tokens;

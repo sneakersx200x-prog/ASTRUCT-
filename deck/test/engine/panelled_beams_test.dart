@@ -594,7 +594,11 @@ void _depthBasis() {
     test('the symbol is the code and the arithmetic is practice', () {
       expect(panelledDepthBasis, contains('PRACTICE'));
       expect(panelledDepthBasis, contains('PDF 410'));
-      expect(panelledDepthBasis, contains('العمق الفعال'));
+      // The English page carries no Arabic clause identifier: a reader of the
+      // English sheet looks the clause up as 3-5, and the Arabic term lives in
+      // the dictionary beside it.
+      expect(panelledDepthBasis, contains('effective depth'));
+      expect(panelledDepthBasis, isNot(contains('م-3-5')));
       expect(panelledDepthBasis, isNot(contains('Fig')));
     });
   });
@@ -620,7 +624,7 @@ void _averageLoad() {
       expect(l.beamKN, closeTo(236.25, 0.01));
       expect(l.areaM2, closeTo(126, 1e-9));
       expect(l.averageKnm2, closeTo(13.875, 1e-3));
-      expect(l.basis, contains('Eq (3-1)'));
+      expect(l.basisArgs.last, contains('Eq (3-1)'));
       expect(l.basis, contains('PRACTICE'));
     });
 
@@ -650,7 +654,7 @@ void _averageLoad() {
       // helpers has a caller in lib.
       expect(l.slabKnm2, closeTo(11.10, 1e-9));
       expect(l.averageKnm2, closeTo(13.90, 1e-3));
-      expect(l.basis, contains('Eq (3-1)'));
+      expect(l.basisArgs.last, contains('Eq (3-1)'));
     });
 
     test('a beam no deeper than the slab is refused, not designed', () {
@@ -706,7 +710,7 @@ void _slab() {
       expect(s.tsLowMm, closeTo(55.6, 0.1));
       expect(s.tsHighMm, closeTo(71.4, 0.1));
       expect(s.wsKnm2, closeTo(10.4, 1e-9));
-      expect(s.basis, contains('Eq (3-1)'));
+      expect(s.basisArgs.last, contains('Eq (3-1)'));
     });
 
     test('a thickness under the code floor is refused, not raised', () {

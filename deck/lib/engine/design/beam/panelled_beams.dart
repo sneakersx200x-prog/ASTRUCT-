@@ -43,6 +43,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/spacing_requirement.dart';
 import '../../input/tools/stirrup_legs.dart';
@@ -65,13 +67,7 @@ import 'panelled_math.dart';
 /// The lecture measures it as t - cover (slide 17), which stops at the bar's
 /// surface and knows nothing about layers. Where the two differ, the sheet
 /// prints this basis beside the number with the word PRACTICE.
-const String panelledDepthBasis =
-    'PRACTICE | the symbol is the code: Appendix 3, م-3-5, PDF 410 reads '
-    'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
-    't - cover - link - phi/2 in one layer, and t - cover - link - phi - '
-    'clear/2 in two. The cover is measured to the outside of the link, so the '
-    'link is between the cover and the main steel. '
-    'The lecture measures t - cover (slide 17).';
+const String panelledDepthBasis = kPanelledDepthBasis;
 
 /// The panel's average factored load, built from the geometry.
 ///
@@ -95,7 +91,7 @@ const String panelledDepthBasis =
   double areaM2,
   double averageKnm2,
   String basis,
-  String basisAr,
+  List<String> basisArgs,
 })?
 panelledAverageLoad({
   required double shortSpanM,
@@ -158,17 +154,8 @@ panelledAverageLoad({
     beamKN: beam,
     areaM2: area,
     averageKnm2: slab + beam / area,
-    basis:
-        'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
-        'grid own weight over the panel area, with the beam length entered. '
-        'The factors are ${combinationSource(gravity)}: $factors. '
-        '6-2-4 p.6-16 prints no '
-        'build-up.',
-    basisAr:
-        'تطبيق | محاضرة 2 سلايد 9-10: W_av = حمل البلاطة زائد وزن الشبكة على '
-        'مساحة البلاطة، وطول الكمرات مدخل. المعاملات '
-        '${combinationSource(gravity)}: $factors. والبند 6-2-4 ص.6-16 '
-        'مابيطبعش تركيب الحمل.',
+    basis: kPanelledAverageBasis,
+    basisArgs: <String>[combinationSource(gravity), factors],
   );
 }
 
@@ -179,7 +166,7 @@ class PanelledShares {
     required this.alpha,
     required this.beta,
     required this.basis,
-    required this.basisAr,
+    required this.basisArgs,
   });
 
   /// Long span over short span.
@@ -191,15 +178,13 @@ class PanelledShares {
   /// The share the beams spanning the long direction take.
   final double beta;
 
-  /// Where the numbers come from, in words for the sheet.
-  final String basis;
-
-  /// The same words in the language the page is read in.
+  /// The dictionary key of the sentence that says where the numbers come
+  /// from, and the slots it takes.
   ///
-  /// The basis was a sentence built here and printed as it stood, so an Arabic
-  /// page printed it in English - and no guard saw it, because a string built
-  /// in a builder is not a `tr()` literal and not a `noteAr` field.
-  final String basisAr;
+  /// The sentence is not built here: a paragraph built in the engine is a
+  /// paragraph in one language, and the page that prints it may be in another.
+  final String basis;
+  final List<String> basisArgs;
 }
 
 /// The shares of the panel load, by the lecture's Grashoff formulas.
@@ -219,20 +204,8 @@ PanelledShares? panelledShares({
     spanRatio: ratio,
     alpha: alpha,
     beta: beta,
-    basis:
-        'PRACTICE | lecture 2 slide 7: alpha = g^4/(1+g^4), beta = '
-        '1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
-        'coefficients. 6-2-4 p.6-16 item هـ sends the crossing beams to a '
-        'theory-of-elasticity analysis with equilibrium and compatibility, '
-        'and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to '
-        'the yield-line method of 6-2-1-4 p.6-10 (Eq [6-10]).',
-    basisAr:
-        'تطبيق | محاضرة 2 سلايد 7: alpha = g^4/(1+g^4)، beta = 1/(1+g^4)، '
-        'وg = نسبة البحرين. البند 6-2-4 ص.6-16 مابيطبعش معاملات توزيع. '
-        'والفقرة هـ من 6-2-4 ص.6-16 بتحوّل الكمرات المتقاطعة لتحليل بنظرية '
-        'المرونة مع الاتزان والتوافق، والفقرة د بتحوّل البلاطات اللي بينها '
-        'للبند 6-2-1-2 أو 6-2-2، أو لطريقة خطوط الخضوع في 6-2-1-4 ص.6-10 '
-        '(معادلة [6-10]).',
+    basis: kPanelledShareBasis,
+    basisArgs: const <String>[],
   );
 }
 
@@ -1022,12 +995,6 @@ PerimeterBeamDesign? perimeterBeamFor({
       'crossing beam. Not printed in 6-2-4 p.6-16.',
 );
 
-/// The slab steel line, in the language the page is read in.
-const String panelledSlabSteelBasisAr =
-    'تطبيق | محاضرة 2 سلايد 19: 5 أسياخ 10 مم/م في الاتجاهين. والحد الأدنى في '
-    'الكود هو نسبة البند 6-2-1-2-3 من ص.6-6 لص.6-7، والتطبيق بيطبّقها في '
-    'slab_engine.dart.';
-
 /// The diameter the bars of [asMm2] would be, from the same list [barsFor]
 /// prints, so the depth is computed for the bar the sheet names.
 ///
@@ -1092,15 +1059,12 @@ double? barDiameterFor(
           spanRatio: r,
           alpha: alpha,
           beta: beta,
-          basis:
-              'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): '
-              'alpha and beta multiply W_av, they are not shares and do not '
-              'add to one. '
-              '${exact ? "The printed row r = ${r.toStringAsFixed(2)}." : "Interpolated linearly between r = ${lo.$1.toStringAsFixed(2)} and r = ${hi.$1.toStringAsFixed(2)}."}',
-          basisAr:
-              'تطبيق | د. شاكر البهي ص.178 (محاضرة 2 سلايد 45): alpha وbeta '
-              'بيضربوا W_av، وهما مش نسب وما بيجمعوش لواحد. '
-              '${exact ? "الصف المطبوع r = ${r.toStringAsFixed(2)}." : "متوسط خطي بين r = ${lo.$1.toStringAsFixed(2)} وr = ${hi.$1.toStringAsFixed(2)}."}',
+          basis: exact
+              ? kPanelledShareBasisPrinted
+              : kPanelledShareBasisInterpolated,
+          basisArgs: exact
+              ? <String>[r.toStringAsFixed(2)]
+              : <String>[lo.$1.toStringAsFixed(2), hi.$1.toStringAsFixed(2)],
         ),
         refusal: null,
       );
@@ -1132,7 +1096,7 @@ double? barDiameterFor(
   double dShortMm,
   double dLongMm,
   String basis,
-  String basisAr,
+  List<String> basisArgs,
 })?
 panelledSlabFor({
   required double shortSpanM,
@@ -1183,18 +1147,14 @@ panelledSlabFor({
     wsKnm2: ws,
     dShortMm: dShort,
     dLongMm: dLong,
-    basis:
-        'The thickness ratios are the lecture (slides 6-8): ts = Ls/(35 to '
-        '45), d = ts - $shortCoverMm in the short direction and ts - '
-        '$longCoverMm in the long, none of them a clause. The $floorMm mm '
-        'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
-        'p.4-72. The load factors are ${combinationSource(gravity)}: $factors.',
-    basisAr:
-        'نسب السماكة من المحاضرة (سلايد 6-8): ts = Ls/(35 إلى 45)، وd = '
-        'ts - $shortCoverMm في الاتجاه القصير وts - $longCoverMm في الطويل، '
-        'ومفيش حد منهم بند. والحد $floorMm مم من الكود: 4-3-1-3-2 ص.4-66. '
-        'والغطاء من جدول (4-13) ص.4-72. ومعاملات الحمل '
-        '${combinationSource(gravity)}: $factors.',
+    basis: kPanelledSlabThicknessBasis,
+    basisArgs: <String>[
+      '$shortCoverMm',
+      '$longCoverMm',
+      '$floorMm',
+      combinationSource(gravity),
+      factors,
+    ],
   );
 }
 
@@ -1214,10 +1174,7 @@ const double panelledSlabFloorMm = 100;
 const double panelledSlabSteelMm2PerM = 392.7;
 
 /// Where [panelledSlabSteelMm2PerM] comes from, in words for the sheet.
-const String panelledSlabSteelBasis =
-    'PRACTICE | lecture 2 slide 19: 5 phi 10/m in both directions. '
-    'The code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which the app '
-    'applies in slab_engine.dart.';
+const String panelledSlabSteelBasis = kPanelledSlabSteelBasis;
 
 /// Which reference supplies the distribution coefficients, and why.
 ///

@@ -41,7 +41,7 @@ const String kPanelledModule = 'panelled';
     double dShortMm,
     double dLongMm,
     String basis,
-    String basisAr,
+    List<String> basisArgs,
   })
   slab,
   PanelledBeamDesign beam,
@@ -83,7 +83,7 @@ const String kPanelledModule = 'panelled';
     double areaM2,
     double averageKnm2,
     String basis,
-    String basisAr,
+    List<String> basisArgs,
   })?
   average = (covering == null || live == null || beamLength == null)
       ? null
@@ -108,7 +108,7 @@ const String kPanelledModule = 'panelled';
     double dShortMm,
     double dLongMm,
     String basis,
-    String basisAr,
+    List<String> basisArgs,
   })?
   slab = (covering == null || live == null)
       ? null

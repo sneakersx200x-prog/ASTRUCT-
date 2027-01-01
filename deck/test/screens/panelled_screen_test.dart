@@ -81,7 +81,7 @@ void main() {
       double areaM2,
       double averageKnm2,
       String basis,
-      String basisAr,
+      List<String> basisArgs,
     })
     average =
         panelledAverageLoad(
@@ -101,7 +101,7 @@ void main() {
       double dShortMm,
       double dLongMm,
       String basis,
-      String basisAr,
+      List<String> basisArgs,
     })
     slab =
         panelledSlabFor(

@@ -61,7 +61,6 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // of that list; that belongs to the patch that wrote them.
   'lib/engine/design/beam/beam_design.dart': 2,
   'lib/engine/design/beam/beam_engine.dart': 2,
-  'lib/engine/design/beam/panelled_beams.dart': 2,
 
   'lib/engine/design/column/column_engine.dart': 12,
   'lib/engine/design/column/column_seismic_detail.dart': 3,

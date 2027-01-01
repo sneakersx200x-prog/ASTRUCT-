@@ -17,7 +17,89 @@ import 'package:astruct/engine/results/punch_state.dart';
 const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
+// The panelled slab's basis sentences: the words under its numbers.
+//
+// They were built in the engine, an English string and an Arabic twin beside
+// it, so the engine held a paragraph in one language and a page in the other
+// printed it as it stood. They live here now: the engine passes a key and its
+// slots, and `trf` answers in the page's language. The prefix is the reader's
+// warning, and every sentence below takes PRACTICE: each one leans on
+// something no register has transcribed yet.
+const String kPanelledDepthBasis =
+    'PRACTICE | the symbol is the code: Appendix 3, clause 3-5, PDF 410 '
+    'prints d = "effective depth of the section", and no clause prints '
+    'the arithmetic. t - cover - link - phi/2 in one layer, and t - '
+    'cover - link - phi - clear/2 in two. The cover is measured to the '
+    'outside of the link, so the link is between the cover and the main '
+    'steel. The lecture measures t - cover (slide 17).';
+const String kPanelledAverageBasis =
+    'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
+    'grid own weight over the panel area, with the beam length entered. '
+    'The factors are {0}: {1}. 6-2-4 p.6-16 prints no build-up.';
+const String kPanelledShareBasis =
+    'PRACTICE | lecture 2 slide 7: alpha = g^4/(1+g^4), beta = '
+    '1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
+    'coefficients. 6-2-4 p.6-16 item هـ sends the crossing beams to a '
+    'theory-of-elasticity analysis with equilibrium and compatibility, '
+    'and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to '
+    'the yield-line method of 6-2-1-4 p.6-10 (Eq [6-10]).';
+const String kPanelledShareBasisPrinted =
+    'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): alpha '
+    'and beta multiply W_av, they are not shares and do not add to one. '
+    'The printed row r = {0}.';
+const String kPanelledShareBasisInterpolated =
+    'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): alpha '
+    'and beta multiply W_av, they are not shares and do not add to one. '
+    'Interpolated linearly between r = {0} and r = {1}.';
+const String kPanelledSlabSteelBasis =
+    'PRACTICE | lecture 2 slide 19: 5 phi 10/m in both directions. The '
+    'code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which the '
+    'app applies in slab_engine.dart.';
+const String kPanelledSlabThicknessBasis =
+    'PRACTICE | the thickness ratios are the lecture (slides 6-8): ts = '
+    'Ls/(35 to 45), d = ts - {0} in the short direction and ts - {1} in '
+    'the long, none of them a clause. The {2} mm floor is the code: '
+    '4-3-1-3-2 p.4-66. The cover is table (4-13) p.4-72. The load '
+    'factors are {3}: {4}.';
+
 const Map<String, String> _ar = {
+  kPanelledDepthBasis:
+      'تطبيق | الرمز من الكود: الملحق 3، البند م-3-5، صفحة \u2066PDF '
+      '410\u2069 بتطبع \u2066d = «العمق الفعال للقطاع»\u2069، ومفيش بند '
+      'بيطبع الحساب. \u2066t - cover - link - phi/2\u2069 في دور واحد، '
+      'و\u2066t - cover - link - phi - clear/2\u2069 في دورين. الغطاء '
+      'بيتقاس على السطح الخارجي للكانة، فالكانة بين الغطاء والحديد '
+      'الرئيسي. والمحاضرة بتقيس \u2066t - cover\u2069 (سلايد 17).',
+  kPanelledAverageBasis:
+      'تطبيق | محاضرة 2 سلايد 9-10: \u2066W_av\u2069 = حمل البلاطة زائد '
+      'وزن الشبكة على مساحة البلاطة، وطول الكمرات مدخل. المعاملات {0}: '
+      '{1}. والبند 6-2-4 ص.6-16 مابيطبعش تركيب الحمل.',
+  kPanelledShareBasis:
+      'تطبيق | محاضرة 2 سلايد 7: \u2066alpha = g^4/(1+g^4)\u2069، '
+      '\u2066beta = 1/(1+g^4)\u2069، و\u2066g\u2069 = نسبة البحرين. البند '
+      '6-2-4 ص.6-16 مابيطبعش معاملات توزيع. والفقرة هـ من 6-2-4 ص.6-16 '
+      'بتحوّل الكمرات المتقاطعة لتحليل بنظرية المرونة مع الاتزان '
+      'والتوافق، والفقرة د بتحوّل البلاطات اللي بينها للبند 6-2-1-2 أو '
+      '6-2-2، أو لطريقة خطوط الخضوع في 6-2-1-4 ص.6-10، معادلة \u2066[6-10]\u2069.',
+  kPanelledShareBasisPrinted:
+      'تطبيق | د. شاكر البهي ص.178 (محاضرة 2 سلايد 45): \u2066alpha\u2069 '
+      'و\u2066beta\u2069 بيضربوا \u2066W_av\u2069، وهما مش نسب وما '
+      'بيجمعوش لواحد. الصف المطبوع \u2066r = {0}\u2069.',
+  kPanelledShareBasisInterpolated:
+      'تطبيق | د. شاكر البهي ص.178 (محاضرة 2 سلايد 45): \u2066alpha\u2069 '
+      'و\u2066beta\u2069 بيضربوا \u2066W_av\u2069، وهما مش نسب وما '
+      'بيجمعوش لواحد. متوسط خطي بين \u2066r = {0}\u2069 و\u2066r = '
+      '{1}\u2069.',
+  kPanelledSlabSteelBasis:
+      'تطبيق | محاضرة 2 سلايد 19: 5 أسياخ 10 مم/م في الاتجاهين. والحد '
+      'الأدنى في الكود هو نسبة البند 6-2-1-2-3 من ص.6-6 لص.6-7، والتطبيق '
+      'بيطبّقها في slab_engine.dart.',
+  kPanelledSlabThicknessBasis:
+      'تطبيق | نسب السماكة من المحاضرة (سلايد 6-8): \u2066ts = Ls/(35 إلى '
+      '45)\u2069، و\u2066d = ts - {0}\u2069 في الاتجاه القصير و\u2066ts - '
+      '{1}\u2069 في الطويل، ومفيش حد منهم بند. والحد {2} مم من الكود: '
+      '4-3-1-3-2 ص.4-66. والغطاء من جدول (4-13) ص.4-72. ومعاملات الحمل '
+      '{3}: {4}.',
   'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — type ({4}) and soil class {5} '
       '(table 8-3 p.123)':
       'S = {0} · T_B = {1} · T_C = {2} · T_D = {3} — النوع ({4}) وفئة {5} '
