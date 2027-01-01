@@ -302,6 +302,18 @@ jobs:
       # A version that has already been published is not published again: the
       # asset of that release is replaced, so re-running the workflow fixes a
       # bad file instead of leaving two releases that claim the same build.
+      # A build is not a measurement. This job runs the suite itself before it
+      # builds, so a run that got here was measured - but the file outlives the
+      # run, and a week later the question is which suite measured this build.
+      # The answer has to be a run, on this sha, with a verdict: no run, a
+      # cancelled run, a red run and a run still going all stop the release the
+      # same way, and the message says which one it was.
+      - name: the suite has a verdict on this commit
+        if: steps.key.outputs.present == 'true' && github.ref == 'refs/heads/deck-main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tool/suite_green.py --sha "$GITHUB_SHA"
+
       - name: publish the release the update check reads
         # The key being present is not permission to publish: a run started on a
         # branch would overwrite the asset of the build the phones are already
@@ -321,5 +333,5 @@ jobs:
           else
             gh release create "$TAG" "$RUNNER_TEMP/$ASSET" \
               --title "ASTRUCT $TAG" \
-              --notes "Built from deck/pubspec.yaml version $TAG. Signed with the release key. The app's update check reads this release."
+              --notes "Built from deck/pubspec.yaml version $TAG on commit $GITHUB_SHA. Signed with the release key. The app's update check reads this release. The suite has a green verdict on this same commit; the run is named on the commit's gate/suite status."
           fi

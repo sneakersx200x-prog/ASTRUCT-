@@ -27,6 +27,14 @@ jobs:
   verdict:
     runs-on: ubuntu-latest
     steps:
+      # The count comes from the tree that was measured, not from a number
+      # written into this file: a status that says "945" while the tree holds
+      # 1000 is the same class of fault as a cancelled run reading as green.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          sparse-checkout: deck/test
+          sparse-checkout-cone-mode: true
       - name: the run's conclusion, on the head it measured
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,18 +44,19 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          files=$(find deck/test -name '*_test.dart' | wc -l)
           case "$CONCLUSION" in
             success)
               state=success
-              desc='the suite measured this head and it is green'
+              desc="$files test files measured on this head and green"
               ;;
             cancelled)
               state=error
-              desc='cancelled: this head was never measured by the suite'
+              desc="cancelled: $files test files never measured on this head"
               ;;
             *)
               state=failure
-              desc="red: the suite finished $CONCLUSION on this head"
+              desc="red: the suite finished $CONCLUSION with $files test files on this head"
               ;;
           esac
           jq -n --arg s "$state" --arg c gate/suite --arg d "$desc" --arg u "$URL" \

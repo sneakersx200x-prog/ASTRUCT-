@@ -121,9 +121,11 @@ jobs:
       # The suite measures; this asks for it. Not on every push: it takes
       # twenty-odd minutes, a push-triggered run was cancelled 154 times out of
       # 200, and `suite_ceiling.py` failed with "no log" every time because no
-      # run reached its step. Asked for when it is due - once every six hours per
-      # branch, and again straight away if the last one was cancelled - the
-      # measurement always reaches its comparison.
+      # run reached its step. Asked for when it is due - once an hour per branch,
+      # and again straight away if the last one was cancelled - the measurement
+      # always reaches its comparison. An hour is the trade: at a push every two
+      # minutes no schedule covers every head, and a suite that covers the branch
+      # once an hour beats a suite that covers it never.
       - name: the suite is due, so this run asks for it
         if: always()
         working-directory: .
@@ -148,7 +150,7 @@ jobs:
             age=999
           fi
           echo "last suite on $BRANCH: $conclusion, ${age}h ago"
-          if [ "$conclusion" != "cancelled" ] && [ "$age" -lt 6 ]; then
+          if [ "$conclusion" != "cancelled" ] && [ "$age" -lt 1 ]; then
             echo "the suite is not due"
             exit 0
           fi
@@ -168,15 +170,33 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          # The description carries the numbers, because "green" on its own is
+          # the word that let 154 cancelled runs read as fine. What this status
+          # means is "six checks passed here, and these files were not measured".
+          last=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/analyze.yml/runs?branch=$BRANCH&per_page=1")
+          suite=$(printf '%s' "$last" | jq -r '.workflow_runs[0].conclusion // "none"')
+          created=$(printf '%s' "$last" | jq -r '.workflow_runs[0].created_at // ""')
+          if [ -n "$created" ]; then
+            age=$(( ( $(date -u +%s) - $(date -u -d "$created" +%s) ) / 3600 ))
+            when="${age}h ago"
+          else
+            when="never"
+          fi
+          total=$(find test -name '*_test.dart' | wc -l)
+          uncovered=$((total - 2))
           if [ "${{ job.status }}" = "success" ]; then
             state=success
-            desc='the text guards ran on this head and it is green'
+            desc="6 checks passed · suite $suite $when · $uncovered test files not measured here"
           else
             state=failure
-            desc='a text guard is red on this head'
+            desc="a text guard is red · suite $suite $when · $uncovered test files not measured here"
           fi
+          echo "$desc"
           jq -n --arg s "$state" --arg c gate/fast --arg d "$desc" \
             '{state:$s,context:$c,description:$d}' |
           curl -sS -X POST \
