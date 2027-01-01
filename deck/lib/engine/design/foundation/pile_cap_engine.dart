@@ -381,7 +381,14 @@ class PileCapDesign {
   /// caller goes through [tryFrom], which refuses - a rule kept in the
   /// constructor cannot be broken by the seventh call site.
   PileCapDesign._(this.i) {
-    d = i.thicknessMm - i.coverMm - i.bottomBarMm;
+    // The effective depth, measured to the centre of the bottom steel: one
+    // number for the punching, the shear and the flexure.
+    //
+    // It used to be taken to the bar's outer face here and to its centre at
+    // `flexureDepth` below, so the cap was checked in punching at 1405 where
+    // its steel was designed at 1415 on a 1500 mm cap with a phi20. Both are
+    // the same d, so this is where it is computed and `flexureDepth` reads it.
+    d = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
     pileX = [
       for (final f in i.layout.take(i.pileCount!)) f.$1 * i.lengthMm,
     ];
@@ -544,7 +551,8 @@ class PileCapDesign {
     momentBottom = _momentAt(pileY, pileQ, faceBottom, -1);
     momentX = math.max(momentRight, momentLeft);
     momentY = math.max(momentTop, momentBottom);
-    flexureDepth = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
+    // The one depth the section has, read from the member that computed it.
+    flexureDepth = d;
     k = 0.67 * i.fcu! / i.gammaC;
     asX = _asRequired(momentX, i.widthMm, flexureDepth);
     asY = _asRequired(momentY, i.lengthMm, flexureDepth);

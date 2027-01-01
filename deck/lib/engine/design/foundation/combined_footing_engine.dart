@@ -273,7 +273,16 @@ class CombinedFootingDesign {
     qMaxKnm2 = qAvgKnm2 * (1 + 6 * e.abs() / l);
     qMinKnm2 = qAvgKnm2 * (1 - 6 * e.abs() / l);
     utilisation = qMaxKnm2 / i.qAllKnm2!;
-    effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm;
+    // The effective depth, measured to the centre of the bottom steel: one
+    // number for the shear, the punching and the flexure.
+    //
+    // It used to be taken to the bar's outer face here and to its centre at
+    // `flexureDepthMm` below, so one member was checked in shear and punching
+    // at a depth shallower than the depth its steel was designed at - 709
+    // against 717 on an 800 mm footing with a phi16, and 16 mm apart on a
+    // phi32. Both are the same d, so this is where it is computed and
+    // `flexureDepthMm` reads it.
+    effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
     final tM = i.thicknessMm / 1000;
@@ -445,7 +454,11 @@ class CombinedFootingDesign {
     final critical = [...sections.map((e) => e.mKnm), mAt(x1), mAt(x2)];
     maxSaggingKnm = critical.reduce((a, b) => a > b ? a : b);
     maxHoggingKnm = critical.reduce((a, b) => a < b ? a : b);
-    flexureDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
+    // Not a second formula: the one depth the section has, read from the
+    // member that computed it. Two formulas here put the flexure 8 mm deeper
+    // than the shear on a phi16, and a reader comparing the two rows had no
+    // way to tell which one the drawing was made to.
+    flexureDepthMm = effectiveDepthMm;
     stressBlockNmm2 = 0.67 * i.fcu! / 1.5;
     final fyd = i.fy! / 1.15;
     double asFrom(double mKnm) {
