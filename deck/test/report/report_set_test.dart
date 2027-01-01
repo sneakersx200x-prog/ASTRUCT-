@@ -16,6 +16,7 @@ import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_inputs.dart';
+import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:astruct/report/set_report.dart';
 
@@ -73,8 +74,17 @@ void main() {
         'thickness': 180,
       },
     });
+    // The designs come from the caller: the set prints the design the screens
+    // showed and no longer solves one of its own (a reading is 4,487 ms on the
+    // reference project, and solving it here ran on the main isolate at the
+    // moment the button was pressed).
+    final BuildingModel m = modelWith();
     final List<int> bytes = await ReportSet.build(
-        project: p, lang: 'en', model: modelWith());
+      project: p,
+      lang: 'en',
+      model: m,
+      reading: ProjectReading.read(project: p, model: m),
+    );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     final File tmp = File('${Directory.systemTemp.path}/set-absent.pdf')
       ..writeAsBytesSync(bytes);

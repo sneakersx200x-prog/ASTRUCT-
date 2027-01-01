@@ -56,18 +56,20 @@ class ReportSet {
   }) async {
     final ReportInputs read =
         inputs ?? ReportInputs.of(project, model: model, lang: lang);
-    // The designs the set prints: the caller's when it has them, and computed
-    // from the project when it does not. A set built from a null reading was a
-    // set with no columns and no beams in it, and the button that makes the
-    // file does not wait for the screen's design to land - so the reading was
-    // null exactly when a man pressed it. One run here, from the same project
-    // and the same model, and the file cannot be short of a member the project
-    // holds.
-    final ProjectReading? designs =
-        reading ??
-        (model == null
-            ? null
-            : ProjectReading.read(project: project, model: model));
+    // The designs the set prints are the caller's, and only the caller's.
+    //
+    // This used to solve the project here when no reading was handed in, so a
+    // press could not write a set with no columns in it. The solve is the whole
+    // reading - 4,487 ms of a blocked frame on the reference project, measured
+    // on `4a270f0` - and it ran on the main isolate at the moment a man pressed
+    // the button, which is the hang this work exists to remove. The app no
+    // longer calls this with a null reading: its button waits for the reading
+    // it already runs off the UI thread, and says it is computing instead of
+    // making the file. A set built from a null reading still prints every
+    // member that does not need a design (the cover, the index, the slab), and
+    // the columns and beams it cannot print are the caller's to supply - which
+    // is what the `reading` parameter is for.
+    final ProjectReading? designs = reading;
     final List<SetMember> members = <SetMember>[];
     // A ribbed building's slabs are ribbed: the one-way solid sheet would print
     // a member that is not in the building, and its title was the only place

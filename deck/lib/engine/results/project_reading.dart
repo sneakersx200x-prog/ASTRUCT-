@@ -50,6 +50,14 @@ import 'service_ratio_read.dart' show serviceRatioReadOf;
 
 /// One reading of one project: the designs, the bill and the materials, all
 /// from the same run.
+/// How many times a whole reading has been computed in this process.
+///
+/// The app has one reading per project state, computed off the UI thread. This
+/// counter is how a guard proves that nothing else computes a second one: a
+/// count cannot pass on a fast machine, and a reading is the most expensive
+/// thing the app does.
+int readingRuns = 0;
+
 class ProjectReading {
   const ProjectReading({
     required this.grades,
@@ -199,6 +207,7 @@ class ProjectReading {
     required Project project,
     required BuildingModel model,
   }) {
+    readingRuns++;
     final ProjectInputs inputs = ProjectInputs(
       project: project,
       beamWidthMm: model.beamWidthM * 1000,

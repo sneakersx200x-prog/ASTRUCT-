@@ -86,6 +86,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // building with no design in it is worse than an empty set, because an
     // empty set is obviously empty and that one looks like work.
     final bool anyMember = ElementFamily.values.any(has);
+    // A project with a building and no reading yet: the designs are on their
+    // way, off the UI thread. The button waits for them rather than solving
+    // them where it stands - the solve is 4,487 ms of a blocked frame, and a
+    // press that froze the phone was the hang the reader reported. The slab is
+    // read in this frame, so a slab-only project has a member and would
+    // otherwise light the button with no design behind it.
+    final bool designPending = model != null && reading == null;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -185,7 +192,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 SlabExportButton(
                   member: 'Report',
                   projectName: p.name,
-                  enabled: anyMember,
+                  enabled: anyMember && !designPending,
                   label: tr('Make the report'),
                   build: () => ReportSet.build(
                     project: p,
@@ -215,7 +222,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
               // grey button with no sentence beside it is the silent screen
               // wearing a colour.
               Text(
-                anyMember
+                designPending
+                    ? tr(
+                        'computing the design - the answers arrive when it '
+                        'lands',
+                      )
+                    : anyMember
                     ? tr(
                         'A file written and not shared is still on the phone: '
                         'the path is printed under the button.',
