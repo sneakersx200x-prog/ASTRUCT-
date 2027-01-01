@@ -597,13 +597,17 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
     }
   }
 
-  // The beams: seven rows per line, from the result the design was chosen from.
-  // The element an engineer designs most was absent from this list entirely.
+  // The beams: one list per line, built by `beamRowsFor` - the same function
+  // the beam page renders and its verdict card counts. The page and this list
+  // were two builders, so the tab could list nine rows while the page showed a
+  // failure the nine did not contain; a row added to one was invisible to the
+  // other. One builder, called from both. Two builders also leave state that
+  // one reads and the other does not, which is how a test that passed alone
+  // failed in the suite.
   for (final ({BeamLine line, BeamLineDesign design}) beam in reading.beams) {
-    final BeamResult? result = beam.design.design.result;
-    if (result == null) continue;
+    if (beam.design.design.result == null) continue;
     final String name = beam.line.lineName ?? beam.line.name;
-    for (final Check c in beamChecks(result, elementId: name)) {
+    for (final Check c in beamRowsFor(beam.design, name)) {
       out.add(ElementCheck(
         elementId: name,
         elementName: trf('beam {0}', <String>[name]),
@@ -616,20 +620,6 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         check: c,
       ));
     }
-    // The beam's deflection: `beam_deflection.dart` was written, tested and
-    // called by nothing, so a beam had a deflection page and no number. One row
-    // per line, from the spans' own service loads, carrying the span that
-    // governs.
-    out.add(ElementCheck(
-      elementId: name,
-      elementName: trf('beam {0}', <String>[name]),
-      elementKey: 'Beam {0}',
-      elementCode: name,
-      check: beamDeflectionCheck(
-        spans: beam.design.deflections,
-        elementId: name,
-      ),
-    ));
   }
 
   // The slabs: clause 6-2-1-2-3's rows, made by the panel's own design. The

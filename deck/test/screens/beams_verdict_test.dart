@@ -6,6 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/design/beam/beam_checks.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/source_ref.dart';
 import 'package:astruct/data/reference_project.dart';
