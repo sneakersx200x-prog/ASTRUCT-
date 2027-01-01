@@ -137,6 +137,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
       TextEditingController(text: f.start == null ? '' : fieldText(f.start!)),
   ];
 
+  /// The three equilibrium numbers' fields, by key. They are the project's and
+  /// not the card's, so the controller is built from the project on first
+  /// build and written back as it is typed.
+  final Map<String, TextEditingController> _eq =
+      <String, TextEditingController>{};
+
 
   @override
   void dispose() {
@@ -505,18 +511,21 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 context,
                 t,
                 label: 'Friction coefficient',
+                key: 'frictionCoefficient',
                 value: project?.maybeNumber(kFootingsModule, 'frictionCoefficient'),
               ),
               _equilibriumInput(
                 context,
                 t,
                 label: 'Required sliding factor',
+                key: 'requiredSlidingFactor',
                 value: project?.maybeNumber(kFootingsModule, 'requiredSlidingFactor'),
               ),
               _equilibriumInput(
                 context,
                 t,
                 label: 'Required overturning factor',
+                key: 'requiredOverturningFactor',
                 value: project?.maybeNumber(kFootingsModule, 'requiredOverturningFactor'),
               ),
             ],
@@ -1224,10 +1233,20 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// edit them yet. `not entered` is the state that matters - the check says
   /// which input it is waiting for, and the card says the same thing in the
   /// place the reader looks first.
+  /// One of the three numbers the sliding and overturning rows are compared
+  /// with. It was a read-only line: the engine read `footings/<key>`, this card
+  /// printed it, and nothing in the app wrote it - so a project that was not the
+  /// reference building could not make the two checks at all, and 24 rows said
+  /// "not computed" with no door to the input.
+  ///
+  /// An empty field is `null`, which is "not entered" and not zero: the factor
+  /// is the engineer's decision about the ground, and a number written here
+  /// would be the app choosing it.
   Widget _equilibriumInput(
     BuildContext context,
     AppTokens t, {
     required String label,
+    required String key,
     required double? value,
   }) {
     return Padding(
@@ -1235,21 +1254,36 @@ class _FootingsScreenState extends State<FootingsScreen> {
       child: Row(
         children: <Widget>[
           Expanded(child: Text(tr(label), style: ts(context, size: 13))),
-          if (value == null)
-            Text(tr('not entered'), style: ts(context, size: 12, color: t.amber))
-          else ...<Widget>[
-            Text(
-              value.toStringAsFixed(2),
-              style: ts(context, size: 13, weight: FontWeight.w600),
+          if (value != null)
+            // The number is the project's now that the field exists.
+            const SourceMark(source: ValueSource.project),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 96,
+            child: TextField(
+              key: ValueKey<String>(key),
+              controller: _eq[key] ??= TextEditingController(
+                text: value == null ? '' : fieldText(value),
+              ),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+              ],
+              style: ts(context, size: 14, weight: FontWeight.w600),
+              decoration: InputDecoration(isDense: true, hintText: tr('not entered')),
+              onChanged: (String text) {
+                // Written as it is typed; an emptied field is cleared, not set
+                // to zero, so the check refuses instead of comparing with 0.
+                final double? v =
+                    parseFinite(text.trim().replaceAll(',', '.'));
+                context.app.writeValue(kFootingsModule, key, v);
+                setState(() {});
+              },
             ),
-            const SizedBox(width: 6),
-            // `default`, not `from the project`: nothing in the app writes
-            // these three yet, so the number came from the engine's own
-            // reference building - and a mark that says "you entered this" on a
-            // number he cannot enter is the same lie as a default that stays on
-            // a number he did. It becomes `project` the day the fields exist.
-            const SourceMark(source: ValueSource.engineDefault),
-          ],
+          ),
         ],
       ),
     );
