@@ -405,11 +405,24 @@ class Check {
   /// there would be an invention.
   double? get ratio {
     if (qualitative) return null;
-    // The named pair first: provided over requirement, one direction for every
-    // row that states its two numbers this way.
+    // The named pair first, and in the row's own direction: a ceiling is met by
+    // a provided value at or under its requirement, so the ratio is provided
+    // over requirement; a floor is met by a provided value at or above it, so
+    // the ratio is requirement over provided. Either way the number is the
+    // utilisation an engineer reads - at or under 1.0 is met.
+    //
+    // The pair used to be read one way only, provided over requirement, and
+    // that was right for every ceiling row and wrong for every floor row: a
+    // floor row that meets its requirement by 3.8 % printed 1.038 and read as
+    // 3.8 % over. The direction is the row's, not the formula's.
     if (provided != null && requirement != null) {
-      if (requirement == 0) return null;
-      return provided! / requirement!;
+      final double have = provided!, need = requirement!;
+      if (atMost) {
+        if (need == 0) return have == 0 ? 0 : double.infinity;
+        return have / need;
+      }
+      if (have == 0) return need == 0 ? null : double.infinity;
+      return need / have;
     }
     final v = value, l = limit;
     if (v == null || l == null || v == 0 || l == 0) return null;
