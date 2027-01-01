@@ -35,6 +35,17 @@ import 'member_sections.dart';
 import 'plan_geometry.dart';
 import 'plan_source.dart';
 
+/// The tool in the man's hand, as the sheet draws it.
+///
+/// A tool he cannot see is a tool he finds by pressing: the bar showed which
+/// button was lit, and the sheet said nothing at all about the thing that was
+/// about to happen under his finger. The ring under the finger is the tool's
+/// own shape - a cross for the pen, a tip for the eraser, a square for a
+/// column, a line for a beam, an arrow for the bare sheet - and it sits on the
+/// point the snap chose, so the ring and the length in the chip are the same
+/// point and not two answers to one press.
+enum PlanTool { none, pen, eraser, hand, column, beam }
+
 /// Where the drawing sits on the glass, and how big a metre is.
 class PlanView {
   const PlanView({this.pxPerM = 40, this.origin = Offset.zero});
@@ -460,6 +471,27 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// Whether a finger on the sheet draws. The hand takes that away without
   /// taking the pen away: the pen is still picked up when the hand lifts.
   bool get _draws => _armed && !widget.handMode;
+
+  /// The tool the sheet is holding, in the order the bar decides it: the
+  /// eraser and the hand are their own modes, a column and a beam are taps
+  /// that place something, the pen draws, and with none of them the sheet is
+  /// the thing under the finger.
+  PlanTool get _tool {
+    if (widget.eraseMode) return PlanTool.eraser;
+    if (widget.handMode) return PlanTool.hand;
+    if (widget.columnMode) return PlanTool.column;
+    if (widget.beamMode) return PlanTool.beam;
+    if (_draws) return PlanTool.pen;
+    return PlanTool.none;
+  }
+
+  /// Where the finger is on the glass, while it is on the glass. A phone has
+  /// no hover, so this is the whole life of the cursor: down to up.
+  Offset? get _finger {
+    final int? p = _primary;
+    if (p != null && _pointers.containsKey(p)) return _pointers[p];
+    return _pointers.isEmpty ? null : _pointers.values.first;
+  }
 
   /// Where a one-finger drag that draws a wall started, in model metres.
   Offset? _dragFrom;
@@ -1353,6 +1385,9 @@ class PlanCanvasState extends State<PlanCanvas> {
               labelSink: _labels,
               balloonSink: _balloons,
               penArmed: _draws,
+              tool: _tool,
+              finger: _finger,
+              snapAt: _hit == null ? null : _view.toScreen(_hit!.point),
               sections: widget.sections,
               showSections: widget.showSections,
             ),
@@ -1468,6 +1503,9 @@ class PlanCanvasPainter extends CustomPainter {
     this.penArmed = false,
     this.sections = const <String, MemberSection>{},
     this.showSections = false,
+    this.tool = PlanTool.none,
+    this.finger,
+    this.snapAt,
   });
 
   final AppTokens t;
@@ -1476,6 +1514,15 @@ class PlanCanvasPainter extends CustomPainter {
   final TextStyle label;
   final Offset? anchor;
   final Offset? cursor;
+
+  /// The tool the sheet is holding, and where the finger is, in the canvas's
+  /// own pixels. Null finger is a finger that is not on the glass.
+  final PlanTool tool;
+  final Offset? finger;
+
+  /// The point the snap chose, in canvas pixels: the ring sits here and not
+  /// under the raw finger, so what he sees is what the wall will use.
+  final Offset? snapAt;
 
   /// Where the finger went down on a draw that is still running, before any
   /// wall exists to anchor the run.
@@ -1488,6 +1535,11 @@ class PlanCanvasPainter extends CustomPainter {
   final Offset? dragFrom;
 
   final SnapHit? hit;
+
+  /// The box the readout took on the last frame, so a test can ask where it
+  /// was instead of reading it off a picture.
+  Rect? _readoutRect;
+  Rect? get readoutRect => _readoutRect;
 
   /// The wall whose body is in the hand, and how far the finger has taken it.
   final String? movingWallId;
@@ -1581,6 +1633,7 @@ class PlanCanvasPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _sheet = size;
+    _readoutRect = null;
     _taken.clear();
     _balloons.clear();
     labelSink?.clear();
@@ -1646,6 +1699,7 @@ class PlanCanvasPainter extends CustomPainter {
     _movingEnd(canvas);
     _scaleBar(canvas, size);
     if (!readOnly) _readout(canvas, size);
+    if (!readOnly) _toolCursor(canvas, size);
   }
   /// The structural plan, in this drawing's own language.
   ///
@@ -2997,6 +3051,60 @@ class PlanCanvasPainter extends CustomPainter {
     );
   }
 
+  /// The tool, under the finger.
+  ///
+  /// It is drawn last, over everything, because it is the thing that is about
+  /// to happen and nothing on the sheet should be able to hide it. The hand
+  /// draws a ring and nothing else: the sheet itself is what moves, and a
+  /// glyph on it would read as a mark left behind.
+  void _toolCursor(Canvas canvas, Size size) {
+    final Offset? f = finger;
+    if (f == null) return;
+    final Offset at = snapAt ?? f;
+    final Color ink = switch (tool) {
+      PlanTool.eraser => t.rose,
+      PlanTool.hand => t.muted,
+      PlanTool.none => t.muted,
+      _ => t.blue,
+    };
+    final double r = tool == PlanTool.eraser ? 18 : 15;
+    canvas.drawCircle(
+      at,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = ink.op(0.9),
+    );
+    canvas.drawCircle(at, 1.8, Paint()..color = ink);
+    final Paint pen = Paint()
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = ink.op(0.9);
+    switch (tool) {
+      case PlanTool.pen:
+        // A cross: the point the wall starts from, said twice.
+        canvas.drawLine(at + Offset(-r - 4, 0), at + Offset(-r + 1, 0), pen);
+        canvas.drawLine(at + Offset(r - 1, 0), at + Offset(r + 4, 0), pen);
+        canvas.drawLine(at + Offset(0, -r - 4), at + Offset(0, -r + 1), pen);
+        canvas.drawLine(at + Offset(0, r - 1), at + Offset(0, r + 4), pen);
+      case PlanTool.eraser:
+        // The tip: a small square, the size of what one tap takes out.
+        canvas.drawRect(Rect.fromCenter(center: at, width: 9, height: 9), pen);
+      case PlanTool.column:
+        canvas.drawRect(Rect.fromCenter(center: at, width: 11, height: 11), pen);
+      case PlanTool.beam:
+        canvas.drawLine(at + const Offset(-8, 0), at + const Offset(8, 0), pen);
+      case PlanTool.none:
+        // The bare sheet: an arrow, the thing a select tool looks like.
+        canvas.drawLine(at + const Offset(0, 0), at + const Offset(0, 11), pen);
+        canvas.drawLine(at + const Offset(0, 11), at + const Offset(4, 6), pen);
+        canvas.drawLine(at + const Offset(0, 11), at + const Offset(-4, 6), pen);
+      case PlanTool.hand:
+        break;
+    }
+  }
+
   /// The words that have to arrive before he lifts his finger: what caught the
   /// point, the length and the angle it is at, and the two hints that only mean
   /// anything while the run is still being drawn.
@@ -3049,6 +3157,15 @@ class PlanCanvasPainter extends CustomPainter {
       }
     }
 
+    // The chip follows the finger, and it is never on the point he is drawing.
+    //
+    // Pinned in the corner, the number and the line were at two ends of the
+    // glass and the eye travelled between them while the finger was still
+    // deciding. On the point itself is worse: it covers the thing being drawn.
+    // So it sits 20 px up and to the right of the finger, and near an edge it
+    // turns over to the other side rather than leaving the sheet.
+    final Offset? f = finger;
+    const double gap = 20;
     var y = penArmed ? 46.0 : 14.0;
     for (final (String text, Color color) in lines) {
       final TextPainter tp = TextPainter(
@@ -3056,11 +3173,22 @@ class PlanCanvasPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
         maxLines: 1,
         ellipsis: '…',
-      )..layout(maxWidth: size.width - 28);
-      final RRect r = RRect.fromRectAndRadius(
-        Rect.fromLTWH(14, y, tp.width + 16, tp.height + 8),
-        const Radius.circular(7),
-      );
+      )..layout(maxWidth: math.min(size.width - 60, size.width * 0.45));
+      final double w = tp.width + 16;
+      final double h = tp.height + 8;
+      double x = 14;
+      double top = y;
+      if (f != null) {
+        // Up and to the right, unless that leaves the sheet.
+        x = f.dx + gap;
+        top = f.dy - gap - h;
+        if (x + w > size.width - 8) x = f.dx - gap - w;
+        if (top < 8) top = f.dy + gap;
+        x = x.clamp(8.0, math.max(8.0, size.width - w - 8));
+        top = top.clamp(8.0, math.max(8.0, size.height - h - 8));
+      }
+      final Rect box = Rect.fromLTWH(x, top, w, h);
+      final RRect r = RRect.fromRectAndRadius(box, const Radius.circular(7));
       canvas.drawRRect(r, Paint()..color = t.surface.op(0.94));
       canvas.drawRRect(
         r,
@@ -3069,8 +3197,9 @@ class PlanCanvasPainter extends CustomPainter {
           ..strokeWidth = 1
           ..color = color.op(0.55),
       );
-      tp.paint(canvas, Offset(22, y + 4));
-      y += tp.height + 14;
+      tp.paint(canvas, Offset(x + 8, top + 4));
+      _readoutRect = _readoutRect == null ? box : _readoutRect!.expandToInclude(box);
+      y = top + h + 6;
     }
   }
 
@@ -3085,6 +3214,9 @@ class PlanCanvasPainter extends CustomPainter {
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
       old.penArmed != penArmed ||
+      old.tool != tool ||
+      old.finger != finger ||
+      old.snapAt != snapAt ||
       old.showSections != showSections ||
       !mapEquals(old.sections, sections) ||
       old.selectedId != selectedId ||
