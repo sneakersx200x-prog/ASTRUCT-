@@ -1355,9 +1355,17 @@ class LayoutEngine {
   /// The denominator a view is placed at: its own, kept inside the range the
   /// plate declares for it. A view that states no range uses the sheet's.
   static double _denominatorOf(PlateView v, double sheetD) {
-    // A sheet that is not to scale is placed as printed millimetres, whatever
-    // its views declare: the index and the schedules carry no scale.
-    if (v.notToScale) return sheetD;
+    // Every view is measured at the scale its own builder put its numbers in,
+    // and notToScale is about the title block, not about units. Measured on
+    // three builders at four denominators: the notes table rebuilds itself per
+    // scale and declares d; the stair ignores d and declares 20; the schedule
+    // ignores d and declares 1. In all three, extent and text scale together,
+    // so the declared denominator is the divisor for every one of them.
+    final double declared = v.view.scaleDenominator;
+    if (v.notToScale) {
+      if (declared >= 1) return declared;
+      return sheetD;
+    }
     final double own = v.view.scaleDenominator;
     if (own < v.minScaleDenominator - 1e-9) return v.minScaleDenominator;
     final double? coarsest = v.maxScaleDenominator;
