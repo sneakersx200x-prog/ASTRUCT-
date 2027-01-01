@@ -1,0 +1,17 @@
+# Buildings built in test/ with no loads, one line each: path|decision|reason.
+#
+# Source of truth for test/building_model_direct_uses_test.dart. `BuildingModel(`
+# with no `loads:` gets `LoadModel.none` (building_model.dart:519-521) - a
+# building with no loads, which designs nothing on another building's numbers.
+# That is a fixture, not a door into the project's loads, so it is allowed here
+# by name and with a reason instead of being counted.
+#
+# What the test counts is the other kind: a building built with loads that did
+# not come from `loadsOfProject`. A line here without a reason is an entry
+# nobody can review, and a line whose file no longer builds a building is a list
+# that never shrinks.
+test/engine/model_without_loads_test.dart|none|its whole subject is the constructor refusing a model handed no loads: the fixture is the absence
+test/engine/column_missing_beam_test.dart|none|the fixture is the gaps - which columns a removed span leaves standing - and it counts columns, not loads
+test/engine/beam_runs_test.dart|none|the fixture is one line cut into two runs, measured as a count of members
+test/engine/lateral_pair_nets_to_zero_test.dart|none|the fixture is the wall that is not a frame member: the torsion pair has to net to zero
+test/screens/beam_gap_shot_test.dart|none|a golden of the plan with one span taken out; nothing is designed, the picture is the subject
