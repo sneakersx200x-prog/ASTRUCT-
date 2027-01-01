@@ -382,7 +382,20 @@ class SourceRef {
             ? 'entered on this screen'
             : 'entered: $referenceText';
       case SourceKind.method:
-        return _t('method: $referenceText', 'طريقة: \u2066$referenceText\u2069');
+        // The wrapper was translated and the sentence inside it was not, so an
+        // Arabic page read "طريقة: the storey forces run delivers" - Arabic and
+        // English in one line, and not a sentence in either language. The same
+        // defect the office case below fixed. The sentence is resolved through
+        // the dictionary first; a method the dictionary does not carry prints
+        // the marker rather than English inside an Arabic line.
+        if (_arabic) {
+          final String ar = arOf(referenceText);
+          if (ar == referenceText) {
+            return 'طريقة: ${tr('this row has no translated note')}';
+          }
+          return 'طريقة: \u2066$ar\u2069';
+        }
+        return 'method: $referenceText';
       case SourceKind.office:
         // The reference on an office row is a sentence the dictionary carries,
         // not an address: translating only the wrapper printed

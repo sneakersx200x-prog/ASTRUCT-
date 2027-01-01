@@ -6368,6 +6368,11 @@ const Map<String, String> _ar = {
   '{0} passed': 'عدّى \u2066{0}\u2069',
   '{0} rows in all': '\u2066{0}\u2069 صف في الإجمالي',
   'worst first': 'الأخطر الأول',
+  // The same sentence doc_l10n carries, in the app's own map: the source line
+  // asks tr() for it, and a key that only the document map knows comes back
+  // English - which is how an Arabic label ended up in front of an English
+  // sentence.
+  'this row has no translated note': 'ملاحظة هذا الصف غير مترجمة',
   'limit {0}': 'الحد {0}',
   'required {0}': 'المطلوب {0}',
   'utilisation {0}': 'الاستغلال {0}',
