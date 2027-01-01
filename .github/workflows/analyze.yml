@@ -253,6 +253,12 @@ jobs:
         # a local, by-hand check and the structural tests carry the look here.
         run: |
           set +e
+          # The tests that write a sheet write it to /downloads, and the runner
+          # has no such folder: fifteen tests failed on "Creation failed, path =
+          # /downloads" and the number they added to the suite was a fact about
+          # the runner, not about the tree. A test that fails on the environment
+          # is not a test that measured anything.
+          mkdir -p /downloads
           flutter test --exclude-tags golden --reporter expanded \
             --file-reporter json:/tmp/suite.json > /tmp/suite.log 2>&1
           CODE=$?
