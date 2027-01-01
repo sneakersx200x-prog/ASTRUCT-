@@ -151,6 +151,12 @@ CheckVerdict verdictAgainst({
   return CheckVerdict.pass;
 }
 
+/// The sentence a row prints when its note has no translation.
+///
+/// A key, not a sentence: the row resolves it in the page's language like every
+/// other sentence on the row. The report dictionary holds its Arabic.
+const String kNoteNotTranslated = 'this row has no translated note';
+
 /// One check, as the element's own engine made it.
 class Check {
   const Check({
@@ -358,7 +364,12 @@ class Check {
     // entry is a missing entry, and printing English over it hides the gap.
     if (noteKey.isNotEmpty) return docTrf(currentLanguage, noteKey, noteArgs);
     if (currentLanguage != 'ar') return noteEn;
-    return noteAr.isNotEmpty ? ltrRefs(noteAr) : noteEn;
+    if (noteAr.isNotEmpty) return ltrRefs(noteAr);
+    // An English sentence on an Arabic page reads as finished work in the
+    // wrong language, and nothing fails: that is the leak this row used to
+    // be. The gap is printed as a gap instead, and `noteEn` stays on the object
+    // for the sheet printed in English.
+    return docTrf(currentLanguage, kNoteNotTranslated, const <String>[]);
   }
 
   /// How much of the allowance the value uses, in one direction of reading:

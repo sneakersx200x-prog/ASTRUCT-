@@ -961,6 +961,15 @@ const Map<String, String> docAr = {
       'الكود المصري {}{} · قص الثقب · معادلات {}{} و{}{} إلى {}{} و{}{}',
   'Punching check': 'فحص الثقب',
   'not computed': 'لم يحسب',
+  // The marker a row prints instead of an English sentence on an Arabic page.
+  // A note with no entry is a gap, and a gap that says it is a gap is honest;
+  // the English sentence in its place is not, because it reads as finished
+  // work in the wrong language. The row keeps the English in `noteEn` for the
+  // sheet that is printed in English.
+  'this row has no translated note': 'ملاحظة هذا الصف غير مترجمة',
+  'cl 4-2-4-1: on a support width assumed from the column, the verdict changes '
+      'when the width is entered':
+      'البند ⁦4-2-4-1⁩: على عرض ركيزة مفترض من العمود، والحكم بيتغيّر لما العرض يتدخل',
   'not entered': 'غير مدخل',
   "Nothing on this sheet is a capacity: the block divides by sqrt(fcu / gamma_c), so without the project's grade there is no capacity to print.": 'لا شيء على هذه الورقة مقاوما: البلوك يقسم على جذر — ⁦fcu⁩ / ⁦gamma_c⁩ —، فبغير رتبة المشروع لا مقاومة تطبع.',
   'This sheet': 'هذه الورقة',

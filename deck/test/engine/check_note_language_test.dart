@@ -8,8 +8,10 @@
 // know there is something he is not being told.
 //
 // Two things are held here:
-//   * the type itself never prints a blank note: an Arabic page with no Arabic
-//     note gets the English one, the fallback `fillIn()` already had;
+//   * the type itself never prints a blank note and never prints English on an
+//     Arabic page: a row with no Arabic note prints the missing-note marker,
+//     which says the sentence is not translated instead of handing the reader
+//     a whole English sentence dressed as finished work;
 //   * no engine hands a row an explicitly empty Arabic note, which is the shape
 //     the defect took - `noteAr: ''` is a row that had a sentence and lost it.
 import 'dart:io';
@@ -19,11 +21,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/source_ref.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 void main() {
   tearDown(clearLanguageOverride);
 
-  test('a row with no Arabic note prints the English one, not a blank line', () {
+  test('a row with no Arabic note prints the marker, never the English', () {
     const Check englishOnly = Check(
       id: 'test.row1',
       nameKey: 'a row with one language',
@@ -32,8 +35,18 @@ void main() {
       noteEn: 'the English sentence',
       noteAr: '',
     );
+    // The marker, and not the English sentence: an English sentence on an
+    // Arabic page reads as finished work in the wrong language, and nothing
+    // fails. The gap is printed as a gap.
     useLanguageForSession('ar');
-    expect(englishOnly.note(), 'the English sentence');
+    // The marker as the page resolves it: a key read through the report
+    // dictionary, so the row says it in the reader's language.
+    expect(englishOnly.note(), docTrf('ar', kNoteNotTranslated, const <String>[]));
+    expect(englishOnly.note(), isNot('the English sentence'));
+    expect(englishOnly.note(), isNot(''));
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(englishOnly.note()), isTrue,
+        reason: 'the marker is not in Arabic: ${englishOnly.note()}');
+    // The sheet printed in English still gets the sentence.
     useLanguageForSession('en');
     expect(englishOnly.note(), 'the English sentence');
   });

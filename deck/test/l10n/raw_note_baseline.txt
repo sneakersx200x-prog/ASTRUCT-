@@ -1,0 +1,11 @@
+# The notes that print English on an Arabic page. Pinned at ZERO on b42f91c86.
+#
+# The count is of rows that reach a reader in English: a row with no noteKey,
+# no noteAr, and a noteEn the dictionary does not hold. Rows that carry their
+# own Arabic or a key were never leaking, and an earlier version of this
+# guard counted them - 172 of them - which made the number look like a
+# backlog when it was measuring the wrong thing.
+#
+# The first real count was 7 rows: the beam bearing note on the seven lines of
+# the reference building, now a key with its Arabic in docAr. A new sentence
+# that leaks fails this guard, and the file stays empty.
