@@ -120,18 +120,7 @@ LoadsResult? computeLoads(LoadsInputs i) {
   // blocks, and the blocks are an input nobody may invent. An unstated block
   // density leaves the figure unknown, and an unknown is not a lighter slab:
   // this returns null rather than weighing a ribbed floor as solid concrete.
-  final SlabSelfWeight slabWeight = slabSelfWeight(
-    SlabSelfInputs(
-      kind: i.slabKind,
-      thicknessM: i.tSlab / 1000,
-      concreteKnm3: i.gConc,
-      toppingMm: i.toppingMm,
-      ribWidthMm: i.ribWidthMm,
-      ribSpacingMm: i.ribSpacingMm,
-      depthMm: i.ribDepthMm,
-      blockKnm3: i.blockKnm3,
-    ),
-  );
+  final SlabSelfWeight slabWeight = i.slabWeight;
   // A solid slab stated with no thickness or no density weighs nothing: the
   // zero is the engineer's number, not a missing one, and the chain that
   // divides by it already has its own answer for a zero load. Anything else the

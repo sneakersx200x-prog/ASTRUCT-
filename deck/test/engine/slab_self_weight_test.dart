@@ -2,20 +2,20 @@
 //
 // Solid: 200 mm at 25 kN/m3 is 0.2 * 25 = 5.000 kN/m2.
 // Hollow block: topping 60 mm, rib 120 mm, clear space 400 mm, depth 300 mm,
-// concrete 25, block 8 kN/m3:
+// concrete 25, block 13 kN/m3:
 //   below = 0.24 m, S = 520 mm
 //   topping = 0.06 * 25            = 1.500
 //   ribs    = (120/520) * 0.24 * 25 = 1.384615
-//   blocks  = (400/520) * 0.24 * 8  = 1.476923
-//   total                           = 4.361538
+//   blocks  = (400/520) * 0.24 * 13 = 2.400000
+//   total                           = 5.284615
 //
 // Waffle: same numbers, but `ribSpacingMm` is the CENTRE spacing for a waffle
 // and the clear space for a hollow-block floor (slab_screen.dart:1409-1412).
 //   below = 0.24 m, r = 120/500 = 0.24
 //   topping = 0.06 * 25                        = 1.500
 //   ribs    = (2r - r^2) * 0.24 * 25 = 0.4224 * 0.24 * 25 = 2.5344
-//   blocks  = (1 - r)^2 * 0.24 * 8   = 0.5776 * 0.24 * 8  = 1.108992
-//   total                                                  = 5.143392
+//   blocks  = (1 - r)^2 * 0.24 * 13  = 0.5776 * 0.24 * 13 = 1.802112
+//   total                                                  = 5.836512
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_self_weight.dart';
@@ -54,7 +54,7 @@ void main() {
       double? rib = 120,
       double? space = 400,
       double? depth = 300,
-      double? block = 8,
+      double? block = 13,
       double concrete = 25,
     }) => slabSelfWeight(
       SlabSelfInputs(
@@ -71,10 +71,10 @@ void main() {
 
     test('the three parts add to the total', () {
       final r = run();
-      expect(r.knm2, closeTo(4.361538, 1e-6));
+      expect(r.knm2, closeTo(5.284615, 1e-6));
       expect(r.working, contains('1.500'));
       expect(r.working, contains('1.385'));
-      expect(r.working, contains('1.477'));
+      expect(r.working, contains('2.400'));
     });
 
     test('and it is lighter than the same depth poured solid', () {
@@ -92,7 +92,7 @@ void main() {
 
     test('a lighter block makes a lighter floor', () {
       final light = run(block: 4).knm2!;
-      final heavy = run(block: 8).knm2!;
+      final heavy = run(block: 13).knm2!;
       expect(light, lessThan(heavy));
     });
 
@@ -127,13 +127,13 @@ void main() {
             // Centres, not clear space: a waffle's label says S.
             ribSpacingMm: 500,
             depthMm: 300,
-            blockKnm3: 8,
+            blockKnm3: 13,
           ),
         );
 
     test('weighs the ribs both ways, against hand arithmetic', () {
       final r = waffle();
-      expect(r.knm2, closeTo(5.143392, 1e-6));
+      expect(r.knm2, closeTo(5.836512, 1e-6));
       expect(r.known, isTrue);
       expect(r.working, contains('0.422'));
     });
@@ -151,7 +151,7 @@ void main() {
           ribWidthMm: 120,
           ribSpacingMm: 500,
           depthMm: 300,
-          blockKnm3: 8,
+          blockKnm3: 13,
         ),
       );
       expect(waffle().knm2!, greaterThan(hollow.knm2!));

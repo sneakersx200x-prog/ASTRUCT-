@@ -22,9 +22,9 @@
 // `footings/serviceRatioOverride` has to be set, the card shows it, and the
 // number the loads give is printed beside his so the two can be compared.
 import '../design/loads/loads_engine.dart';
-import '../input/loads/loads_inputs.dart';
 import '../input/project/footings_inputs.dart';
 import '../input/project/project.dart';
+import '../design/model/loads_of_project.dart' show loadsInputsOf;
 
 /// Where the ratio the design divides by came from.
 enum ServiceRatioSource {
@@ -70,33 +70,6 @@ class ServiceRatioRead {
   /// the override is costing something.
   bool get differs =>
       ratio != null && computed != null && (ratio! - computed!).abs() > 1e-6;
-}
-
-/// The loads the project holds, as the chain takes them, or null when one of
-/// the two numbers the chain cannot start without is missing.
-///
-/// The slab's thickness is not a load input: the model holds it once, and this
-/// is that number. A project with no thickness has no loads, not a thickness of
-/// zero - a slab of zero thickness carries nothing and would quietly make every
-/// live load look generous.
-LoadsInputs? loadsInputsOf(Project? p) {
-  if (p == null) return null;
-  final double? gConc = p.maybeNumber('loads', 'gConc');
-  final double? slabThicknessM = p.maybeNumber('model', 'slabThicknessM');
-  if (gConc == null || slabThicknessM == null || slabThicknessM <= 0) {
-    return null;
-  }
-  return LoadsInputs(
-    gConc: gConc,
-    tSlab: slabThicknessM * 1000,
-    finishes: p.maybeNumber('loads', 'finishes'),
-    plaster: p.maybeNumber('loads', 'plaster'),
-    partitions: p.maybeNumber('loads', 'partitions'),
-    extra: p.maybeNumber('loads', 'extra'),
-    roofFinishes: p.maybeNumber('loads', 'roofFinishes'),
-    live: p.maybeNumber('loads', 'live'),
-    roofLive: p.maybeNumber('loads', 'roofLive'),
-  );
 }
 
 /// The ratio the project's loads give, or null while one of them is missing.

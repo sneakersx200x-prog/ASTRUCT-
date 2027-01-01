@@ -44,51 +44,63 @@ List<String> missingLoadsOf(Project? p) => <String>[
     if (p == null || p.maybeNumber('loads', key) == null) key,
 ];
 
-LoadModel loadsOfProject(Project p, {required double slabThicknessM}) {
+/// The chain's inputs, read from the project in one place.
+///
+/// Every reader of the project's loads comes through here. Three of them used
+/// to assemble a `LoadsInputs` of their own from the same nine cells, and not
+/// one of the three passed the floor: the loads page, the service ratio and
+/// this file each weighed the slab, and only this one weighed the floor the
+/// project says it has. A hollow floor read 7.50 on the page the engineer looks
+/// at and 5.56 in the design it fed.
+///
+/// The thickness is the caller's when it holds one - the design model may carry
+/// a thickness the project cell does not - and the project's cell otherwise.
+LoadsInputs? loadsInputsOf(Project? p, {double? tSlabMm}) {
+  if (p == null) return null;
   final double? gConc = p.maybeNumber('loads', 'gConc');
-  final double? finishes = p.maybeNumber('loads', 'finishes');
-  final double? plaster = p.maybeNumber('loads', 'plaster');
-  final double? partitions = p.maybeNumber('loads', 'partitions');
-  final double? extra = p.maybeNumber('loads', 'extra');
-  final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
-  final double? live = p.maybeNumber('loads', 'live');
-  final double? roofLive = p.maybeNumber('loads', 'roofLive');
-  final bool everyLoadEntered = gConc != null &&
-      finishes != null &&
-      plaster != null &&
-      partitions != null &&
-      extra != null &&
-      roofFinishes != null &&
-      live != null &&
-      roofLive != null;
-  if (!everyLoadEntered) return LoadModel.none(slabThicknessM: slabThicknessM);
+  final double? t = tSlabMm ?? _thicknessMm(p);
+  if (gConc == null || t == null || t <= 0) return null;
+  return LoadsInputs(
+    gConc: gConc,
+    tSlab: t,
+    finishes: p.maybeNumber('loads', 'finishes'),
+    plaster: p.maybeNumber('loads', 'plaster'),
+    partitions: p.maybeNumber('loads', 'partitions'),
+    extra: p.maybeNumber('loads', 'extra'),
+    roofFinishes: p.maybeNumber('loads', 'roofFinishes'),
+    live: p.maybeNumber('loads', 'live'),
+    roofLive: p.maybeNumber('loads', 'roofLive'),
+    // The floor this building has. `slab.type` is the project's own cell: 1 is
+    // a hollow-block floor, 2 a waffle, anything else - and nothing - a solid
+    // slab. The rib geometry and the block's density travel with it; without
+    // the density a hollow floor has no self weight, and the chain says so
+    // instead of weighing the blocks as concrete.
+    slabKind: switch (p.maybeNumber('slab', 'type')) {
+      1 => SlabKind.hollowBlock,
+      2 => SlabKind.waffle,
+      _ => SlabKind.solid,
+    },
+    toppingMm: p.maybeNumber('slab', 'toppingMm'),
+    ribWidthMm: p.maybeNumber('slab', 'ribWidthMm'),
+    ribSpacingMm: p.maybeNumber('slab', 'ribSpacingMm'),
+    ribDepthMm: p.maybeNumber('slab', 'ribDepthMm'),
+    blockKnm3: p.maybeNumber('slab', 'blockKnm3'),
+  );
+}
+
+double? _thicknessMm(Project p) {
+  final double? m = p.maybeNumber('model', 'slabThicknessM');
+  if (m == null || m <= 0) return null;
+  return m * 1000;
+}
+
+LoadModel loadsOfProject(Project p, {required double slabThicknessM}) {
+  final LoadsInputs? i = loadsInputsOf(p, tSlabMm: slabThicknessM * 1000);
+  if (i == null || !i.complete) {
+    return LoadModel.none(slabThicknessM: slabThicknessM);
+  }
   return LoadModel.of(
-    LoadsInputs(
-      gConc: gConc,
-      tSlab: slabThicknessM * 1000,
-      finishes: finishes,
-      plaster: plaster,
-      partitions: partitions,
-      extra: extra,
-      roofFinishes: roofFinishes,
-      live: live,
-      roofLive: roofLive,
-      // The floor this building has. `slab.type` is the project's own cell: 1 is
-      // a hollow-block floor, 2 a waffle, anything else - and nothing - a solid
-      // slab. The rib geometry and the block's density travel with it; without
-      // the density a hollow floor has no self weight, and the chain says so
-      // instead of weighing the blocks as concrete.
-      slabKind: switch (p.maybeNumber('slab', 'type')) {
-        1 => SlabKind.hollowBlock,
-        2 => SlabKind.waffle,
-        _ => SlabKind.solid,
-      },
-      toppingMm: p.maybeNumber('slab', 'toppingMm'),
-      ribWidthMm: p.maybeNumber('slab', 'ribWidthMm'),
-      ribSpacingMm: p.maybeNumber('slab', 'ribSpacingMm'),
-      ribDepthMm: p.maybeNumber('slab', 'ribDepthMm'),
-      blockKnm3: p.maybeNumber('slab', 'blockKnm3'),
-    ),
+    i,
     slabThicknessM: slabThicknessM,
     // The wall's line load and its clear height, from the project when it holds
     // them and the sheet's C43 numbers when it does not: the wall module has no

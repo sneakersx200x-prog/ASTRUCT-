@@ -12,9 +12,9 @@ import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/design/loads/loads_combinations.dart';
 import '../../engine/design/loads/loads_engine.dart';
+import '../../engine/design/model/loads_of_project.dart';
 import 'dart:math' as math;
 
-import '../../engine/input/loads/loads_inputs.dart';
 import '../../engine/input/loads/live_load_table.dart';
 import '../../engine/input/project/case_contract.dart';
 import '../../engine/input/project/project.dart';
@@ -140,25 +140,6 @@ class _LoadsScreenState extends State<LoadsScreen> {
         ?.use;
   }
 
-  /// The inputs the chain is given, or null while a number it needs is not the
-  /// engineer's yet.
-  LoadsInputs? get _inputs {
-    final double? g = _num('gConc');
-    final double? t = _slabThicknessMm;
-    if (g == null || t == null) return null;
-    return LoadsInputs(
-      gConc: g,
-      tSlab: t,
-      finishes: _num('finishes'),
-      plaster: _num('plaster'),
-      partitions: _num('partitions'),
-      extra: _num('extra'),
-      roofFinishes: _num('roofFinishes'),
-      live: _num('live'),
-      roofLive: _num('roofLive'),
-    );
-  }
-
   void _persist(String key, String raw) {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
@@ -179,7 +160,14 @@ class _LoadsScreenState extends State<LoadsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final LoadsInputs? inputs = _inputs;
+    // The chain's inputs are read from the project in one place, the same one
+    // the engine reads: this page held its own copy of them and left the floor
+    // out, so a hollow floor was weighed as solid concrete here and as hollow
+    // in every design below it.
+    final LoadsInputs? inputs = loadsInputsOf(
+      widget.project ?? context.app.project,
+      tSlabMm: _slabThicknessMm,
+    );
     final LoadsResult? r = inputs == null ? null : computeLoads(inputs);
     final ServiceRatio? ratio = r == null ? null : serviceRatioOf(r);
     final LoadsCombinationReport? combos =
@@ -253,7 +241,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
           subtitle: r == null
               ? tr('not computed')
               : tr('every step, in the cell the sheet stores it in'),
-          child: r == null ? _waiting(context, t) : _chain(context, r, ratio),
+          child: r == null
+              ? _waiting(context, t, inputs)
+              : _chain(context, r, ratio),
         ),
         const SizedBox(height: 12),
         SectionCard(
@@ -280,13 +270,44 @@ class _LoadsScreenState extends State<LoadsScreen> {
     );
   }
 
+  /// The label this page gives each field the chain can be waiting for.
+  ///
+  /// The seven areal loads are [kLoadFields]; the floor's parts are the slab
+  /// page's own labels, and the spacing says which meaning it carries there:
+  /// the clear space e for a hollow-block panel, the centre spacing S for a
+  /// waffle.
+  String _labelOf(String key) {
+    for (final (String k, String label) in kLoadFields) {
+      if (k == key) return label;
+    }
+    final bool waffle =
+        (widget.project ?? context.app.project)?.maybeNumber('slab', 'type') ==
+            2;
+    return switch (key) {
+      'tSlab' => 'Slab thickness',
+      'toppingMm' => 'Topping ts',
+      'ribWidthMm' => 'Rib width b',
+      'ribSpacingMm' =>
+        waffle ? 'Rib spacing S, centres' : 'Clear space between ribs e',
+      'ribDepthMm' => 'Overall depth t',
+      'blockKnm3' => 'Block density',
+      _ => key,
+    };
+  }
+
   /// The inputs the chain is still missing, by the name the page gives them.
-  Widget _waiting(BuildContext context, AppTokens t) {
+  ///
+  /// The list is the chain's, not this page's: the engine names the field that
+  /// stopped it and this page prints the label. A page that counts only the
+  /// fields it holds cannot name a field it does not hold - a hollow floor with
+  /// no block density left the list empty, and the page said "not computed"
+  /// without saying what for.
+  Widget _waiting(BuildContext context, AppTokens t, LoadsInputs? inputs) {
     final List<String> waiting = <String>[
       if (_num('gConc') == null) tr('Concrete unit weight'),
       if (_slabThicknessMm == null) tr('Slab thickness'),
-      for (final (String key, String label) in kLoadFields)
-        if (_num(key) == null) tr(label),
+      if (inputs != null)
+        for (final String key in inputs.waitingFor) tr(_labelOf(key)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

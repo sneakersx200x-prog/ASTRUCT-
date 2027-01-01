@@ -1,4 +1,4 @@
-import '../../design/slab/slab_self_weight.dart' show SlabKind;
+import '../../design/slab/slab_self_weight.dart';
 // What the areal load chain is given, and the code's own load factors.
 //
 // The engine reads this and nothing else: the project holds it, so the class it
@@ -79,20 +79,60 @@ class LoadsInputs {
     'roofLive': 'C79',
   };
 
-  /// The names of the inputs that have not been entered, in the order the
+  /// The keys of the inputs that have not been entered, in the order the
   /// screen prints them, so a screen can say what is missing instead of
-  /// showing nothing.
-  List<String> get missing => [
+  /// showing nothing. Keys, not sentences: the page holds the label.
+  List<String> get missing => <String>[
     if (finishes == null) 'finishes',
-    if (plaster == null) 'soffit plaster',
+    if (plaster == null) 'plaster',
     if (partitions == null) 'partitions',
-    if (extra == null) 'extra dead',
-    if (roofFinishes == null) 'roof finishes',
-    if (live == null) 'live load, floor',
-    if (roofLive == null) 'live load, roof',
+    if (extra == null) 'extra',
+    if (roofFinishes == null) 'roofFinishes',
+    if (live == null) 'live',
+    if (roofLive == null) 'roofLive',
   ];
 
   bool get complete => missing.isEmpty;
+
+  /// The floor's own weight, weighed from these inputs and from nothing else.
+  ///
+  /// One construction, so the chain, the model and the page that names what is
+  /// missing cannot weigh three different floors. The page used to hold its own
+  /// copy of these inputs and leave the floor out of it, which weighed every
+  /// hollow floor as solid concrete on the one screen the engineer reads.
+  SlabSelfWeight get slabWeight => slabSelfWeight(
+    SlabSelfInputs(
+      kind: slabKind,
+      thicknessM: tSlab / 1000,
+      concreteKnm3: gConc,
+      toppingMm: toppingMm,
+      ribWidthMm: ribWidthMm,
+      ribSpacingMm: ribSpacingMm,
+      depthMm: ribDepthMm,
+      blockKnm3: blockKnm3,
+    ),
+  );
+
+  /// Every field the chain is waiting for, by the key the screen holds it in:
+  /// the areal loads, then the floor's own parts when the floor is ribbed.
+  ///
+  /// A refusal that does not name its field is a sentence, not an answer. A
+  /// hollow floor with no block density stopped the chain and named nothing,
+  /// because the page counted only the fields the page holds.
+  List<String> get waitingFor => <String>[
+    ...missing,
+    for (final SlabSelfMissing m in slabWeight.missing)
+      switch (m) {
+        SlabSelfMissing.thickness => 'tSlab',
+        SlabSelfMissing.topping => 'toppingMm',
+        SlabSelfMissing.ribWidth => 'ribWidthMm',
+        SlabSelfMissing.ribSpacing => 'ribSpacingMm',
+        SlabSelfMissing.depth => 'ribDepthMm',
+        SlabSelfMissing.blockDensity => 'blockKnm3',
+        SlabSelfMissing.blockDensityAboveZero => 'blockKnm3',
+        SlabSelfMissing.toppingNotThinnerThanDepth => 'toppingMm',
+      },
+  ];
 }
 
 /// His sheet's own reference set: the numbers the Loads sheet is built on.
