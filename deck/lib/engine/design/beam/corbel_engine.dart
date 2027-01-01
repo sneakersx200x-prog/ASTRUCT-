@@ -275,6 +275,8 @@ CorbelDesign designCorbel(CorbelInput i) {
       nameKey: 'Steel ratio mu',
       value: ratio,
       limit: minRatio,
+      provided: ratio,
+      requirement: minRatio,
       verdict: ratio.isNaN
           ? CheckVerdict.notComputed
           : (ratio >= minRatio ? CheckVerdict.pass : CheckVerdict.fail),

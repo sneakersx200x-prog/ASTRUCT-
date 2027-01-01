@@ -120,6 +120,8 @@ List<Check> waterSectionChecks({
       nameKey: 'Minimum steel of sections 3 and 4',
       value: providedSteelRatioPercent,
       limit: rhoMin,
+      provided: providedSteelRatioPercent,
+      requirement: rhoMin,
       unit: '%',
       verdict: providedSteelRatioPercent == null
           ? CheckVerdict.notComputed

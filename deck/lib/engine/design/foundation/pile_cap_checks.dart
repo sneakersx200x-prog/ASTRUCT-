@@ -50,6 +50,8 @@ Check checkOfCapRow(
   source: source,
   value: row.demand,
   limit: row.capacity,
+  provided: row.capacity,
+  requirement: row.demand,
   unit: row.unit,
   noteEn: row.note ?? '',
   evidence: CheckEvidence.calculation,

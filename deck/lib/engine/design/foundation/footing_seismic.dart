@@ -344,6 +344,8 @@ Check _check({
     source: kEquilibriumSource,
     value: capacity,
     limit: demand,
+    provided: capacity,
+    requirement: demand,
     unit: unit,
     noteEn: noteEn,
     noteAr: noteAr,

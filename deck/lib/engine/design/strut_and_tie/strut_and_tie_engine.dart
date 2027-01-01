@@ -376,6 +376,8 @@ Check _capacityRow({
     // limit over the value, 1.0 at the limit.
     value: demand,
     limit: capacity,
+    provided: capacity,
+    requirement: demand,
     unit: 'N',
     verdict: computed
         ? (over ? CheckVerdict.fail : CheckVerdict.pass)
@@ -395,6 +397,8 @@ Check _angleRow(double? angleDeg) {
     nameKey: 'Strut angle to the member axis',
     value: angleDeg,
     limit: kMinStrutAngleDeg,
+    provided: angleDeg,
+    requirement: kMinStrutAngleDeg,
     unit: '°',
     verdict: computed
         ? (under ? CheckVerdict.fail : CheckVerdict.pass)

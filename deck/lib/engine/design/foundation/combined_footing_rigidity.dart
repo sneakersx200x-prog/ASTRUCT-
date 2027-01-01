@@ -112,6 +112,8 @@ List<Check> combinedFootingRigidityChecks({
       nameKey: 'Relative stiffness K_r',
       value: kr,
       limit: kRigidStiffnessFloor,
+      provided: kr,
+      requirement: kRigidStiffnessFloor,
       verdict: kr.isNaN
           ? CheckVerdict.notComputed
           : (kr >= kRigidStiffnessFloor ? CheckVerdict.pass : CheckVerdict.fail),

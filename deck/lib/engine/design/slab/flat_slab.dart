@@ -131,6 +131,8 @@ Check _check({
     qualitative: !isCheck,
     value: value,
     limit: limit,
+    provided: value,
+    requirement: limit,
     verdict: switch (state) {
       FlatSlabState.pass => CheckVerdict.pass,
       FlatSlabState.fail => CheckVerdict.fail,

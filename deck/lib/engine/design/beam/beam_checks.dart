@@ -282,6 +282,8 @@ List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
     nameKey: 'Moment capacity',
     value: design.design.muCarriedKNm,
     limit: design.design.muKNm,
+    provided: design.design.muCarriedKNm,
+    requirement: design.design.muKNm,
     unit: 'kNm',
     verdict: design.design.momentCapacityAdequate
         ? CheckVerdict.pass
@@ -355,6 +357,8 @@ List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
     nameKey: 'Balanced limit',
     value: design.design.muLimKNm,
     limit: design.design.muKNm,
+    provided: design.design.muLimKNm,
+    requirement: design.design.muKNm,
     unit: 'kNm',
     verdict: design.design.insideBalancedLimit
         ? CheckVerdict.pass

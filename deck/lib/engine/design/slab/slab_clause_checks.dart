@@ -191,6 +191,8 @@ Check slabBottomAtSupportsCheck({
     ),
     value: atSupportsMm2PerM,
     limit: third,
+    provided: atSupportsMm2PerM,
+    requirement: third,
     unit: 'mm²/m',
     noteEn: ok
         ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports in the $dir direction '
@@ -624,6 +626,8 @@ Check slabCurtailmentCheck({
     source: source,
     value: cutFromSupportFaceMm,
     limit: fifth,
+    provided: cutFromSupportFaceMm,
+    requirement: fifth,
     unit: 'mm',
     noteEn: ok
         ? 'half the main steel may be cut at ${_mm(cutFromSupportFaceMm)} mm from '
@@ -755,6 +759,8 @@ Check slabBarExtensionCheck({
     source: source,
     value: extensionBeyondTensionZoneMm,
     limit: lap,
+    provided: extensionBeyondTensionZoneMm,
+    requirement: lap,
     unit: 'mm',
     noteEn: ok
         ? 'the bar${drawnRow == null ? '' : ' ($drawnRow)'} runs '
@@ -822,6 +828,8 @@ Check slabMinBarDiameterCheck({
     source: source,
     value: barMm,
     limit: floor,
+    provided: barMm,
+    requirement: floor,
     unit: 'mm',
     noteEn: ok
         ? 'a ${_mm(barMm)} mm main bar against the ${_mm(floor)} mm floor for '
@@ -881,6 +889,8 @@ Check slabMeshRouteCheck({
     source: source,
     value: atSupportsMm2PerM,
     limit: third,
+    provided: atSupportsMm2PerM,
+    requirement: third,
     unit: 'mm²/m',
     noteEn: ok
         ? 'the mesh carries ${_mm(atSupportsMm2PerM)} mm²/m to the supports '
@@ -928,6 +938,8 @@ Check slabMinSteelRow(TwoWayDesign design, {String elementId = ''}) {
       page: '6-6',
       note: 'the floor on the gross section, 1000 t',
     ),
+    provided: design.asPosShort,
+    requirement: design.asMinPerMetreMm2,
     value: design.asPosShort,
     limit: design.asMinPerMetreMm2,
     unit: 'mm²/m',

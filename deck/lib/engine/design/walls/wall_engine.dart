@@ -1824,6 +1824,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
       source: const SourceRef.code('6-5-2-2', page: '6-62'),
       value: effHBar,
       limit: hFloor,
+      provided: effHBar,
+      requirement: hFloor,
       unit: 'mm',
       noteEn: horizontalSpacingCheck,
       noteAr: tr(
@@ -2053,6 +2055,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
       value: asDetailedMm2 == null ? null : asDetailedMm2 + (endSteelOutMm2 ?? 0),
       limit: totalVerticalMinMm2,
+      provided: asDetailedMm2 == null ? null : asDetailedMm2 + (endSteelOutMm2 ?? 0),
+      requirement: totalVerticalMinMm2,
       unit: 'mm2',
       noteEn: noLoad
           ? 'no load on this wall, so nothing is designed: Pu and M are both '

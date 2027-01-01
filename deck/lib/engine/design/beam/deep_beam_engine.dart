@@ -444,6 +444,8 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       qualitative: true,
       value: spanToDepth,
       limit: limit,
+      provided: spanToDepth,
+      requirement: limit,
       verdict: isDeep ? CheckVerdict.pass : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-7-1-أ', page: '4-40'),
       noteEn: isDeep

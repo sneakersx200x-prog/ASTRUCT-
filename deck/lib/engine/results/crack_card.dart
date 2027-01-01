@@ -159,10 +159,11 @@ List<Check> crackCardChecks(
     Check(
       nameKey: 'Crack width',
       verdict: width.passes ? CheckVerdict.pass : CheckVerdict.fail,
-      // A crack width is held to a ceiling: the clause prints a limit the
-      // width may not pass. Without this the row took the Check's default
-      // direction (a floor), and its ratio came out as limit over value - a
-      // row that said "pass" beside "126 % of its limit".
+      // The two numbers are named: what the section provides is the width it
+      // cracks at, and what the clause asks for is the limit that width may not
+      // pass. The ratio is provided over requirement, and one or more is met.
+      provided: width.wkMm,
+      requirement: width.wMaxMm,
       atMost: true,
       value: width.wkMm,
       limit: width.wMaxMm,
