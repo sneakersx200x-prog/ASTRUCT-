@@ -15,6 +15,7 @@ import '../../engine/design/misc/frame_beam_pass.dart';
 import '../../engine/design/walls/walls_for_model.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/results/lateral_cases.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
@@ -108,10 +109,38 @@ List<BarRow> _rowsOf(
 /// length or its name. An element the design refused is named in [refusals] and
 /// contributes no rows - a bar of zero length in its place would be a bar nobody
 /// chose.
+/// The column config the bar schedule's column rows are designed on.
+///
+/// One reader for the grades, the app's own: a project that keeps them
+/// somewhere other than the slab module answered null here, and the schedule
+/// then carried column rows from a design nobody ran - confident, and wrong.
+ColumnsConfig barScheduleColumnsConfig(BuildingModel model, Project project) {
+  final MaterialsReadiness grades =
+      materialsReadiness(ProjectInputs(project: project));
+  // The config every footing path designs with, so this schedule's column rows
+  // and the footing beside them are the same design: the grades from the
+  // project's own reader, and the lateral cases and seismic flag the reading
+  // uses.
+  return footingsColumnsConfigOf(
+    model: model,
+    project: project,
+    fcu: grades.fcu,
+    fy: grades.fy,
+  );
+}
+
 List<BarRow> barRowsForModel(
   BuildingModel model,
   Project project, {
   List<String>? refusals,
+
+  /// The column design the column rows are built from, when the caller holds
+  /// the state that owns it: the app asks `columnsDesignFor` once per model
+  /// revision, off the main isolate, and every sheet that needs columns reads
+  /// that one design. A caller without a state - the tests - passes none and
+  /// this function designs one itself, which is the door the app no longer
+  /// uses.
+  ColumnsDesign? columns,
 }) {
   final rows = <BarRow>[];
 
@@ -135,37 +164,35 @@ List<BarRow> barRowsForModel(
   }
 
   // Columns: one schedule per storey group the design reached.
-  final ColumnsConfig config = columnsConfigOf(
-    model: model,
-    project: project,
-    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
-    fy: project.value<num>('slab', 'fy')?.toDouble(),
-  );
+  final ColumnsConfig config = barScheduleColumnsConfig(model, project);
+  final MaterialsReadiness grades =
+      materialsReadiness(ProjectInputs(project: project));
   // The settled design, because that is the one the screen shows and the one
   // the footing beside it was designed on. The single pass reached a section
   // the frame was never solved on: the schedule then carried a column the page
   // above it does not draw, and the footing's own rows could not be counted.
-  final ColumnsDesign columns = modelColumnDesignSettled(
-      model, lateralCasesOf(project, model: model).cases, config);
-  if (columns.refusal != null) {
+  final ColumnsDesign settled = columns ??
+      modelColumnDesignSettled(
+          model, lateralCasesOf(project, model: model).cases, config);
+  if (settled.refusal != null) {
     // The key and its slots together: a schedule row is text a reader keeps,
     // and a hole in it is a row that says nothing where it should say what.
     addRefusal(
       'Column',
       'COL',
-      columns.refusalArgs.isEmpty
-          ? columns.refusal!
-          : _fill(columns.refusal!, columns.refusalArgs),
+      settled.refusalArgs.isEmpty
+          ? settled.refusal!
+          : _fill(settled.refusal!, settled.refusalArgs),
     );
   } else {
-    for (final ColumnGroupResult g in columns.groups) {
+    for (final ColumnGroupResult g in settled.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
       rows.addAll(
         _rowsOf(
           columnElementSchedule(
             g,
-            fcu: project.value<num>('slab', 'fcu')?.toDouble(),
-            fy: project.value<num>('slab', 'fy')?.toDouble(),
+            fcu: grades.fcu,
+            fy: grades.fy,
           ),
           refusals: refusals,
         ),

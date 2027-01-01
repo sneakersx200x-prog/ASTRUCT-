@@ -107,17 +107,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // another isolate and the plate arrives on the frame that has it; the
     // second design built here bypassed that flag entirely, which is why
     // turning the flag on did not help.
-    final MaterialsReadiness grades =
-        materialsReadiness(ProjectInputs(project: project));
     final ColumnsDesign? design = app.columnsDesignFor(
-      columnsConfigOf(
-        model: model,
-        project: project,
-        fcu: grades.fcu,
-        fy: grades.fy,
-        seismicProject: seismicReportOf(project) != null,
-        lateralCases: lateralCasesOf(project, model: model).cases,
-      ),
+      barScheduleColumnsConfig(model, project),
     );
     if (design == null) {
       refusals.add(
@@ -210,6 +201,30 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     });
     final AppState app = context.app;
     final List<String> refusals = <String>[];
+    // A set whose column design has not arrived is not a set that can be
+    // exported. The column plate and the general bar schedule are both built
+    // from that one design, and a schedule that printed the waiting sentence
+    // where a buyer reads bar marks would be a PDF that says "still computing"
+    // in a schedule row. The set refuses, in the app's own words, and nothing
+    // is written.
+    ColumnsDesign? columnsDesign;
+    if (app.model != null && app.project != null) {
+      columnsDesign = app
+          .columnsDesignFor(barScheduleColumnsConfig(app.model!, app.project!));
+      if (columnsDesign == null) {
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _last = null;
+          _refusals = <String>[
+            '${tr('Plates')}: '
+                '${tr('the columns are being designed; the page fills itself when the run finishes')}',
+          ];
+          _tally = const <String>[];
+        });
+        return;
+      }
+    }
     final List<BeamRow> rows = _rows(app, refusals);
     BridgeResult built = const BridgeResult();
     if (rows.isNotEmpty) {
@@ -236,6 +251,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
         openModel,
         openProject,
         refusals: refusals,
+        columns: columnsDesign,
       );
       schedule = const PlateBridge().generalScheduleSheet(
         rows: bars,

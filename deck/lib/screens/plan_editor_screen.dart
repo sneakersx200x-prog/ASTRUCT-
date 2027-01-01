@@ -27,7 +27,6 @@ import '../engine/design/column/columns_config_of.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
-import '../engine/results/lateral_cases.dart';
 import '../painters/column_section_painter.dart';
 import '../widgets/beam_section_drawing.dart';
 import '../l10n/l10n.dart';
@@ -191,9 +190,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       );
       return null;
     }
-    final ColumnsDesign d =
-        modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c,
-            const <String, double>{}, null, app.frameCache);
+    // The design the state owns, not one built here. This line ran the column
+    // engine on the UI thread for every member: 5 s on a project whose grades
+    // are present, in a frame, for reactions the app had already designed. The
+    // state designs once per model revision and off the main isolate, and this
+    // reads the design the columns page shows. While it is in flight there are
+    // no reactions to read, and the note says so in the app's own sentence.
+    final ColumnsDesign? d = app.columnsDesignFor(c);
+    if (d == null) {
+      _columnLoadsNote = tr(
+        'the columns are being designed; the page fills itself when the run finishes',
+      );
+      return null;
+    }
     _memberDesign = d;
     for (final ColumnLocation l in d.locations) {
       _columnLoads[columnKeyOf(l.xIndex, l.yIndex)] = l.reactionKN;
