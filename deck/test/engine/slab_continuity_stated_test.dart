@@ -21,7 +21,11 @@ Project _project({double? shortContinuity, double? longContinuity}) => Project(
       if (shortContinuity != null) 'shortContinuity': shortContinuity,
       if (longContinuity != null) 'longContinuity': longContinuity,
     },
-    'cover': <String, dynamic>{'slab': 25.0},
+    // The project's exposure section, the one the reference project carries
+    // (reference_project.dart:138). Without it the cover table cannot be
+    // entered and the slab's cover is null, so `missing` reports the cover and
+    // this file's tests would be measuring the cover, not the continuity.
+    'cover': <String, dynamic>{'slab': 25.0, 'crackSection': 'second'},
   },
 );
 
