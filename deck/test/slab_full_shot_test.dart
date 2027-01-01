@@ -45,6 +45,11 @@ void log(String s) => print('SLABTYPE $s');
 
 void main() {
   setUpAll(_fonts);
+  // The page prints when it saved ("اتحفظ · 16:05"), so a golden taken on the
+  // wall clock is a baseline that fails a minute later. The clock is frozen the
+  // way the other shot tests freeze it, and the golden is taken once on it.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
+  tearDown(() => saveClock = DateTime.now);
 
   testWidgets('slab type, solid then ribbed, 360 wide, Arabic', (WidgetTester t) async {
     final Directory dir = Directory('/tmp/slabfull-projects');
