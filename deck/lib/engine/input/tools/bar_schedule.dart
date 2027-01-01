@@ -634,12 +634,19 @@ int barsPerRow({
 ///
 /// The gap between the rows is the same clause's b, max(phi, 1.5 D), because a
 /// row of bars is a row of single bars as far as pouring is concerned.
-double beamLayerDepthMm({
+///
+/// Null when the layout is not counted. It used to return `depth - cover` for
+/// one, which is the depth of a bar that sits on the cover with no stirrup and
+/// no radius of its own: deeper than any bar the width can hold, so a capacity
+/// computed on it is a capacity the drawing cannot build. A section whose bars
+/// do not fit has no effective depth, and the design says so instead of
+/// inventing one.
+double? beamLayerDepthMm({
   required double depthMm,
   required double coverMm,
   required BeamBarLayout layout,
 }) {
-  if (!layout.counted) return depthMm - coverMm;
+  if (!layout.counted) return null;
   final first = coverMm + layout.stirrupMm + layout.diameterMm / 2;
   if (layout.rows <= 1) return depthMm - first;
   final between = spacingRequirement(

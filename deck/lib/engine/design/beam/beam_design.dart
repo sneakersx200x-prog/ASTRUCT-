@@ -753,16 +753,21 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
             nominalMaxAggMm: inp.nominalMaxAggMm,
             sheetMm: [inp.topBarMm],
           );
-          final dB = beamLayerDepthMm(
+          final double? dB = beamLayerDepthMm(
             depthMm: depth,
             coverMm: inp.coverMm,
             layout: bottomLayout,
           );
-          final dT = beamLayerDepthMm(
+          final double? dT = beamLayerDepthMm(
             depthMm: depth,
             coverMm: inp.coverMm,
             layout: topLayout,
           );
+          // The width cannot hold the bars, so there are no rows and no depth
+          // to read off them. This section is not a candidate: the depth it
+          // used to get here - `depth - cover` - is deeper than any bar that
+          // fits, and the capacity read at it is a capacity nobody can build.
+          if (dB == null || dT == null) break;
           if ((dB - r.dBottom).abs() < 0.5 && (dT - r.dTop).abs() < 0.5) break;
           r = run(dB: dB, dT: dT);
         }
