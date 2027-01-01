@@ -51,6 +51,9 @@ void main() {
     // face's three bars were used. The required top area is 651 mm2, so the
     // count is four phi 16 and not three.
     expect(crack.width!.rhoR, closeTo(0.0350, 0.0005));
-    expect(r.asNegRight, closeTo(651, 1));
+    // 651 before the aggregate-silence fix. An unstated aggregate now keeps
+    // the 25 mm floor instead of asking for a gap equal to the bar, so the
+    // layout carries fewer bars a row and the required top area is 659.03.
+    expect(r.asNegRight, closeTo(659.03, 1));
   });
 }

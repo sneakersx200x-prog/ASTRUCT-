@@ -35,12 +35,13 @@ void main() {
     // topBarMm is 12, and 651.3 mm2 rounds up to 6 bars); dT 409; b 250.
     // x = 678.6 x 347.83 / (13.4 x 250) = 70.4 mm
     // Mu = 13.4 x 250 x 70.4 x (409 - 35.2) / 1e6 = 88.2 kNm
-    // 84.99 / 88.2 = 0.963.
-    expect(util['X1']!, closeTo(0.963, 0.001));
+    // 84.99 / 88.2 = 0.963 before the aggregate-silence fix; the 25 mm floor
+    // moves the layout to 0.9738.
+    expect(util['X1']!, closeTo(0.9738, 0.001));
     // Y2: muTop 201.36; top bars 10 phi 12 = 1131.0 (1054 rounds to 10);
     // dT 604.2; x = 1131.0 x 347.83 / 3350 = 117.4;
     // Mu = 13.4 x 250 x 117.4 x (604.2 - 58.7) / 1e6 = 214.5;
-    // 201.36 / 214.5 = 0.938.
-    expect(util['Y2']!, closeTo(0.938, 0.001));
+    // 201.36 / 214.5 = 0.938 before the fix; 0.9509 after it.
+    expect(util['Y2']!, closeTo(0.9509, 0.001));
   });
 }

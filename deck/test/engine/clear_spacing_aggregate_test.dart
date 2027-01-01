@@ -35,12 +35,21 @@ void main() {
     expect(l.requiredClearMm, greaterThan(l.diameterMm));
   });
 
-  test('the project states nothing: the gap is the bar, not a 20 mm guess', () {
+  test('the project states nothing: the gap is the app\'s 25 mm floor, and no '
+      'aggregate is invented', () {
     final BeamBarLayout l = layout();
     expect(l.nominalMaxAggMm, 0,
         reason: 'zero is "not held", so the row can say so');
-    expect(l.requiredClearMm, closeTo(12, 1e-9),
-        reason: 'the bar\'s own limb, and no aggregate was invented');
+    // This used to expect the bar's own diameter, 12 mm. That is the clause's
+    // limb with the aggregate term dropped, and it is BELOW the 25 mm the app
+    // uses as its practice floor - so silence on the aggregate bought a
+    // smaller gap than any stated aggregate, which is the wrong direction for
+    // a missing input. A 12 mm gap between 12 mm bars is not a gap anyone
+    // pours, and on a 250 x 750 line it packed the bars into one row the site
+    // could not build, so the section search accepted a shallower beam.
+    expect(l.requiredClearMm, closeTo(25, 1e-9),
+        reason: 'max(phi, 25): the floor stands when the aggregate is not '
+            'stated, and nothing here claims 7-3-3-1 says 25');
   });
 
   test('a 32 mm bar never takes a gap under its own diameter', () {

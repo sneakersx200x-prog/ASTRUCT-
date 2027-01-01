@@ -704,10 +704,16 @@ BeamBarLayout beamBarLayout({
       '${stirrupMm.toStringAsFixed(0)} mm link, so no bar fits',
     );
   }
-  // 0 means the project holds no aggregate: the clause's 1.5 D term drops out
-  // and the gap is the bar's own diameter, which is what BeamBarLayout carries
-  // so its note can say which of the two it was.
+  // 0 means the project holds no aggregate. The clause's 1.5 D term then drops
+  // out, and what is left is NOT the bar's own diameter: silence on the
+  // aggregate is not a statement that the aggregate is zero. cl. 7-3-3-1's gap
+  // is at least 25 mm whatever the aggregate, so an unstated aggregate keeps
+  // that floor - max(phi, 25) - and says so, rather than asking for the smallest
+  // gap of any case in the app. With the gap at phi a 250 x 750 section packed
+  // its bars into one row of a width no drawing has, and the section search
+  // accepted a smaller beam on a layout the site could not build.
   final double aggMm = nominalMaxAggMm ?? 0;
+  const double unstatedAggregateFloorMm = 25;
   // The sheet's own diameters first, then the ones above the largest of them.
   final order = <double>[
     ...sheetMm,
@@ -726,7 +732,10 @@ BeamBarLayout beamBarLayout({
       barDiaMm: d,
       nominalMaxAggMm: aggMm,
     );
-    final spacing = clearSpacingMm ?? requirement.requiredMm;
+    final spacing = clearSpacingMm ??
+        (nominalMaxAggMm == null && requirement.requiredMm < unstatedAggregateFloorMm
+            ? unstatedAggregateFloorMm
+            : requirement.requiredMm);
     final perRow = barsPerRow(
       clearMm: clear,
       diameterMm: d,
