@@ -293,4 +293,59 @@ void main() {
         reason: 'a section drawing carries no tie spacing: ${loose.join(', ')}');
     expect(byCode, isNotEmpty);
   });
+
+  // ── the alpha field: written while he types, and never half-typed ──────────
+  //
+  // The field was written on the done key and on losing focus, and on nothing
+  // else. The reason was right - a `1` on the way to `1.5` is not the joint's
+  // ratio - but the cure left the page showing a design of the number before
+  // the one in the box. It now waits a third of a second after the last
+  // keystroke, the way the plan editor does: the number is the project's while
+  // he types, and the half-typed one still never lands.
+  testWidgets('the alpha reaches the project after the last keystroke, and not '
+      'on the way there', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final Project p = _project();
+    final AppState s = AppState(isAr: false, webFonts: false)..openProject(p);
+    addTearDown(s.dispose);
+    await tester.pumpWidget(_host(s));
+    await tester.pumpAndSettle();
+
+    final Finder field = find.byKey(const ValueKey<String>('alpha-alphaBottom'));
+    expect(field, findsOneWidget);
+
+    await tester.enterText(field, '1');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(p.maybeNumber('column', 'alphaBottom'), isNull,
+        reason: 'a half-typed 1 is not the joint\'s ratio');
+
+    await tester.enterText(field, '1.5');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(p.maybeNumber('column', 'alphaBottom'), isNull,
+        reason: 'the wait starts again at every keystroke');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(p.maybeNumber('column', 'alphaBottom'), 1.5,
+        reason: 'a third of a second after the last keystroke the number is the '
+            'project\'s, with no button pressed');
+  });
+
+  testWidgets('the done key writes at once, without waiting', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final Project p = _project();
+    final AppState s = AppState(isAr: false, webFonts: false)..openProject(p);
+    addTearDown(s.dispose);
+    await tester.pumpWidget(_host(s));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.byKey(const ValueKey<String>('alpha-alphaBottom')), '0.8');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(p.maybeNumber('column', 'alphaBottom'), 0.8);
+  });
 }

@@ -22,6 +22,8 @@
 //   the design did not run - the sentence that says which input stopped it;
 //   columns the frame never reached - named, not designed on a zero moment;
 //   rows - one per column group, each carrying its own section and steel.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
@@ -1492,6 +1494,13 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
 /// The field now commits when it is submitted, when it loses focus, and when
 /// the engineer taps anywhere else. A half-typed number is not stored: only a
 /// value that parses is written, and an emptied box clears the key.
+///
+/// It also commits a third of a second after the last keystroke, the way the
+/// plan editor does, and for the same reason: a field that waited for the done
+/// key held the number in a widget and the design printed beside it was the
+/// design of the number before it. The wait is what keeps the reason the field
+/// was written on submit in the first place - a `1` on the way to `1.5` is never
+/// stored, because the timer has not run yet when the second keystroke lands.
 class _AlphaField extends StatefulWidget {
   const _AlphaField({
     required this.fieldKey,
@@ -1516,6 +1525,12 @@ class _AlphaFieldState extends State<_AlphaField> {
   final FocusNode _focus = FocusNode();
   double? _lastCommitted;
 
+  /// The wait after the last keystroke. Cancelled by every keystroke and by
+  /// every commit, so one number is written once.
+  Timer? _debounce;
+
+  static const Duration _pause = Duration(milliseconds: 350);
+
   @override
   void initState() {
     super.initState();
@@ -1527,12 +1542,15 @@ class _AlphaFieldState extends State<_AlphaField> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _focus.dispose();
     _c.dispose();
     super.dispose();
   }
 
   Future<void> _commit() async {
+    _debounce?.cancel();
+    _debounce = null;
     final String text = _c.text.trim().replaceAll(',', '.');
     final double? n = text.isEmpty ? null : parseFieldNumber(text);
     if (text.isNotEmpty && n == null) return;
@@ -1564,6 +1582,15 @@ class _AlphaFieldState extends State<_AlphaField> {
       ),
       onSubmitted: (_) => _commit(),
       onEditingComplete: _commit,
+      onChanged: (_) {
+        // A third of a second after the last keystroke, not on every one: the
+        // number is in the project while he types, and a half-typed `1` on the
+        // way to `1.5` is still never stored.
+        _debounce?.cancel();
+        _debounce = Timer(_pause, () {
+          _commit();
+        });
+      },
       onTapOutside: (_) => _focus.unfocus(),
     );
   }
