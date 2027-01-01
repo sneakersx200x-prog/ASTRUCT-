@@ -60,8 +60,7 @@ const String kDistributionStep =
     'ΣF_i = {0} kN and F_b = {1} kN — {2} (8-18 p.138)';
 const String kFoundationRStep =
     'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
-    '(8-8-2-6 p.152) [claim: not a transcribed reading — the page was visited, '
-    'the text was not copied]';
+    '(8-8-2-6 p.152)';
 const String kZoneStep =
     'Zone {0} → a_g = {1}{2} — table (8-2-a) p.116';
 const String kZoneFloorNote =

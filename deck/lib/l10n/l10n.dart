@@ -27,14 +27,10 @@ const Map<String, String> _ar = {
   'matching': 'مطابق',
   'not matching': 'غير مطابق',
   'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
-      '(8-8-2-6 p.152) [claim: not a transcribed reading — the page was visited, '
-      'the text was not copied]':
-      'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} (8-8-2-6 p.152) '
-      '[claim: not a transcribed reading — the page was visited, the text was '
-      'not copied]',
+      '(8-8-2-6 p.152)':
+      'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} (8-8-2-6 p.152)',
   '100 % + 0.30 (figure 8-4)':
-      '100٪ + 0.30 (شكل 8-4) [claim: not a transcribed reading — the page was '
-      'visited, the text was not copied]',
+      '100٪ + 0.30 (شكل 8-4)',
   'method': 'طريقة',
   'say whether the wall is part of the seismic-resisting system':
       'قول إذا كان الحائط جزء من النظام المقاوم للزلازل',
