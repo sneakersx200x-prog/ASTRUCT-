@@ -118,6 +118,13 @@ jobs:
         if: always()
         run: flutter test test/screens/host_direction_guard_test.dart --reporter expanded
 
+      # The helper for this existed and twenty files went round it. A test that
+      # writes to /downloads passes on the machine that has that folder and
+      # fails on the runner, before the check it exists for.
+      - name: no test writes to a folder that exists on one machine only
+        if: always()
+        run: flutter test test/tool/no_downloads_path_test.dart --reporter expanded
+
       # The suite measures; this asks for it. Not on every push: it takes
       # twenty-odd minutes, a push-triggered run was cancelled 154 times out of
       # 200, and `suite_ceiling.py` failed with "no log" every time because no

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -73,9 +74,8 @@ void main() {
       return data?.buffer.asUint8List();
     });
     expect(bytes, isNotNull);
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/cover-words-ar.png').writeAsBytesSync(bytes!);
+    outputFile('cover-words-ar.png').writeAsBytesSync(bytes!);
     // ignore: avoid_print
-    print('SHOT /downloads/cover-words-ar.png');
+    print('SHOT ${outputDir().path}/cover-words-ar.png');
   });
 }

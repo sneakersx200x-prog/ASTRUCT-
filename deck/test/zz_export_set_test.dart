@@ -4,7 +4,7 @@ import 'package:astruct/plate_kernel/bridge/reference_building.dart' hide refere
 // The parent asked for the plates as files, not as a description of them: the
 // export path lives inside the app, and a page that saves a PDF proves nothing
 // about what is on it. This writes the sheets the bridge builds from the
-// reference building into /downloads and prints what refused and why, so a
+// reference building into the output folder and prints what refused and why, so a
 // missing sheet is named instead of quietly absent.
 import 'dart:io';
 import 'dart:typed_data';
@@ -17,6 +17,7 @@ import 'package:astruct/plate_kernel/bridge/bar_rows.dart';
 import 'package:astruct/plate_kernel/bridge/model_rows.dart' show slabRowsFromModel, beamRowsForModel;
 import 'package:astruct/plate_kernel/plate_kernel.dart' hide referenceProject;
 import 'package:astruct/state/app_state.dart';
+import 'support/out.dart';
 
 void main() {
   test('the sheets the bridge builds, written out', () async {
@@ -68,11 +69,10 @@ void main() {
     for (final String r in <String>[...refusals, ...out.refusals]) {
       print('REFUSED: $r');
     }
-    Directory('/downloads').createSync(recursive: true);
     for (int i = 0; i < out.pdfs.length; i++) {
-      File('/downloads/set-${i + 1}.pdf').writeAsBytesSync(out.pdfs[i]);
+      outputFile('set-${i + 1}.pdf').writeAsBytesSync(out.pdfs[i]);
       // ignore: avoid_print
-      print('WROTE /downloads/set-${i + 1}.pdf ${out.pdfs[i].length} bytes');
+      print('WROTE ${outputDir().path}/set-${i + 1}.pdf ${out.pdfs[i].length} bytes');
     }
     expect(out.pdfs, isNotEmpty, reason: 'no sheet came out at all');
   });

@@ -27,6 +27,7 @@ import 'package:astruct/painters/stair_view_painter.dart' show StairViewBox;
 import 'package:astruct/screens/stair/stair_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -138,7 +139,7 @@ void main() {
       final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
       return data?.buffer.asUint8List();
     });
-    if (bytes != null) File('/downloads/stair-page-2-22.png').writeAsBytesSync(bytes);
+    if (bytes != null) outputFile('stair-page-2-22.png').writeAsBytesSync(bytes);
   });
 
   testWidgets('with nothing stating a cover the refusal offers the way in', (

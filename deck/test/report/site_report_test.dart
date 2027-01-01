@@ -9,6 +9,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:astruct/report/site_report.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/out.dart';
 
 Project _project(ClimateInput c) => Project(
   name: 'site report',
@@ -135,6 +136,6 @@ void main() {
       lang: 'ar',
       date: DateTime.utc(2026, 12, 30),
     );
-    File('/downloads/site-report-ar.pdf').writeAsBytesSync(ar);
+    outputFile('site-report-ar.pdf').writeAsBytesSync(ar);
   });
 }

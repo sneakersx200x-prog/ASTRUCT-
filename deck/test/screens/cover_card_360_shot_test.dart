@@ -16,6 +16,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
 import '../support/screen_png.dart';
+import '../support/out.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -96,8 +97,8 @@ void main() {
 
     final File out = await savePng(t, shot, 'cover-card-ar-360-no-section');
     // The picture is for the eye; copy it where a person can open it.
-    out.copySync('/downloads/cover-card-ar-360-no-section.png');
+    out.copySync('${outputDir().path}/cover-card-ar-360-no-section.png');
     // ignore: avoid_print
-    print('SHOT ${out.path} -> /downloads/cover-card-ar-360-no-section.png');
+    print('SHOT ${out.path} -> ${outputDir().path}/cover-card-ar-360-no-section.png');
   });
 }

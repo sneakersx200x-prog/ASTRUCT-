@@ -23,6 +23,7 @@ import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/crack_card_panel.dart';
+import '../support/out.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -157,8 +158,7 @@ void main() {
         return data?.buffer.asUint8List();
       });
       expect(bytes, isNotNull, reason: 'no pixels for the $lang card');
-      Directory('/downloads').createSync(recursive: true);
-      final String path = '/downloads/crack-card-360-$lang.png';
+      final String path = '${outputDir().path}/crack-card-360-$lang.png';
       File(path).writeAsBytesSync(bytes!);
       // ignore: avoid_print
       print('SHOT $path ${bytes.length} bytes');

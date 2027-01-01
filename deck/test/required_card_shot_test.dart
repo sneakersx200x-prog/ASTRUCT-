@@ -28,6 +28,7 @@ import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 
 import 'support/census_project.dart';
+import 'support/out.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -137,10 +138,9 @@ void main() {
         return data?.buffer.asUint8List();
       });
       expect(bytes, isNotNull, reason: 'no pixels for $name');
-      Directory('/downloads').createSync(recursive: true);
-      File('/downloads/$name.png').writeAsBytesSync(bytes!);
+      outputFile('$name.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print
-      print('SHOT /downloads/$name.png');
+      print('SHOT ${outputDir().path}/$name.png');
     }
 
     List<String> texts() => find

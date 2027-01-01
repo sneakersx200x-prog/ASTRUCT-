@@ -11,6 +11,7 @@ import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_set.dart';
+import '../support/out.dart';
 
 Project _project() {
   final Project p = Project(name: 'مبنى سكني نموذجي');
@@ -55,8 +56,8 @@ void main() {
       lang: 'ar',
       model: m,
     );
-    File('/downloads/ribbed-ar.pdf').writeAsBytesSync(bytes);
+    outputFile('ribbed-ar.pdf').writeAsBytesSync(bytes);
     // ignore: avoid_print
-    print('WROTE /downloads/ribbed-ar.pdf ${bytes.length} bytes');
+    print('WROTE ${outputDir().path}/ribbed-ar.pdf ${bytes.length} bytes');
   });
 }

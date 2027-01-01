@@ -20,6 +20,7 @@ import 'package:astruct/engine/input/tools/wind_tables.dart';
 import 'package:astruct/screens/wind/wind_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -113,10 +114,9 @@ void main() {
     });
     expect(bytes, isNotNull);
     try {
-      Directory('/downloads').createSync(recursive: true);
-      File('/downloads/wind-screen-ar-empty.png').writeAsBytesSync(bytes!);
+      outputFile('wind-screen-ar-empty.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print
-      print('SHOT /downloads/wind-screen-ar-empty.png');
+      print('SHOT ${outputDir().path}/wind-screen-ar-empty.png');
     } on FileSystemException {
       // A runner without the folder still ran the page.
     }
@@ -148,10 +148,9 @@ void main() {
       });
       expect(bytes, isNotNull);
       try {
-        Directory('/downloads').createSync(recursive: true);
-        File('/downloads/$name').writeAsBytesSync(bytes!);
+        outputFile('$name').writeAsBytesSync(bytes!);
         // ignore: avoid_print
-        print('SHOT /downloads/$name');
+        print('SHOT ${outputDir().path}/$name');
       } on FileSystemException {
         // A runner without the folder still ran the page.
       }
@@ -192,10 +191,9 @@ void main() {
     });
     expect(bytes, isNotNull);
     try {
-      Directory('/downloads').createSync(recursive: true);
-      File('/downloads/wind-screen-ar-storeys.png').writeAsBytesSync(bytes!);
+      outputFile('wind-screen-ar-storeys.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print
-      print('SHOT /downloads/wind-screen-ar-storeys.png');
+      print('SHOT ${outputDir().path}/wind-screen-ar-storeys.png');
     } on FileSystemException {
       // A runner without the folder still ran the page.
     }

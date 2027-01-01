@@ -5,7 +5,7 @@
 // the kernel's; only the picture says whether the page a reader gets can be
 // read at 360, in Arabic, with the symbols in the order they were written.
 //
-// The pictures are written to /downloads and not compared against a baseline:
+// The pictures are written to the output folder and not compared against a baseline:
 // they are evidence for a person, not a golden.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -19,6 +19,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/tools/tools_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -83,10 +84,9 @@ void main() {
     // A runner without the folder still ran the page: the picture is evidence
     // for a person, and a CI box that cannot write it is not a failing screen.
     try {
-      Directory('/downloads').createSync(recursive: true);
-      File('/downloads/$name.png').writeAsBytesSync(bytes!);
+      outputFile('$name.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print
-      print('SHOT /downloads/$name.png');
+      print('SHOT ${outputDir().path}/$name.png');
     } on FileSystemException {
       // ignore: avoid_print
       print('no folder for $name.png on this runner');

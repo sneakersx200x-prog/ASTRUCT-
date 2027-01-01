@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/text/language.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -95,10 +96,9 @@ void main() {
       return data?.buffer.asUint8List();
     });
     expect(bytes, isNotNull, reason: 'no pixels for $name');
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/isolate-$name.png').writeAsBytesSync(bytes!);
+    outputFile('isolate-$name.png').writeAsBytesSync(bytes!);
     // ignore: avoid_print
-    print('SHOT /downloads/isolate-$name.png');
+    print('SHOT ${outputDir().path}/isolate-$name.png');
   }
 
   testWidgets('isolates in English', (WidgetTester tester) async {

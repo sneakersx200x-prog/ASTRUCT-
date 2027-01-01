@@ -24,6 +24,7 @@ import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/storey_weight_notes.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -163,9 +164,8 @@ void main() {
       return data?.buffer.asUint8List();
     });
     expect(bytes, isNotNull);
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/seismic-storey-weights.png').writeAsBytesSync(bytes!);
+    outputFile('seismic-storey-weights.png').writeAsBytesSync(bytes!);
     // ignore: avoid_print
-    print('SHOT /downloads/seismic-storey-weights.png');
+    print('SHOT ${outputDir().path}/seismic-storey-weights.png');
   });
 }

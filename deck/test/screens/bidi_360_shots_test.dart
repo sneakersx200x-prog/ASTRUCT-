@@ -20,6 +20,7 @@ import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/screens/walls/walls_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -90,10 +91,9 @@ void main() {
     });
     expect(bytes, isNotNull, reason: 'no pixels for $name');
     try {
-      Directory('/downloads').createSync(recursive: true);
-      File('/downloads/bidi-360-$name.png').writeAsBytesSync(bytes!);
+      outputFile('bidi-360-$name.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print
-      print('SHOT /downloads/bidi-360-$name.png');
+      print('SHOT ${outputDir().path}/bidi-360-$name.png');
     } on FileSystemException {
       // A runner without the folder still ran the page.
     }

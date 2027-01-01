@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/panelled_report.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/out.dart';
 
 Project _project() => Project(
   name: 'panelled report',
@@ -38,9 +39,9 @@ void main() {
     );
     expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    File('/downloads/panelled-sheet-en.pdf').writeAsBytesSync(bytes);
+    outputFile('panelled-sheet-en.pdf').writeAsBytesSync(bytes);
     final List<int> ar = await PanelledReport.pdf(project: _project(), lang: 'ar');
-    File('/downloads/panelled-sheet-ar.pdf').writeAsBytesSync(ar);
+    outputFile('panelled-sheet-ar.pdf').writeAsBytesSync(ar);
     expect(ar.length, greaterThan(1000));
   });
 

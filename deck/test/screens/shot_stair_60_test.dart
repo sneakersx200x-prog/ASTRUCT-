@@ -27,6 +27,7 @@ import 'package:astruct/painters/stair_view_painter.dart' show StairViewBox;
 import 'package:astruct/screens/stair/stair_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -125,8 +126,8 @@ void main() {
       return data?.buffer.asUint8List();
     });
     if (bytes != null) {
-      File('/downloads/stair-page-60.png').writeAsBytesSync(bytes);
-      print('SHOT /downloads/stair-page-60.png');
+      outputFile('stair-page-60.png').writeAsBytesSync(bytes);
+      print('SHOT ${outputDir().path}/stair-page-60.png');
     }
   });
 

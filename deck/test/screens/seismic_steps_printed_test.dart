@@ -21,6 +21,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -208,8 +209,7 @@ void main() {
       return data?.buffer.asUint8List();
     });
     expect(bytes, isNotNull);
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/seismic-steps.png').writeAsBytesSync(bytes!);
+    outputFile('seismic-steps.png').writeAsBytesSync(bytes!);
 
     // A step that did not compute says so beside its sentence.
     for (final SeismicStep st in report.steps.where((SeismicStep s) => !s.computed)) {
@@ -248,7 +248,6 @@ void main() {
       return data?.buffer.asUint8List();
     });
     expect(bytes, isNotNull);
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/seismic-steps-en.png').writeAsBytesSync(bytes!);
+    outputFile('seismic-steps-en.png').writeAsBytesSync(bytes!);
   });
 }

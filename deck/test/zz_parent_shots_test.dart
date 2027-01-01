@@ -1,4 +1,4 @@
-// Four pictures for the parent, written straight to /downloads: home, the plan
+// Four pictures for the parent, written straight to the output folder: home, the plan
 // page with a wall drawn on it, the frame's element table, and the code tables.
 // Written as files, not compared to a golden: a golden compares two machines,
 // and the machine that made these goldens is not this one.
@@ -22,6 +22,7 @@ import 'package:astruct/data/code_register.dart';
 import 'package:astruct/data/code_tables.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -69,10 +70,9 @@ Future<void> _shoot(WidgetTester tester, String name) async {
     return data?.buffer.asUint8List();
   });
   expect(bytes, isNotNull, reason: 'no pixels for $name');
-  Directory('/downloads').createSync(recursive: true);
-  File('/downloads/parent-shot-$name.png').writeAsBytesSync(bytes!);
+  outputFile('parent-shot-$name.png').writeAsBytesSync(bytes!);
   // ignore: avoid_print
-  print('SHOT /downloads/parent-shot-$name.png ${bytes.length} bytes');
+  print('SHOT ${outputDir().path}/parent-shot-$name.png ${bytes.length} bytes');
 }
 
 Future<void> _arm(WidgetTester tester) async {

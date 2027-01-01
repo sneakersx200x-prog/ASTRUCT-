@@ -8,6 +8,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/project_data_report.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/out.dart';
 
 Project _project() => Project(
   name: 'project sheet',
@@ -75,6 +76,6 @@ void main() {
       date: DateTime.utc(2026, 12, 30),
     );
     expect(pdf.length, greaterThan(1000));
-    File('/downloads/project-data-ar.pdf').writeAsBytesSync(pdf);
+    outputFile('project-data-ar.pdf').writeAsBytesSync(pdf);
   });
 }

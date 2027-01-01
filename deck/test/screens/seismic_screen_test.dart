@@ -24,6 +24,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/painters/seismic_elevation_painter.dart';
 import 'package:astruct/widgets/check_row.dart';
+import '../support/out.dart';
 
 Future<void> _load(String family, String path) async {
   final File f = File(path);
@@ -187,10 +188,9 @@ void main() {
       });
       expect(bytes, isNotNull);
       try {
-        Directory('/downloads').createSync(recursive: true);
-        File('/downloads/$name').writeAsBytesSync(bytes!);
+        outputFile('$name').writeAsBytesSync(bytes!);
         // ignore: avoid_print
-        print('SHOT /downloads/$name');
+        print('SHOT ${outputDir().path}/$name');
       } on FileSystemException {
         // A runner without the folder still ran the page: the picture is the
         // report's evidence, not the test's subject.

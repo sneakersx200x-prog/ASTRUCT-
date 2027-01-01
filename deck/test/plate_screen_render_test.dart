@@ -17,6 +17,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/plate_sheet_painter.dart';
 import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'support/out.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -64,9 +65,9 @@ void main() {
         );
     final ByteData? png = await image.toByteData(format: ui.ImageByteFormat.png);
     expect(png, isNotNull);
-    File('/downloads/plate-screen.png').writeAsBytesSync(
+    outputFile('plate-screen.png').writeAsBytesSync(
       png!.buffer.asUint8List(),
     );
-    print('WROTE /downloads/plate-screen.png');
+    print('WROTE ${outputDir().path}/plate-screen.png');
   });
 }
