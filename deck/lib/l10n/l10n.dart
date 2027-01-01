@@ -1608,7 +1608,7 @@ const Map<String, String> _ar = {
   'Shear the steel has to carry': 'القص اللي الحديد بيشيله',
   'Side steel': 'حديد جانبي',
   'Steel ratio mu': 'نسبة التسليح ⁦μ⁩',
-  'Stirrup legs cover the bar layer': 'أفرع الكانة بتغطي طبقة الأسياخ',
+  'Stirrup legs per bar in the layer': 'رجل الكانة لكل سيخ في الطبقة',
   'Strut capacity': 'مقاومة الدعامة',
   'The beam is deep': 'الكمرة عميقة',
   'The element is a corbel': 'العنصر كوربل',

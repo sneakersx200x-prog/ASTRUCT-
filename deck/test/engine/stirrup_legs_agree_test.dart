@@ -124,7 +124,16 @@ void main() {
     final d = _panelled(beamWidthMm: 500, beamDepthMm: 700);
     expect(d.stirrupLegs, 4);
     expect(d.legsCheck.verdict, CheckVerdict.review);
-    expect(d.legsCheck.nameKey, 'Stirrup legs cover the bar layer');
+    // The name names both sides: the value is bars in the layer and the
+    // limit is legs. The old name read "legs cover the layer" beside
+    // `4 / 2 legs`, which printed as four legs against two.
+    expect(d.legsCheck.nameKey, 'Stirrup legs per bar in the layer');
+    expect(d.legsCheck.nameKey.toLowerCase(), contains('leg'));
+    expect(d.legsCheck.nameKey.toLowerCase(), contains('bar'));
+    // The note carries each unit once, and the check's own unit stays the
+    // limit's: the value is counted in the layer, the limit in legs.
+    expect('legs'.allMatches(d.legsCheck.noteEn.toLowerCase()).length, 1);
+    expect(d.legsCheck.unit, 'legs');
     expect(d.legsCheck.limit, 4);
     expect(d.legsCheck.value, greaterThan(4));
     expect(d.legsCheck.noteEn, contains('bars per layer'));

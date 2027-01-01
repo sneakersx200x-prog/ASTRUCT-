@@ -551,7 +551,11 @@ PanelledBeamDesign? panelledBeamFor({
   final barsPerLayer = layers > 0 ? (barCount / layers).ceil() : barCount;
   final legsCoverLayer = laidOut && barsPerLayer <= stirrupLegs;
   final legsCheck = Check(
-    nameKey: 'Stirrup legs cover the bar layer',
+    // The name says which number is which. The two sides are not the same
+    // unit: the value is bars in one layer and the limit is legs, and a name
+    // that read "legs cover the layer" beside `4 / 2 legs` printed as four
+    // legs against two.
+    nameKey: 'Stirrup legs per bar in the layer',
     value: barsPerLayer.toDouble(),
     limit: stirrupLegs,
     unit: 'legs',
