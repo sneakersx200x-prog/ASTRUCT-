@@ -76,10 +76,13 @@ void main() {
       state.openProject(_building());
       await tester.pumpWidget(AppScope(
         state: state,
-        child: MaterialApp(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: MaterialApp(
           theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
           debugShowCheckedModeBanner: false,
-          home: const AppShell(),
+            home: const AppShell(),
+          ),
         ),
       ));
       await tester.pump(const Duration(milliseconds: 400));
