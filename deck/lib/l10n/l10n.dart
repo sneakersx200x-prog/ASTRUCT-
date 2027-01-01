@@ -8736,6 +8736,20 @@ const Map<String, String> _ar = {
       'شرط التعرض، جدول \u20664-11\u2069',
   'Width': 'العرض',
   'the section width and depth': 'عرض المقطع وعمقه',
+  // Ten keys, each counted against this map on the head it was built on and
+  // each appearing exactly once below: a repeated key in a constant map does
+  // not compile, and the count is the only check there is where no analyzer
+  // runs.
+  '{0} need an input': 'محتاج مدخل \u2066{0}\u2069',
+  '{0} to review': 'محتاج مراجعة \u2066{0}\u2069',
+  '{0} the engine does not check': 'المحرك مش بيفحصه \u2066{0}\u2069',
+  '{0} with a silent clause': 'بند من غير حكم \u2066{0}\u2069',
+  'Frames resisting in X, of {0} lines': 'إطارات مقاومة في X، من \u2066{0}\u2069 خط',
+  'Frames resisting in Y, of {0} lines': 'إطارات مقاومة في Y، من \u2066{0}\u2069 خط',
+  '{0} kN/m2 · {1} · {2}': '\u2066{0}\u2069 kN/m2 · {1} · {2}',
+  'a beam runs on the grid, and the grid is not entered: {0}': 'الكمرة بتمشي على الشبكة، والشبكة مش مدخلة: {0}',
+  'a column stands where the grid crosses, and the grid is not entered: {0}': 'العمود بيقف على تقاطع الشبكة، والشبكة مش مدخلة: {0}',
+  'the model computes {0}, and the field holds {1}': 'الموديل بيحسب \u2066{0}\u2069، والخانة فيها \u2066{1}\u2069',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
