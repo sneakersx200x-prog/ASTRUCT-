@@ -19,8 +19,17 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import '../../input/project/soil_layers.dart';
+import '../../../l10n/l10n.dart';
 
 export '../../input/project/soil_layers.dart';
+
+/// The layer with no cu, named by its depth range: the English is the key and
+/// the Arabic is the dictionary's, so the note is one sentence in two
+/// languages instead of two sentences that can drift apart.
+const String kNoCuNote =
+    'Layer {0}: no cu (undrained cohesion), so the skin friction and the end '
+    'bearing in it are taken as zero - enter cu from the soil report before '
+    'the number is used';
 
 
 /// What came back from the project's borehole text, and whether anything went
@@ -1395,18 +1404,19 @@ PileCapacityResult pileCapacity(PileInputs i) {
       i.layers.where((l) => l.kind.cohesive && l.cuKpa <= 0).toList();
   if (noCu.isNotEmpty) {
     review = true;
-    notes.add(
-      'طبقة ${noCu.map((l) => '${l.fromM.toStringAsFixed(1)}–'
-          '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش \u2066cu\u2069 (التماسك '
-      'غير المصروف)، والاحتكاك والارتكاز فيها اتحسبوا صفر — إدخل \u2066cu\u2069 '
-      'من تقرير الجسات قبل ما تعتمد الرقم',
-    );
-    notesEn.add(
-      'Layer ${noCu.map((l) => '${l.fromM.toStringAsFixed(1)}-'
-          '${l.toM.toStringAsFixed(1)} m').join(', ')}: no cu (undrained '
-      'cohesion), so the skin friction and the end bearing in it are taken as '
-      'zero - enter cu from the soil report before the number is used',
-    );
+    // One sentence, two languages, from the dictionary: the ranges are built
+    // per language because the unit letter and the separator are the page's,
+    // not the number's.
+    final String rangesAr = arListJoin(noCu
+        .map((l) => '${l.fromM.toStringAsFixed(1)}–'
+            '${l.toM.toStringAsFixed(1)} ${unitOf('m')}')
+        .toList());
+    final String rangesEn = noCu
+        .map((l) => '${l.fromM.toStringAsFixed(1)}-'
+            '${l.toM.toStringAsFixed(1)} m')
+        .join(', ');
+    notes.add(arf(kNoCuNote, <String>[rangesAr]));
+    notesEn.add(enf(kNoCuNote, <String>[rangesEn]));
   }
 
   for (final l in i.layers) {

@@ -18,6 +18,11 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Layer {0}: no cu (undrained cohesion), so the skin friction and the end '
+      'bearing in it are taken as zero - enter cu from the soil report before '
+      'the number is used':
+      'طبقة {0}: مفيش cu (التماسك غير المصروف)، والاحتكاك والارتكاز فيها '
+      'اتحسبوا صفر — إدخل cu من تقرير الجسات قبل ما تعتمد الرقم',
   // The seismic run's own sentences. The English is the key and this is the
   // page's: the engine asks arf() for one side and enf() for the other, so a
   // plate printed in either language reads the sentence in that language.
@@ -9136,6 +9141,11 @@ String trf(String en, List<String> args) {
 /// for a result row that carries both sides: a `Check` built while the page was
 /// English would hold the English sentence in its Arabic field. A row that keeps
 /// both languages asks this for the Arabic one and [enf] for the English one.
+/// The Arabic list separator, kept out of the engines: an engine that joins
+/// its own ranges writes the page's punctuation, and the page's punctuation is
+/// the dictionary's to own.
+String arListJoin(List<String> parts) => parts.join('، ');
+
 String arf(String en, List<String> args) {
   var s = _ar[en] ?? en;
   for (var i = 0; i < args.length; i++) {
