@@ -55,18 +55,14 @@ void main() {
     await tester.ensureVisible(_fcu());
     await tester.pumpAndSettle();
 
-    // The chip carries it. The field is for a grade the list does not hold.
+    // The chip carries it, and the field is not drawn at all: a blank field
+    // beside a lit chip reads as a field nobody filled in.
     expect(find.descendant(of: _fcu(), matching: find.text('30')).evaluate().length, 1,
         reason: 'the chosen grade printed twice inside the field row: once on '
             'the chip and once in the field beside it');
-    expect(_fieldText(tester, _fcu()), '',
-        reason: 'the field prints the chip\'s number a second time');
-
-    // And the field does not say "not defined" beside a lit chip: that is a
-    // false statement about the grade, not a blank.
-    expect(find.descendant(of: _fcu(), matching: find.text(tr('not defined'))),
+    expect(find.descendant(of: _fcu(), matching: find.byType(TextField)),
         findsNothing,
-        reason: 'the field claims the grade is not defined while its chip holds it');
+        reason: 'the field is drawn beside a chip that already holds the grade');
 
     // The review card still summarizes it: a card that does not repeat the
     // value is not a review card.
@@ -89,6 +85,12 @@ void main() {
     await tester.ensureVisible(_fcu());
     await tester.pumpAndSettle();
 
+    // The last chip opens the field.
+    await tester.tap(find.descendant(of: _fcu(), matching: find.text(tr('Custom'))));
+    await tester.pump();
+    expect(find.descendant(of: _fcu(), matching: find.byType(TextField)),
+        findsOneWidget,
+        reason: 'the custom chip did not open the field');
     await tester.enterText(
         find.descendant(of: _fcu(), matching: find.byType(TextField)), '32');
     await tester.pump();

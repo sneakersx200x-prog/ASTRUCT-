@@ -91,22 +91,30 @@ class ProjectChoice extends StatefulWidget {
 class _ProjectChoiceState extends State<ProjectChoice> {
   late final TextEditingController _c;
 
+  /// Whether the field is drawn. The chips are the control and they are the
+  /// only thing on the line until the last one, "custom", is picked: a blank
+  /// field beside a lit chip reads as a field nobody filled in.
+  bool _custom = false;
+
   @override
   void initState() {
     super.initState();
     final double? v =
         widget.project?.maybeNumber(widget.module, widget.keyName);
-    _c = TextEditingController(text: _fieldTextFor(v));
+    _custom = v != null && !_isOnAChip(v);
+    _c = TextEditingController(text: _custom ? _plain(v!) : '');
   }
 
-  /// The field is the place a grade outside the list is typed. A value one of
-  /// the chips already shows is printed there, and printing it here as well
-  /// would put the same number on the line twice.
-  String _fieldTextFor(double? v) {
-    if (v == null) return '';
-    final bool onAChip =
-        widget.choices.any((double c) => (c - v).abs() < 1e-9);
-    return onAChip ? '' : _plain(v);
+  bool _isOnAChip(double v) =>
+      widget.choices.any((double c) => (c - v).abs() < 1e-9);
+
+  /// The last chip: it does not choose a grade, it opens the field where a
+  /// grade that is not on the list is typed.
+  void _pickCustom(double? current) {
+    setState(() {
+      _custom = true;
+      _c.text = current == null ? '' : _plain(current);
+    });
   }
 
   static String _plain(double v) =>
@@ -121,7 +129,8 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   void _set(double? v) {
     final Project? p = widget.project;
     setState(() {
-      _c.text = _fieldTextFor(v);
+      _custom = v != null && !_isOnAChip(v);
+      _c.text = _custom ? _plain(v!) : '';
     });
     if (p == null) return;
     if (v == null) {
@@ -150,20 +159,17 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     // The chosen grade lives on the project, not in the field's text: the field
-    // is empty while one of the chips holds the value, so the highlight is read
-    // from the value the project carries.
+    // is hidden while a chip holds the value, so the highlight is read from the
+    // value the project carries.
     final double? stored =
         widget.project?.maybeNumber(widget.module, widget.keyName);
     final double? current =
         stored ?? parseFinite(_c.text.trim().replaceAll(',', '.'));
-    // A value one of the chips holds is not a value the field is missing. The
-    // hint says "not defined", and a field that says that beside a lit chip
-    // would be telling him the grade is unset when the chip says it is set.
-    final bool onAChip = current != null &&
-        widget.choices.any((double c) => (c - current).abs() < 1e-9);
+    // The chips, and then the one that opens the field.
+    final int total = widget.choices.length + 1;
     // Four to a row, and three when four would leave one alone on the last row:
     // a line with one chip in it reads as a field missing its other values.
-    final int perRow = widget.choices.length % 4 == 1 ? 3 : 4;
+    final int perRow = total % 4 == 1 ? 3 : 4;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -182,50 +188,59 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                   style: ts(context, size: 12.5),
                 ),
               ),
-              SizedBox(
-                width: 92,
-                child: TextField(
-                  controller: _c,
-                  textAlign: TextAlign.center,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  style: ts(
-                    context,
-                    size: 13.5,
-                    weight: FontWeight.w600,
-                    color: current == null ? t.amber : null,
+              if (_custom)
+                SizedBox(
+                  width: 92,
+                  child: TextField(
+                    controller: _c,
+                    textAlign: TextAlign.center,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    style: ts(
+                      context,
+                      size: 13.5,
+                      weight: FontWeight.w600,
+                      color: current == null ? t.amber : null,
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: tr('not defined'),
+                      hintStyle: ts(context, size: 11, color: t.amber),
+                    ),
+                    onChanged: (String raw) {
+                      final double? v =
+                          parseFinite(raw.trim().replaceAll(',', '.'));
+                      _set(v == null || v <= 0 ? null : v);
+                    },
                   ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: onAChip ? null : tr('not defined'),
-                    hintStyle: ts(context, size: 11, color: t.amber),
-                  ),
-                  onChanged: (String raw) {
-                    final double? v =
-                        parseFinite(raw.trim().replaceAll(',', '.'));
-                    _set(v == null || v <= 0 ? null : v);
-                  },
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 6),
           // Four to a row, whatever the width: a Wrap leaves one chip alone on
           // the last line, and a line with one chip in it reads as a field that
           // is missing its other values.
-          for (int row = 0; row < widget.choices.length; row += perRow)
+          for (int row = 0; row < total; row += perRow)
             Padding(
               padding: EdgeInsets.only(top: row == 0 ? 0 : 6),
               child: Row(
                 children: <Widget>[
-                  for (final double v in widget.choices.skip(row).take(perRow))
+                  for (int i = row; i < row + perRow && i < total; i++)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: _Chip(
-                        label: _plain(v),
-                        selected: current != null && (current - v).abs() < 1e-9,
-                        onTap: () => _set(v),
-                      ),
+                      child: i == widget.choices.length
+                          ? _Chip(
+                              label: tr('Custom'),
+                              selected: _custom,
+                              onTap: () => _pickCustom(current),
+                            )
+                          : _Chip(
+                              label: _plain(widget.choices[i]),
+                              selected: !_custom &&
+                                  current != null &&
+                                  (current - widget.choices[i]).abs() < 1e-9,
+                              onTap: () => _set(widget.choices[i]),
+                            ),
                     ),
                 ],
               ),
