@@ -39,7 +39,12 @@ void main() {
           .write(r.plates, fontTtf: _face(), fontName: 'NotoSansArabic');
       expect(out.ok, isTrue,
           reason: '$rows notes: ${out.refusals.join(' | ')}');
-      expect(out.pdfs, hasLength(1));
+      // Main's call, 1 Jan: a notes plate places across as many sheets as its
+      // rows need. One and ten rows are single sheets; 55 is the case the
+      // paging exists for, and an assertion that it must be one PDF forbids
+      // the machinery that is the right answer for 55 notes.
+      expect(out.pdfs, isNotEmpty);
+      expect(out.pdfs.length, r.plates.length);
     }
   });
 

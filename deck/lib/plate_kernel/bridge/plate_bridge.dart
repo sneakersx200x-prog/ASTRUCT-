@@ -1697,10 +1697,16 @@ class PlateBridge {
             rowMm;
     final int rowsPerSheet = ((areaH - sheetOverheadMm) / rowMm).floor();
     final List<List<List<String>>> pages = <List<List<String>>>[];
-    for (var i = 0; i < noteRows.length; i += rowsPerSheet) {
-      final int end = (i + rowsPerSheet) > noteRows.length
+    var i = 0;
+    while (i < noteRows.length) {
+      // The continuation line is a row on the sheet, and it was not counted:
+      // 110 notes split 55 and 55, the second page then carried 56 rows, and
+      // the plate was refused 7 mm over a box it had measured itself. A page
+      // that starts with "Continued from" holds one note fewer.
+      final int capacity = pages.isEmpty ? rowsPerSheet : rowsPerSheet - 1;
+      final int end = (i + capacity) > noteRows.length
           ? noteRows.length
-          : i + rowsPerSheet;
+          : i + capacity;
       final List<List<String>> page = <List<String>>[];
       if (i > 0) {
         // The continuation says where it came from: a reader who opens the
@@ -1709,6 +1715,7 @@ class PlateBridge {
       }
       page.addAll(noteRows.sublist(i, end));
       pages.add(page);
+      i = end;
     }
     return BridgeResult(
       plates: <BridgePlate>[
@@ -1740,11 +1747,14 @@ class PlateBridge {
               revision: revision,
               language: language,
             ),
-          notes: <String>[
-            language == PlateLanguage.arabic
-                ? 'الملاحظات مش على مقياس.'
-                : 'Not to scale.',
-          ],
+          // No note here: the view's own title already carries NOT TO SCALE
+          // under it and the title block prints the same words in its scale
+          // cell. Three copies of one fact, and at 55 rows the note and the
+          // caption landed on each other - a sheet refused for a collision the
+          // plate caused by saying the same thing twice. Main's call: the block
+          // is where a drawing says its scale, the caption under the view is
+          // where a table says it has none, and the note goes.
+          notes: const <String>[],
         ),
       ],
     );
