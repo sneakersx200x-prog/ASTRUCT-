@@ -19,6 +19,7 @@ import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
+import '../support/footing_refusal.dart';
 
 const FootingsConfig _config = FootingsConfig(
 qAllow: 250,
@@ -88,8 +89,8 @@ void main() {
   final FootingsDesign gravityOnly = _design(model);
 
   test('both paths design a footing set', () {
-    expect(withRun.inputs, isNotEmpty);
-    expect(gravityOnly.inputs, isNotEmpty);
+    expect(withRun.inputs, isNotEmpty, reason: whyNoFootings(withRun));
+    expect(gravityOnly.inputs, isNotEmpty, reason: whyNoFootings(gravityOnly));
   });
 
   test('what the seismic run changes, measured on the same column', () {

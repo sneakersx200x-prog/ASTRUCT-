@@ -18,6 +18,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
+import '../support/footing_refusal.dart';
 
 const _config = FootingsConfig(
 qAllow: 250,
@@ -131,8 +132,7 @@ void main() {
       bottomEndCase: ColumnEndCase.one,
     ),
     );
-    expect(d.inputs, isNotEmpty,
-        reason: 'the columns were designed; it is the soil that was not stated');
+    expect(d.inputs, isNotEmpty, reason: whyNoFootings(d));
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
     expect(d.skipped.single.column, 'all');

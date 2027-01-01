@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
+import '../support/footing_refusal.dart';
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
@@ -103,7 +104,7 @@ qAllow: 250,
       bottomEndCase: ColumnEndCase.one,
     ),
     );
-    expect(design.inputs, isNotEmpty, reason: design.skipped.join(', '));
+    expect(design.inputs, isNotEmpty, reason: whyNoFootings(design));
 
     final FootingResult worst = design.results.reduce(
       (FootingResult a, FootingResult b) =>

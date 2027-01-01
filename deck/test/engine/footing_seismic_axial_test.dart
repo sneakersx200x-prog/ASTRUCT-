@@ -24,6 +24,7 @@ import 'package:astruct/engine/design/misc/frame3_for_model.dart'
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 import '../fixtures/cover_fixture.dart';
+import '../support/footing_refusal.dart';
 
 const _config = FootingsConfig(
 qAllow: 250,
@@ -130,7 +131,7 @@ void main() {
   );
 
   test('the footings carry a dead at the base', () {
-    expect(withCase.inputs, isNotEmpty);
+    expect(withCase.inputs, isNotEmpty, reason: whyNoFootings(withCase));
     for (final i in withCase.inputs) {
       expect(i.deadKN, isNotNull, reason: i.code);
       expect(i.deadKN, greaterThan(0), reason: i.code);
@@ -215,7 +216,7 @@ void main() {
         kSeismicInputKey: encodeSeismicInput(_stated),
       };
     final design = _footings(_model(project: p), footingSeismicOf(p));
-    expect(design.inputs, isNotEmpty);
+    expect(design.inputs, isNotEmpty, reason: whyNoFootings(design));
     final corner = design.inputs.firstWhere(
       (i) => i.type == FootingType.corner,
     );
@@ -328,7 +329,7 @@ void main() {
       _model(floors: 6),
       const FootingSeismic(evKN: 200, use: BuildingUse.residential),
     );
-    expect(design.inputs, isNotEmpty);
+    expect(design.inputs, isNotEmpty, reason: whyNoFootings(design));
     expect(design.skipped, isEmpty);
   });
 

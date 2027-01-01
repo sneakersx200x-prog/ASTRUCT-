@@ -39,6 +39,7 @@ import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import '../support/footing_refusal.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -270,7 +271,7 @@ void main() {
       columnsConfig: cfg,
       lateralCases: cases,
     );
-    expect(seismic.results, isNotEmpty);
+    expect(seismic.results, isNotEmpty, reason: whyNoFootings(seismic));
     expect(seismic.results.length, gravity.results.length);
     var changed = 0;
     for (var i = 0; i < gravity.results.length; i++) {

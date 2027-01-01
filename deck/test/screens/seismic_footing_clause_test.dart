@@ -19,6 +19,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../support/footing_refusal.dart';
 
 /// One stated building, the same one the seismic page's own test renders.
 const SeismicInput _stated = SeismicInput(
@@ -145,8 +146,7 @@ void main() {
     final FootingsDesign? design =
         ProjectReading.read(project: state.project!, model: state.model!).footings;
     expect(design, isNotNull);
-    expect(design!.results, isNotEmpty,
-        reason: 'the test project must design at least one footing');
+    expect(design!.results, isNotEmpty, reason: whyNoFootings(design!));
 
     expect(find.textContaining('6-7-5-1'), findsWidgets,
         reason: 'the footing clause is not on the verification page');
