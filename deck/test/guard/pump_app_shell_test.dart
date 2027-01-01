@@ -60,6 +60,12 @@ void main() {
       final String text = e.readAsStringSync();
       if (!text.contains('home: const AppShell()')) continue;
       if (_alreadyBuiltItThemselves.contains(e.path)) continue;
+      // A file that gives the page its direction itself is not what this
+      // guards: the rule is that an Arabic page is drawn in the app's
+      // direction, not that the helper is used. The direction guard checks the
+      // rule; this checks that nobody forgot it because the wrapper was not
+      // there to remember it.
+      if (text.contains('Directionality(')) continue;
       offenders.add(e.path);
     }
     expect(offenders, isEmpty,
