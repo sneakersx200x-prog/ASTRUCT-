@@ -1530,13 +1530,13 @@ class PlateBridge {
     ].length;
     final String tally = drawn.isEmpty
         ? (language == PlateLanguage.arabic
-              ? '$plateCount لوحة في الريجستر. عدد لوحات هذه النسخة مش موصل '
+              ? '\u2066$plateCount\u2069 لوحة في الريجستر. عدد لوحات هذه النسخة مش موصل '
                   'للفهرس، فالفهرس مايعدّهاش.'
               : '$plateCount plates in the register. The sheets this issue '
                   'carries were not handed to the index, so it does not count '
                   'them.')
         : (language == PlateLanguage.arabic
-              ? '$plateCount لوحة في الريجستر: $drawnCount في هذه النسخة، '
+              ? '\u2066$plateCount\u2069 لوحة في الريجستر: \u2066$drawnCount\u2069 في هذه النسخة، '
                   '${plateCount - drawnCount} مش مرسومة'
                   '${refusedCount > 0 ? ' (منها $refusedCount مرفوضة)' : ''}.'
               : '$plateCount plates in the register: $drawnCount in this '
