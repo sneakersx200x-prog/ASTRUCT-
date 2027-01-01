@@ -1,0 +1,24 @@
+# A refusal that names nothing the reader can enter. Reviewed by hand on
+# 1 Jan: every line below stands alone, or names no field. Only shrinks - a
+# screen that starts naming its gap comes out of this file in the same commit.
+# (The verdict badges on beams/tank/boq/checks are plain Text widgets, not
+# StatusChip, so they cannot be told apart by widget: they are counted here
+# and not in a second list.)
+project: ناقص
+inputs: مش متسجل
+inputs: ناقص
+inputs: مش مدخل
+loads: مش متسجل
+mix: مش متسجل
+site: مش متسجل
+geotech: مش مدخل
+slab: ناقص
+beams: مش محسوب
+beams: ⁨مش محسوب⁩
+columns: مش مدخل
+footings: مش مدخل
+pile_cap: مش مدخل
+flat_slab: مش متسجل
+tank: ⁨مش محسوب⁩
+boq: مش محسوب
+checks: مش محسوب
