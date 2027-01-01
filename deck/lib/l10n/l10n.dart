@@ -7018,6 +7018,9 @@ const Map<String, String> _ar = {
   'the side the design starts from': 'المقاس اللي التصميم بيبدأ منه',
   'the width the design starts from': 'العرض اللي التصميم بيبدأ منه',
   'not defined': 'مش محدد',
+  // The last chip on a row of choices: it does not choose a value, it opens the
+  // field where a value that is not on the list is typed.
+  'Custom': 'مخصص',
   'take off': 'شيله',
   'put back': 'رجعه',
   'taken off the model': 'مشيل من الموديل',
