@@ -759,7 +759,7 @@
      "value": -31.153846153846153,
      "unit": "kN*m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "gravity_M_midspan",
@@ -796,7 +796,7 @@
      "value": 40.0,
      "unit": "kN*m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "lateral_sway",
@@ -809,7 +809,7 @@
      "value": 0.012444444444444445,
      "unit": "m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "lateral_R_Dy",
@@ -863,7 +863,7 @@
      "value": -33.75,
      "unit": "kN*m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "gravity_M_col_base",
@@ -876,7 +876,7 @@
      "value": 16.875,
      "unit": "kN*m",
      "tol": 0.01,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md - this row is the largest of the family at 0.584%"
+     "source": "ASTRUCT-structural-reference-cases.md, Case 11 closed-form table: closed form assumes axially rigid members; this row is the largest of the family at 0.584% (16.8750 vs 16.7764)"
     },
     {
      "name": "gravity_M_midspan",
@@ -901,7 +901,7 @@
      "value": -24.0,
      "unit": "kN*m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "lateral_M_col_top",
@@ -920,7 +920,7 @@
      "value": 0.0028444444444444446,
      "unit": "m",
      "tol": 0.005,
-     "note": "closed form assumes axially rigid members; this stiffness value includes axial deformation, so the expected difference is the axial effect (up to 0.6%). See the closed-form vs stiffness table in ASTRUCT-structural-reference-cases.md"
+     "source": "ASTRUCT-structural-reference-cases.md, closed-form vs stiffness table: the closed form assumes axially rigid members, the stiffness value includes axial deformation (up to 0.6%)"
     },
     {
      "name": "combined_R_Ax",
@@ -1097,7 +1097,8 @@
      "name": "delta_crown",
      "value": -0.013321250497208887,
      "unit": "m",
-     "tol": 0.0001
+     "tol": 0.0001,
+     "source": "ASTRUCT-structural-reference-cases.md, Case 13/14: crown deflection by the unit-load integral over the true arc, stated at 1e-4"
     }
    ],
    "station_origin": "A"
@@ -1161,7 +1162,8 @@
      "name": "delta_crown",
      "value": -0.0033573681875973802,
      "unit": "m",
-     "tol": 0.0001
+     "tol": 0.0001,
+     "source": "ASTRUCT-structural-reference-cases.md, Case 13/14: crown deflection by the unit-load integral over the true arc, stated at 1e-4"
     }
    ],
    "station_origin": "A"

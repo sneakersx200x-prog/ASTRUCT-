@@ -112,6 +112,21 @@ def main():
             if not ok:
                 fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
 
+    # Does every tolerance looser than the default say where it came from? A
+    # number allowed to be 1e-4 off with nothing behind it is not a tolerance,
+    # it is a cover - so the source is a field that gets read, not a comment.
+    unsourced=[]
+    for c in ref["cases"]:
+        for qq in c["quantities"]:
+            if qq["tol"] > 1e-9:
+                src = (qq.get("source") or "").strip()
+                if ".md" not in src:
+                    unsourced.append(dict(case=c["id"], ok=False))
+                    fails.append("%s.%s(tolerance %g carries no source naming a document)"
+                                 % (c["id"], qq["name"], qq["tol"]))
+                else:
+                    unsourced.append(dict(case=c["id"], ok=True))
+
     # Is any tolerance written down twice? The reference keeps it, refdata.py
     # must not. Two homes for one number means two verdicts the first time one
     # of them is edited.
@@ -166,7 +181,7 @@ def main():
     # it cannot disagree - which they did once, when a failing twin was named in
     # FAILED but never counted and the summary read "0 failed".
     total_checks = (len(rows) + len(rej) + len(computed) + len(literal)
-                    + len(dupes) + len(twins))
+                    + len(dupes) + len(twins) + len(unsourced))
     nfail = len(fails)
     npass = total_checks - nfail
     if nfail < 0 or npass + nfail != total_checks:
@@ -176,7 +191,8 @@ def main():
     if a.json:
         print(json.dumps(dict(passed=npass, failed=nfail, total=total_checks,
                               failures=fails, rows=rows, twins=twins, rejects=rej,
-                              computed=computed, literal=literal, duplicate_tolerances=dupes), indent=1))
+                              computed=computed, literal=literal, duplicate_tolerances=dupes,
+                              sourced_tolerances=unsourced), indent=1))
     else:
         print("%-4s %-34s %20s %20s %12s  %s" % ("case","quantity","expected","actual","diff","result"))
         for r in rows:
@@ -204,7 +220,24 @@ def main():
             for t in literal:
                 print("%-4s %-14s %s" % (t["case"], t["kind"] or "-",
                       t["reason"] or "NO REASON GIVEN"))
-        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (total_checks, len(rows), len(rej), npass, nfail))
+        # the label lists every category the number counts: it used to say
+        # "(quantities + rejection tests)" while the total also counted the
+        # closed-form pairs, the not-computed rows and the tolerance sources
+        parts = [("%d quantities" % len(rows))]
+        if rej:
+            parts.append("%d rejection tests" % len(rej))
+        if twins:
+            parts.append("%d closed-form pairs" % len(twins))
+        if computed:
+            parts.append("%d computed rows" % len(computed))
+        if literal:
+            parts.append("%d not-computed rows" % len(literal))
+        if dupes:
+            parts.append("%d duplicate-tolerance rows" % len(dupes))
+        if unsourced:
+            parts.append("%d tolerance sources" % len(unsourced))
+        print("\n%d checks (%s): %d passed, %d failed"
+              % (total_checks, " + ".join(parts), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))
             print("(each name is case.quantity; compare that single quantity, not the whole case)")
