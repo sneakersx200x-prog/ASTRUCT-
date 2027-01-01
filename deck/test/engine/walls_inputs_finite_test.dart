@@ -33,6 +33,16 @@ Project _fixture() {
     'beamWidthM': 0.25,
     'slabThicknessM': 0.14,
   };
+  // The wall is designed with a cover, and a cover is entered through the
+  // exposure section: `designCoverOrNull` answers null without one, so the
+  // whole module refused for the cover before any NaN row was reached. That is
+  // how this file failed on fb1a0ae3e with every assertion in it right: the
+  // fixture was a project that could not be designed, and the subject here is a
+  // number the engine cannot read.
+  p.modules['cover'] = <String, dynamic>{
+    'crackSection': 'second',
+    'column': 30.0,
+  };
   p.modules['walls'] = <String, dynamic>{
     'rows': <Map<String, dynamic>>[
       <String, dynamic>{

@@ -31,6 +31,19 @@ List<WallDesign> wallDesignsForModel({
   // engineer's number, and the row says the analysis gave none.
   Project? project,
 }) {
+  // The project's own rows are read before the model's walls, because a row
+  // whose position is not a number never reaches the model: the model drops it
+  // and the page used to say "the model holds no wall" about a wall the
+  // engineer drew and can see on the plan. The row that vanished is named here,
+  // by wall and by field.
+  final List<String> unstated = _unstatedWallFields(project, walls);
+  if (unstated.isNotEmpty) {
+    refusals?.add(trf(
+      'The walls are not computed: {0}',
+      <String>[unstated.join(' · ')],
+    ));
+    return const <WallDesign>[];
+  }
   if (walls.isEmpty) {
     refusals?.add(tr('The model holds no wall, so there is no wall plate'));
     return const <WallDesign>[];
@@ -41,14 +54,6 @@ List<WallDesign> wallDesignsForModel({
   // as the wall's own: a wall 250 mm thick that he never said was 250 mm thick.
   // A row whose thickness is `NaN` lands in the same default, so the two are
   // refused here together, by wall and by field.
-  final List<String> unstated = _unstatedWallFields(project, walls);
-  if (unstated.isNotEmpty) {
-    refusals?.add(trf(
-      'The walls are not computed: {0}',
-      <String>[unstated.join(' · ')],
-    ));
-    return const <WallDesign>[];
-  }
   final List<String> missing = inputs.missing;
   if (missing.isNotEmpty) {
     // The sentence goes through the dictionary, both limbs: a refusal printed
@@ -373,6 +378,13 @@ List<String> _unstatedWallFields(Project? project, List<WallNode> walls) {
     return d.isFinite && d > 0;
   }
 
+  // A coordinate is a position, not a size: zero is a real coordinate and a
+  // negative one is off the grid, so the test here is finiteness and not `> 0`.
+  // An `x1` of NaN reads as a wall of NaN length, and every area and every
+  // steel number behind it is NaN while the row prints as a design - the same
+  // unsafe direction as a NaN thickness, on the input next to it.
+  bool placed(Object? v) => v is num && v.toDouble().isFinite;
+
   final List<String> out = <String>[];
   for (final WallNode w in walls) {
     final Map<String, dynamic>? row = byId[w.id];
@@ -381,6 +393,18 @@ List<String> _unstatedWallFields(Project? project, List<WallNode> walls) {
     }
     if (!stated(row?['h'])) {
       out.add('${w.id}: ${tr('the height is not stated')}');
+    }
+  }
+  // A row whose position is not a number never reaches the model, so it is not
+  // in `walls` above: the loop over the model would have dropped it without a
+  // word. The check reads the project's own rows, so the wall that vanished is
+  // named instead of counted.
+  for (final MapEntry<String, Map<String, dynamic>> e in byId.entries) {
+    for (final String key in <String>['x0', 'y0', 'x1', 'y1']) {
+      if (!placed(e.value[key])) {
+        out.add('${e.key}: ${tr('the position is not a number')}');
+        break;
+      }
     }
   }
   return out;

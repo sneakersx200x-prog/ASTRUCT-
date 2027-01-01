@@ -7932,6 +7932,7 @@ const Map<String, String> _ar = {
   'the thickness is not stated': 'السماكة مش محددة',
   'the length is not stated': 'الطول مش محدد',
   'the height is not stated': 'الارتفاع مش محدد',
+  'the position is not a number': 'الموقع مش رقم',
   'Thickness required': 'السماكة المطلوبة',
   // The two-way panel's printed coefficient table, the route that produced
   // each moment, the concentrated load of cl. 6-2-1-5-2, and the two
