@@ -58,6 +58,7 @@ class BeamCrackResult {
     required this.width,
     required this.ecMpa,
     required this.ecSource,
+    required this.serviceMomentKnm,
     this.refusal,
   });
 
@@ -68,6 +69,12 @@ class BeamCrackResult {
 
   final double? ecMpa;
   final BeamCrackEcSource? ecSource;
+
+  /// The moment the width was computed on, kN.m: the service moment the caller
+  /// built from its unfactored loads. Carried so a row can print the number the
+  /// equation was fed and the combination that produced it, instead of a width
+  /// with no moment behind it.
+  final double? serviceMomentKnm;
 
   /// Null when the check ran.
   final BeamCrackRefusal? refusal;
@@ -178,6 +185,7 @@ BeamCrackResult beamCrack({
       width: null,
       ecMpa: ecMpa,
       ecSource: ecMpa == null ? null : BeamCrackEcSource.supplied,
+      serviceMomentKnm: serviceMomentKnm,
       refusal: refusal,
     );
   }
@@ -201,5 +209,6 @@ BeamCrackResult beamCrack({
     ),
     ecMpa: ec,
     ecSource: fromCode ? BeamCrackEcSource.code : BeamCrackEcSource.supplied,
+    serviceMomentKnm: serviceMomentKnm,
   );
 }
