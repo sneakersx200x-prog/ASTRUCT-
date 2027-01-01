@@ -16,33 +16,35 @@ name: Analyze
 # check it.
 
 on:
-  push:
-    # The full suite runs on the branch that integrates, and only there.
-    # Every other branch gets the fast gate (.github/workflows/gate.yml), which
-    # is short enough to finish between pushes. The suite is twenty-odd minutes
-    # and pushes arrive faster than that: on 1 Jan 2027, 65 suite runs started
-    # on integ/staging in sixteen hours and 49 of them were cancelled, none
-    # green. Measuring every branch deeply is not what makes a branch safe; a
-    # measurement that finishes is.
-    # deck-main builds the APK, so it is measured as well: a branch that ships
-    # is the last branch that should be the one nobody measures.
-    branches: ['integ/staging', 'deck-main']
-    paths-ignore: ['docs/**', '**.md']
-  pull_request:
+  # Not on push. The suite takes twenty-odd minutes and pushes arrive every few
+  # minutes, so a push-triggered suite spends its life in a queue that keeps only
+  # one pending run: on 1 Jan 2027, 200 suite runs started on integ/staging and
+  # 154 were cancelled, none green, and `suite_ceiling.py` failed every time with
+  # "no log" because no run ever reached its step.
+  #
+  # So the thing that blocks is the fast gate (.github/workflows/gate.yml), which
+  # runs on every push and always finishes, and the thing that measures is this
+  # suite, which the gate asks for when it is due - at most once every six hours
+  # per branch, and again after a cancelled run. A measurement that is complete
+  # beats a measurement per push that never completes.
+  #
+  # workflow_dispatch stays: after a large change, a person can ask for the full
+  # measurement without waiting for the clock.
   workflow_dispatch:
+  # A pull request is a single head asked about once, not a branch being pushed
+  # every few minutes, so it is measured directly.
+  pull_request:
 
 permissions:
   contents: write
 
 concurrency:
   group: analyze-${{ github.ref }}
-  # Cancelling is allowed here, and only here: this branch is where pushes
-  # arrive faster than the suite can run, and the fast gate has already
-  # measured every one of those heads by the time this run starts. What is not
-  # allowed is a cancelled run reading as a blank commit: gate-verdict.yml
-  # writes this run's conclusion back onto the head, and a cancelled one is an
-  # error that says the head was never measured by the suite.
-  cancel-in-progress: true
+  # Nothing queues behind this any more: the suite is asked for, not pushed. A
+  # run that started finishes, because a started run is the only thing that can
+  # produce a ceiling comparison. gate-verdict.yml still writes the conclusion
+  # onto the head, and a cancelled one is an error there, not a blank commit.
+  cancel-in-progress: false
 
 jobs:
   deck:

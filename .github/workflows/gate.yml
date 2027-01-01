@@ -41,6 +41,8 @@ on:
 permissions:
   contents: read
   statuses: write
+  # The gate asks for the suite (the dispatch step at the end).
+  actions: write
 
 jobs:
   gate:
@@ -107,6 +109,51 @@ jobs:
       - name: an Arabic page is drawn in the direction the app draws it
         if: always()
         run: flutter test test/screens/host_direction_guard_test.dart --reporter expanded
+
+      # The suite measures; this asks for it. Not on every push: it takes
+      # twenty-odd minutes, a push-triggered run was cancelled 154 times out of
+      # 200, and `suite_ceiling.py` failed with "no log" every time because no
+      # run reached its step. Asked for when it is due - once every six hours per
+      # branch, and again straight away if the last one was cancelled - the
+      # measurement always reaches its comparison.
+      - name: the suite is due, so this run asks for it
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$BRANCH" in
+            integ/staging|deck-main) ;;
+            *) echo "the suite does not run on $BRANCH"; exit 0 ;;
+          esac
+          runs=$(curl -sS \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/analyze.yml/runs?branch=$BRANCH&per_page=1")
+          conclusion=$(printf '%s' "$runs" | jq -r '.workflow_runs[0].conclusion // "none"')
+          created=$(printf '%s' "$runs" | jq -r '.workflow_runs[0].created_at // ""')
+          if [ -n "$created" ]; then
+            age=$(( ( $(date -u +%s) - $(date -u -d "$created" +%s) ) / 3600 ))
+          else
+            age=999
+          fi
+          echo "last suite on $BRANCH: $conclusion, ${age}h ago"
+          if [ "$conclusion" != "cancelled" ] && [ "$age" -lt 6 ]; then
+            echo "the suite is not due"
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/dispatch.txt -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data "{\"ref\":\"$BRANCH\"}" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/analyze.yml/dispatches")
+          echo "dispatch: HTTP $code"
+          case "$code" in
+            204) ;;
+            *) cat /tmp/dispatch.txt; exit 1 ;;
+          esac
 
       - name: the verdict, on the head
         if: always()
