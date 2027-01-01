@@ -528,8 +528,26 @@ PanelledBeamDesign? panelledBeamFor({
   // A refused section has no layer to lay out: the steel is infinite when the
   // concrete is exhausted, and a count taken from it is not a number.
   final laidOut = as.isFinite && as > 0;
-  final barAreaMm2 = math.pi * bar * bar / 4;
-  final barCount = laidOut && barAreaMm2 > 0 ? (as / barAreaMm2).ceil() : 0;
+  // The bars of this member, asked once. This file used to answer "which bars"
+  // in three places - the diameter the depth loop settled on, the count this
+  // check printed, and the sentence the sheet carried - and three answers to
+  // one question drift without a word. Every number below is read off the one
+  // choice.
+  final BarChoice? barChoice = laidOut
+      ? panelledBarChoice(
+          as,
+          widthMm: beamWidthMm,
+          coverMm: coverMm,
+          linkMm: linkMm,
+          nominalMaxAggMm: nominalMaxAggMm,
+        )
+      : null;
+  final barCount = barChoice?.count ?? 0;
+  // How many bars the LAYOUT puts in one layer, which is not the layer's
+  // capacity: the choice's `capacity` is how many fit, and an even layout of
+  // [barCount] over [layers] is what the stirrup has to cover. Naming them
+  // apart is the whole point - a capacity printed as the layout is a section
+  // reported as carrying more bars per layer than it does.
   final barsPerLayer = layers > 0 ? (barCount / layers).ceil() : barCount;
   final legsCoverLayer = laidOut && barsPerLayer <= stirrupLegs;
   final legsCheck = Check(
@@ -659,23 +677,125 @@ double clearBetweenLayersMm(double barDiaMm, double nominalMaxAggMm) =>
     clearGapMm(barDiaMm, nominalMaxAggMm);
 
 /// How many layers the bars of [asMm2] need inside the width, one or two.
+///
+/// The bar is an argument and not a default. It used to default to 22, and a
+/// caller that did not pass one got a layer count for a bar nobody chose: on
+/// the reference grid's five members the default answered 1 layer for a member
+/// whose bars need two. The question this answers is "how many layers would
+/// THIS bar need", so the bar is part of the question.
 int barLayersFor(
   double asMm2, {
   required double widthMm,
   required double coverMm,
   double linkMm = 8,
-  double barMm = 22,
+  required double barMm,
   required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 1;
-  final area = math.pi * barMm * barMm / 4;
-  final count = (asMm2 / area).ceil();
-  final gap = clearGapMm(barMm, nominalMaxAggMm);
-  final usable = widthMm - 2 * coverMm - 2 * linkMm + gap;
-  final perLayer = (usable / (barMm + gap)).floor();
+  final int count = barCountFor(asMm2, barMm);
+  final int perLayer = barsPerLayerFor(
+    barMm,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    linkMm: linkMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
   if (perLayer < 1) return 2;
   return (count / perLayer).ceil() > 1 ? 2 : 1;
 }
+
+/// How many bars of [barMm] carry [asMm2]. One expression, because it was
+/// written out in four places and the four could disagree.
+int barCountFor(double asMm2, double barMm) {
+  final double area = math.pi * barMm * barMm / 4;
+  return area > 0 ? (asMm2 / area).ceil() : 0;
+}
+
+/// How many bars of [barMm] fit in one layer inside the width, at the clear gap
+/// cl. 7-3-3-1 asks for.
+int barsPerLayerFor(
+  double barMm, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+  required double nominalMaxAggMm,
+}) {
+  final double gap = clearGapMm(barMm, nominalMaxAggMm);
+  final double usable = widthMm - 2 * coverMm - 2 * linkMm + gap;
+  return (usable / (barMm + gap)).floor();
+}
+
+/// The bars of [asMm2], in one place: the diameter, the count, the layers.
+///
+/// This is the answer the sheet prints, the legs check counts and the depth
+/// loop settles on. [barLayersFor] answers a different question with its own
+/// name - how many layers a bar the caller has already chosen would need - and
+/// [barsFor] no longer has a rule of its own at all: it prints this one.
+///
+/// The choice is the smallest bar of the list that carries the steel in no more
+/// than two layers inside the width. [fits] is false when no bar up to 25 does,
+/// and the numbers are then the largest bar's own - the sheet says the steel
+/// does not fit rather than printing a design for a section that cannot hold it.
+({double barMm, int count, int layers, int capacity, bool fits})?
+panelledBarChoice(
+  double asMm2, {
+  required double widthMm,
+  required double coverMm,
+  double linkMm = 8,
+  required double nominalMaxAggMm,
+}) {
+  if (asMm2.isNaN ||
+      asMm2.isInfinite ||
+      asMm2 <= 0 ||
+      widthMm.isNaN ||
+      widthMm.isInfinite ||
+      widthMm <= 0 ||
+      coverMm.isNaN ||
+      coverMm.isInfinite) {
+    return null;
+  }
+  const List<double> diameters = <double>[16, 18, 20, 22, 25];
+  for (final double dia in diameters) {
+    final int count = barCountFor(asMm2, dia);
+    final int perLayer = barsPerLayerFor(
+      dia,
+      widthMm: widthMm,
+      coverMm: coverMm,
+      linkMm: linkMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+    );
+    if (perLayer < 1) continue;
+    final int layers = (count / perLayer).ceil();
+    if (layers <= 2) {
+      return (
+        barMm: dia,
+        count: count,
+        layers: layers,
+        capacity: perLayer,
+        fits: true,
+      );
+    }
+  }
+  final double last = diameters.last;
+  final int count = barCountFor(asMm2, last);
+  final int perLayer = barsPerLayerFor(
+    last,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    linkMm: linkMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
+  return (
+    barMm: last,
+    count: count,
+    layers: perLayer < 1 ? 2 : (count / perLayer).ceil(),
+    capacity: perLayer < 1 ? count : perLayer,
+    fits: false,
+  );
+}
+
+/// The name of the choice, for the readers that only want the diameter.
+typedef BarChoice = ({double barMm, int count, int layers, int capacity, bool fits});
 
 /// The fewest bars of one diameter that carry [asMm2], in words for the sheet.
 ///
@@ -691,25 +811,30 @@ String barsFor(
   required double nominalMaxAggMm,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
-  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
-  for (final dia in diameters) {
-    final area = math.pi * dia * dia / 4;
-    final count = (asMm2 / area).ceil();
-    if (widthMm <= 0) {
+  // With no width there is no layout to check, and the words say so: the
+  // smallest bar that keeps the count to eight is the sheet's habit here, and
+  // it is not the choice above, which needs a width to lay the bars out in.
+  if (widthMm <= 0) {
+    const List<double> diameters = <double>[16, 18, 20, 22, 25];
+    for (final double dia in diameters) {
+      final int count = barCountFor(asMm2, dia);
       if (count <= 8) return '$count phi ${dia.toStringAsFixed(0)}';
-      continue;
     }
-    final clearBetween = clearGapMm(dia, nominalMaxAggMm);
-    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
-    final perLayer = (usable / (dia + clearBetween)).floor();
-    if (perLayer < 1) continue;
-    final layers = (count / perLayer).ceil();
-    if (layers > 2) continue;
-    return layers == 1
-        ? '$count phi ${dia.toStringAsFixed(0)}'
-        : '$count phi ${dia.toStringAsFixed(0)} in $layers layers';
+    return 'does not fit two layers up to phi 25';
   }
-  return 'does not fit two layers up to phi 25';
+  final BarChoice? choice = panelledBarChoice(
+    asMm2,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    linkMm: linkMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
+  if (choice == null) return 'not designed';
+  if (!choice.fits) return 'does not fit two layers up to phi 25';
+  return choice.layers == 1
+      ? '${choice.count} phi ${choice.barMm.toStringAsFixed(0)}'
+      : '${choice.count} phi ${choice.barMm.toStringAsFixed(0)} in '
+            '${choice.layers} layers';
 }
 
 /// A perimeter beam of the grid, B3 or B4.
@@ -917,29 +1042,14 @@ double? barDiameterFor(
   required double coverMm,
   double linkMm = 8,
   required double nominalMaxAggMm,
-}) {
-  if (asMm2.isNaN ||
-      asMm2.isInfinite ||
-      asMm2 <= 0 ||
-      widthMm.isNaN ||
-      widthMm.isInfinite ||
-      widthMm <= 0 ||
-      coverMm.isNaN ||
-      coverMm.isInfinite) {
-    return null;
-  }
-  const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
-  for (final dia in diameters) {
-    final area = math.pi * dia * dia / 4;
-    final count = (asMm2 / area).ceil();
-    final clearBetween = clearGapMm(dia, nominalMaxAggMm);
-    final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
-    final perLayer = (usable / (dia + clearBetween)).floor();
-    if (perLayer < 1) continue;
-    if ((count / perLayer).ceil() <= 2) return dia;
-  }
-  return diameters.last;
-}
+}) =>
+    panelledBarChoice(
+      asMm2,
+      widthMm: widthMm,
+      coverMm: coverMm,
+      linkMm: linkMm,
+      nominalMaxAggMm: nominalMaxAggMm,
+    )?.barMm;
 
 /// The shares by Dr Shaker El-Beheiry's table (p.178, lecture 2 slide 45).
 ///
