@@ -17,6 +17,7 @@ import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/screens/placeholder_screen.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/theme/app_theme.dart';
 
 void main() {
@@ -46,6 +47,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     final List<String> blank = <String>[];
+    final List<String> noBack = <String>[];
     for (final NavItem it in Nav.all) {
       app.setNav(it.id);
       await tester.pump();
@@ -53,7 +55,19 @@ void main() {
       if (find.byType(PlaceholderScreen).evaluate().isNotEmpty) {
         blank.add(it.id);
       }
+      // A page reached from the nav has a page behind it, so the top bar draws
+      // its back arrow. Project data was the one page without: the app jumped
+      // to it on open by setting `navId` and leaving the trail empty, and a
+      // page with no way out reads as a hang.
+      if (!app.canGoBack) noBack.add(it.id);
     }
+
+    expect(
+      noBack,
+      isEmpty,
+      reason: 'these nav items open a page with no page behind it, so the top '
+          'bar draws no back arrow:\n${noBack.join('\n')}',
+    );
 
     expect(
       blank,
@@ -62,5 +76,22 @@ void main() {
           'an empty page. The id in nav_items.dart and the case in routes.dart '
           'do not agree:\n${blank.join('\n')}',
     );
+  });
+
+  test('the page the app opens on has a page behind it', () {
+    // Opening a project whose materials are not read jumps to Project data.
+    // The jump used to set `navId` and leave the trail empty, so the reader
+    // arrived on the one page in the app with no back arrow. The jump follows
+    // the page now, and this is the path the app actually takes on open:
+    // `openProject`, not `setNav` - a guard that only walks `setNav` pushes the
+    // trail itself and cannot see this.
+    final AppState app = AppState(webFonts: false);
+    addTearDown(app.dispose);
+    app.openProject(Project(name: 'فاضي'));
+    expect(app.navId, 'project',
+        reason: 'a project with no materials opens on Project data');
+    expect(app.canGoBack, isTrue,
+        reason: 'and the page it opened from is behind it');
+    expect(app.previousNav, isNotNull);
   });
 }
