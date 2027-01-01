@@ -112,6 +112,12 @@ const Map<String, String> _ar = {
       'S_d⁦(T₁)⁩ = {0} — المعادلة ({1}) ص.126{2}',
   ' · the floor 0.20 a_g γ_I governs (the value before it {0})':
       ' · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها {0})',
+  'W = Σ(D + ψ_EI L) = {0} kN — ψ_EI = {1} (table 8-7 p.134)':
+      'W = Σ(D + ψ_EI L) = {0} kN — ψ_EI = {1} (جدول 8-7 ص.134)',
+  'F_b = S_d λ W = {0} × {1} × {2} = {3} kN — not divided by g again '
+      '(S_d is in g) (8-16 p.136)':
+      'F_b = S_d λ W = {0} × {1} × {2} = {3} kN — من غير قسمة تانية على g '
+      '(S_d بـg) (8-16 ص.136)',
   'T₁ = {0} s — {1} (appendix 8-B p.156)':
       'T₁ = {0} ث — {1} (ملحق 8-ب ص.156)',
   'the code formula (B-1): C_t {0} × H^0.75':

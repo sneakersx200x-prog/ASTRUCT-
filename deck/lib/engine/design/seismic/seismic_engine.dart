@@ -1585,8 +1585,8 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'weight',
-        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} kN — ψ_EI = ${_n(psi, 2)} '
-            '\u2066(جدول 8-7 p.134)\u2069',
+        arf(kWeightStep, <String>[_n(weight, 1), _n(psi, 2)]),
+        textEn: enf(kWeightStep, <String>[_n(weight, 1), _n(psi, 2)]),
         clause: '8-7-1',
         page: 'p.134',
       ),
@@ -1997,9 +1997,18 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'fb',
-        'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
-            '${_n(baseShear, 2)} \u2066kN\u2069 — من غير قسمة تانية على \u2066g\u2069 \u2066(\u2066S_d\u2069 ب\u2066g\u2069)\u2069 '
-            '(8-16 p.136)',
+        arf(kBaseShearStep, <String>[
+          _g(sd.sd),
+          _n(lambda, 2),
+          _n(weight, 1),
+          _n(baseShear, 2),
+        ]),
+        textEn: enf(kBaseShearStep, <String>[
+          _g(sd.sd),
+          _n(lambda, 2),
+          _n(weight, 1),
+          _n(baseShear, 2),
+        ]),
         clause: '8-7-3',
         page: 'p.136',
       ),
@@ -2163,6 +2172,14 @@ const String _storeyHeightEn =
 const String kDisplacementStep = 'S_d(T₁) = {0} — Eq ({1}) p.126{2}';
 const String kDisplacementFloor =
     ' · the floor 0.20 a_g γ_I governs (the value before it {0})';
+
+/// The weight and the base shear: the two sentences an English page still read
+/// in Arabic, and the last of the ten steps that did.
+const String kWeightStep =
+    'W = Σ(D + ψ_EI L) = {0} kN — ψ_EI = {1} (table 8-7 p.134)';
+const String kBaseShearStep =
+    'F_b = S_d λ W = {0} × {1} × {2} = {3} kN — not divided by g again '
+    '(S_d is in g) (8-16 p.136)';
 
 const String kPeriodStep = 'T₁ = {0} s — {1} (appendix 8-B p.156)';
 const String kPeriodFormula = 'the code formula (B-1): C_t {0} × H^0.75';
