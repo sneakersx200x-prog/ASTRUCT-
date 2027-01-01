@@ -282,8 +282,7 @@ Check slabMainSpacingCheck({
       verdict: CheckVerdict.notComputed,
       source: source,
       atMost: true,
-      noteEn: enf(kSlabNoBars, const <String>[]),
-      noteAr: arf(kSlabNoBars, const <String>[]),
+      noteKey: kSlabNoBars,
     );
   }
   final double widest =
@@ -408,8 +407,7 @@ Check slabSecondaryShareCheck({
       verdict: CheckVerdict.notComputed,
       source: source,
       atMost: false,
-      noteEn: enf(kSlabOneDirectionEmpty, const <String>[]),
-      noteAr: arf(kSlabOneDirectionEmpty, const <String>[]),
+      noteKey: kSlabOneDirectionEmpty,
     );
   }
   final bool shortIsMain = shortMm2PerM >= longMm2PerM;
@@ -462,8 +460,7 @@ Check slabMainBarCountCheck({
       verdict: CheckVerdict.notComputed,
       source: source,
       atMost: false,
-      noteEn: enf(kSlabNoBarsCount, const <String>[]),
-      noteAr: arf(kSlabNoBarsCount, const <String>[]),
+      noteKey: kSlabNoBarsCount,
     );
   }
   final double widest =
