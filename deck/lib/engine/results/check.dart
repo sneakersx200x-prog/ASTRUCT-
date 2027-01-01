@@ -187,7 +187,12 @@ class Check {
     this.otherElement = false,
     this.assumptionsEn = const <String>[],
     this.assumptionsAr = const <String>[],
-  });
+  }) : assert(
+          verdict != CheckVerdict.silent || qualitative,
+          'a row that says nothing is a value, not a check: a check with no '
+          'verdict is a broken check or a missing input, and both have to say '
+          'so. Mark the row qualitative, or give it a verdict.',
+        );
 
   /// True when this row is a condition on ANOTHER element - a tie beam between
   /// two walls, a dowel in a pad - and not a check of the element whose card it
