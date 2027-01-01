@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/services.dart';
 // 6-7-5-1 on the verification page: the bases' detailing is listed with the
 // frame's, in one list, and it says which base carried the verdict.
 //
@@ -14,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/engine/input/project/project.dart';
+
+import '../fixtures/test_project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
@@ -46,34 +50,32 @@ const SeismicInput _stated = SeismicInput(
 );
 
 Project _project({required bool withFootingInputs}) {
-  final Project p = Project(name: 'seismic detailing');
-  p.setValue('model', 'xSpans', <double>[5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 2);
-  p.setValue('model', 'storeyHeights', <double>[3.0, 3.0]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
-  if (withFootingInputs) {
-    p.setValue('soil', 'bearing', 250.0);
-    p.setValue('soil', 'foundingDepth', 1.5);
-    p.setValue('footings', 'cover', 75.0);
-    p.setValue('footings', 'fcu', 30.0);
-    p.setValue('footings', 'fy', 400.0);
-    p.setValue('footings', 'serviceRatio', 1.4);
-    p.setValue('soil', 'unitWeight', 18.0);
-    p.setValue('footings', 'concreteDensity', 25.0);
+  // The one fixture project, which designs: `_stated` describes five storeys of
+  // 3.2 m and this building has them. The old fixture had two floors of 3.0 m,
+  // so the seismic table and the model described two different buildings.
+  // The storey count is the seismic table's, not a second answer: `_stated`
+  // describes three storeys, and a model of five is the mismatch
+  // `footingStoreyMismatch` refuses.
+  final Project p = testProject(
+    seismic: _stated,
+    floors: _stated.storeys.length,
+  );
+  if (!withFootingInputs) {
+    // The test that asks what the page prints when the pad's own inputs are
+    // not entered: the footing cells go, and the column's cells stay, because
+    // the question is about the footing design and not about the frame.
+    for (final (String m, String k) in <(String, String)>[
+      ('soil', 'bearing'),
+      ('soil', 'foundingDepth'),
+      ('soil', 'unitWeight'),
+      ('footings', 'cover'),
+      ('footings', 'fcu'),
+      ('footings', 'fy'),
+      ('footings', 'serviceRatio'),
+      ('footings', 'concreteDensity'),
+    ]) {
+      p.clear(m, k);
+    }
   }
   return p;
 }
@@ -129,9 +131,39 @@ Future<AppState> _pump(
   return state;
 }
 
+
+/// The app's own faces, so the page is measured with the fonts it ships with.
+/// Without them every glyph is a box of a different width, and a row that fits
+/// on the phone overflows in the test or the other way round.
+Future<void> _fonts() async {
+  const Map<String, String> faces = <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final MapEntry<String, String> e in faces.entries) {
+    final File f = File(e.value);
+    if (!f.existsSync()) continue;
+    final FontLoader l = FontLoader(e.key);
+    l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
+
+/// The phone this page is measured on: 360 wide with the app's own faces.
+void _phone(WidgetTester t) {
+  t.view.physicalSize = const Size(360, 800);
+  t.view.devicePixelRatio = 1.0;
+  addTearDown(t.view.reset);
+}
+
 void main() {
+  setUpAll(_fonts);
   testWidgets('the bases clause is in the same list as the frame clauses, '
       'and it names the base it was read on', (WidgetTester tester) async {
+    _phone(tester);
     final GlobalKey<_TickerState> ticker = GlobalKey<_TickerState>();
     final AppState state = await _pump(
       tester,
@@ -197,6 +229,7 @@ void main() {
 
   testWidgets('a project with no footing inputs prints the clause as not '
       'computed, with the missing input named', (WidgetTester tester) async {
+    _phone(tester);
     final GlobalKey<_TickerState> ticker = GlobalKey<_TickerState>();
     await _pump(tester, _project(withFootingInputs: false), ticker);
 
@@ -220,6 +253,7 @@ void main() {
   testWidgets('the English page prints the clause in English', (
     WidgetTester tester,
   ) async {
+    _phone(tester);
     // The clause's words are the page's: the engine carries the state, and the
     // page carries the sentence in its own language. An Arabic sentence on the
     // English page is the leak the engine guard exists to stop, one layer up.
