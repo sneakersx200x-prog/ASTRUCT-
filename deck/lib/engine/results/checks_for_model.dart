@@ -370,6 +370,41 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           elementCode: group.code,
           check: group.uplift,
         ));
+        // The case the design moment came from. The space frame names it on
+        // every joint and nothing read it, so a column designed by the seismic
+        // case printed a moment with no case beside it - the same defect as a
+        // number with no clause, one layer up.
+        final bool named = group.governingCaseX.isNotEmpty ||
+            group.governingCaseY.isNotEmpty;
+        final String both = group.governingCaseY.isEmpty ||
+                group.governingCaseY == group.governingCaseX
+            ? group.governingCaseX
+            : '${group.governingCaseX} + ${group.governingCaseY}';
+        out.add(ElementCheck(
+          elementId: group.code,
+          elementName: 'Column ${group.code}',
+          elementKey: 'Column {0}',
+          elementCode: group.code,
+          check: Check(
+            id: 'column_governing_case',
+            elementId: group.code,
+            nameKey: 'The case that governs this column',
+            verdict: named ? CheckVerdict.pass : CheckVerdict.notComputed,
+            source: const SourceRef.code('3-2-1-1', page: '3-2'),
+            fillInEn: named ? both : '',
+            fillInAr: named ? both : '',
+            noteEn: named
+                ? 'the largest moment over every case the frame solved, and the '
+                    'case that produced it: the design moment is that one'
+                : 'no lateral case reached this column, so the design fell back '
+                    'to the plane frame and the moment carries no case name',
+            noteAr: named
+                ? 'the largest moment over every case the frame solved, and the '
+                    'case that produced it: the design moment is that one'
+                : 'no lateral case reached this column, so the design fell back '
+                    'to the plane frame and the moment carries no case name',
+          ),
+        ));
       }
     }
   }

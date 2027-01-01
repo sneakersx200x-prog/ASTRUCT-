@@ -1323,6 +1323,8 @@ class ColumnLocation {
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingCaseX = '',
+    this.governingCaseY = '',
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
@@ -1379,6 +1381,12 @@ class ColumnLocation {
   /// card prints these so a column group that covers several floors shows what
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
+
+  /// The name of the case that produced this column's largest moment in each
+  /// plane, as the space frame named it. Empty when the design fell back to the
+  /// plane frame, which carries no case names - and the row says that instead
+  /// of leaving a blank that reads as "no case governs".
+  final String governingCaseX, governingCaseY;
   final List<double> myByStoreyKNm;
   final String sourceCells;
 
@@ -1589,6 +1597,8 @@ class ColumnGroupResult {
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingCaseX = '',
+    this.governingCaseY = '',
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -1807,9 +1817,20 @@ class ColumnGroupResult {
   final double mxKNm;
   final double myKNm;
 
-  /// The joint moment at each storey, bottom first, from the plane frame, so a
-  /// group covering several floors shows what each floor gives.
+  /// The joint moment at each storey, bottom first, so a group covering several
+  /// floors shows what each floor gives.
+  ///
+  /// The moments are the SPACE frame's, from `jointMomentsOf`, whose envelope
+  /// carries the lateral cases. This comment said "from the plane frame" and
+  /// that was wrong: the plane frame's moment is only the documented substitute
+  /// used when a project has no lateral cases at all.
   final List<double> mxByStoreyKNm;
+
+  /// The name of the case that produced this column's largest moment in each
+  /// plane, as the space frame named it. Empty when the design fell back to the
+  /// plane frame, which carries no case names - and the row says that instead
+  /// of leaving a blank that reads as "no case governs".
+  final String governingCaseX, governingCaseY;
   final List<double> myByStoreyKNm;
 
   /// The design moments the steel and the capacity checks are made against.
@@ -3255,6 +3276,8 @@ class ColumnsDesign {
           mxKNm: loc.mxKNm,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
+          governingCaseX: loc.governingCaseX,
+          governingCaseY: loc.governingCaseY,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
@@ -4137,6 +4160,12 @@ ColumnsDesign modelColumnDesign(
 
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
+    // The case that governs this column, from the envelope's own names. Empty
+    // when the design fell back to the plane frame, which has no case names.
+    var xGoverning = -1.0;
+    var yGoverning = -1.0;
+    var xCase = '';
+    var yCase = '';
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
     final columnFloors = c.floorCount(model.floors);
     if (columnFloors < 1) {
@@ -4249,6 +4278,17 @@ ColumnsDesign modelColumnDesign(
         }
         xs.add(m.mxKNm.abs());
         ys.add(m.myKNm.abs());
+        // The case that produced the largest moment in each plane, carried out
+        // with the moment. The envelope names it and nothing read it: a column
+        // designed by the seismic case printed no such thing on its row.
+        if (m.mxKNm.abs() >= xGoverning) {
+          xGoverning = m.mxKNm.abs();
+          xCase = m.caseX;
+        }
+        if (m.myKNm.abs() >= yGoverning) {
+          yGoverning = m.myKNm.abs();
+          yCase = m.caseY;
+        }
       }
       if (!reached) {
         unanalysed.add('C${c.id}');
@@ -4278,6 +4318,8 @@ ColumnsDesign modelColumnDesign(
         myKNm: my,
         mxByStoreyKNm: xMoments,
         myByStoreyKNm: yMoments,
+        governingCaseX: xCase,
+        governingCaseY: yCase,
         floors: columnFloors,
         fromFloor: c.fromFloor,
         sourceCells:
