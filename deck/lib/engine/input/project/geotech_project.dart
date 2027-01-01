@@ -192,26 +192,35 @@ List<SoilLayer> layersOf(Project? p) {
 }
 
 /// One layer row as the project stores it.
+/// One layer row as the project stores it.
+///
+/// The strengths are nullable and a null writes **no key**: a number the
+/// engineer did not enter is not a zero. Zero is a measurement here - a layer
+/// with cu = 0 kPa is a layer with no cohesion - and the row that carried 0 for
+/// "not entered" made every empty field a measurement of nothing. The reader
+/// still hands the engine 0 where the key is absent (the engine's own contract),
+/// and the engine's notes name the field that is missing, so the two states are
+/// told apart where it matters.
 Map<String, dynamic> geotechLayerRow({
   required double fromM,
   required double toM,
   required SoilKind kind,
-  double qAllKpa = 0,
-  double cuKpa = 0,
-  double phiDeg = 0,
-  double gammaKnm3 = 0,
-  int sptN = 0,
+  double? qAllKpa,
+  double? cuKpa,
+  double? phiDeg,
+  double? gammaKnm3,
+  int? sptN,
   String description = '',
 }) => <String, dynamic>{
   'from': fromM,
   'to': toM,
   'kind': kind.index,
-  'qAll': qAllKpa,
-  'cu': cuKpa,
-  'phi': phiDeg,
-  'gamma': gammaKnm3,
-  'spt': sptN,
-  'description': description,
+  if (qAllKpa != null) 'qAll': qAllKpa,
+  if (cuKpa != null) 'cu': cuKpa,
+  if (phiDeg != null) 'phi': phiDeg,
+  if (gammaKnm3 != null) 'gamma': gammaKnm3,
+  if (sptN != null) 'spt': sptN,
+  if (description.isNotEmpty) 'description': description,
 };
 
 /// The bearing pressure the ground gives, and where it came from.

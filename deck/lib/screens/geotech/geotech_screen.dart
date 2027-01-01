@@ -84,20 +84,32 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _kind = kind != null && kind >= 0 && kind < SoilKind.values.length
         ? SoilKind.values[kind]
         : null;
-    for (final SoilLayer l in layersOf(p)) {
-      _layers.add(
-        _LayerRow(
-          from: l.fromM,
-          to: l.toM,
-          kind: l.kind,
-          qAll: l.qAllKpa,
-          cu: l.cuKpa,
-          phi: l.phiDeg,
-          gamma: l.gammaKnm3,
-          spt: l.sptN,
-          description: l.description,
-        ),
-      );
+    // The rows come from the project's own maps, not from `SoilLayer`: the
+    // reader hands the engine 0 for a strength the row does not carry, and a
+    // field that printed that 0 would show a measurement nobody took. A key the
+    // row does not hold opens empty here.
+    final Object? rawLayers = p.value<Object>(kGeotechModule, 'layers');
+    if (rawLayers is List) {
+      for (final Object? raw in rawLayers) {
+        if (raw is! Map) continue;
+        final int? k = (raw['kind'] as num?)?.round();
+        if (k == null || k < 0 || k >= SoilKind.values.length) continue;
+        _layers.add(
+          _LayerRow(
+            from: _numberIn(raw['from']),
+            to: _numberIn(raw['to']),
+            kind: SoilKind.values[k],
+            qAll: _numberIn(raw['qAll']),
+            cu: _numberIn(raw['cu']),
+            phi: _numberIn(raw['phi']),
+            gamma: _numberIn(raw['gamma']),
+            spt: (raw['spt'] as num?)?.toInt(),
+            description: raw['description'] is String
+                ? raw['description'] as String
+                : '',
+          ),
+        );
+      }
     }
     final Object? raw = p.value<Object>(kGeotechModule, 'piles');
     if (raw is List) {
@@ -133,6 +145,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
     }
     super.dispose();
   }
+
+  /// A number as the project stores it: a value, or null when the row holds
+  /// nothing under that key.
+  static double? _numberIn(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? parseNumber(v) : null);
 
   double? _n(TextEditingController c) {
     final String raw = c.text.trim();
@@ -173,11 +190,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
           fromM: from,
           toM: to,
           kind: r.kind!,
-          qAllKpa: _n(r.qAll) ?? 0,
-          cuKpa: _n(r.cu) ?? 0,
-          phiDeg: _n(r.phi) ?? 0,
-          gammaKnm3: _n(r.gamma) ?? 0,
-          sptN: _n(r.spt)?.round() ?? 0,
+          qAllKpa: _n(r.qAll),
+          cuKpa: _n(r.cu),
+          phiDeg: _n(r.phi),
+          gammaKnm3: _n(r.gamma),
+          sptN: _n(r.spt)?.round(),
           description: r.description.text.trim(),
         ),
       );

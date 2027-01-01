@@ -1386,6 +1386,29 @@ PileCapacityResult pileCapacity(PileInputs i) {
     );
   }
 
+  // A cohesive layer with no cu is a layer whose strength nobody gave. Zero is
+  // a measurement here - no cohesion - and the row that carried it for "not
+  // entered" made the skin friction zero without saying so. The capacity is
+  // printed and it is printed as incomplete, the same shape as a layer with no
+  // gamma.
+  final noCu =
+      i.layers.where((l) => l.kind.cohesive && l.cuKpa <= 0).toList();
+  if (noCu.isNotEmpty) {
+    review = true;
+    notes.add(
+      'طبقة ${noCu.map((l) => '${l.fromM.toStringAsFixed(1)}–'
+          '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش \u2066cu\u2069 (التماسك '
+      'غير المصروف)، والاحتكاك والارتكاز فيها اتحسبوا صفر — إدخل \u2066cu\u2069 '
+      'من تقرير الجسات قبل ما تعتمد الرقم',
+    );
+    notesEn.add(
+      'Layer ${noCu.map((l) => '${l.fromM.toStringAsFixed(1)}-'
+          '${l.toM.toStringAsFixed(1)} m').join(', ')}: no cu (undrained '
+      'cohesion), so the skin friction and the end bearing in it are taken as '
+      'zero - enter cu from the soil report before the number is used',
+    );
+  }
+
   for (final l in i.layers) {
     final from = math.max(l.fromM, 0.0);
     final to = math.min(l.toM, i.lengthM);

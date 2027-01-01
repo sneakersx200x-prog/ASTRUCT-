@@ -233,6 +233,34 @@ void main() {
     );
   });
 
+  test('a strength nobody entered is no key at all, not a zero', () {
+    final Map<String, dynamic> row = geotechLayerRow(
+      fromM: 0,
+      toM: 3,
+      kind: SoilKind.clay,
+      qAllKpa: 120,
+    );
+    // Zero is a measurement here: a layer with cu = 0 kPa has no cohesion. The
+    // row that carried 0 for "not entered" made every empty field a
+    // measurement of nothing.
+    expect(row.containsKey('cu'), isFalse);
+    expect(row.containsKey('phi'), isFalse);
+    expect(row.containsKey('gamma'), isFalse);
+    expect(row.containsKey('spt'), isFalse);
+    expect(row['qAll'], 120);
+    // And the reader still hands the engine 0 for the absent key, so the
+    // engine's own notes name what is missing.
+    final Project p = Project(
+      name: 'no strengths',
+      modules: <String, Map<String, dynamic>>{
+        kGeotechModule: <String, dynamic>{
+          'layers': <Map<String, dynamic>>[row],
+        },
+      },
+    );
+    expect(layersOf(p).single.cuKpa, 0);
+  });
+
   test('a layer carries the report\'s own description, written and read back',
       () {
     final Project p = Project(
