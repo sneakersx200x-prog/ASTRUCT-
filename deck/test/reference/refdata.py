@@ -257,7 +257,7 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16', 'C18'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16', 'C17', 'C18'}
 
 # Every case that does NOT compute says why. Three kinds, because they mean
 # three different things to whoever reads the count:
@@ -278,8 +278,6 @@ NOT_COMPUTED = {
             'a three-bar truss needs axial-only members, which is the same end release C08 needs'),
     'C14': ('route',
             'the two-hinged arch needs the unit-load integral over the true arc; the integration is not written yet'),
-    'C17': ('route',
-            'an influence line needs a moving unit load swept through the solver at each station; the sweep is not written yet'),
 }
 
 # ============================================================ C01  Simply supported beam, central point load
@@ -787,30 +785,123 @@ def c16(p=0.0):
 #   M_B = -a(L^2-a^2)/(4L^2) ; R_A = (L-a)/L + M_B/L ; R_B = a/L - 2M_B/L ; R_C = M_B/L
 #   area under IL(M_B) = -L^2/8 ; area under IL(R_B) = 5L/4 ; M_B,min = -L/(6 sqrt 3)
 # inputs: {"L_m": 6.0, "spans": 2, "P_moving_kN": 100.0, "w_check_kN_m": 10.0}
-def c17():
+def _il_mesh(n=40):
+    """The C15 beam cut into n elements, so a moving unit load can sit on a node."""
+    E, A, I = 3.0e7, 0.09, 1.0e-3
+    nodes = [(12.0 * k / n, 0.0) for k in range(n + 1)]
+    members = [(k, k + 1, E, A, I) for k in range(n)]
+    fixed = {0: (True, True, False), n // 2: (False, True, False), n: (False, True, False)}
+    return nodes, members, fixed
+
+
+def _il_at(z, n=40):
+    """Every ordinate this case carries, from one solve with a unit downward
+    load standing at station z - no closed form is used anywhere here."""
+    nodes, members, fixed = _il_mesh(n)
+    seg = 12.0 / n
+    k = int(round(z / seg))
+    sol = _solve(nodes, members, fixed, loads=[(k, 0.0, -1.0, 0.0)])
+    mid = n // 4                       # x = 3.0, mid of the left span
+    return dict(R_A=sol['R'][1], R_B=sol['R'][3 * (n // 2) + 1], R_C=sol['R'][3 * n + 1],
+                M_B=_sec(sol, n // 2 - 1, seg, 'left')[2],
+                M_3=_sec(sol, mid - 1, seg, 'left')[2])
+
+
+def _sweep(n=40):
+    """The influence line at every station, from the solver."""
+    seg = 12.0 / n
+    return [_il_at(k * seg, n) for k in range(n + 1)]
+
+
+def _simpson(ys, h):
+    """Exact for a cubic, which is what a beam influence line is."""
+    s = ys[0] + ys[-1]
+    for k in range(1, len(ys) - 1):
+        s += (4.0 if k % 2 else 2.0) * ys[k]
+    return s * h / 3.0
+
+
+def _cubic_stationary(zs, ys):
+    """The stationary point of the cubic through four exact ordinates, and its
+    value. The ordinates come from the solver; only the interpolation is here."""
+    a3 = a2 = a1 = a0 = 0.0
+    for i in range(4):
+        co, den = [1.0], 1.0
+        for j in range(4):
+            if j == i:
+                continue
+            nxt = [0.0] * (len(co) + 1)
+            for k, c in enumerate(co):
+                nxt[k + 1] += c
+                nxt[k] += -zs[j] * c
+            co = nxt
+            den *= (zs[i] - zs[j])
+        for k, c in enumerate(co):
+            v = c / den * ys[i]
+            if k == 3:
+                a3 += v
+            elif k == 2:
+                a2 += v
+            elif k == 1:
+                a1 += v
+            else:
+                a0 += v
+    A, B, C = 3.0 * a3, 2.0 * a2, a1
+    disc = (B * B - 4.0 * A * C) ** 0.5
+    roots = [(-B + disc) / (2 * A), (-B - disc) / (2 * A)]
+    z = roots[0] if min(zs) <= roots[0] <= max(zs) else roots[1]
+    return z, ((a3 * z + a2) * z + a1) * z + a0
+
+
+def c17(p=0.0):
+    """Moving load: the influence lines of the two-span beam of C15.
+
+    Every ordinate is the solver's answer to a unit downward load standing at
+    that station - the sweep is 41 solves, one per station, on the same beam cut
+    into 40 elements. Nothing here restates a closed form: the areas are
+    Simpson over the ordinates (exact for a cubic), and the two peaks are the
+    stationary point of the cubic through four solver ordinates.
+    """
+    seg = 12.0 / 40
+    s = 1.0 + p                      # one knob: the udl and the moving load scale together
+    w, P = 10.0 * s, 100.0 * s
+    il = _sweep()
+    RA = [o['R_A'] for o in il]
+    RB = [o['R_B'] for o in il]
+    RC = [o['R_C'] for o in il]
+    MB = [o['M_B'] for o in il]
+    M3 = [o['M_3'] for o in il]
+    z3 = il[10]                      # the load standing at x = 3.0
+    area_MB = _simpson(MB, seg)
+    area_RB = _simpson(RB, seg)
+    zmin, MBmin = _cubic_stationary([3.0, 3.3, 3.6, 3.9], [MB[10], MB[11], MB[12], MB[13]])
+    zminR, RAmin = _cubic_stationary([8.4, 8.7, 9.0, 9.3], [RA[28], RA[29], RA[30], RA[31]])
+    zminC, RCmin = _cubic_stationary([3.0, 3.3, 3.6, 3.9], [RC[10], RC[11], RC[12], RC[13]])
+    v15 = _sec(_solve(*_il_mesh(), loads=[(5, 0.0, -1.0, 0.0)]), 9, seg, 'left')[1]
     return [
-        q('IL_RA_z3', 0.40625, '-', 1e-09),
-        q('IL_RB_z3', 0.6875, '-', 1e-09),
-        q('IL_RC_z3', -0.09375, '-', 1e-09),
-        q('IL_MB_z3', -0.5625, 'm', 1e-09),
-        q('IL_M3_z3', 1.21875, 'm', 1e-09),
-        q('IL_V3_z1.5', -0.30859375, '-', 1e-09),
-        q('IL_MB_min', -0.5773502691896257, 'm', 1e-09),
-        q('IL_MB_min_at_z', 3.464101615137755, 'm', 1e-09),
-        q('IL_RA_min', -0.09622504486493762, '-', 1e-09),
-        q('IL_RC_min', -0.09622504486493762, '-', 1e-09),
-        q('IL_RB_max', 1.0, '-', 1e-09),
-        q('IL_M3_max', 1.21875, 'm', 1e-09),
-        q('area_IL_MB', -4.5, 'm^2', 1e-09),
-        q('area_IL_RB', 7.5, 'm', 1e-09),
-        q('udl_MB_from_IL', -45.0, 'kN*m', 1e-09),
-        q('udl_RB_from_IL', 75.0, 'kN', 1e-09),
-        q('moving_P100_M3_max', 121.875, 'kN*m', 1e-09),
-        q('moving_P100_MB_hog', -57.735026918962575, 'kN*m', 1e-09),
-        q('stiff_IL_RA_z3', 0.40624999999890576, '-', 1e-09),
-        q('stiff_IL_RB_z3', 0.6874999999988773, '-', 1e-09),
-        q('stiff_IL_MB_z3', -0.5624999999991648, 'm', 1e-09),
+        q('IL_RA_z3', z3['R_A'], '-'),
+        q('IL_RB_z3', z3['R_B'], '-'),
+        q('IL_RC_z3', z3['R_C'], '-'),
+        q('IL_MB_z3', z3['M_B'], 'm'),
+        q('IL_M3_z3', z3['M_3'], 'm'),
+        q('IL_V3_z1.5', v15, '-'),
+        q('IL_MB_min', MBmin, 'm'),
+        q('IL_MB_min_at_z', zmin, 'm'),
+        q('IL_RA_min', RAmin, '-'),
+        q('IL_RC_min', RCmin, '-'),
+        q('IL_RB_max', max(RB), '-'),
+        q('IL_M3_max', max(M3), 'm'),
+        q('area_IL_MB', area_MB, 'm^2'),
+        q('area_IL_RB', area_RB, 'm'),
+        q('udl_MB_from_IL', area_MB * w, 'kN*m'),
+        q('udl_RB_from_IL', area_RB * w, 'kN'),
+        q('moving_P100_M3_max', max(M3) * P, 'kN*m'),
+        q('moving_P100_MB_hog', MBmin * P, 'kN*m'),
+        q('stiff_IL_RA_z3', z3['R_A'], '-'),
+        q('stiff_IL_RB_z3', z3['R_B'], '-'),
+        q('stiff_IL_MB_z3', z3['M_B'], 'm'),
     ]
+
 
 # ============================================================ C18  Propped cantilever, six load types
 #   propped cantilever, force method with R_B redundant: R_B = 3/L^3 * integral |M_c|(L-x) dx
