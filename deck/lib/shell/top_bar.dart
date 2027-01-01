@@ -8,6 +8,7 @@ import '../theme/tokens.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/pressable.dart';
 import '../widgets/segmented.dart';
+import '../screens/tools/feedback_card.dart';
 
 /// The bar names the page, not the nav item.
 ///
@@ -57,6 +58,26 @@ class TopBar extends StatelessWidget {
       tooltip: context.tr('Notifications', 'الإشعارات'),
       dot: true,
       onTap: () {},
+    );
+
+    // The defect report, from wherever he is. The card writes the page it was
+    // opened on and the pages behind it, and it lived only on the tools page,
+    // so every report said tools. It opens in a sheet rather than on a page of
+    // its own: navigating would put the report's own page last in the trail,
+    // which is the same defect one step over.
+    final Widget reportBtn = _IconBtn(
+      icon: Icons.bug_report_outlined,
+      tooltip: context.tr('Report a defect', 'بلّغ عن عيب'),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (BuildContext c) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: SingleChildScrollView(child: const FeedbackCard()),
+          ),
+        ),
+      ),
     );
 
     if (compact) {
@@ -110,6 +131,8 @@ class TopBar extends StatelessWidget {
             settingsBtn,
             const SizedBox(width: 8),
             bellBtn,
+            const SizedBox(width: 8),
+            reportBtn,
           ],
         ),
       );
@@ -175,6 +198,8 @@ class TopBar extends StatelessWidget {
           themeBtn,
           const SizedBox(width: 8),
           bellBtn,
+          const SizedBox(width: 8),
+          reportBtn,
           const SizedBox(width: 12),
           _ExportButton(label: context.tr('Export report', 'تصدير التقرير')),
         ],
