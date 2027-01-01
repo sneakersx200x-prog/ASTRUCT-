@@ -55,6 +55,26 @@ void main() {
         reason: 'the placed value and the limit, side by side');
   });
 
+  // The sentence said "worst" and named the worst of the rows that had a
+  // verdict, not the worst of the rows that had a number: on the reference
+  // building that printed 4.0 mm against 20.0 over a span that deflects 11.3,
+  // because the 11.3 line is the one waiting on cl. 4-3-1-2.
+  test('the worst span is the worst of every row that has a number', () {
+    final AppState app = AppState(webFonts: false)
+      ..openProject(referenceProject());
+    final FamilyRow row = _deflectionsRow(ResultsData.read(app));
+    final String note = row.note ?? '';
+    expect(note, contains('11.3'), reason: 'the largest deflection, not the '
+        'largest among the rows that already have a verdict');
+    expect(note, contains('20.0'));
+    expect(note, contains('X1'));
+    expect(note, contains('its verdict is not computed'),
+        reason: 'the two numbers beside a not-computed verdict read as the '
+            'answer unless the sentence says they are not one');
+    expect(note, contains('7 of the 13 spans'),
+        reason: 'the reader is told how much of the list is still open');
+  });
+
   test('a project with no beam designed names what it waits for', () {
     final FamilyRow row = _deflectionsRow(
       ResultsData(

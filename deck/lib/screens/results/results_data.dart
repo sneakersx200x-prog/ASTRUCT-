@@ -766,14 +766,27 @@ class ResultsData {
       }
     }
 
+    // The worst span is the worst of every row that carries a number, the
+    // not-computed ones included. Choosing it among the decided rows printed
+    // «the worst span: 4.0 mm against 20.0» over a building whose worst span
+    // deflects 11.3: the line with the largest number was the line that had not
+    // been answered, so the sentence was true of the survivors and false as
+    // written. A row that says "worst" has to mean it, and carry the verdict
+    // when the worst is not a pass.
+    final List<Check> deflectionWithNumbers = <Check>[
+      for (final Check c in deflectionRows)
+        if (c.value != null && c.limit != null && c.limit! > 0) c,
+    ];
     Check? worstDeflection;
-    for (final Check c in deflectionComputed) {
+    for (final Check c in deflectionWithNumbers) {
       if (worstDeflection == null ||
           c.value! / c.limit! >
               worstDeflection.value! / worstDeflection.limit!) {
         worstDeflection = c;
       }
     }
+    final int deflectionOpen =
+        deflectionWithNumbers.where((Check c) => c.verdict == CheckVerdict.notComputed).length;
 
     return <FamilyRow>[
         // The aggregate the material takeoff already counted: `gravelM3` is the
@@ -1043,14 +1056,28 @@ class ResultsData {
                   : FamilyState.noInput),
           note: worstDeflection == null
               ? null
-              : trf(
-                  'the worst span: {0} mm against {1} mm, {2}',
-                  <String>[
-                    worstDeflection.value!.toStringAsFixed(1),
-                    worstDeflection.limit!.toStringAsFixed(1),
-                    worstDeflection.elementId,
-                  ],
-                ),
+              : <String>[
+                  trf(
+                    'the worst span: {0} mm against {1} mm, {2}',
+                    <String>[
+                      worstDeflection.value!.toStringAsFixed(1),
+                      worstDeflection.limit!.toStringAsFixed(1),
+                      worstDeflection.elementId,
+                    ],
+                  ),
+                  // The verdict travels with the number: a reader who sees the
+                  // worst span and its limit has no way to know that the row
+                  // itself is open, and the two numbers then read as the answer.
+                  if (worstDeflection.verdict == CheckVerdict.notComputed)
+                    tr('and its verdict is not computed: one limb of the '
+                        'clause has no limit yet'),
+                  if (deflectionOpen > 0)
+                    trf('{0} of the {1} spans carry a number and no verdict',
+                        <String>[
+                          '${deflectionOpen}',
+                          '${deflectionWithNumbers.length}',
+                        ]),
+                ].join(' '),
           missing: deflectionComputed.isNotEmpty
               ? null
               : (deflectionRows.isEmpty

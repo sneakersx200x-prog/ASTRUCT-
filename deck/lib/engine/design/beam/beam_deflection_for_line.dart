@@ -226,7 +226,8 @@ const String kBeamAfterFinishesOpen =
     'the part added after the finishes: {8} mm, and its limit is not chosen: '
     'cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are '
     'affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63 '
-    '- the answer is on the slab page';
+    '- the answer is on the slab page, and until it is given the numbers above '
+    'are not a verdict';
 
 /// The line's row: the span that deflects most, against its own limit.
 ///
