@@ -45,8 +45,39 @@ List<String> offenders(String path, String source) {
         body.contains('Directionality(')) {
       continue;
     }
+    // A page is often pumped through a helper the file defines once, and the
+    // direction lives there. Read the helper, not the call: a test whose host
+    // is `_app(...)` with the Directionality inside it draws in the app's
+    // direction, and counting it here would report a defect that is not there
+    // while the number it inflates hides the ones that are.
+    final RegExpMatch? pumped =
+        RegExp(r'pumpWidget\(\s*([A-Za-z_][A-Za-z0-9_]*)\(').firstMatch(body);
+    if (pumped != null && rtlHosts(source).contains(pumped.group(1))) continue;
     final RegExpMatch? name = RegExp(r"'((?:[^'\\]|\\.)*)'").firstMatch(body);
     out.add('$path :: ${name?.group(1) ?? '?'}');
+  }
+  return out;
+}
+
+/// The file's own host helpers: a function whose body wraps the page in a
+/// Directionality. A test that pumps one of these draws in the app's direction
+/// whatever its own body says.
+Set<String> rtlHosts(String source) {
+  final Set<String> out = <String>{};
+  final List<RegExpMatch> defs = <RegExpMatch>[
+    for (final RegExpMatch m
+        in RegExp(r'^(?:Widget|Future<void>|void)\s+([A-Za-z_][A-Za-z0-9_]*)\(',
+                multiLine: true)
+            .allMatches(source))
+      m,
+  ];
+  for (int i = 0; i < defs.length; i++) {
+    final int from = defs[i].start;
+    final int to = i + 1 < defs.length ? defs[i + 1].start : source.length;
+    final String body = source.substring(from, to);
+    if (body.contains('Directionality(') || body.contains('TextDirection.rtl')) {
+      out.add(defs[i].group(1)!);
+    }
   }
   return out;
 }

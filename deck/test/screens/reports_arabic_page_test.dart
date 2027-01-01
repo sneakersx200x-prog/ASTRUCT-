@@ -62,6 +62,11 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
           debugShowCheckedModeBanner: false,
+          // The app wraps every page in this Directionality (lib/app.dart).
+          // Without it the page is drawn left to right in Arabic: a page the
+          // user never sees, and a picture of a defect that is not there.
+          builder: (BuildContext c, Widget? w) =>
+              Directionality(textDirection: TextDirection.rtl, child: w!),
           home: const Scaffold(body: ReportsScreen()),
         ),
       ),
