@@ -88,12 +88,39 @@ def main():
             ok = (got is True)
             rej.append(dict(id=rc["id"], case=rc["case"], input=rc["input"], got=got, ok=ok))
             if not ok: fails.append("%s(%s) not rejected" % (rc["id"], rc["case"]))
+    # Does a case that says it computes actually compute? A literal restated
+    # from this file equals the computed value to the last digit, so the pass
+    # rule above cannot tell the two apart. Nudging the load can: a computed
+    # answer moves, a copied one does not, however it is written.
+    computed=[]
+    if a.selftest:
+        declared=getattr(refdata,"COMPUTED",set())
+        for cid in sorted(declared):
+            fn=getattr(refdata,"c%d"%int(cid[1:]))
+            try:
+                base={q["name"]:q["value"] for q in fn()}
+                moved={q["name"]:q["value"] for q in fn(p=0.01)}
+            except TypeError:
+                computed.append(dict(case=cid, ok=False,
+                    note="the case takes no perturbation: it cannot show that it computes"))
+                fails.append("%s(declares computed, cannot be perturbed)"%cid)
+                continue
+            moves=sum(1 for k,v in base.items()
+                      if k in moved and abs(moved[k]-v) > 1e-9*max(1.0,abs(v)))
+            ok = moves > 0
+            computed.append(dict(case=cid, moved=moves, of=len(base), ok=ok))
+            if not ok:
+                fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
+
     npass=sum(1 for r in rows if r["ok"]); nfail=len(rows)-npass
     nfail += sum(1 for t in rej if not t["ok"])
     npass += sum(1 for t in rej if t["ok"])
+    nfail += sum(1 for t in computed if not t["ok"])
+    npass += sum(1 for t in computed if t["ok"])
     if a.json:
         print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
-                              failures=fails, rows=rows, twins=twins, rejects=rej), indent=1))
+                              failures=fails, rows=rows, twins=twins, rejects=rej,
+                              computed=computed), indent=1))
     else:
         print("%-4s %-34s %20s %20s %12s  %s" % ("case","quantity","expected","actual","diff","result"))
         for r in rows:
@@ -110,6 +137,12 @@ def main():
             print("\nrejection tests")
             for t in rej:
                 print("%-4s %-56s %s" % (t["id"], t["input"][:56], "PASS" if t["ok"] else "FAIL"))
+        if computed:
+            print("\ncomputed, not restated (the load was nudged and the answer moved)")
+            for t in computed:
+                print("%-4s %s" % (t["case"],
+                      "%d of %d quantities moved" % (t["moved"], t["of"]) if t["ok"]
+                      else "NOTHING MOVED - %s" % t.get("note", "this case is a copy")))
         print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))
