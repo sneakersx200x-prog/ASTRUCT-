@@ -763,11 +763,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
             coverMm: inp.coverMm,
             layout: topLayout,
           );
-          // The width cannot hold the bars, so there are no rows and no depth
-          // to read off them. This section is not a candidate: the depth it
-          // used to get here - `depth - cover` - is deeper than any bar that
-          // fits, and the capacity read at it is a capacity nobody can build.
-          if (dB == null || dT == null) break;
+          // The bars the design needs do not lay out in this web at any
+          // diameter: there is no row, so there is no depth, and this section
+          // is not a candidate. Designing it on `depth - cover` would put a
+          // number on the sheet that no bar on the drawing sits at.
+          if (dB == null || dT == null) {
+            return (false, _dummy, 0, 0, 0, 0);
+          }
           if ((dB - r.dBottom).abs() < 0.5 && (dT - r.dTop).abs() < 0.5) break;
           r = run(dB: dB, dT: dT);
         }

@@ -634,13 +634,15 @@ int barsPerRow({
 ///
 /// The gap between the rows is the same clause's b, max(phi, 1.5 D), because a
 /// row of bars is a row of single bars as far as pouring is concerned.
+/// Null when the layout could not be counted.
 ///
-/// Null when the layout is not counted. It used to return `depth - cover` for
-/// one, which is the depth of a bar that sits on the cover with no stirrup and
-/// no radius of its own: deeper than any bar the width can hold, so a capacity
-/// computed on it is a capacity the drawing cannot build. A section whose bars
-/// do not fit has no effective depth, and the design says so instead of
-/// inventing one.
+/// A depth is measured to the centre of a bar, and a layout that could not be
+/// counted has no bar and no link to measure to. It used to answer
+/// `depth - cover` here - a depth with neither in it, 8 mm deeper than the
+/// truth on a phi16 - and the caller designed the section on it, so a beam
+/// whose bars do not lay out in its web came out with a depth no bar on the
+/// drawing sits at. Null says there is no depth, and the caller drops the
+/// section instead of designing on one.
 double? beamLayerDepthMm({
   required double depthMm,
   required double coverMm,
