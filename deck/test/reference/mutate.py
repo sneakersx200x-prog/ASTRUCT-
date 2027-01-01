@@ -37,6 +37,7 @@ directory that is removed on the way out.
 """
 import argparse
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -87,10 +88,18 @@ def run_selftest(workdir):
 
 
 def quantities_of(workdir, case_id):
-    """name -> (value, the quantity's own tolerance), read from the file on disk."""
+    """name -> value, read from the file on disk."""
     mod = load_refdata(os.path.join(workdir, "refdata.py"))
-    return {q["name"]: (q["value"], q.get("tol", 1e-9))
+    return {q["name"]: q["value"]
             for q in getattr(mod, "c%d" % int(case_id[1:]))()}
+
+
+def tolerances(workdir):
+    """case -> {quantity: tolerance}. The tolerance lives in the reference JSON
+    and only there; refdata.py carries none, so there is nothing to disagree."""
+    with open(os.path.join(workdir, "structural-cases.json"), encoding="utf-8") as f:
+        d = json.load(f)
+    return {c["id"]: {q["name"]: q["tol"] for q in c["quantities"]} for c in d["cases"]}
 
 
 def main():
@@ -114,6 +123,7 @@ def main():
         for f in FILES:
             shutil.copy(os.path.join(a.src, f), work)
         base = {cid: quantities_of(work, cid) for cid in computed}
+        tolmap = tolerances(work)
 
         print("%-5s %-7s %-8s %-7s %-6s %s"
               % ("case", "broken", "outside", "inside", "still",
@@ -143,10 +153,11 @@ def main():
             mine = [x for x in failed if x.startswith(cid + ".")]
             values = quantities_of(work, cid)
             outside, inside, still = [], [], 0
-            for k, (v, tol) in values.items():
+            for k, v in values.items():
                 if k not in base[cid]:
                     continue
-                ref = base[cid][k][0]
+                ref = base[cid][k]
+                tol = tolmap.get(cid, {}).get(k, 1e-9)
                 d = abs(v - ref)
                 if d > tol * max(1.0, abs(ref)):
                     outside.append(k)          # verify names this one

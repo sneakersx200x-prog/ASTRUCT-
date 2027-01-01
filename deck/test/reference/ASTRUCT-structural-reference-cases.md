@@ -26,6 +26,17 @@
 
 Consequences of the moment rule: for a **horizontal** member drawn left→right, y′ points up, so positive M = tension at the bottom = **sagging**. For a **vertical** member drawn base→top, y′ points left, so positive M = **tension on the right-hand face**. Every frame table below also states the face in tension for the governing values, so a sign disagreement is easy to spot.
 
+## The unit-load system (read before computing a deflection by integration)
+
+A deflection computed by the unit-load theorem needs the moment *m* and the axial force *n* that a unit load produces on a **statically equivalent** system, and that system is not the same for every structure:
+
+| Structure | Unit-load system | What *m* and *n* carry |
+|---|---|---|
+| Indeterminate (two-hinged arch, propped cantilever, continuous beam) | the primary structure the redundant was removed from | the redundant is **not** in *m* and *n*; it is already in the real *M* and *N* |
+| Statically determinate (three-hinged arch, cantilever, simple beam) | the structure itself, because there is no primary | the unit load carries its own reactions, including a three-hinged arch's thrust H_u = L/(4h) |
+
+Leaving the unit load's own thrust out of a three-hinged arch does not fail loudly - it returns a plausible number. Case 13's crown deflection comes out **+30.20 mm** that way against the correct **-13.32 mm**: right order of magnitude, right shape, wrong answer. Case 14 must **not** carry H_u, because its unit-load system is the simply supported curved beam. C13 and C14 are therefore the pair that catches this: computed with one rule for both, one of the two is wrong.
+
 ## Summary of all cases
 
 | # | Structure | Method used for the reference values | Key results |

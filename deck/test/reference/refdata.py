@@ -15,42 +15,13 @@ Tolerance rule used by the harness:  abs(actual - ref) <= tol * max(1, abs(ref))
     name starting integral_    : the same number by numerical integration (not a target)
 """
 
-# The tolerance is the case file's, not this file's.
-#
-# It was written here as well as in structural-cases.json, and the two drifted:
-# C11's closed form carried 0.005 here and 0.01 there, so the mutation tool and
-# verify.py judged the same number against two different margins. A number
-# written twice is two numbers on the day someone edits one of them, and the
-# only fix that holds is one place to read it from.
-_TOL = None
-
-
-def _tolerances():
-    global _TOL
-    if _TOL is None:
-        import json
-        import os
-        here = os.path.dirname(os.path.abspath(__file__))
-        with open(os.path.join(here, "structural-cases.json"), encoding="utf-8") as f:
-            doc = json.load(f)
-        _TOL = {q["name"]: q.get("tol")
-                for c in doc["cases"] for q in c.get("quantities", [])}
-    return _TOL
-
-
-def q(name, value, unit, tol=None):
-    """One reference quantity, with the tolerance the case file states.
-
-    Passing a tolerance here is refused, not ignored: this file may not carry a
-    second copy of a number that lives in the case file.
-    """
-    stated = _tolerances().get(name)
-    if stated is None:
-        raise KeyError("%s has no tolerance in structural-cases.json" % name)
-    if tol is not None and abs(float(tol) - float(stated)) > 1e-15:
-        raise ValueError("%s: tolerance %r here, %r in the case file"
-                         % (name, tol, stated))
-    return dict(name=name, value=float(value), unit=unit, tol=stated)
+def q(name, value, unit):
+    # No tolerance here, on purpose. The tolerance belongs to the reference
+    # quantity, so it lives in structural-cases.json and only there; verify.py
+    # fails the build if a quantity ever carries one of its own again. One
+    # number, one home - a tolerance written in two files is a tolerance that
+    # will disagree with itself the first time somebody edits one of them.
+    return dict(name=name, value=float(value), unit=unit)
 
 # ============================================================ the solver
 # The file's own direct-stiffness solver. It is written here, with no imports
@@ -790,7 +761,7 @@ def c13(p=0.0):
         q('M_at_crown_internal', a['section'](10.0, H)[0], 'kN*m'),
         q('N_at_springing', a['section'](0.0, H)[1], 'kN'),
         q('N_at_crown', a['section'](10.0, H)[1], 'kN'),
-        q('delta_crown', a['delta'](H, 20.0 / (4.0 * 5.0)), 'm', 1e-4),
+        q('delta_crown', a['delta'](H, 20.0 / (4.0 * 5.0)), 'm'),
     ]
 
 

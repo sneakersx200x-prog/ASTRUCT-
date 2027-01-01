@@ -112,19 +112,19 @@ def main():
             if not ok:
                 fails.append("%s(declares computed, nothing moved when the load was nudged)"%cid)
 
-    # Does the reference file carry its own copy of a tolerance? It did, and the
-    # copy drifted: C11's closed form read 0.005 here and 0.01 in the case file,
-    # so the mutation tool and this harness judged one number against two
-    # margins. The tolerance lives in structural-cases.json and q() reads it;
-    # a number written twice is two numbers the day someone edits one of them.
+    # Is any tolerance written down twice? The reference keeps it, refdata.py
+    # must not. Two homes for one number means two verdicts the first time one
+    # of them is edited.
+    dupes=[]
     if a.selftest:
-        import re as _re
-        src=open(__file__.replace("verify.py","refdata.py"),encoding="utf-8").read()
-        written=_re.findall(r"q\('[^']+', *[^,]+, *'[^']*', *[0-9][0-9.eE+-]*\)", src)
-        for hit in written:
-            fails.append("refdata.py writes its own tolerance: %s"%hit)
-        if written:
-            print("refdata.py carries %d tolerance(s) of its own"%len(written))
+        for cid in sorted(getattr(refdata,"CASES",{})):
+            carried=[qq["name"] for qq in refdata.CASES[cid]()
+                     if set(qq) - {"name","value","unit"}]
+            if carried:
+                dupes.append(dict(case=cid, ok=False, of=len(carried)))
+                fails.append("%s(%d of its quantities carry a tolerance of their own, e.g. %s: "
+                             "the tolerance lives in structural-cases.json)"
+                             % (cid, len(carried), ", ".join(carried[:3])))
 
     # Does a case that does NOT compute say why? A literal case used to print a
     # row of PASS with nothing to distinguish it from a computed one, so the
@@ -168,16 +168,16 @@ def main():
     npass += sum(1 for t in computed if t["ok"])
     nfail += sum(1 for t in literal if not t["ok"])
     npass += sum(1 for t in literal if t["ok"])
-    # The pairs are checks too. A failing twin was written into FAILED and into
-    # the table below, and the summary did not count it: "0 failed" printed over
-    # a named failure. A summary that says zero when it is not zero is worse than
-    # a red - it is a red nobody reads.
+    # a closed-form twin that fails was named in FAILED but never counted, so the
+    # summary could read "0 failed" with a failing pair listed underneath it
     nfail += sum(1 for t in twins if not t["ok"])
     npass += sum(1 for t in twins if t["ok"])
+    nfail += sum(1 for t in dupes if not t["ok"])
+    npass += sum(1 for t in dupes if t["ok"])
     if a.json:
         print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
                               failures=fails, rows=rows, twins=twins, rejects=rej,
-                              computed=computed, literal=literal), indent=1))
+                              computed=computed, literal=literal, duplicate_tolerances=dupes), indent=1))
     else:
         print("%-4s %-34s %20s %20s %12s  %s" % ("case","quantity","expected","actual","diff","result"))
         for r in rows:
@@ -205,7 +205,7 @@ def main():
             for t in literal:
                 print("%-4s %-14s %s" % (t["case"], t["kind"] or "-",
                       t["reason"] or "NO REASON GIVEN"))
-        print("\n%d checks (%d quantities + %d rejection tests + %d pairs): %d passed, %d failed" % (len(rows)+len(rej)+len(twins), len(rows), len(rej), len(twins), npass, nfail))
+        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
         if fails:
             print("FAILED: " + ", ".join(fails))
             print("(each name is case.quantity; compare that single quantity, not the whole case)")
