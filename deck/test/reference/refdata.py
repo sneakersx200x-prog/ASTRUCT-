@@ -241,13 +241,19 @@ def _defl(sol, mi, x, n=400):
         total += acc * h / 3
     return vi + th * x + total / (E * I)
 
+# Which cases COMPUTE. A case listed here is run twice by verify.py --selftest:
+# once as written and once with its primary load nudged. A computed answer moves;
+# a restated literal does not, however it is written. This is the guard against
+# a case that says it computes and returns yesterday's numbers.
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11'}
+
 # ============================================================ C01  Simply supported beam, central point load
 #   R_A = R_B = P/2 ; M_mid = P*L/4 ; V left/right of the load = +/-P/2
 #   delta_mid = -P*L^3/(48 EI) ; theta_A = -P*L^2/(16 EI) ; M(x) = P*x/2 for x <= L/2
 #   stiff_*: direct stiffness, 5 nodes (cross-check, not a target)
 # inputs: {"L_m": 6.0, "P_kN": 50.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c1():
-    L, P, E, I = 6.0, 50.0, 3.0e7, 1.0e-3
+def c1(p=0.0):
+    L, P, E, I = 6.0, 50.0 + p, 3.0e7, 1.0e-3
     nodes = [(0, 0), (1.5, 0), (3, 0), (4.5, 0), (6, 0)]
     members = [(k, k + 1, E, 0.09, I) for k in range(4)]
     sol = _solve(nodes, members, {0: (True, True, False), 4: (False, True, False)},
@@ -269,8 +275,8 @@ def c1():
 #   R_A = R_B = w*L/2 ; M_mid = w*L^2/8 ; delta_mid = -5w*L^4/(384 EI)
 #   theta_A = -w*L^3/(24 EI)
 # inputs: {"L_m": 6.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c2():
-    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+def c2(p=0.0):
+    L, w, E, I = 6.0, 10.0 + p, 3.0e7, 1.0e-3
     nodes = [(0, 0), (1.5, 0), (3, 0), (4.5, 0), (6, 0)]
     members = [(k, k + 1, E, 0.09, I) for k in range(4)]
     udls = {k: [(0.0, 1.5, -w, -w)] for k in range(4)}
@@ -290,8 +296,8 @@ def c2():
 # ============================================================ C03  Cantilever, tip point load
 #   R_A = P ; M_fixity = -P*L ; delta_tip = -P*L^3/(3 EI) ; theta_tip = -P*L^2/(2 EI)
 # inputs: {"L_m": 3.0, "P_kN": 20.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c3():
-    L, P, E, I = 3.0, 20.0, 3.0e7, 1.0e-3
+def c3(p=0.0):
+    L, P, E, I = 3.0, 20.0 + p, 3.0e7, 1.0e-3
     nodes = [(0, 0), (3, 0)]
     members = [(0, 1, E, 0.09, I)]
     sol = _solve(nodes, members, {0: (True, True, True)}, loads=[(1, 0, -P, 0)])
@@ -307,8 +313,8 @@ def c3():
 # ============================================================ C04  Cantilever, uniform load
 #   R_A = w*L ; M_fixity = -w*L^2/2 ; delta_tip = -w*L^4/(8 EI) ; theta_tip = -w*L^3/(6 EI)
 # inputs: {"L_m": 3.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c4():
-    L, w, E, I = 3.0, 10.0, 3.0e7, 1.0e-3
+def c4(p=0.0):
+    L, w, E, I = 3.0, 10.0 + p, 3.0e7, 1.0e-3
     nodes = [(0, 0), (3, 0)]
     members = [(0, 1, E, 0.09, I)]
     sol = _solve(nodes, members, {0: (True, True, True)},
@@ -376,8 +382,8 @@ def _extreme(sol, f, lo, hi, biggest=True, n=2000):
     return t, _at(sol, f, t)
 
 
-def c5():
-    L, M0, E, I = 6.0, 40.0, 3.0e7, 1.0e-3
+def c5(p=0.0):
+    L, M0, E, I = 6.0, 40.0 + p, 3.0e7, 1.0e-3
     per = 6
     seg = L / per
     nodes = [(seg * k, 0) for k in range(per + 1)]
@@ -408,8 +414,8 @@ def c5():
 #   R_A = R_C = 3wL/8 ; R_B = 10wL/8 ; M_max+ = 9w*L^2/128 at x = 3L/8
 #   delta_max = -0.00541657 w L^4/EI at x = 0.4215 L
 # inputs: {"L_m": 6.0, "spans": 2, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c6():
-    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+def c6(p=0.0):
+    L, w, E, I = 6.0, 10.0 + p, 3.0e7, 1.0e-3
     per = 6
     seg = L / per
     nodes = [(seg * k, 0) for k in range(2 * per + 1)]
@@ -438,8 +444,8 @@ def c6():
 #   M_max+ = 9w*L^2/128 at 3L/8 ; v_max = -0.0054161 w L^4/EI at 0.5785 L
 #   theta_B = +w*L^3/(48 EI)
 # inputs: {"L_m": 6.0, "w_kN_m": 10.0, "E_kN_m2": 30000000.0, "I_m4": 0.001, "EI_kNm2": 30000.0}
-def c7():
-    L, w, E, I = 6.0, 10.0, 3.0e7, 1.0e-3
+def c7(p=0.0):
+    L, w, E, I = 6.0, 10.0 + p, 3.0e7, 1.0e-3
     per = 6
     seg = L / per
     nodes = [(seg * k, 0) for k in range(per + 1)]
@@ -507,44 +513,70 @@ def c9():
 #   gravity: M_beam_end = -w L^2/12 * k ; lateral: sway = H h^3/(12 EI) * k
 #   *_closed_form twins assume axially rigid members (0.05-0.6 % apart from the stiffness value)
 # inputs: {"h_m": 4.0, "L_m": 6.0, "w_kN_m": 15.0, "H_kN": 20.0, "E_kN_m2": 30000000.0, "A_m2": 0.09, "I_m4": 0.001}
-def c10():
+def _portal(loads, udls):
+    """Single-bay portal frame, pinned bases: A(0,0) B(0,4) M(3,4) C(6,4) D(6,0)."""
+    h, L, E, A, I = 4.0, 6.0, 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (0.0, h), (L / 2, h), (L, h), (L, 0.0)]
+    members = [(0, 1, E, A, I), (1, 2, E, A, I), (2, 3, E, A, I), (3, 4, E, A, I)]
+    fixed = {0: (True, True, False), 4: (True, True, False)}
+    return _solve(nodes, members, fixed, loads=loads, udls=udls)
+
+
+def c10(p=0.0):
+    w, H = 15.0 + p, 20.0
+    grav = _portal([], {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
+    lat = _portal([(1, H, 0.0, 0.0)], {})
+    both = _portal([(1, H, 0.0, 0.0)],
+                   {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]})
     return [
-        q('gravity_M_beam_end', -31.138875540605476, 'kN*m', 1e-09),
-        q('gravity_M_beam_end_closed_form', -31.153846153846153, 'kN*m', 0.005),
-        q('gravity_M_midspan', 36.36112445939452, 'kN*m', 1e-09),
-        q('gravity_R_Ay', 45.0, 'kN', 1e-09),
-        q('gravity_R_Ax', 7.784718885151369, 'kN', 1e-09),
-        q('gravity_delta_midspan', -0.0038333353355758447, 'm', 1e-09),
-        q('lateral_M_col_top', 40.019221528111686, 'kN*m', 1e-09),
-        q('lateral_M_col_top_closed_form', 40.0, 'kN*m', 0.005),
-        q('lateral_sway', 0.012481887664801924, 'm', 1e-09),
-        q('lateral_sway_closed_form', 0.012444444444444445, 'm', 0.005),
-        q('lateral_R_Dy', 13.333333333333396, 'kN', 1e-09),
-        q('combined_R_Ax', -2.2200864968765543, 'kN', 1e-09),
-        q('combined_R_Ay', 31.666666666666615, 'kN', 1e-09),
-        q('combined_R_Dy', 58.333333333333385, 'kN', 1e-09),
+        q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
+        q('gravity_M_beam_end_closed_form', -31.153846153846153, 'kN*m', 5e-03),
+        q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
+        q('gravity_R_Ay', grav['R'][1], 'kN'),
+        q('gravity_R_Ax', grav['R'][0], 'kN'),
+        q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
+        q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
+        q('lateral_M_col_top_closed_form', 40.0, 'kN*m', 5e-03),
+        q('lateral_sway', lat['u'][3], 'm'),
+        q('lateral_sway_closed_form', 0.012444444444444445, 'm', 5e-03),
+        q('lateral_R_Dy', lat['R'][3 * 4 + 1], 'kN'),
+        q('combined_R_Ax', both['R'][0], 'kN'),
+        q('combined_R_Ay', both['R'][1], 'kN'),
+        q('combined_R_Dy', both['R'][3 * 4 + 1], 'kN'),
     ]
+
 
 # ============================================================ C11  Portal frame, fixed bases
 #   fixed-base portal: degree 3; slope-deflection closed form vs direct stiffness
 #   lateral: M_base = -H h/2 * k ; sway = H h^3/(24 EI) * k
 # inputs: {"h_m": 4.0, "L_m": 6.0, "w_kN_m": 15.0, "H_kN": 20.0, "E_kN_m2": 30000000.0, "A_m2": 0.09, "I_m4": 0.001}
-def c11():
+def c11(p=0.0):
+    """The same portal frame with fixed bases: the only change is theta at A and D."""
+    w, H = 15.0 + p, 20.0
+    h, L, E, A, I = 4.0, 6.0, 3.0e7, 0.09, 1.0e-3
+    nodes = [(0.0, 0.0), (0.0, h), (L / 2, h), (L, h), (L, 0.0)]
+    members = [(0, 1, E, A, I), (1, 2, E, A, I), (2, 3, E, A, I), (3, 4, E, A, I)]
+    fixed = {0: (True, True, True), 4: (True, True, True)}
+    udls = {1: [(0.0, 3.0, -w, -w)], 2: [(0.0, 3.0, -w, -w)]}
+    grav = _solve(nodes, members, fixed, udls=udls)
+    lat = _solve(nodes, members, fixed, loads=[(1, H, 0.0, 0.0)])
+    both = _solve(nodes, members, fixed, loads=[(1, H, 0.0, 0.0)], udls=udls)
     return [
-        q('gravity_M_beam_end', -33.71055707051032, 'kN*m', 1e-09),
-        q('gravity_M_beam_end_closed_form', -33.75, 'kN*m', 0.005),
-        q('gravity_M_col_base', 16.77639267627581, 'kN*m', 1e-09),
-        q('gravity_M_col_base_closed_form', 16.875, 'kN*m', 0.01),
-        q('gravity_M_midspan', 33.78944292948968, 'kN*m', 1e-09),
-        q('gravity_delta_midspan', -0.003447583106090118, 'm', 1e-09),
-        q('lateral_M_col_base', -24.09369883664374, 'kN*m', 1e-09),
-        q('lateral_M_col_base_closed_form', -24.0, 'kN*m', 0.005),
-        q('lateral_M_col_top', 16.015377906635678, 'kN*m', 1e-09),
-        q('lateral_sway', 0.0028597350903690486, 'm', 1e-09),
-        q('lateral_sway_closed_form', 0.0028444444444444446, 'm', 0.005),
-        q('combined_R_Ax', 2.5944682508766768, 'kN', 1e-09),
-        q('combined_R_Ay', 39.671928959052885, 'kN', 1e-09),
+        q('gravity_M_beam_end', _sec(grav, 1, 0.0, 'right')[2], 'kN*m'),
+        q('gravity_M_beam_end_closed_form', -33.75, 'kN*m', 5e-03),
+        q('gravity_M_col_base', _sec(grav, 0, 0.0, 'right')[2], 'kN*m'),
+        q('gravity_M_col_base_closed_form', 16.875, 'kN*m', 5e-03),
+        q('gravity_M_midspan', _sec(grav, 1, 3.0, 'left')[2], 'kN*m'),
+        q('gravity_delta_midspan', _defl(grav, 1, 3.0), 'm'),
+        q('lateral_M_col_base', _sec(lat, 0, 0.0, 'right')[2], 'kN*m'),
+        q('lateral_M_col_base_closed_form', -24.0, 'kN*m', 5e-03),
+        q('lateral_M_col_top', _sec(lat, 0, 4.0, 'right')[2], 'kN*m'),
+        q('lateral_sway', lat['u'][3], 'm'),
+        q('lateral_sway_closed_form', 0.0028444444444444446, 'm', 5e-03),
+        q('combined_R_Ax', both['R'][0], 'kN'),
+        q('combined_R_Ay', both['R'][1], 'kN'),
     ]
+
 
 # ============================================================ C12  Gable frame, pinned bases
 #   gable frame, pinned bases, 11 free DOF; direct stiffness only
