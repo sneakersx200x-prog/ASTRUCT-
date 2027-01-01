@@ -5590,8 +5590,8 @@ const Map<String, String> _ar = {
       'تقدير هندسي: طرف البسطة ركيزة، فالعزم هناك سالب',
   'reference p.27, S2 Cantilever: practice, not a code clause':
       'مرجع ص.27، ⁦S2⁩ كابولي: عارف، مش بند كود',
-  'the beam engine: designBeam, ECP 203 ch.4':
-      'محرك الكمرات: ⁦designBeam⁩، الكود المصري 203 باب 4',
+  'the beam design, ECP 203 ch.4':
+      'تصميم الكمرة، الكود المصري 203 باب 4',
   'the geometry of a saw-tooth soffit': 'هندسة سقف مسنن',
   '2 phi 10 per step, reference p.187 (practice)':
       'سيخان 10 لكل درجة، مرجع ص.187 (عارف)',

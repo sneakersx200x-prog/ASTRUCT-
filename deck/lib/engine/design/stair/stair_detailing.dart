@@ -2064,7 +2064,11 @@ class StairDetailer {
                     'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN at '
                     '${landingBeamDesign.section}. Deepen the beam or shorten the '
                     'stair width it spans',
-          source: tr('the beam engine: designBeam, ECP 203 ch.4'),
+          // A page, not a function: `designBeam` is the name of the code
+          // that runs, and an engineer reading a clause source is being told
+          // where in the code the rule is, not which function in this app
+          // calls it.
+          source: tr('the beam design, ECP 203 ch.4'),
         ),
       );
     }
