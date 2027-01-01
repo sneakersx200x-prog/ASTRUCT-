@@ -985,6 +985,23 @@ const Map<String, String> _ar = {
   // reached an Arabic screen in English: the key is the row's name and the
   // note is what makes the number checkable.
   'Top face utilisation': 'استغلال الوجه العلوي',
+  // The four beam rows that printed the "not translated" marker on an Arabic
+  // screen: they had no note at all, in either language.
+  'the sagging moment at midspan against what the bottom face carries at its '
+          'own depth':
+      'عزم موجب في منتصف البحر مقابل ما يحمله الوجه السفلي عند عمقه هو',
+  'the hogging moment at the support against what the top face carries at its '
+          'own depth, and that depth is the shorter of the two because the top '
+          'bars sit on a bar':
+      'عزم سالب عند الارتكاز مقابل ما يحمله الوجه العلوي عند عمقه هو، والعمق ده '
+          'أقصر الاتنين لأن الحديد العلوي قاعد على سيخ تحته',
+  'the shear stress against the ceiling Eq 4-27 sets: above it the concrete is '
+          'what fails, and no stirrup spacing saves the section':
+      'إجهاد القص مقابل السقف اللي بتحدده المعادلة ٤-٢٧: فوقه الخرسانة هي اللي '
+          'بتنهار، ومفيش تباعد كانة بينقذ القطاع',
+  'the steel the section holds against the most the clause allows in the same '
+          'section':
+      'الحديد اللي القطاع شايله مقابل أقصى اللي البند بيسمح بيه في نفس القطاع',
   'no printed top bars, so there is no ratio to print':
       'مفيش حديد علوي مطبوع، فمفيش نسبة تتطبع',
   'the hogging moment over what the printed top bars carry at d = '

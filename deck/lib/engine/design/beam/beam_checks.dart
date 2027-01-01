@@ -152,6 +152,8 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
       limit: r.muLimBottom,
       unit: 'kNm',
       source: const SourceRef.method('the section capacity at the bottom face'),
+      noteKey: 'the sagging moment at midspan against what the bottom face '
+          'carries at its own depth',
     ),
     row(
       id: 'flexure_hogging',
@@ -160,6 +162,9 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
       limit: r.muLimTop,
       unit: 'kNm',
       source: const SourceRef.method('the section capacity at the top face'),
+      noteKey: 'the hogging moment at the support against what the top face '
+          'carries at its own depth, and that depth is the shorter of the two '
+          'because the top bars sit on a bar',
     ),
     // Eq 4-27's ceiling: above it the concrete is the failure, and no stirrup
     // spacing saves the section.
@@ -170,6 +175,8 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
       limit: r.qUmax,
       unit: 'N/mm2',
       source: const SourceRef.code('Eq 4-27'),
+      noteKey: 'the shear stress against the ceiling Eq 4-27 sets: above it the '
+          'concrete is what fails, and no stirrup spacing saves the section',
     ),
     // No stirrup-spacing row. The design applies MIN(sCalc, sMax), so a row
     // comparing sCalc with sMax reports a failure on every beam that needs less
@@ -240,6 +247,8 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
       limit: r.steelLimitMm2,
       unit: 'mm2',
       source: const SourceRef.method('the steel the section holds'),
+      noteKey: 'the steel the section holds against the most the clause allows '
+          'in the same section',
     ),
     // Torsion carries the engine's own verdict: a refused torsion design is not
     // a comparison this file may judge.
