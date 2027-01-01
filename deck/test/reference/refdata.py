@@ -257,7 +257,7 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C16', 'C17', 'C18'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C13', 'C14', 'C16', 'C17', 'C18'}
 
 # Every case that does NOT compute says why. Three kinds, because they mean
 # three different things to whoever reads the count:
@@ -272,12 +272,8 @@ NOT_COMPUTED = {
             'the solver has no end release: every member is rigidly jointed, so a pin-jointed truss would carry bending at its joints'),
     'C09': ('capability',
             'the same missing end release, needed on all four bars of the cross-braced panel'),
-    'C13': ('capability',
-            'a three-hinged arch needs a moment release at the crown, and _solve has no release'),
     'C19': ('capability',
             'a three-bar truss needs axial-only members, which is the same end release C08 needs'),
-    'C14': ('route',
-            'the two-hinged arch needs the unit-load integral over the true arc; the integration is not written yet'),
 }
 
 # ============================================================ C01  Simply supported beam, central point load
@@ -661,39 +657,130 @@ def c12(p=0.0):
     ]
 
 
+# ============================================================ the arch integrals
+# Both arch cases need the same five integrals on the TRUE arc, ds = sqrt(1+y'^2) dx,
+# so they are written once here: 8-point Gauss on `panels` panels, the same scheme
+# the reference document used to produce its own four integral values.
+_GAUSS8_X = [-0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498,
+             0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363]
+_GAUSS8_W = [0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.3626837833783620,
+             0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763]
+
+
+def _arch(L, h, P, EI, EA, panels=4000):
+    """A parabolic arch y = 4h x(L-x)/L^2 with a vertical load P at the crown.
+
+    Returns the two-hinged thrust H (compatibility at the springings), the
+    section-force functions of both arch types, and the crown deflection of each,
+    all integrated over the true arc length. The three-hinged arch is statically
+    determinate: its H = P L/(4h) and its moment is M0 - H y, with no integral.
+    """
+    def y(x):
+        return 4.0 * h * x * (L - x) / (L * L)
+
+    def yp(x):
+        return 4.0 * h * (L - 2.0 * x) / (L * L)
+
+    def M0(x):
+        return P / 2.0 * x if x <= L / 2 else P / 2.0 * (L - x)
+
+    def V0(x):
+        return P / 2.0 if x < L / 2 else -P / 2.0
+
+    i1 = i2 = i3 = i4 = 0.0
+    for k in range(panels):
+        a, b = L * k / panels, L * (k + 1) / panels
+        for g in range(8):
+            x = a + (b - a) * (_GAUSS8_X[g] + 1) / 2
+            w = _GAUSS8_W[g] * (b - a) / 2
+            yy, ypp = y(x), yp(x)
+            dsd = (1.0 + ypp * ypp) ** 0.5
+            ct, st = 1.0 / dsd, ypp / dsd
+            m, v = M0(x), V0(x)
+            i1 += w * yy * yy / EI * dsd
+            i2 += w * m * yy / EI * dsd
+            i3 += w * ct * ct / EA * dsd
+            i4 += w * v * st * ct / EA * dsd
+    H = (i2 - i4) / (i1 + i3)
+    H3 = P * L / (4.0 * h)
+
+    def delta(Hx, Hu=0.0):
+        """Crown deflection by the unit-load theorem, bending plus axial, on the
+        true arc. Hu is the thrust the unit crown load itself carries: zero for
+        the two-hinged arch, whose unit-load system is the simply supported
+        primary, and L/(4h) for the three-hinged arch, which is determinate and
+        so takes its unit-load system from itself. The integral comes out
+        positive downward; the reference stores downward as negative, so the
+        sign is applied once, here."""
+        db = da = 0.0
+        for k in range(panels):
+            a, b = L * k / panels, L * (k + 1) / panels
+            for g in range(8):
+                x = a + (b - a) * (_GAUSS8_X[g] + 1) / 2
+                w = _GAUSS8_W[g] * (b - a) / 2
+                yy, ypp = y(x), yp(x)
+                dsd = (1.0 + ypp * ypp) ** 0.5
+                ct, st = 1.0 / dsd, ypp / dsd
+                m, v = M0(x), V0(x)
+                db += w * (m - Hx * yy) * (m / P - Hu * yy) / EI * dsd
+                da += w * (-(Hx * ct + v * st)) * (-(Hu * ct + (v / P) * st)) / EA * dsd
+        return -(db + da)
+
+    def section(x, Hx):
+        yy, ypp = y(x), yp(x)
+        dsd = (1.0 + ypp * ypp) ** 0.5
+        ct, st = 1.0 / dsd, ypp / dsd
+        return (M0(x) - Hx * yy, -(Hx * ct + V0(x) * st))
+
+    return dict(H=H, H3=H3, section=section, delta=delta, y=y, M0=M0)
+
+
 # ============================================================ C13  Three-hinged parabolic arch
 #   three-hinged parabolic arch, y = 4h x(L-x)/L^2: H = P L/(4h) = 100 kN
 #   M(x) = V_A x - H y ; M_crown = 0 (hinge) ; N_springing = -(H+V)/sqrt(2) ; N_crown = -H
 #   delta_crown: unit-load integral over the true arc (1e-4 tolerance)
 # inputs: {"L_m": 20.0, "rise_m": 5.0, "P_kN": 100.0, "EI_kNm2": 150000.0, "EA_kN": 3600000.0}
-def c13():
+def c13(p=0.0):
+    """Three-hinged parabolic arch: statically determinate, so H comes from
+    statics alone - no stiffness solve and no release are needed for the case
+    itself. The crown deflection is the same true-arc integral C14 uses."""
+    P = 100.0 + p
+    a = _arch(20.0, 5.0, P, 1.5e5, 3.6e6)
+    H = a['H3']
     return [
-        q('H', 100.0, 'kN', 1e-09),
-        q('V_A', 50.0, 'kN', 1e-09),
-        q('V_E', 50.0, 'kN', 1e-09),
-        q('M_at_x_2.5', -93.75, 'kN*m', 1e-09),
-        q('M_at_x_5', -125.0, 'kN*m', 1e-09),
-        q('M_at_crown_internal', 0.0, 'kN*m', 1e-09),
-        q('N_at_springing', -106.06601717798212, 'kN', 1e-09),
-        q('N_at_crown', -100.0, 'kN', 1e-09),
-        q('delta_crown', -0.013321250497208887, 'm', 0.0001),
+        q('H', H, 'kN'),
+        q('V_A', P / 2.0, 'kN'),
+        q('V_E', P / 2.0, 'kN'),
+        q('M_at_x_2.5', a['section'](2.5, H)[0], 'kN*m'),
+        q('M_at_x_5', a['section'](5.0, H)[0], 'kN*m'),
+        q('M_at_crown_internal', a['section'](10.0, H)[0], 'kN*m'),
+        q('N_at_springing', a['section'](0.0, H)[1], 'kN'),
+        q('N_at_crown', a['section'](10.0, H)[1], 'kN'),
+        q('delta_crown', a['delta'](H, 20.0 / (4.0 * 5.0)), 'm', 1e-4),
     ]
+
 
 # ============================================================ C14  Two-hinged parabolic arch
 #   two-hinged arch: H from the unit-load integral (one redundant)
 #   M(x) = V_A x - H y ; M_crown = V_A L/2 - H h ; N_crown = -H ; N_springing = -(H+V)/sqrt(2)
 # inputs: {"L_m": 20.0, "rise_m": 5.0, "P_kN": 100.0, "EI_kNm2": 150000.0, "EA_kN": 3600000.0}
-def c14():
+def c14(p=0.0):
+    """Two-hinged parabolic arch: H is the redundant, from the compatibility
+    integral at the springings over the true arc, bending plus axial."""
+    P = 100.0 + p
+    a = _arch(20.0, 5.0, P, 1.5e5, 3.6e6)
+    H = a['H']
     return [
-        q('H', 77.10533743816937, 'kN', 1e-09),
-        q('V_A', 50.0, 'kN', 1e-09),
-        q('M_at_x_2.5', -43.667925645995496, 'kN*m', 1e-09),
-        q('M_at_x_5', -39.14501539313517, 'kN*m', 1e-09),
-        q('M_at_crown_internal', 114.47331280915313, 'kN*m', 1e-09),
-        q('N_at_springing', -89.87704602753391, 'kN', 1e-09),
-        q('N_at_crown', -77.10533743816937, 'kN', 1e-09),
-        q('delta_crown', -0.0033573681875973802, 'm', 0.0001),
+        q('H', H, 'kN'),
+        q('V_A', P / 2.0, 'kN'),
+        q('M_at_x_2.5', a['section'](2.5, H)[0], 'kN*m'),
+        q('M_at_x_5', a['section'](5.0, H)[0], 'kN*m'),
+        q('M_at_crown_internal', a['section'](10.0, H)[0], 'kN*m'),
+        q('N_at_springing', a['section'](0.0, H)[1], 'kN'),
+        q('N_at_crown', a['section'](10.0, H)[1], 'kN'),
+        q('delta_crown', a['delta'](H), 'm', 1e-4),
     ]
+
 
 # ============================================================ C15  Two spans of unequal length
 #   two spans 6 + 9 m: M_B = -w(L1^3+L2^3)/(8(L1+L2)) = -78.75
