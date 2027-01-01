@@ -1399,6 +1399,12 @@ class BuildingModel {
   /// The runs of one line: the supports split where the project took a span
   /// out. No gap, one run - the line it always was.
   List<List<ColumnNode>> _runsOf(List<ColumnNode> supports, bool alongX, int gridIndex) {
+    // A line with no column on it has no support, so it has no beam: a beam
+    // rests on a column and on nothing else. It used to read `supports.first`
+    // and throw `Bad state: No element` instead - one column on a two-by-two
+    // grid was enough to take the whole plan page down, because the line next
+    // to the column has no columns on it.
+    if (supports.isEmpty) return const <List<ColumnNode>>[];
     final List<(bool, int, int)>? gaps = beamGaps;
     if (gaps == null || gaps.isEmpty) return <List<ColumnNode>>[supports];
     final List<List<ColumnNode>> runs = <List<ColumnNode>>[];
