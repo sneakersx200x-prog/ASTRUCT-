@@ -6,13 +6,13 @@
 // "the app does not save" or "adding a project does nothing". Every number the
 // app reads from a text field goes through here.
 
+import 'package:astruct/l10n/digit_sets.dart';
+
 // The Arabic-Indic set, not the ASCII one. The constant held '0123456789'
 // while the comment above said ٠١٢٣٤٥٦٧٨٩: every digit he typed on an Arabic
 // keyboard fell through unchanged, `double.tryParse` answered null, and the
 // field read as empty. ASCII digits still pass: they are not in this set, so
 // they are written out as they came.
-const String _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
-const String _extendedIndic = '۰۱۲۳۴۵۶۷۸۹';
 
 /// The ASCII form of a number typed in any of the digit sets an Arabic keyboard
 /// can produce, with the separators it can produce mapped to the ones Dart
@@ -21,12 +21,12 @@ String normalizeNumberText(String raw) {
   final out = StringBuffer();
   for (final rune in raw.runes) {
     final ch = String.fromCharCode(rune);
-    final a = _arabicIndic.indexOf(ch);
+    final a = arabicIndicDigits.indexOf(ch);
     if (a >= 0) {
       out.write(a);
       continue;
     }
-    final e = _extendedIndic.indexOf(ch);
+    final e = extendedIndicDigits.indexOf(ch);
     if (e >= 0) {
       out.write(e);
       continue;
