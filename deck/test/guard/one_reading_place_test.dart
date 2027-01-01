@@ -15,6 +15,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/pump_app.dart';
+
 import 'package:astruct/data/reference_project.dart' show referenceProject;
 import 'package:astruct/engine/results/project_reading.dart' show readingRuns;
 import 'package:astruct/shell/app_shell.dart';
@@ -67,19 +69,7 @@ void main() {
     )
       ..openProject(referenceProject(name: 'reference'))
       ..navId = 'reports';
-    await tester.pumpWidget(
-      AppScope(
-        state: s,
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: MaterialApp(
-            theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
-            debugShowCheckedModeBanner: false,
-            home: const AppShell(),
-          ),
-        ),
-      ),
-    );
+    await pumpAppShell(tester, s);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
