@@ -46,6 +46,8 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
     required SourceRef source,
     bool atMost = true,
     String noteEn = '',
+    String noteKey = '',
+    List<String> noteArgs = const <String>[],
   }) => Check(
     id: id,
     elementId: elementId,
@@ -56,6 +58,8 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
     verdict: verdictAgainst(value: value, limit: limit, atMost: atMost),
     source: source,
     noteEn: noteEn,
+    noteKey: noteKey,
+    noteArgs: noteArgs,
     atMost: atMost,
   );
 
@@ -163,22 +167,57 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
     // always fails, is not a comparison: the design's own spacing is a fact
     // about the section, not a check of it.
     // The reaction against what the support's loaded area carries.
-    row(
+    // A row standing on a width the app assumed is a REVIEW even when the
+    // comparison inside it holds: the number is the app's, not the engineer's,
+    // and the verdict changes when the width is entered. The page carried that
+    // rule and this list did not, so the same bearing read REVIEW on the page
+    // and PASS in the tab - one question with two verdicts, which is how the
+    // card came to count a set the page did not show.
+    Check(
       id: 'bearing',
-      name: 'Bearing at the support',
+      elementId: elementId,
+      nameKey: 'Bearing at the support',
       value: bearing?.reactionKN,
       limit: bearing?.capacityKN,
       unit: 'kN',
+      verdict: bearing == null
+          ? CheckVerdict.notComputed
+          : r.supportWidthAssumed
+          ? CheckVerdict.review
+          : verdictAgainst(
+              value: bearing.reactionKN,
+              limit: bearing.capacityKN,
+              atMost: true,
+            ),
       source: const SourceRef.method(
         'the loaded area against the area that resists it',
       ),
+      atMost: true,
+      noteKey: bearing == null
+          ? 'cl 4-2-4-1: not checked, the support width is not entered'
+          : r.supportWidthAssumed
+          ? 'cl 4-2-4-1: the reaction at the support against the concrete '
+                'bearing capacity, on {0} mm assumed from the column: the '
+                'verdict changes when the width is entered'
+          : 'cl 4-2-4-1: the reaction at the support against the concrete '
+                'bearing capacity',
+      noteArgs: bearing != null && r.supportWidthAssumed
+          ? <String>[r.supportWidthMm.toStringAsFixed(0)]
+          : const <String>[],
     ),
     // The unbraced length against the limit the section's own proportions give.
     row(
       id: 'lateral',
-      name: 'Lateral restraint of the compression face',
+      // The page's own label for this row, kept as the one name it has: the
+      // tab and the page read the same list now, so they cannot carry two.
+      name: 'Lateral stability',
       value: lateral?.unbracedMm,
       limit: lateral?.limitMm,
+      noteKey: lateral == null
+          ? 'cl 6-3-1-7: not checked, the unbraced lateral length is not held'
+          : 'cl 6-3-1-7: the unbraced length of the compression zone against '
+                'the clause limit, {0}',
+      noteArgs: lateral == null ? const <String>[] : <String>[lateral.term],
       unit: 'mm',
       source: SourceRef.method(lateral?.term ?? 'the unbraced length'),
     ),

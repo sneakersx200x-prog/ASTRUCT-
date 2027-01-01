@@ -10,6 +10,7 @@ import '../../engine/design/beam/beam_engine.dart';
 import '../../engine/design/beam/beam_checks.dart';
 import '../../engine/design/beam/beam_deflection_for_line.dart';
 import '../../engine/results/check.dart';
+import '../../engine/results/source_ref.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/input/tools/bar_schedule.dart';
@@ -39,12 +40,164 @@ import '../../widgets/gap_name.dart';
 /// The rows the page and the verification tab both count for one beam: the
 /// member's own checks plus the deflection row the tab adds beside them.
 List<Check> beamRowsFor(BeamLineDesign design, String name) => <Check>[
-  ...beamChecks(design.design.result!),
+  ...beamChecks(design.design.result!, elementId: name),
   beamDeflectionCheck(spans: design.deflections, elementId: name),
+  // The rows the page asks of the section and the engine's own list does not
+  // carry: the moment the section actually carries against the moment it was
+  // designed for, the balanced limit, and the crack width. The page built these
+  // by hand, so the tab, the card and the page were three sets of rows for one
+  // member - the card counted the tab's nine while the page showed a failure
+  // the nine did not contain. One list is the fix, and this is that list.
+  Check(
+    nameKey: 'Moment capacity',
+    value: design.design.muCarriedKNm,
+    limit: design.design.muKNm,
+    unit: 'kNm',
+    verdict: design.design.momentCapacityAdequate
+        ? CheckVerdict.pass
+        : CheckVerdict.fail,
+    source: const SourceRef.code('4-2-1-2-3'),
+    id: 'moment-capacity',
+    elementId: name,
+    // The utilisation is printed only where it is close enough to matter: a
+    // beam on its limit is a decision the reader has to see.
+    noteKey: design.design.muKNm <= 0
+        ? 'the moment the section carries, over the moment it was designed for'
+        : design.design.muCarriedKNm < 1.05 * design.design.muKNm
+        ? 'the moment the section carries, over the moment it was designed '
+              'for · utilisation {0}%'
+        : 'the moment the section carries, over the moment it was designed for',
+    noteArgs: design.design.muKNm <= 0 ||
+            design.design.muCarriedKNm >= 1.05 * design.design.muKNm
+        ? const <String>[]
+        : <String>[
+            (100 * design.design.muKNm / design.design.muCarriedKNm)
+                .toStringAsFixed(0),
+          ],
+  ),
+  Check(
+    nameKey: 'Balanced limit',
+    value: design.design.muLimKNm,
+    limit: design.design.muKNm,
+    unit: 'kNm',
+    verdict: design.design.insideBalancedLimit
+        ? CheckVerdict.pass
+        : CheckVerdict.fail,
+    source: const SourceRef.code('4-2-1-2-3'),
+    id: 'balanced-limit',
+    elementId: name,
+    noteKey: 'the balanced limit of the section as detailed, over the design '
+        'moment: over-reinforcement',
+  ),
+  ...crackCardChecksOrRefusal(design.design.crack),
 ];
+
+/// The order a reader wants: what the section carries first, then the details
+/// of how it carries it, then the checks that are about the member rather than
+/// the section. One order for the page and the tab, because they are one list.
+///
+/// Ids the order does not name keep their place after the named ones, in the
+/// order the engine produced them, so a row added later is never dropped.
+List<Check> beamRowsInReadingOrder(List<Check> rows) {
+  const List<String> order = <String>[
+    'moment-capacity',
+    'balanced-limit',
+    'steel-max',
+    'sagging',
+    'hogging',
+    'shear',
+    'torsion',
+    'lateral',
+    'bearing',
+    'deflection',
+  ];
+  int rank(Check c) {
+    final int i = order.indexOf(c.id);
+    return i < 0 ? order.length : i;
+  }
+
+  final List<Check> out = List<Check>.of(rows);
+  final Map<Check, int> seen = <Check, int>{
+    for (int i = 0; i < rows.length; i++) rows[i]: i,
+  };
+  out.sort((Check a, Check b) {
+    final int r = rank(a).compareTo(rank(b));
+    return r != 0 ? r : seen[a]!.compareTo(seen[b]!);
+  });
+  return out;
+}
+
+/// The demand against its limit, in the words the page has always printed.
+///
+/// The decimals are the page's own habits: a moment to a tenth, a crack width
+/// to three places, a length or a force in whole numbers when it is whole. One
+/// formatter, so a row does not print one way here and another way in the tab.
+String beamRowValue(Check c) {
+  final double? v = c.value;
+  if (v == null) return '';
+  final String value = beamNumber(v);
+  if (c.limit == null) return c.unit.isEmpty ? value : '$value ${c.unit}';
+  return '$value / ${beamNumber(c.limit!)} ${c.unit}';
+}
+
+String beamNumber(double v) => v == v.roundToDouble()
+    ? v.toStringAsFixed(0)
+    : (v.abs() < 1 ? v.toStringAsFixed(3) : v.toStringAsFixed(1));
 
 int beamRowsNotPassing(List<Check> rows) =>
     rows.where((Check c) => c.verdict != CheckVerdict.pass).length;
+
+/// The member's verdict, computed from its rows and never stated beside them.
+///
+/// The card used to print the fixed claim «كل الفحوصات عدّت» as its name over
+/// the count of the rows that did not pass, so a beam with three such rows
+/// printed the claim directly above the number three - a verdict wrong in the
+/// reassuring direction, and the reader stops at the big sentence. The sentence
+/// now comes from the rows, and when it is not all-pass it names how many of
+/// each kind, so the sentence and the number describe one set.
+///
+/// What counts as "not passing" is every verdict that is not pass: a REVIEW row
+/// and a NOT COMPUTED row are not passes. The kinds are printed apart because
+/// one review and one fail are not the same news.
+({String name, String value, CheckVerdict verdict}) beamVerdictFor(
+  List<Check> rows,
+) {
+  if (rows.isEmpty) {
+    return (
+      name: tr('Not computed'),
+      value: tr('no row is computed for this beam'),
+      verdict: CheckVerdict.notComputed,
+    );
+  }
+  final int fail = rows.where((Check c) => c.verdict == CheckVerdict.fail).length;
+  final int review =
+      rows.where((Check c) => c.verdict == CheckVerdict.review).length;
+  final int missing =
+      rows.where((Check c) => c.verdict == CheckVerdict.notComputed).length;
+  final int notPassing = fail + review + missing;
+  if (notPassing == 0) {
+    return (
+      name: tr('All checks pass'),
+      value: trf('{0} rows, every one of them a pass',
+          <String>['${rows.length}']),
+      verdict: CheckVerdict.pass,
+    );
+  }
+  final List<String> kinds = <String>[
+    // The same words the rows print, from the verdict itself: the card said
+    // «راسب» where the row it counts says «فشل», one state with two words on
+    // one page.
+    if (fail > 0) '$fail ${CheckVerdict.fail.label()}',
+    if (review > 0) '$review ${CheckVerdict.review.label()}',
+    if (missing > 0) '$missing ${CheckVerdict.notComputed.label()}',
+  ];
+  return (
+    name: trf('{0} of {1} rows do not pass',
+        <String>['$notPassing', '${rows.length}']),
+    value: kinds.join(' · '),
+    verdict: CheckVerdict.fail,
+  );
+}
 
 /// The bars of one beam line as they are actually laid out.
 ///
@@ -182,7 +335,6 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final List<Check> beamRows = design?.design.result == null
         ? const <Check>[]
         : beamRowsFor(design!, line.name);
-    final int rowsNotPassing = beamRowsNotPassing(beamRows);
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
     final String? refusal = refusalKey == null
         ? null
@@ -192,8 +344,6 @@ class _BeamsScreenState extends State<BeamsScreen> {
     // against its limit, and the reaction against the concrete's bearing. The
     // engine has computed both since it was written; the page never showed
     // either, so the only reader of the two checks was a test.
-    final LateralSlenderness? lateral = design?.design.result?.lateral;
-    final BearingAtSupport? bearing = design?.design.result?.bearing;
 
     return DesignScreen(
       titleEn: 'Beams',
@@ -253,16 +403,26 @@ class _BeamsScreenState extends State<BeamsScreen> {
         SectionCard(
           title: tr('This beam'),
           subtitle: tr('one verdict for every row it is checked on'),
-          child: CheckRow(
-            name: tr('All checks pass'),
-            value: design == null
-                ? tr('Not computed')
-                : '$rowsNotPassing ${tr('rows not passing')}',
-            verdict: design == null
-                ? tr('Not computed')
-                : (rowsNotPassing == 0
-                      ? tr(CheckVerdict.pass.en)
-                      : tr(CheckVerdict.fail.en)),
+          child: Builder(
+            builder: (BuildContext c) {
+              if (design == null) {
+                return CheckRow(
+                  name: tr('Not computed'),
+                  value: tr('no row is computed for this beam'),
+                  verdict: CheckVerdict.notComputed.label(),
+                );
+              }
+              // The sentence, the count and the colour all come from the rows
+              // the verification tab lists. Nothing on this card is written by
+              // hand, so it cannot claim a pass over a row that did not.
+              final ({String name, String value, CheckVerdict verdict}) v =
+                  beamVerdictFor(beamRows);
+              return CheckRow(
+                name: v.name,
+                value: v.value,
+                verdict: v.verdict.label(),
+              );
+            },
           ),
         ),
         // The crack width the design already computes, and printed nowhere:
@@ -339,119 +499,18 @@ class _BeamsScreenState extends State<BeamsScreen> {
                     // questions, and a reader who sees one PASS beside a
                     // capacity under its demand is reading a verdict on a
                     // question nobody asked.
-                    CheckRow(
-                      name: tr('Moment capacity'),
-                      value: '${design.design.muCarriedKNm.toStringAsFixed(1)}'
-                          ' / ${design.design.muKNm.toStringAsFixed(1)} kNm',
-                      verdict: design.design.momentCapacityAdequate
-                          ? tr('PASS')
-                          : tr('FAIL'),
-                      verdictColor: design.design.momentCapacityAdequate
-                          ? null
-                          : t.rose,
-                      note: design.design.muKNm <= 0
-                          ? tr('the moment the section carries, over the '
-                              'moment it was designed for')
-                          // A section carrying 82.9 against 82.6 is a number,
-                          // and the engineer should not have to divide it: at
-                          // or under 105 per cent the row says the utilisation
-                          // out loud, because a beam on its limit is a decision
-                          // the reader has to see.
-                          : design.design.muCarriedKNm <
-                                  1.05 * design.design.muKNm
-                              ? trf('the moment the section carries, over the '
-                                  'moment it was designed for · utilisation {0}%',
-                                  <String>[
-                                    (100 *
-                                            design.design.muKNm /
-                                            design.design.muCarriedKNm)
-                                        .toStringAsFixed(0),
-                                  ])
-                              : tr('the moment the section carries, over the '
-                                  'moment it was designed for'),
-                    ),
-                    CheckRow(
-                      name: tr('Balanced limit'),
-                      value: '${design.design.muLimKNm.toStringAsFixed(1)}'
-                          ' / ${design.design.muKNm.toStringAsFixed(1)} kNm',
-                      verdict: design.design.insideBalancedLimit
-                          ? tr('PASS')
-                          : tr('FAIL'),
-                      verdictColor: design.design.insideBalancedLimit
-                          ? null
-                          : t.rose,
-                      note: tr('the balanced limit of the section as '
-                          'detailed, over the design moment: over-reinforcement'),
-                    ),
-                    // Two checks, not two details: a beam that is not held
-                    // against lateral movement is not a beam with a footnote.
-                    // They sit with the section's own rows, above the crack,
-                    // because they are asked of the section the design landed
-                    // on and they can refuse it.
-                    CheckRow(
-                      name: tr('Lateral stability'),
-                      // No number where no check was made: a blank beside
-                      // REVIEW reads as a check with nothing to say, and a zero
-                      // reads as a pass.
-                      value: lateral == null
-                          ? ''
-                          : '${lateral.unbracedMm.toStringAsFixed(0)}'
-                                ' / ${lateral.limitMm.toStringAsFixed(0)} mm',
-                      verdict: lateral == null
-                          ? tr('REVIEW')
-                          : (lateral.ok ? tr('PASS') : tr('FAIL')),
-                      verdictColor: lateral == null
-                          ? t.warn
-                          : (lateral.ok ? null : t.rose),
-                      note: lateral == null
-                          ? tr('cl 6-3-1-7: not checked, the unbraced lateral '
-                              'length is not held')
-                          : trf('cl 6-3-1-7: the unbraced length of the '
-                              'compression zone against the clause limit, {0}',
-                              <String>[lateral.term]),
-                    ),
-                    CheckRow(
-                      name: tr('Bearing at the support'),
-                      value: bearing == null
-                          ? ''
-                          : '${bearing.reactionKN.toStringAsFixed(1)}'
-                                ' / ${bearing.capacityKN.toStringAsFixed(1)} kN',
-                      verdict: bearing == null || (design.design.result?.supportWidthAssumed ?? false)
-                          ? tr('REVIEW')
-                          : (bearing.ok ? tr('PASS') : tr('FAIL')),
-                      verdictColor: bearing == null
-                          ? t.warn
-                          : (bearing.ok && !(design.design.result?.supportWidthAssumed ?? false)
-                              ? null
-                              : t.warn),
-                      // A row standing on an assumed width is a REVIEW even
-                      // when the comparison inside it holds: the number is the
-                      // app's, not the engineer's, and the note names the field
-                      // that settles it.
-                      note: bearing == null
-                          ? tr('cl 4-2-4-1: not checked, the support width is '
-                              'not entered')
-                          : (design.design.result?.supportWidthAssumed ?? false)
-                              ? trf('cl 4-2-4-1: the reaction at the support '
-                                  'against the concrete bearing capacity, on {0} '
-                                  'mm assumed from the column: the verdict '
-                                  'changes when the width is entered',
-                                  <String>[
-                                    (design.design.result?.supportWidthMm ?? 0).toStringAsFixed(0),
-                                  ])
-                              : tr('cl 4-2-4-1: the reaction at the support '
-                                  'against the concrete bearing capacity'),
-                    ),
-                    for (final Check c in crackCardChecksOrRefusal(design.design.crack))
+                    // One list, rendered. These are the same rows the card
+                    // above counts and the verification tab lists: the page
+                    // used to build five of them by hand, so the card counted
+                    // a set the reader was not looking at - «1 من 9» over a red
+                    // row. A verdict word is a claim over a set, and it is only
+                    // correct if it changes when a member of that set changes.
+                    for (final Check c in beamRowsInReadingOrder(beamRows))
                       CheckRow(
                         name: tr(c.nameKey),
                         // No number where none was computed: a zero beside
                         // «not computed» is read as the result.
-                        value: c.value == null
-                            ? ''
-                            : '${c.value!.toStringAsFixed(3)}'
-                                  '${c.limit == null ? '' : ' / ${c.limit!.toStringAsFixed(2)}'}'
-                                  ' ${c.unit}',
+                        value: beamRowValue(c),
                         verdict: c.verdict.label(),
                         verdictColor: c.verdict.isFailure
                             ? t.rose
