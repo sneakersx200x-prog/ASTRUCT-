@@ -237,11 +237,22 @@ void _sameList(Map<String, int> found, String path, String what) {
     return;
   }
   final Map<String, int> known = <String, int>{};
+  // An entry with a count and no reason says "this cannot be decided" without
+  // saying which kind of undecidable it is - a template around a variable name,
+  // or a real reference the span cannot be closed around. The two need
+  // different work, so the row carries its reason or it is not a row.
+  final List<String> unexplained = <String>[];
   for (final String line in File(path).readAsLinesSync()) {
     if (line.trim().isEmpty) continue;
     final List<String> parts = line.split('\t');
     known[parts[0]] = int.parse(parts[1]);
+    if (path.contains('undecidable') &&
+        (parts.length < 3 || parts[2].trim().isEmpty)) {
+      unexplained.add(parts[0]);
+    }
   }
+  expect(unexplained, isEmpty,
+      reason: 'an undecidable entry with no reason: ${unexplained.join(' | ')}');
   final List<String> added = <String>[
     for (final String k in found.keys)
       if (!known.containsKey(k)) '$k\t${found[k]}',

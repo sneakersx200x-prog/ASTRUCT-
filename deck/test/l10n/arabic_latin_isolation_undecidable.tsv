@@ -1,9 +1,9 @@
-lib/engine/design/beam/beam_engine.dart :: 'inside the $cap mm maximum (cl 4-2-2-1-6-و)'	1
-lib/engine/design/slab/ribbed_slab.dart :: 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '	1
-lib/engine/design/slab/ribbed_slab.dart :: 'shift of cl 4-2-5-4 item أ (⁣ mm at an '	1
-lib/engine/design/slab/slab_clause_checks.dart :: 'بيحطها للأسياخ ${bentUp ? '	1
-lib/engine/design/walls/wall_engine.dart :: ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ⁣ mm2 inside the critical region (0.2 per cent of its section) and ⁣ mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'	1
-lib/engine/input/covers/cover_governs.dart :: 'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '	1
-lib/engine/input/project/soil_layers.dart :: '} في الجسة $bestHole من '	1
-lib/engine/input/project/soil_layers.dart :: 'الحاكم: ${bestKind?.labelAr ?? '	1
-lib/screens/inputs_screen.dart :: 'ناقص: $missingCovers'	1
+lib/engine/design/beam/beam_engine.dart :: 'inside the $cap mm maximum (cl 4-2-2-1-6-و)'	1	the Latin run is a Dart interpolation ($cap) inside a template; it is a variable name, not a reference the reader sees
+lib/engine/design/slab/ribbed_slab.dart :: 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '	1	a clause label (cl, p.) sits beside an interpolation in the same span, and the scan cannot separate them: the label belongs to the reader
+lib/engine/design/slab/ribbed_slab.dart :: 'shift of cl 4-2-5-4 item أ (⁣ mm at an '	1	a clause item (cl 4-2-5-4 item) and an isolated number share the span; the Latin is the label, the number is already isolated
+lib/engine/design/slab/slab_clause_checks.dart :: 'بيحطها للأسياخ ${bentUp ? '	1	the span is cut mid-expression by the interpolation ${bentUp ...}; what precedes it is Arabic and what follows is Dart
+lib/engine/design/walls/wall_engine.dart :: ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ⁣ mm2 inside the critical region (0.2 per cent of its section) and ⁣ mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'	1	a clause number (6-8-3-3-3) inside a sentence that also carries interpolated areas; the reference is real and the span cannot be closed around it
+lib/engine/input/covers/cover_governs.dart :: 'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '	1	the span ends inside a Dart expression (.where((c) => ...); there is no closing text to isolate
+lib/engine/input/project/soil_layers.dart :: '} في الجسة $bestHole من '	1	the span is a template fragment around $bestHole; the Latin is the variable name
+lib/engine/input/project/soil_layers.dart :: 'الحاكم: ${bestKind?.labelAr ?? '	1	the span is a template fragment around ${bestKind?.labelAr}; the Latin is the variable name
+lib/screens/inputs_screen.dart :: 'ناقص: $missingCovers'	1	the Latin is a Dart variable name ($missingCovers) and the Arabic is a label; nothing is printed in Latin
