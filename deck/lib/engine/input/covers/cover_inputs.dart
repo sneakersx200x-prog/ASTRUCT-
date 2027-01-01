@@ -103,7 +103,6 @@ class CoverField {
     this.plasterType = PlasterType.none,
     this.aggregate = AggregateType.carbonate,
     this.fireHours = 2,
-    this.exposure,
   });
 
   final String key;
@@ -132,9 +131,6 @@ class CoverField {
   /// half the buildings.
   final AggregateType aggregate;
   final double fireHours;
-
-  /// The exposure class the durability value was read for, when one has been.
-  final ExposureClass? exposure;
 
   /// The durability cover for this member's exposure class. Zero means the value
   /// has not been read off the table yet, and then no durability verdict is
@@ -222,7 +218,6 @@ class CoverInputs {
     this.beamWidthMm = kBeamWidthMm,
     this.columnLeastDimensionMm = kColumnLeastDimensionMm,
     this.slabThicknessMm = kSlabThicknessMm,
-    this.exposure = ExposureClass.carbonation,
     this.durabilityCoverMm = 0,
     this.durabilityCondition,
     this.fireHours = 2,
@@ -295,10 +290,14 @@ class CoverInputs {
   final double columnLeastDimensionMm;
   final double slabThicknessMm;
 
-  /// The durability table: the class selects which range applies, and
-  /// [durabilityCoverMm] is the value read off that table for this member.
-  /// Zero means it has not been read yet.
-  final ExposureClass exposure;
+  /// The durability table: [durabilityCoverMm] is the value read off that
+  /// table for this member. Zero means it has not been read yet.
+  ///
+  /// The class that value was read for used to live here too, defaulting to
+  /// `carbonation` when the project had chosen none. It fed one sentence
+  /// ([durabilityLine]) that nothing in `lib` or `test` called, so the only
+  /// thing the default could do was name a class nobody chose. Removed with
+  /// the sentence.
   final double durabilityCoverMm;
 
   /// The period the fire rows are checked at. Two hours is his default.
@@ -346,7 +345,6 @@ class CoverInputs {
       key: 'slab',
       aggregate: aggregate,
       fireHours: fireHours,
-      exposure: exposure,
       sourceCell: 'Inputs!C32',
       label: 'Slab cover',
       mm: slabMm,
@@ -363,7 +361,6 @@ class CoverInputs {
       key: 'beam',
       aggregate: aggregate,
       fireHours: fireHours,
-      exposure: exposure,
       sourceCell: 'Inputs!C33',
       label: 'Beam cover',
       mm: beamMm,
@@ -381,7 +378,6 @@ class CoverInputs {
       key: 'column',
       aggregate: aggregate,
       fireHours: fireHours,
-      exposure: exposure,
       sourceCell: 'Inputs!C34',
       label: 'Column cover',
       mm: columnMm,
@@ -398,7 +394,6 @@ class CoverInputs {
       key: 'footing',
       aggregate: aggregate,
       fireHours: fireHours,
-      exposure: exposure,
       sourceCell: 'Inputs!C35',
       label: 'Footing cover',
       mm: footingMm,
@@ -679,7 +674,6 @@ class CoverInputs {
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: columnLeastDimensionMm,
     slabThicknessMm: slabThicknessMm,
-    exposure: exposure,
     durabilityCoverMm: durabilityCoverMm,
     fireHours: fireHours,
     prestressed: prestressed,
@@ -713,7 +707,6 @@ class CoverInputs {
     columnLeastDimensionMm:
         columnLeastDimensionMm ?? this.columnLeastDimensionMm,
     slabThicknessMm: slabThicknessMm ?? this.slabThicknessMm,
-    exposure: exposure,
     durabilityCoverMm: durabilityCoverMm,
     fireHours: fireHours,
     prestressed: prestressed,
@@ -738,34 +731,8 @@ class CoverInputs {
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: columnLeastDimensionMm,
     slabThicknessMm: slabThicknessMm,
-    exposure: exposure,
     durabilityCoverMm: durabilityCoverMm,
     fireHours: hours,
-    prestressed: prestressed,
-    fireProtectivePaint: fireProtectivePaint,
-  );
-
-  CoverInputs withDurability(ExposureClass cls, double mm) => CoverInputs(
-    slabMm: slabMm,
-    beamMm: beamMm,
-    columnMm: columnMm,
-    footingMm: footingMm,
-    slabPlasterMm: slabPlasterMm,
-    beamPlasterMm: beamPlasterMm,
-    columnPlasterMm: columnPlasterMm,
-    footingPlasterMm: footingPlasterMm,
-    slabPlasterType: slabPlasterType,
-    beamPlasterType: beamPlasterType,
-    columnPlasterType: columnPlasterType,
-    footingPlasterType: footingPlasterType,
-    aggregate: aggregate,
-    beamContinuous: beamContinuous,
-    beamWidthMm: beamWidthMm,
-    columnLeastDimensionMm: columnLeastDimensionMm,
-    slabThicknessMm: slabThicknessMm,
-    exposure: cls,
-    durabilityCoverMm: mm,
-    fireHours: fireHours,
     prestressed: prestressed,
     fireProtectivePaint: fireProtectivePaint,
   );
@@ -780,25 +747,6 @@ class CoverInputs {
   /// whole point is that 25 mm is short of 40 mm at 2 hours.
   static String _tableRef(String number) =>
       '\u2066جدول\u2069 \u2066\u2066$number\u2069\u2069';
-
-  /// The durability line for one element: the class, the range the table
-  /// prints, the value the user read off it, and which of the two requirements
-  /// governs.
-  String durabilityLine(CoverField f) {
-    if (!f.durabilitySet) {
-      return '${f.label} durability: not set. The durability table prints '
-          '${exposure.label} ${exposure.printedRange}, and its own number is not '
-          'established in this tree yet, so the value is read off the printed copy '
-          'and no durability verdict is claimed until it is';
-    }
-    final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
-    final governing = f.durabilityGoverns ? 'durability' : 'fire';
-    return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
-        '(${exposure.label}, ${exposure.printedRange}) '
-        'against fire ${fire.toStringAsFixed(0)} mm '
-        '(${f.fireApplies ? f.tableName : 'no fire table applies to this member'}), '
-        'so $governing governs at ${f.governingCoverMm.toStringAsFixed(0)} mm';
-  }
 
   /// The measurement point, from the code's own sentence rather than the table,
   /// which does not name it.

@@ -216,7 +216,6 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v;
   }
 
-  final exposureName = choice('exposure', 'carbonation', 'exposure class');
   final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
 
   // The three choices that move a fire row. A project that has not made one
@@ -333,10 +332,6 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     prestressed:
         a.text('cover', 'prestressed', 'no') == 'yes' ||
         a.text('cover', 'prestressed', 'no') == 'true',
-    exposure: ExposureClass.values.firstWhere(
-      (e) => e.name == exposureName,
-      orElse: () => ExposureClass.carbonation,
-    ),
     // Null when the project holds none: the 20 that stood here was the
     // aggregate card's starting value, and a spacing checked against it is a
     // check about another building.
