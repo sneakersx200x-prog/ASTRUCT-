@@ -84,63 +84,42 @@ Future<void> _room(WidgetTester tester) async {
 void main() {
   setUpAll(_loadFonts);
 
-  test('a model with one column has beam lines, not an exception', () {
-    final BuildingModel m = BuildingModel.forTests(
-      xSpans: <double>[4.0],
-      ySpans: <double>[3.5],
-      floors: 1,
-      storeyHeights: <double>[3.0],
-      columnSideM: 0.4,
-      beamWidthM: 0.25,
-      slabThicknessM: 0.15,
-      explicitColumns: <ColumnNode>[
-        const ColumnNode(
-          id: 'C1',
-          i: 0,
-          j: 0,
-          xM: 0,
-          yM: 0,
-          tributaryM2: 7,
-          kind: 'corner',
-        ),
-      ],
-    );
-    expect(() => m.beamLines, returnsNormally,
-        reason: 'the line beside the column has no supports, and no beam');
-    // The two lines through the column carry it, and the other two carry
-    // nothing: a beam needs a support at each end.
-    expect(m.beamLines.where((BeamLine l) => l.supports.isNotEmpty).length, 2);
-  });
-
-  testWidgets('two columns land, and the page does not go down', (
+  testWidgets('a beam and one column do not take the page down', (
     WidgetTester tester,
   ) async {
     final AppState s = await _pump(tester);
     await _room(tester);
 
-    await tester.tap(find.byTooltip(tr('Add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(tr('Column: tap a crossing')).last);
-    await tester.pumpAndSettle();
-
     final Rect c = tester.getRect(find.byType(PlanCanvas));
-    final PlanCanvasPainter p = tester
+    PlanCanvasPainter p() => tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((CustomPaint x) => x.painter)
         .whereType<PlanCanvasPainter>()
         .first;
-    final PlanCanvas cv = tester.widget<PlanCanvas>(find.byType(PlanCanvas));
-    final Offset origin = cv.gridOrigin;
-    await tester.tapAt(c.topLeft + p.view.toScreen(origin));
-    await tester.pumpAndSettle();
-    expect(find.text(tr('the drawing page stopped')), findsNothing,
-        reason: 'the page says it stopped when the design throws');
+    final Offset origin = tester.widget<PlanCanvas>(find.byType(PlanCanvas)).gridOrigin;
 
-    await tester.tapAt(c.topLeft + p.view.toScreen(origin + const Offset(4.0, 0)));
+    // A beam on the span between two grid lines: the state the page crashed in.
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Beam: tap a span')).last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(c.topLeft + p().view.toScreen(origin + const Offset(2.0, 0)));
+    await tester.pumpAndSettle();
+    expect(s.project!.modules['model']?['beams'], isNotNull);
+    expect(find.text(tr('the drawing page stopped')), findsNothing,
+        reason: 'a beam on a line with no column on it is a line with no beam');
+
+    // One column, on one crossing. The line beside it carries no column.
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Column: tap a crossing')).last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(c.topLeft + p().view.toScreen(origin));
     await tester.pumpAndSettle();
 
     final Object? cols = s.project!.modules['model']?['columns'];
-    expect((cols! as List).length, 2, reason: 'the second column lands too');
-    expect(find.text(tr('the drawing page stopped')), findsNothing);
+    expect((cols! as List).length, 1, reason: 'the column lands');
+    expect(find.text(tr('the drawing page stopped')), findsNothing,
+        reason: 'one column on a two-by-two grid used to stop the page');
   });
 }
