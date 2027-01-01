@@ -1,8 +1,4 @@
-test/inputs_screen_test.dart :: the size typed in the card is the size the checks compare
-test/perf/columns_median_test.dart :: median of 5 first pump
 test/perf/tab_open_bench_test.dart :: screen open/return/rebuild bench
-test/screens/beam_section_drawing_test.dart :: a 250x600 section with 5 D16 prints its own numbers and scale
-test/screens/beam_section_print_test.dart :: the beam section at A4 150dpi
 test/screens/bill_blocker_go_test.dart :: the pill on the bill takes the reader to the column ends
 test/screens/column_sketch_not_after_design_test.dart :: a designed column draws the section, not the inputs sketch
 test/screens/footings_persist_test.dart :: an emptied field is cleared from the project, not left on the

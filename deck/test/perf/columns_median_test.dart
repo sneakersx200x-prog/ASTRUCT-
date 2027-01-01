@@ -10,6 +10,10 @@ Widget _app(AppState s) => AppScope(
       state: s,
       child: MaterialApp(
         theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+        // The app lays every page out in the language's direction
+        // (lib/app.dart); a host that does not is not the page the user sees.
+        builder: (BuildContext c, Widget? w) =>
+            Directionality(textDirection: TextDirection.rtl, child: w!),
         debugShowCheckedModeBanner: false,
         home: const AppShell(),
       ),

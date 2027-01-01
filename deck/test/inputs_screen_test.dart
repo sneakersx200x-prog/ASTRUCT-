@@ -197,6 +197,10 @@ void main() {
         state: app,
         child: MaterialApp(
           theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+          // The app lays every page out in the language's direction
+          // (lib/app.dart); a host that does not is not the page the user sees.
+          builder: (BuildContext c, Widget? w) =>
+              Directionality(textDirection: TextDirection.rtl, child: w!),
           home: Scaffold(body: InputsScreen(inputs: i)),
         ),
       ),
