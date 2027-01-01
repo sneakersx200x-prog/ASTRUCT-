@@ -309,6 +309,17 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                 isDense: true,
                 suffixText: unitOf(f.unit),
               ),
+              // Written as it is typed. The three hooks below were the only
+              // ones here, and not one of them fires while a man is typing: a
+              // number reached the project when he pressed the keyboard's done
+              // key, or tapped outside the field, and never before. So typing
+              // `820` and leaving the page by the back arrow kept nothing, and
+              // the design printed on this page did not move while he typed -
+              // measured on 1 January: sixteen fields, none of them moving a
+              // printed number, because none of them reached the project at
+              // all. Every other page in the app writes in `onChanged` for
+              // this reason.
+              onChanged: (_) => _write(f.key),
               onSubmitted: (_) => _write(f.key),
               onEditingComplete: () => _write(f.key),
               onTapOutside: (_) => _write(f.key),

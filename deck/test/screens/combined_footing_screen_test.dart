@@ -27,6 +27,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/theme/field_text.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -185,5 +186,135 @@ void main() {
         reason: 'the row names E_soil rather than filling it in');
     expect(find.text(tr('The design')), findsNothing,
         reason: 'no design is printed while an input is missing');
+  });
+
+  // ── The sixteen fields, one at a time ─────────────────────────────────────
+  //
+  // `all_writes_persist_test.dart` types into the first field of every page and
+  // asks whether the project got the number. On this page it answered no, on
+  // 1 January 2027, and the reason was not the project: the field wrote on the
+  // keyboard's done key and on a tap outside, and nothing wrote while a man was
+  // typing. A number typed and left by the back arrow went nowhere, and the
+  // design printed on the same page never moved while he typed - sixteen
+  // fields, not one printed number changed, because none of the sixteen
+  // reached the project at all.
+  //
+  // One field is not the measurement this page needs. A page can wire its first
+  // field and leave the fifteen under it reading nothing, and the guard above
+  // would stay green over them. So this types into all sixteen by the key each
+  // field carries, and asks the project for each one by name.
+  const Map<String, double> typed = <String, double>{
+    'dead1': 820,
+    'dead2': 640,
+    'p1': 1500,
+    'p2': 1200,
+    'spacing': 4800,
+    'c1x': 600,
+    'c1y': 600,
+    'c2x': 500,
+    'c2y': 500,
+    'qAll': 180,
+    'eSoil': 18000,
+    'fcu': 30,
+    'fy': 420,
+    'thickness': 900,
+    'width': 2200,
+    'cover': 80,
+  };
+
+  Finder fieldFor(String key) =>
+      find.byKey(ValueKey<String>('combined-footing-$key'));
+
+  Future<void> open(WidgetTester tester, AppState app) async {
+    await tester.pumpWidget(
+      AppScope(
+        state: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+          home: const Scaffold(body: CombinedFootingScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('all sixteen fields reach the project, and come back on the page',
+      (WidgetTester tester) async {
+    // One tall frame, so the whole page is built and no field is off the bottom
+    // of a list this test then reads as empty.
+    tester.view.physicalSize = const Size(1400, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final Project p = Project(name: 'combined');
+    final AppState app = _app(p);
+    addTearDown(app.dispose);
+
+    await open(tester, app);
+
+    expect(kCombinedFootingFields.length, 16,
+        reason: 'the page states sixteen fields; this test types into all of '
+            'them and would silently cover fewer if the list shrank');
+    expect(find.byType(TextField), findsNWidgets(16));
+
+    for (final MapEntry<String, double> e in typed.entries) {
+      await tester.enterText(fieldFor(e.key), '${e.value}');
+      await tester.pumpAndSettle();
+      expect(p.maybeNumber(CombinedFootingProject.module, e.key), e.value,
+          reason: '${e.key}: the field took ${e.value} and the project did not '
+              'get it');
+    }
+
+    // Closed and opened again: the number is the project's, not the widget's.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await open(tester, app);
+
+    for (final MapEntry<String, double> e in typed.entries) {
+      final TextField f = tester.widget<TextField>(fieldFor(e.key));
+      expect(f.controller?.text, fieldText(e.value),
+          reason: '${e.key}: the page opened again without the number he typed');
+    }
+  });
+
+  testWidgets('a number typed on the page moves the design printed under it',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final Project p = Project(name: 'combined');
+    final AppState app = _app(p);
+    addTearDown(app.dispose);
+
+    await open(tester, app);
+    for (final MapEntry<String, double> e in typed.entries) {
+      await tester.enterText(fieldFor(e.key), '${e.value}');
+      await tester.pumpAndSettle();
+    }
+
+    String lengthRow(CombinedFootingDesign d) =>
+        '${d.lengthMm.toStringAsFixed(0)} ${unitOf('mm')}';
+    final CombinedFootingDesign before = CombinedFootingDesign.tryFrom(
+      CombinedFootingProject.read(p).input,
+    )!;
+    expect(find.text(lengthRow(before)), findsOneWidget,
+        reason: 'the design card prints the length the engine computed');
+
+    // The width is the one number that moves the length: the area is the loads
+    // over the net pressure, and the length is that area over the width.
+    await tester.enterText(fieldFor('width'), '2600');
+    await tester.pumpAndSettle();
+
+    final CombinedFootingDesign after = CombinedFootingDesign.tryFrom(
+      CombinedFootingProject.read(p).input,
+    )!;
+    expect(after.lengthMm, isNot(before.lengthMm),
+        reason: 'the engine reads the new width');
+    expect(find.text(lengthRow(after)), findsOneWidget,
+        reason: 'the page prints the design the new number makes, on the '
+            'keystroke, with no button pressed');
+    expect(find.text(lengthRow(before)), findsNothing,
+        reason: 'the old length is off the page');
   });
 }
