@@ -17,16 +17,7 @@ name: Analyze
 
 on:
   push:
-    # The full suite runs on the branch that integrates, and only there.
-    # Every other branch gets the fast gate (.github/workflows/gate.yml), which
-    # is short enough to finish between pushes. The suite is twenty-odd minutes
-    # and pushes arrive faster than that: on 1 Jan 2027, 65 suite runs started
-    # on integ/staging in sixteen hours and 49 of them were cancelled, none
-    # green. Measuring every branch deeply is not what makes a branch safe; a
-    # measurement that finishes is.
-    # deck-main builds the APK, so it is measured as well: a branch that ships
-    # is the last branch that should be the one nobody measures.
-    branches: ['integ/staging', 'deck-main']
+    branches: ['**']
     paths-ignore: ['docs/**', '**.md']
   pull_request:
   workflow_dispatch:
@@ -36,13 +27,13 @@ permissions:
 
 concurrency:
   group: analyze-${{ github.ref }}
-  # Cancelling is allowed here, and only here: this branch is where pushes
-  # arrive faster than the suite can run, and the fast gate has already
-  # measured every one of those heads by the time this run starts. What is not
-  # allowed is a cancelled run reading as a blank commit: gate-verdict.yml
-  # writes this run's conclusion back onto the head, and a cancelled one is an
-  # error that says the head was never measured by the suite.
-  cancel-in-progress: true
+  # A run that is cancelled prints no number, and the head that was cancelled is
+  # a head nobody measured. Pushes here come faster than a full test run, so
+  # cancelling the run in front meant most heads never reached the tests at all:
+  # run 52697387643 on d8d588658 was cancelled, and 52697476317 died before its
+  # test step, so neither head has a count. Saving CI minutes is not worth a
+  # head nobody measured.
+  cancel-in-progress: false
 
 jobs:
   deck:
