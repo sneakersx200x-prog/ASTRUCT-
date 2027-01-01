@@ -18,6 +18,7 @@
 // No Arabic in this file: the row's sentences are dictionary keys.
 import 'section_properties.dart';
 import '../../../l10n/l10n.dart';
+import '../../../report/doc_l10n.dart';
 import '../../input/tools/concrete_modulus.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
@@ -208,19 +209,6 @@ const String kBeamDeflectionHead =
     'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
     'Eq 4-76)';
 
-/// The answered after-line in Arabic: {8} the part, {9} its limit, {10} the
-/// divisor, {11} the equation.
-const String kBeamAfterFinishesAnsweredAr =
-    'الجزء المضاف بعد التشطيبات: {8} مم مقابل {9} مم (حد L/{10}، '
-    'معادلة {11})';
-
-/// The open after-line in Arabic: the two limits cl. 4-3-1-2 prints and the
-/// page the choice is made on.
-const String kBeamAfterFinishesOpenAr =
-    'الجزء المضاف بعد التشطيبات: {8} مم، وحدّه لسه مش متحدد: البند 4-3-1-2 '
-    'بيطبع L/480 (معادلة 4-78) لما العناصر الملاصقة بتتأثر بالترخيم، وL/240 '
-    '(معادلة 4-79) لما ما بتتأثرش، ص.4-63، والإجابة على صفحة البلاطة';
-
 /// The row's last line when the limb has been answered: {8} the part added
 /// after the finishes, {9} its limit, {10} the divisor, {11} the equation.
 const String kBeamAfterFinishesAnswered =
@@ -384,7 +372,7 @@ Check beamDeflectionCheck({
     // Every deflection row of every beam printed English inside an Arabic page
     // for that reason, and the entry was in the dictionary the whole time.
     noteAr: '${arFill(kBeamDeflectionHead, args)}\n'
-        '${arFill(after == null ? kBeamAfterFinishesOpenAr : kBeamAfterFinishesAnsweredAr, args)}',
+        '${docTrf('ar', after == null ? kBeamAfterFinishesOpen : kBeamAfterFinishesAnswered, args)}',
     assumptionsEn: <String>[
       _fill(kBeamElasticBasisNote, <String>[governing.supportBasis]),
       kBeamEcNote,

@@ -311,6 +311,44 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  // The beam and column notes that were Arabic inside the engines. The key is
+  // the English sentence the row already carried, so the two languages cannot
+  // drift: one string, printed in the page's language.
+  'the largest moment over every case the frame solved, and the case that '
+      'produced it: the design moment is that one':
+      'أكبر عزم في كل الحالات اللي الإطار حلها، والحالة اللي طلّعته: عزم التصميم هو ده',
+  'no lateral case reached this column, so the design fell back to the plane '
+      'frame and the moment carries no case name':
+      'مفيش حالة أفقية وصلت للعمود ده، فالتصميم رجع للإطار المستوي والعزم مالوش اسم حالة',
+  'the storey forces sum to the base shear: the analysis closes':
+      'قوى الأدوار بتجمع على قاعدة القص: التحليل بيقفل',
+  'the storey forces do not sum to the base shear: every number carried from '
+      'this run is suspect':
+      'قوى الأدوار مش بتجمع على قاعدة القص: كل رقم جاي من الرن ده مشكوك فيه',
+  'clause 6-8-2-3-1 is written for a beam in a frame detailed for adequate '
+      'ductility, and this beam is not one':
+      'البند 6-8-2-3-1 مكتوب لكمرة في إطار مفصّل لمطاوعة كافية، والكمرة دي مش كده',
+  'the quarter is met on the steel the engine holds, and the ratio is 1.00 '
+      'because no curtailment is drawn: the span carries the same steel as the '
+      'face. REVIEW until a cut is represented':
+      'الربع متحقق على التسليح اللي المحرك شايله، والنسبة 1.00 لأن مفيش كمس مرسوم: '
+      'البحر شايل نفس تسليح الوش. مراجعة لحد ما الكمس يتمثّل',
+  'the clause asks for at least half: {0} kNm positive against {1} kNm negative '
+      'at the face':
+      'البند بيطلب النص على الأقل: {0} kNm موجب مقابل {1} kNm سالب عند الوش',
+  'the part added after the finishes: {8} mm against {9} mm (L/{10}, Eq {11})':
+      'الجزء المضاف بعد التشطيبات: {8} مم مقابل {9} مم (حد \u2066L/{10}\u2069، معادلة \u2066{11}\u2069)',
+  'the part added after the finishes: {8} mm, and its limit is not chosen: '
+      'cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are '
+      'affected by the deflection and L/240 (Eq 4-79) where they are not, '
+      'p.4-63 - the answer is on the slab page, and until it is given the '
+      'numbers above are not a verdict':
+      'الجزء المضاف بعد التشطيبات: {8} مم، وحدّه لسه مش متحدد: البند 4-3-1-2 بيطبع '
+      'L/480 (معادلة 4-78) لما العناصر الملاصقة بتتأثر بالترخيم، وL/240 (معادلة 4-79) '
+      'لما ما بتتأثرش، ص.4-63، والإجابة على صفحة البلاطة',
+  // The separator between two limbs of a requirement, which is a word like any
+  // other: «و» and a comma in Arabic, "and" in English.
+  ', and ': '، و',
   // The wind exposure category, on the sheet that names it: the sentence the
   // log found once it started recording the run-time path too.
   'C, large obstructions, the centres of large cities · table (7-3) p.7-88':

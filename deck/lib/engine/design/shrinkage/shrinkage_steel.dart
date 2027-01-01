@@ -20,6 +20,7 @@
 // An element none of them reaches gets a row that says so and why, not a gap:
 // an element missing from a table reads as one that passed.
 import 'package:astruct/l10n/l10n.dart';
+import '../../../report/doc_l10n.dart';
 
 import '../../input/tools/concrete_strength.dart' show fctrNmm2;
 import '../../results/check.dart';
@@ -354,7 +355,9 @@ Check footingShrinkageCheck({
     atMost: false,
     noteKey: 'the requirement is the greater of {0}',
     noteArgs: <String>[
-      isArabic ? limbsAr.join('، و') : limbs.join(', and '),
+      // The list's separator is a word of the page's language like any other,
+      // so it comes from the dictionary instead of being typed here.
+      (isArabic ? limbsAr : limbs).join(docTr(isArabic ? 'ar' : 'en', ', and ')),
     ],
   );
 }

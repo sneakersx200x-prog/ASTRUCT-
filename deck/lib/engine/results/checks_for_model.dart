@@ -402,19 +402,15 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
             source: const SourceRef.code('3-2-1-1', page: '3-2'),
             fillInEn: named ? both : '',
             fillInAr: named ? both : '',
-            noteEn: named
+            // The sentence is a dictionary key: the Arabic lives in the
+            // report's own dictionary, and the row prints it in the page's
+            // language. The slot used to hold the English sentence, so an
+            // Arabic page printed English on 24 column rows.
+            noteKey: named
                 ? 'the largest moment over every case the frame solved, and the '
                     'case that produced it: the design moment is that one'
                 : 'no lateral case reached this column, so the design fell back '
                     'to the plane frame and the moment carries no case name',
-            // The Arabic slot held the English sentence, so an Arabic page
-            // printed English on 24 column rows - and it looked translated
-            // because the slot was filled.
-            noteAr: named
-                ? 'أكبر عزم في كل الحالات اللي الإطار حلها، والحالة اللي طلّعته: '
-                    'عزم التصميم هو ده'
-                : 'مفيش حالة أفقية وصلت للعمود ده، فالتصميم رجع للإطار المستوي '
-                    'والعزم مالوش اسم حالة',
           ),
         ));
       }
@@ -479,14 +475,10 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         atMost: false,
         fillInEn: baseKN == null ? 'the design base shear' : '',
         fillInAr: baseKN == null ? tr('the design base shear') : '',
-        noteEn: closes
+        noteKey: closes
             ? 'the storey forces sum to the base shear: the analysis closes'
             : 'the storey forces do not sum to the base shear: every number '
                 'carried from this run is suspect',
-        noteAr: closes
-            ? 'قوى الأدوار بتجمع على قاعدة القص: التحليل بيقفل'
-            : 'قوى الأدوار مش بتجمع على قاعدة القص: كل رقم جاي من الرن ده '
-                'مشكوك فيه',
       ),
     ));
   }
