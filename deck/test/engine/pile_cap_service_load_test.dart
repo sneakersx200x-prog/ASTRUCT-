@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
+import 'package:astruct/engine/input/project/element_fields.dart';
 import 'package:astruct/engine/input/text/language.dart';
 
 PileCapInput _cap({double? psKn}) => PileCapInput(
@@ -43,7 +44,13 @@ void main() {
     final PileCapResult r = designPileCap(_cap())!;
     expect(_row(r, 'PILE CAPACITY').verdict, CapVerdict.notComputed);
     expect(_row(r, 'PILE IN UPLIFT').verdict, CapVerdict.notComputed);
-    expect(_row(r, 'PILE CAPACITY').note, contains('Service axial load'));
+    // The row names the field it is missing. The words come from the field, not
+    // from this line: the label was 'Service axial load on the cap' until
+    // d88cefd0 reworded it to 'Service load on the cap', and this assertion -
+    // which pinned the old wording - has been red since 30 Dec for a reason
+    // that is not a defect. A test that owns a copy of another file's string is
+    // the same fault as a second writer, one level up.
+    expect(_row(r, 'PILE CAPACITY').note, contains(kCapServiceLoadKN.label));
   });
 
   test('a service load makes the capacity row compute', () {
