@@ -16,8 +16,17 @@ name: Gate
 # the group; this gate carries nothing, so every push is measured by it.
 #
 # What it runs is the guards that read text: the engine Arabic ceiling, the
-# direction an Arabic page is drawn in, the clock a shot test saves with, the
-# generators and the Arabic baseline. The three Dart guards are the suite's own
+# direction an Arabic page is drawn in, the clock a shot test saves with, and the
+# generators.
+#
+# `tool/arabic_baseline.py --check` is deliberately NOT here. The exact-line
+# record failed an improvement - a sentence moved into the dictionary stops
+# matching its own line - and the per-file ceiling replaced it. The first run of
+# this gate went red on that record and skipped every guard behind it: a dead
+# rule hid the guards that decide.
+#
+# Every guard runs `if: always()`, because a gate that stops at the first red
+# says nothing about the other three. The three Dart guards are the suite's own
 # files, not a copy of them: a second implementation of a rule is how this
 # repository got two readers that disagreed about the same line.
 #
@@ -62,40 +71,41 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
             > /dev/null
 
-      # These read files and need no toolchain, so they answer in seconds and
-      # they answer first: a red here is the cheapest red this repository can
-      # print.
+      # First, because a gate that has never been seen to fail is a gate nobody
+      # has measured. It hands each text guard a red it was built to catch, in a
+      # copy of the tree, and fails if the guard stays green.
+      - name: the gate catches a red it is given
+        run: python3 tool/gate_selftest.py
+
+      # These read files and need no toolchain, so they answer in seconds.
       - name: the generators match what they generate
+        if: always()
         run: |
           set -euo pipefail
           python3 tool/gen_pending_clauses.py --check
           python3 tool/gen_clause_readings.py --check
 
-      - name: the Arabic baseline is what the tree says
-        run: python3 tool/arabic_baseline.py --check
-
       - name: a shot test that saves fixes the clock it saves with
+        if: always()
         run: python3 tool/shot_clock_guard.py
 
-      # A gate that has never been seen to fail is a gate nobody has measured.
-      # This hands each text guard a red it was built to catch, in a copy of the
-      # tree, and fails if the guard stays green.
-      - name: the gate catches a red it is given
-        run: python3 tool/gate_selftest.py
-
       - uses: subosito/flutter-action@v2
+        if: always()
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
 
       - name: dependencies
+        if: always()
         run: flutter pub get
 
       - name: no engine file gains Arabic
+        if: always()
         run: flutter test test/l10n/engine_language_guard_test.dart --reporter expanded
 
       - name: an Arabic page is drawn in the direction the app draws it
+        if: always()
         run: flutter test test/screens/host_direction_guard_test.dart --reporter expanded
 
       - name: the verdict, on the head

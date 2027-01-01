@@ -53,6 +53,25 @@ jobs:
         working-directory: deck
     steps:
       - uses: actions/checkout@v4
+      # The head carries a status from the moment the run starts, and the last
+      # step sets the verdict. A cancelled run never reaches that step, so the
+      # head keeps a pending status - which is what a cancelled head is: not
+      # measured. A blank commit is the state that was read as "fine" 154 times
+      # on 1 Jan 2027.
+      - name: the head is not measured until this run says so
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -n --arg s pending --arg c gate/suite \
+            --arg d 'the suite is running on this head' \
+            '{state:$s,context:$c,description:$d}' |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data @- \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            > /dev/null
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
@@ -367,3 +386,25 @@ jobs:
           flutter test test/startup/first_frame_test.dart --reporter expanded \
             | tee /tmp/startup.txt
           grep -q 'STARTUP first_frame_ms=' /tmp/startup.txt
+
+      - name: the suite's verdict, on the head
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ job.status }}" = "success" ]; then
+            state=success
+            desc='the suite ran on this head and it is green'
+          else
+            state=failure
+            desc='the suite is red on this head'
+          fi
+          jq -n --arg s "$state" --arg c gate/suite --arg d "$desc" \
+            '{state:$s,context:$c,description:$d}' |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data @- \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            > /dev/null
