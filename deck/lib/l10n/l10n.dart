@@ -3205,7 +3205,7 @@ const Map<String, String> _ar = {
   // the print's own condition column, with its brackets opened out: a bracketed
   // group inside an Arabic value is what the bidi guards exist to stop.
   'Durability condition, tables 2-21 to 2-23':
-      'شرط الظروف البيئية، جداول 2-21 إلى 2-23',
+      'شرط الدوام — جداول 2-21..2-23',
   'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من 30٪',
   'carbonation_dry_or_permanently_wet':
       'جفاف رطوبة نسبية من 30 إلى 50٪، أو بلل دائم',
@@ -6577,8 +6577,12 @@ const Map<String, String> _ar = {
       'دور واحد: مفيش دور متكرر يتكتب',
   'prestressed': 'سابقة الإجهاد',
   'reinforced': 'المسلحة',
-  'Exposure section, Table 4-11':
-      'فئة التعرض لجدول \u20664-11\u2069',
+  'Exposure condition, Table 4-11':
+      'شرط التعرض — جدول \u20664-11\u2069',
+  // Two different questions a reader took for one: the cover's own
+  // condition (tables 2-21 to 2-23) and the crack width's (table 4-11).
+  'Two questions, two tables, and both are asked':
+      'سؤالين من جدولين مختلفين في الكود، والاتنين بيتسألوا.',
   'the limit the crack width is held to': 'الحد اللي بيتقارن بيه عرض الشرخ',
   'Change in inputs': 'غيرها في المدخلات',
   'Not set': 'مش محدد',

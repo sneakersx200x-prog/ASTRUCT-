@@ -274,7 +274,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
         // it is one field on the project, and this screen only reads it. The
         // key goes to the place it is set.
         SectionCard(
-          title: tr('Exposure section, Table 4-11'),
+          title: tr('Exposure condition, Table 4-11'),
           subtitle: tr('the limit the crack width is held to'),
           child: Row(
             children: <Widget>[

@@ -770,7 +770,7 @@ class _InputsScreenState extends State<InputsScreen> {
           initialValue: projectExposureSection(context.app.project)?.name ?? '',
           isDense: true,
           decoration: InputDecoration(
-            labelText: tr('Exposure section, Table 4-11'),
+            labelText: tr('Exposure condition, Table 4-11'),
             isDense: true,
           ),
           items: <DropdownMenuItem<String>>[

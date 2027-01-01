@@ -112,7 +112,7 @@ class WallInputsOfProject {
         // the wall page was a dead end: a refusal with no way to answer it is
         // a page that never computes.
         if (coverMm == null && exposureSection == null)
-          'Exposure section, Table 4-11',
+          'Exposure condition, Table 4-11',
         if (coverMm == null && exposureSection != null) 'cover',
         if (verticalBarMm == null) 'vertical bar',
         if (verticalSpacingMm == null) 'vertical spacing',
