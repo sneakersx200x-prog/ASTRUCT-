@@ -37,6 +37,7 @@ class PlateEntry {
     required this.titleAr,
     required this.state,
     this.measuredPaper = '',
+    this.measuredOn = '',
     this.measuredScale = '',
     this.measuredSheets = 0,
   });
@@ -59,6 +60,12 @@ class PlateEntry {
   /// A paper written here that the content does not fill is not a small error:
   /// the sheet still prints, and it reads as finished.
   final String measuredPaper;
+
+  /// The commit the paper and scale were measured on, or empty when they were
+  /// carried over from before. tool/measure_plates.dart did not compile on
+  /// 76e32e9cb, so every number recorded before 25d703e98 was believed rather
+  /// than measured; the empty string says which ones nobody has run.
+  final String measuredOn;
   final String measuredScale;
 
   /// How many sheets the plate took on that paper at that scale. The composer
@@ -128,6 +135,7 @@ class PlateRegister {
       titleAr: 'الغلاف والفهرس',
       state: PlateState.built,
       measuredPaper: 'A4',
+      measuredOn: '25d703e98',
       measuredScale: 'NTS',
     ),
     PlateEntry(
@@ -136,6 +144,7 @@ class PlateRegister {
       titleAr: 'ملاحظات عامة',
       state: PlateState.built,
       measuredPaper: 'A4',
+      measuredOn: '25d703e98',
       measuredScale: 'NTS',
     ),
     PlateEntry(
@@ -148,6 +157,7 @@ class PlateRegister {
       // check refuses a drawing whose numbers lie on lines.
       state: PlateState.built,
       measuredPaper: 'A1',
+      measuredOn: '25d703e98',
       measuredScale: '1:50',
     ),
     PlateEntry(
@@ -213,6 +223,7 @@ class PlateRegister {
       // widest view into a row with another drawing. With the widest view alone
       // on its first row the plan holds 1:50 on A2 with one sheet, and a plan
       // read on site is read at 1:50.
+      measuredOn: '25d703e98',
       measuredScale: '1:50',
     ),
     PlateEntry(
@@ -239,6 +250,7 @@ class PlateRegister {
       titleAr: 'مخطط الكمرات',
       state: PlateState.built,
       measuredPaper: 'A2',
+      measuredOn: '25d703e98',
       measuredScale: '1:100',
     ),
     PlateEntry(
@@ -280,6 +292,7 @@ class PlateRegister {
       // elevations at 1:20 and the sections at 1:5 - and every word prints at
       // 2.50 mm. A2 splits the same set over four sheets and A4 refuses the
       // elevations by name, so A1 is the paper the building measures on.
+      measuredOn: '25d703e98',
       measuredScale: '1:5, 1:20',
       measuredSheets: 2,
     ),
@@ -330,6 +343,7 @@ class PlateRegister {
       // sheets whose smallest word is 2.0 mm - so the register said a paper
       // the drawing cannot be read on.
       measuredPaper: 'A2',
+      measuredOn: '25d703e98',
       measuredScale: '1:20',
     ),
     PlateEntry(
@@ -360,6 +374,7 @@ class PlateRegister {
       // per cent fill with its words at 2.5 mm; A2 needs two sheets.
       state: PlateState.built,
       measuredPaper: 'A1',
+      measuredOn: '25d703e98',
       measuredScale: 'NTS',
     ),
   ];

@@ -1,0 +1,137 @@
+# Plate measurements, measured on 25d703e98 by a tool that compiled and ran
+
+Produced by tool/measure_plates.dart, run under flutter test by
+test/tool/measure_plates_runs_test.dart - the only way it runs, because it
+reaches dart:ui through the app's imports and `dart run` on it fails. Before
+this run the tool did not compile on 76e32e9cb (fifteen missing_required_argument
+errors), so every plate number recorded before today is carried over, not
+measured.
+
+## What this run covers, against the register
+
+Of the register's 14 plates, 8 are measured here: S-00, S-01, S-02, S-05, S-07,
+S-08, S-10, S-12. Their register paper works in every case but one:
+
+  S-01  register says A4 NTS, and A4 is REFUSED - 783 x 82 mm of table in a
+        277 x 150 mm drawing area. The plate composes on A1 (fill 10 per cent)
+        and A0. The register's paper for S-01 is not a paper this tree can
+        produce.
+
+Not measured at all today, so their numbers stay carried over and unverified:
+S-03A, S-03A-C, S-03B, S-04, S-09B, S-11.
+
+The tool also asks the bridge for 'S-03a' in lower case and the register holds
+'S-03A', so that call is refused as "not in the register: no such plate" - the
+case mismatch is why S-03A shows as unmeasured rather than as a failed paper.
+
+## The run, verbatim
+
+REFERENCE BUILDING: 15 x 12 m, 5 storeys of 3.1 m, 900 m2, 7 beam lines, 12 columns
+
+S-08 rows from the model: 17 spans, 0 refused
+S-08 BEAM DETAILS (5 views, 17 rows in the schedule, the building)
+   A4: refused (BEAM SCHEDULE was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:50 fill 22% word 2.50 mm drawing 174x158 mm of 400x237 (3 sheets)
+   A2: 1:25 fill 16% word 2.50 mm drawing 264x142 mm of 574x360 (2 sheets)
+   A1: 1:20 fill 12% word 2.50 mm drawing 324x142 mm of 811x513 
+   A0: 1:10 fill 16% word 2.50 mm drawing 624x142 mm of 1159x760 
+S-08B BEAM DETAILS (8 views, 17 rows in the schedule, the building)
+   A4: refused (BEAM Y1-1 - SECTION A-A was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:5 fill 15% word 2.50 mm drawing 101x136 mm of 400x237 (3 sheets)
+   A2: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
+   A1: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
+   A0: 1:5 fill 21% word 2.50 mm drawing 102x166 mm of 400x513 
+S-03a: the bridge refused the building: S-03a is not in the register: no such plate
+   refused: The walls are not computed: dc, Exposure section, Table 4-11 are not entered
+S-00 COVER (1 views, the set index)
+   A4: NOT TO SCALE fill 38% word 2.50 mm drawing 202x101 mm of 277x150 
+   A3: NOT TO SCALE fill 17% word 2.50 mm drawing 202x101 mm of 400x237 
+   A2: NOT TO SCALE fill 8% word 2.50 mm drawing 202x101 mm of 574x360 
+   A1: NOT TO SCALE fill 4% word 2.50 mm drawing 202x101 mm of 811x534 
+   A0: NOT TO SCALE fill 2% word 2.50 mm drawing 202x101 mm of 1159x781 
+S-01 NOTES (1 views, 5 notes)
+   A4: refused (S-XX: GENERAL NOTES does not fit A4 as printed millimetres. It prints 783 x 82 mm in a drawing area of 277 x 150 mm.)
+   A3: refused (S-XX: GENERAL NOTES does not fit A3 as printed millimetres. It prints 783 x 82 mm in a drawing area of 400 x 237 mm.)
+   A2: refused (S-XX: GENERAL NOTES does not fit A2 as printed millimetres. It prints 783 x 82 mm in a drawing area of 574 x 360 mm.)
+   A1: NOT TO SCALE fill 10% word 2.50 mm drawing 783x70 mm of 811x534 
+   A0: NOT TO SCALE fill 5% word 2.50 mm drawing 783x70 mm of 1159x781 
+S-02 FOUNDATION PLAN (1 views, 12 pads, the building)
+   A4: refused (FOUNDATION PLAN was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: refused (FOUNDATION PLAN was placed on A3 and the sheet failed its own check at a 2.5 mm floor:)
+   A2: refused (FOUNDATION PLAN was placed on A2 and the sheet failed its own check at a 2.5 mm floor:)
+   A1: 1:50 fill 24% word 2.50 mm drawing 422x387 mm of 811x513 
+   A0: 1:50 fill 24% word 2.50 mm drawing 422x387 mm of 811x513 
+S-07 BEAM PLAN (1 views, 17 beams, the building)
+   A4: refused (BEAM PLAN was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:100 fill 20% word 2.50 mm drawing 257x226 mm of 277x339 
+   A2: 1:100 fill 20% word 2.50 mm drawing 257x226 mm of 277x339 
+   A1: 1:50 fill 19% word 2.50 mm drawing 407x346 mm of 811x513 
+   A0: 1:50 fill 19% word 2.50 mm drawing 407x346 mm of 811x513 
+S-06 COLUMN DETAILS (3 views, 24 column groups, the building)
+   A4: refused (COLUMN SCHEDULE was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:20 fill 31% word 2.50 mm drawing 154x191 mm of 400x216 
+   A2: 1:10 fill 18% word 2.50 mm drawing 154x230 mm of 574x339 
+   A1: 1:5 fill 16% word 2.50 mm drawing 154x410 mm of 811x513 
+   A0: 1:5 fill 16% word 2.50 mm drawing 154x410 mm of 811x513 
+S-05 COLUMN PLAN (2 views, 24 column groups, the building)
+   A4: refused (COLUMN PLAN was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: refused (COLUMN PLAN was placed on A3 and the sheet failed its own check at a 2.5 mm floor:)
+   A2: 1:100 fill 22% word 2.50 mm drawing 257x226 mm of 574x339 
+   A1: 1:50 fill 24% word 2.50 mm drawing 407x346 mm of 811x513 
+   A0: 1:50 fill 24% word 2.50 mm drawing 407x346 mm of 811x513 
+   refused: W—01: there are no walls in the project yet, so there is nothing to schedule
+   refused: ST1-1: no stair is on the plan: the bay a stair stands in is marked on the plan page
+   refused: WASTE-S: the steel waste allowance from the sheet's practice value, 8% of the steel in these rows: 832.6 kg. It is not a code value and is not folded into any element row above
+   refused: WASTE-C: the concrete waste allowance from the sheet's practice value, 3%. It is not a code value. No row in this set carries a concrete volume, so there is nothing here for the percentage to act on
+S-12 GENERAL BAR SCHEDULE (8 views, 235 bars, not to scale)
+   A4: refused (S-XX: GENERAL BAR SCHEDULE does not fit A4 as printed millimetres. It prints 116 x 226 mm in a drawing area of 277 x 150 mm.)
+   A3: NOT TO SCALE fill 61% word 2.50 mm drawing 116x214 mm of 400x237 (3 sheets)
+   A2: NOT TO SCALE fill 37% word 2.50 mm drawing 117x214 mm of 574x360 (2 sheets)
+   A1: NOT TO SCALE fill 35% word 2.50 mm drawing 117x214 mm of 811x534 
+   A0: NOT TO SCALE fill 17% word 2.50 mm drawing 117x214 mm of 1159x781 
+S-07 BEAM PLAN (1 views, 12 columns, 17 beams, 6 panels, the building)
+   A4: refused (GENERAL ARRANGEMENT was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:100 fill 20% word 2.50 mm drawing 257x226 mm of 277x339 
+   A2: 1:100 fill 20% word 2.50 mm drawing 257x226 mm of 277x339 
+   A1: 1:50 fill 19% word 2.50 mm drawing 407x346 mm of 811x513 
+   A0: 1:50 fill 19% word 2.50 mm drawing 407x346 mm of 811x513 
+
+S-09 slabs from the design: 6 panels, missing: none, refused: 0
+   S1: 5.0 x 6.0 m, thickness 140 mm, bottom 437 mm2/m
+   S2: 5.0 x 6.0 m, thickness 140 mm, bottom 437 mm2/m
+   S3: 5.0 x 6.0 m, thickness 140 mm, bottom 501 mm2/m
+   S4: 5.0 x 6.0 m, thickness 140 mm, bottom 501 mm2/m
+   S5: 5.0 x 6.0 m, thickness 140 mm, bottom 437 mm2/m
+   S6: 5.0 x 6.0 m, thickness 140 mm, bottom 437 mm2/m
+S-09 SLAB PLAN (2 views, 6 panels, the building)
+   A4: refused (SLAB PLAN was placed on A4 and the sheet failed its own check at a 2.5 mm floor:)
+   A3: 1:100 fill 28% word 2.50 mm drawing 257x226 mm of 277x339 
+   A2: 1:100 fill 28% word 2.50 mm drawing 257x226 mm of 277x339 
+   A1: 1:50 fill 20% word 2.50 mm drawing 407x346 mm of 811x513 
+   A0: 1:50 fill 20% word 2.50 mm drawing 407x346 mm of 811x513 
+--- samples: one element each, not the building ---
+S-08 BEAM DETAILS (2 views, 1 row, a sample)
+   A4: NOT TO SCALE fill 5% word 2.50 mm drawing 174x30 mm of 277x150 (2 sheets)
+   A3: 1:20 fill 13% word 2.50 mm drawing 324x104 mm of 400x216 
+   A2: 1:20 fill 13% word 2.50 mm drawing 324x104 mm of 400x216 
+   A1: 1:10 fill 9% word 2.50 mm drawing 624x134 mm of 811x513 
+   A0: 1:10 fill 9% word 2.50 mm drawing 624x134 mm of 811x513 
+S-06 COLUMN DETAILS (3 views, 1 column, a sample)
+   A4: 1:10 fill 10% word 2.50 mm drawing 154x82 mm of 277x150 (2 sheets)
+   A3: 1:20 fill 6% word 2.50 mm drawing 154x170 mm of 400x216 
+   A2: 1:10 fill 7% word 2.50 mm drawing 154x290 mm of 574x339 
+   A1: 1:10 fill 7% word 2.50 mm drawing 154x290 mm of 574x339 
+   A0: 1:10 fill 7% word 2.50 mm drawing 154x290 mm of 574x339 
+S-09 SLAB PLATE (4 views, 1 panel, a sample)
+   A4: 1:20 fill 10% word 2.50 mm drawing 216x42 mm of 277x150 (2 sheets)
+   A3: 1:20, 1:100 fill 8% word 2.50 mm drawing 219x93 mm of 400x216 
+   A2: 1:20, 1:100 fill 8% word 2.50 mm drawing 219x93 mm of 400x216 
+   A1: 1:20, 1:100 fill 8% word 2.50 mm drawing 219x93 mm of 400x216 
+   A0: 1:20, 1:100 fill 8% word 2.50 mm drawing 219x93 mm of 400x216 
+S-10 STAIR (1 views, 1 stair, a sample)
+   A4: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 277x150 
+   A3: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 400x237 
+   A2: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 574x360 
+   A1: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 811x534 
+   A0: NOT TO SCALE fill 0% word 2.50 mm drawing 248x33 mm of 1159x781 
+00:26 +1: All tests passed!
