@@ -101,7 +101,13 @@ class SectionProperties {
 /// face stated, one of the two is silently the other's number.
 enum TensionFace { bottom, top }
 
-/// The properties of a T section.
+/// The properties of a T section, by the hand formula.
+///
+/// Nothing in `lib` calls this. The T the beam designs and deflects on is
+/// `teeSection()` in `tee_section.dart`, and it is what
+/// `beam_deflection_for_line.dart` reads its I_g and y_t from. This stays
+/// because five test files call it as an independent check of the same
+/// arithmetic: deleting it would delete the check, not the dead weight.
 SectionProperties tSectionProperties(TSection s) {
   final a1 = s.flangeWidthMm * s.flangeThicknessMm;
   final a2 = s.webWidthMm * s.webDepthMm;
