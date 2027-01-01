@@ -23,7 +23,19 @@ import 'package:astruct/l10n/l10n.dart';
 
 /// The classes of storage failure a person can act on. Anything else is
 /// "the save did not complete", which is the truth without the jargon.
-enum StorageCause { noSpace, noPermission, pathMissing, unknown }
+enum StorageCause {
+  noSpace,
+  noPermission,
+  pathMissing,
+  noProject,
+  badNumber,
+  emptyName,
+  noFolder,
+  corruptFile,
+  writeRefused,
+  deleteFailed,
+  unknown,
+}
 
 /// A storage step that failed, named so the screen can say where it happened
 /// instead of swallowing it. The path is the one the app tried, on the phone.
@@ -57,19 +69,66 @@ class StorageFailure implements Exception {
         c.contains('not exist') || c.contains('cannot find')) {
       return StorageCause.pathMissing;
     }
+    if (c.contains('no project is open')) return StorageCause.noProject;
+    // jsonEncode throws on NaN and on infinity, and the store names the field
+    // before it gets that far.
+    if (c.contains('is not finite') ||
+        c.contains('encodable object') ||
+        c.contains('jsonunsupported')) {
+      return StorageCause.badNumber;
+    }
+    if (c.contains('the name is empty')) return StorageCause.emptyName;
+    // The rest are told apart by the step, because the platform's text for them
+    // is the same kind of sentence - "FileSystemException: ..." - and the step
+    // is the part the app itself wrote.
+    //
+    // The step, and not the cause: 'find a folder the app can write to' is the
+    // step of the failure that has no folder, while its cause is the joined
+    // attempts. Reading the cause for that sentence matched nothing, so noFolder
+    // was defined, given a sentence and never returned - a cause in the enum and
+    // not in the path. The test below caught it.
+    if (step.startsWith('find a folder the app can write to')) {
+      return StorageCause.noFolder;
+    }
+    if (step.startsWith('open the projects folder')) {
+      return StorageCause.noFolder;
+    }
+    if (step.startsWith('read ')) return StorageCause.corruptFile;
+    if (step.startsWith('delete ')) return StorageCause.deleteFailed;
+    if (step.startsWith('save')) return StorageCause.writeRefused;
     return StorageCause.unknown;
   }
 
   /// The sentence a screen prints: what happened and what to do about it, in
   /// the reader's language, from the key table.
-  String headline() => tr(switch (kind) {
+  /// The sentence a screen prints, chosen by the cause.
+  ///
+  /// It used to be one sentence for everything: "the save did not complete".
+  /// A read that failed, a delete that failed and a refusal with no save in it
+  /// all printed that, which told the reader his work was not being kept when
+  /// the truth was that it could not be reached. No cause here says "save"
+  /// unless a save is what failed.
+  String headline() => switch (kind) {
         StorageCause.noSpace =>
-          'No space left on the phone. Free some space, then save again.',
+          tr('No space left on the phone. Free some space, then save again.'),
         StorageCause.noPermission =>
-          'The app is not allowed to write to that folder.',
-        StorageCause.pathMissing => 'The folder is not there any more.',
-        StorageCause.unknown => 'The save did not complete.',
-      });
+          tr('The app is not allowed to write to that folder.'),
+        StorageCause.pathMissing => tr('The folder is not there any more.'),
+        StorageCause.noProject => tr('No project open'),
+        StorageCause.badNumber => trf('{0} is not a number.', <String>[step]),
+        StorageCause.emptyName =>
+          tr('A project needs a name, so nothing was saved.'),
+        StorageCause.noFolder => tr(
+            'There is no place on the device the app can write to, so the work will not be kept.'),
+        StorageCause.corruptFile => tr(
+            'The project cannot be read, and the work in it is not safe to build on.'),
+        StorageCause.writeRefused =>
+          '${tr('The save did not complete.')} · $step',
+        StorageCause.deleteFailed => tr('The project cannot be deleted.'),
+        // Nothing classified it, so the sentence says everything the failure
+        // knows: the step, the place and the platform's own words.
+        StorageCause.unknown => details(),
+      };
 
   /// The technical line, for the reader who asks: the step, the path and the
   /// platform's own words, unchanged.

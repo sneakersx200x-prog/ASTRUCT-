@@ -209,6 +209,21 @@ class ProjectStore {
     final DateTime before = p.modified;
     final DateTime at = saveClock();
     p.modified = at;
+    // A number JSON cannot hold is refused here, before the encode throws,
+    // because the throw names no field and the failure it leaves behind stops
+    // every later save of the same project.
+    final String? bad = p.firstNonFiniteValue();
+    if (bad != null) {
+      p.modified = before;
+      final StorageFailure failure = StorageFailure(
+        // The field is in the step, so the sentence can name it.
+        'save ${p.name}: $bad',
+        files.path,
+        'the number in $bad is not finite',
+      );
+      lastFailure = failure;
+      return SaveResult.failed(failure);
+    }
     try {
       await files.write('${p.id}.json', jsonEncode(p.toJson()));
       lastFailure = null;

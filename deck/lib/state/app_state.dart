@@ -866,6 +866,19 @@ class AppState extends ChangeNotifier {
     if (p == null) {
       return saveProject();
     }
+    // A number a JSON file cannot hold is refused here, at the field, and never
+    // enters the project. Refusing at the door stops the field; refusing at the
+    // save stops the project.
+    if (value is double && !value.isFinite) {
+      final SaveResult refused = SaveResult.failed(StorageFailure(
+        'save $module.$key',
+        store.folderPath ?? '(no folder)',
+        'the number in $module.$key is not finite',
+      ));
+      lastSave = refused;
+      notifyListeners();
+      return refused;
+    }
     p.setValue(module, key, value);
     valueRevision.value++;
     // The screen shows what was just written before the disk answers. It used

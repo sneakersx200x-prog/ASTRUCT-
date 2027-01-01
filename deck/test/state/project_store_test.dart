@@ -147,7 +147,9 @@ void main() {
   });
 }
 
-// The three causes a person can act on, recognised from the platform's words.
+// The causes a person can act on, recognised from the platform's words and, for
+// the ones whose platform text is the same sentence - a read, a delete, a failed
+// rename - from the step the app itself wrote.
 void _classificationTests() {
   test('a failure is classified by what it says', () {
     expect(
@@ -162,8 +164,16 @@ void _classificationTests() {
       const StorageFailure('read', '/x', 'FileSystemException: No such file or directory').kind,
       StorageCause.pathMissing,
     );
+    // A save whose platform text matches none of the three named causes is a
+    // save the platform refused: it is still a save, and the sentence still
+    // says what the app was doing. Unknown is now the last door, for a step the
+    // app did not write either.
     expect(
       const StorageFailure('save', '/x', 'something else entirely').kind,
+      StorageCause.writeRefused,
+    );
+    expect(
+      const StorageFailure('something new', '/x', 'something else entirely').kind,
       StorageCause.unknown,
     );
   });

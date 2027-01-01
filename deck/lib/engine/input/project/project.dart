@@ -243,6 +243,28 @@ class Project {
   /// has unsaved changes he did not make, and every cache misses on every
   /// rebuild. The value is still saved with the file when he does save, and it
   /// is read back the same way any other value is.
+  /// The first value in the project that a JSON file cannot hold, or null.
+  ///
+  /// `jsonEncode` throws on NaN and on infinity, and that throw lands in the
+  /// save, one step away from the field that put the number there: the whole
+  /// file then stops saving, and every later keystroke reports the same failure
+  /// without naming a field.
+  String? firstNonFiniteValue() {
+    for (final MapEntry<String, Map<String, dynamic>> m in modules.entries) {
+      for (final MapEntry<String, dynamic> e in m.value.entries) {
+        final Object? v = e.value;
+        if (v is double && !v.isFinite) return '${m.key}.${e.key}';
+        if (v is List) {
+          for (int i = 0; i < v.length; i++) {
+            final Object? x = v[i];
+            if (x is double && !x.isFinite) return '${m.key}.${e.key}[$i]';
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   void setDerivedValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
   }

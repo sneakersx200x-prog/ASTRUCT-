@@ -1727,6 +1727,13 @@ const Map<String, String> _ar = {
   'The app is not allowed to write to that folder.': 'التطبيق مش مسموح له يكتب في المجلد ده.',
   'The folder is not there any more.': 'المجلد مش موجود خلاص.',
   'The save did not complete.': 'الحفظ مكملش.',
+  'A project needs a name, so nothing was saved.':
+      'المشروع محتاج اسم، فمفيش حاجة اتحفظت',
+  'There is no place on the device the app can write to, so the work will not be kept.':
+      'مفيش مكان على الجهاز التطبيق يقدر يكتب فيه، فالشغل مش هيتحفظ',
+  'The project cannot be read, and the work in it is not safe to build on.':
+      'مش قادر اقرا المشروع، والشغل اللي فيه مش مضمون',
+  'The project cannot be deleted.': 'مش قادر امسح المشروع',
   // The projects screen: the one place a project is made, opened, renamed or
   // deleted.
   'Create': 'إنشاء',
