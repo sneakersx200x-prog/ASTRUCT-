@@ -35,12 +35,51 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    # One file for Inter, and it is the variable one: its wght axis runs 100-900
+    # and the engine draws the axis at the weight the style asks for, so w400
+    # through w800 are five widths out of this one file rather than five 400 KB
+    # copies of it in the APK. test/guards/font_weights_test.dart measures that
+    # with these bytes and goes red if an engine stops doing it.
+    #
+    # Source: google/fonts ofl/inter/Inter[opsz,wght].ttf, byte for byte (sha256
+    # 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031). OFL 1.1,
+    # no reserved font name; the licence is beside it as OFL-Inter.txt.
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
+    # Four static instances of IBM Plex Sans Arabic, one per weight the code
+    # asks for, because this family has no variable file: IBM ships eight
+    # statics and no axes. One 400 face meant every Arabic w500/w600/w700 was
+    # drawn at 400 - measured, not assumed: the width of a heading at w700 was
+    # the width of the same line at w400, so the request was dropped rather
+    # than emboldened.
+    #
+    # w800 is asked for in seven places and this family stops at Bold: the
+    # engine draws the heaviest face it has, measured the same way (w800 and
+    # w700 are the same width here), which is why the guard does not fail on a
+    # weight above a family's heaviest face.
+    #
+    # Source: google/fonts ofl/ibmplexsansarabic, unmodified, the same build the
+    # Regular already in this tree came from (that file is byte for byte
+    # google/fonts' IBMPlexSansArabic-Regular.ttf, sha256 6f611412270a132bbac838
+    # da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9), so the four weights share one
+    # version and the tree's Arabic widths do not move. IBM's own release carries
+    # the same fonts at version 1.005; the two differ in a few hundred bytes and
+    # not in the advances these pages are drawn on.
+    #
+    # OFL 1.1 with Reserved Font Name "Plex": a subset or a renamed instance is
+    # not this file, which is why none was made. The licence is beside them as
+    # OFL-IBMPlexSansArabic.txt.
     - family: IBM Plex Sans Arabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
   assets:
     - assets/brand/
     - assets/fonts/

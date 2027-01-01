@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
 
-/// Text style factory. Uses Inter (English) / IBM Plex Sans Arabic (Arabic)
-/// from google_fonts with the exact weight requested, so w500/w600/w700 are
-/// real font files and not synthesised bold. Falls back to the theme font.
+/// Text style factory. Inter for English, IBM Plex Sans Arabic for Arabic, both
+/// bundled rather than fetched, at the weight the caller asks for.
+///
+/// That sentence is only worth writing because something holds it: the four
+/// Arabic weights are four files in the pubspec, and Inter is one variable file
+/// whose wght axis the engine sets, so w500/w600/w700 are a heavier face and
+/// not the 400 face drawn again. test/guards/font_weights_test.dart measures
+/// both, and goes red on the day either stops being true.
 TextStyle ts(
   BuildContext context, {
   double size = 13,
