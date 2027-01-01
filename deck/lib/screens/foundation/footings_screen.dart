@@ -190,11 +190,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
     if (!bearingKpaOf(p).known) {
       // The page says what the missing number costs, in lines of the bill, so
       // the engineer knows what he is unblocking before he finds the number.
-      final BuildingModel? model = app.model;
-      if (model != null) {
-        _blockedLines = footingBlockedLines(
-          ProjectReading.read(project: p, model: model).board,
-        );
+      // The reading the app already computes off the UI thread, not a second
+      // one on it: this call was a whole design inside didChangeDependencies,
+      // 6.9 s of a blocked frame on the reference building. Null means the
+      // reading is still in flight, and the page says what is missing rather
+      // than printing a bill it has not read.
+      final ProjectReading? reading = app.reading();
+      if (reading != null) {
+        _blockedLines = footingBlockedLines(reading.board);
       }
     }
     for (int i = 0; i < kFootingFields.length; i++) {
