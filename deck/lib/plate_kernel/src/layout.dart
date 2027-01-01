@@ -562,6 +562,21 @@ class LayoutEngine {
       // answers because nobody goes looking for it.
       final bool printedSize =
           built.isNotEmpty && built.every((PlateView v) => v.notToScale);
+      // Two kinds of not-to-scale view, and the plate flag cannot tell them
+      // apart: one is rebuilt by viewsAt(d) and carries model units of d, the
+      // other is built once at printed size and ignores d. Asking the builder
+      // is the only honest discriminator - call it at two denominators and see
+      // whether the geometry moved. A builder that scales gives a wider extent
+      // at the larger d; one that does not gives the same extent twice.
+      bool builderScales = false;
+      if (printedSize && plate.viewsAt != null) {
+        final List<PlateView>? one = plate.viewsAt!.call(1);
+        final List<PlateView>? five = plate.viewsAt!.call(5);
+        if (one != null && five != null && one.isNotEmpty && five.isNotEmpty) {
+          builderScales = (one.first.extentW - five.first.extentW).abs() > 1e-6;
+        }
+      }
+      final double placedD = printedSize ? 1.0 : d;
       final List<String> failed = <String>[];
       // The arrangements [compose] already tries, tried here too. This path is
       // the one a whole plate takes, and it placed the views in one greedy
@@ -576,7 +591,7 @@ class LayoutEngine {
           sheet = _tryPlace(
             built,
             p.drawingBox,
-            printedSize ? 1 : d,
+            placedD,
             p,
             plate.block,
             plate.notes,
@@ -1220,8 +1235,12 @@ class LayoutEngine {
           sheets: const <SheetLayout>[],
           refusals: <String>[
             if (checkReasons.isNotEmpty) ...<String>[
+              // The floor the sheet could not hold stays in the first line:
+              // it is the sentence a reader acts on, and the reasons under it
+              // say which view and which gate produced it.
               '${pending.first.label} was placed on ${paper.size.code} and the '
-                  'sheet failed its own check:',
+                  'sheet failed its own check at a '
+                  '${readableTextMm.toStringAsFixed(1)} mm floor:',
               ...checkReasons,
             ] else
               '${pending.first.label} cannot be placed on ${paper.size.code} at '
@@ -1421,6 +1440,14 @@ class LayoutEngine {
     bool retryForBlock = true,
     List<String>? checkFailure,
   }) {
+    // Every exit that refuses a sheet says which condition refused it and with
+    // what numbers. A refusal that returns nothing is a sentence the caller has
+    // to invent, and an invented sentence sends the next reader to the paper
+    // instead of to the number.
+    void refused(String why) {
+      checkFailure?.add('d=${d.toStringAsFixed(1)} $why');
+    }
+
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
     // the section cut through it - carry the same group key and are laid out
@@ -1460,6 +1487,9 @@ class LayoutEngine {
                 '${(v.smallestTextMm / d).toStringAsFixed(2)} mm against '
                 '${minTextMm.toStringAsFixed(2)} mm');
           }
+          refused('view=${v.label}: its smallest word prints '
+              '${(v.smallestTextMm / vd).toStringAsFixed(2)} mm at '
+              'd=${vd.toStringAsFixed(1)}, under $minTextMm mm');
           return null;
         }
         final _InkBox ink = _inkOf(v, vd);
@@ -1474,12 +1504,18 @@ class LayoutEngine {
               'fits=${vw <= area.w + 1e-9 && vh <= area.h + 1e-9}');
         }
         if (vw > area.w + 1e-9 || vh > area.h + 1e-9) {
+          refused('view=${v.label}: ${vw.toStringAsFixed(1)} x '
+              '${vh.toStringAsFixed(1)} mm against the box '
+              '${area.w.toStringAsFixed(1)} x ${area.h.toStringAsFixed(1)} mm '
+              'at d=${vd.toStringAsFixed(1)}');
           return null;
         }
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
       }
       if (w > area.w + 1e-9) {
+        refused('the row is ${w.toStringAsFixed(1)} mm against the box '
+            '${area.w.toStringAsFixed(1)} mm');
         return null;
       }
       groupW.add(w);
@@ -1541,7 +1577,11 @@ class LayoutEngine {
     for (final double h in rowH) {
       totalH += h + (totalH == 0 ? 0 : gutterMm);
     }
-    if (totalH > area.h + 1e-9) return null;
+    if (totalH > area.h + 1e-9) {
+      refused('the block is ${totalH.toStringAsFixed(1)} mm tall against the '
+          'box ${area.h.toStringAsFixed(1)} mm');
+      return null;
+    }
 
     var rowTop = area.maxY - (area.h - totalH) / 2;
     for (var r = 0; r < rows.length; r++) {
@@ -1629,7 +1669,10 @@ class LayoutEngine {
         // is measured again without the strip the block needs, and the plate is
         // composed into what is left. If it still does not fit, the scale is
         // wrong and the caller moves on.
-        if (!retryForBlock) return null;
+        if (!retryForBlock) {
+          refused('the title block overlaps the drawings and the retry is spent');
+          return null;
+        }
         return _tryPlace(
           views,
           BBox(area.minX, area.minY, area.maxX, area.maxY - lift),
@@ -1643,7 +1686,10 @@ class LayoutEngine {
       }
     }
     for (final p in placed) {
-      if (p.totalBox.overlaps(tb.expand(1))) return null;
+      if (p.totalBox.overlaps(tb.expand(1))) {
+        refused('the drawings overlap the title block');
+        return null;
+      }
     }
 
     // Centre what was placed in the field: a set stacked against the top edge
