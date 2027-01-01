@@ -56,6 +56,7 @@ BuildingModel _model({bool endsStated = true}) {
   // the test never read.
   project.setValue('cover', 'column', 25);
   project.setValue('cover', 'crackSection', 'second');
+  project.setValue('cover', 'beam', 25);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

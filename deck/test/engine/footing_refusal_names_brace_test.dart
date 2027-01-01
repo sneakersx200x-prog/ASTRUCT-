@@ -32,6 +32,14 @@ void main() {
     final project = Project(name: 'footing refusal');
     project.setValue('slab', 'fcu', 30);
     project.setValue('slab', 'fy', 400);
+  // The cover, which the column design refuses without: `columnsConfigOf` builds
+  // `coverMm = 0` when the project has not written `cover/column`, and the
+  // refusal comes before the loads. With nobody stating it every column is
+  // refused, the footing set comes back empty, and the test reads the empty set
+  // as an answer.
+  project.setValue('cover', 'column', 25);
+  project.setValue('cover', 'beam', 25);
+  project.setValue('cover', 'crackSection', 'second');
     // The exposure section is a required input now: the cover is read through
     // Table 4-13 and the design refuses without it. This is a fixture that
     // describes a project, so it states one - the design refusing on a project

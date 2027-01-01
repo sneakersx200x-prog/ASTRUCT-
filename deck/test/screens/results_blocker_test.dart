@@ -103,6 +103,11 @@ Project _project({double? qAllow}) {
   if (qAllow != null) p.setValue('soil', 'bearing', qAllow);
   p.setValue('cover', 'slab', 20);
   p.setValue('cover', 'crackSection', 'first');
+  // The column's own cover, a different cell from the slab's above:
+  // `columnsConfigOf` reads `cover/column`, and without it every column is
+  // refused and the footing set is empty.
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'beam', 25);
   p.setValue('model', 'braceConditions', true);
   p.setValue('model', 'columnBraceX', 1);
   p.setValue('model', 'columnBraceY', 1);

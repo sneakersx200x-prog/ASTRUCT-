@@ -75,6 +75,12 @@ BuildingModel _model({int? endCase}) {
 Project _project({int? endCase}) {
   final Project project = Project(name: 'footing ends');
   if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
+  // The cover, which the column design refuses without: `columnsConfigOf` builds
+  // `coverMm = 0` when the project has not written `cover/column`, and that
+  // refusal comes before the ends are ever looked at.
+  project.setValue('cover', 'column', 25);
+  project.setValue('cover', 'beam', 25);
+  project.setValue('cover', 'crackSection', 'second');
   return project;
 }
 

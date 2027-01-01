@@ -51,6 +51,14 @@ void main() {
   // footing set comes back empty, so the rows below read an empty list.
   p.setValue('model', 'columnBraceX', 2);
   p.setValue('model', 'columnBraceY', 2);
+  // The cover, which the column design refuses without: `columnsConfigOf` builds
+  // `coverMm = 0` when the project has not written `cover/column`, and the
+  // refusal comes before the loads. With nobody stating it every column is
+  // refused, the footing set comes back empty, and the test reads the empty set
+  // as an answer.
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'beam', 25);
+  p.setValue('cover', 'crackSection', 'second');
   final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

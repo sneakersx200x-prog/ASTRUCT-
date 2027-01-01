@@ -146,6 +146,11 @@ Project _project({required bool seismic}) {
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
   p.setValue('cover', 'slab', 20);
+  // The column's cover: `footings.cover` is the pad's own and `cover/slab` is
+  // the slab's, and neither is the cell the column design reads.
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'beam', 25);
+  p.setValue('cover', 'crackSection', 'second');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   _materials.saveTo(p);
