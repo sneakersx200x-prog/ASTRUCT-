@@ -2013,13 +2013,34 @@ extension SeismicRun on SeismicActions {
         'theta',
         band == null
             ? arf(_thetaStepEn, const <String>[])
-            : 'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
-                ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
-                ThetaBand.amplify =>
-                  "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
-                ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
-                ThetaBand.notPermitted => "غير مسموح",
-              }} (8-8-2-2 p.150–151)',
+            : arf(kThetaStep, <String>[
+                _n(thetaMax, 3),
+                '$thetaLevel',
+                switch (band) {
+                  ThetaBand.neglected => tr(kThetaNeglected),
+                  ThetaBand.amplify =>
+                    arf(kThetaAmplify, <String>[_n(amplification, 3)]),
+                  ThetaBand.pDeltaAnalysis => tr(kThetaPDelta),
+                  ThetaBand.notPermitted => tr(kThetaNotPermitted),
+                },
+              ]),
+        // The step read its own language off the band: the sentence was Arabic
+        // and the four bands were Arabic literals, so an English page printed an
+        // Arabic line whose last quarter happened to be English. A step says
+        // itself once, in the language the page is printed in.
+        textEn: band == null
+            ? null
+            : enf(kThetaStep, <String>[
+                _n(thetaMax, 3),
+                '$thetaLevel',
+                switch (band) {
+                  ThetaBand.neglected => kThetaNeglected,
+                  ThetaBand.amplify =>
+                    enf(kThetaAmplify, <String>[_n(amplification, 3)]),
+                  ThetaBand.pDeltaAnalysis => kThetaPDelta,
+                  ThetaBand.notPermitted => kThetaNotPermitted,
+                },
+              ]),
         clause: '8-8-2-2',
         page: 'p.151',
         // No band is no answer: θ was not computed, because no storey carries
@@ -2107,6 +2128,17 @@ const String _thetaMissingEn =
 const String _storeyHeightEn =
     'Storey {0} is {1} m high, and every storey needs a height: without one '
     'there is no period, no spectrum and no base shear.';
+/// The θ step, and the four bands of 8-8-2-2 pp.150-151 it can print. The
+/// sentence is one key and the band is one of four words, so the step reads the
+/// same in both languages instead of switching language at the band.
+const String kThetaStep =
+    'θ = {0} at storey {1} — {2} (8-8-2-2 p.150-151)';
+const String kThetaNeglected =
+    'the secondary effects are neglected (θ ≤ 0.10)';
+const String kThetaAmplify = 'the forces are multiplied by 1/(1−θ) = {0}';
+const String kThetaPDelta = 'a (P-Δ) analysis is required';
+const String kThetaNotPermitted = 'not permitted';
+
 const String _thetaStepEn =
     'θ is not computed - no d_r, and the second-order effects are not '
     'verified (8-8-2-2 p.150-151)';

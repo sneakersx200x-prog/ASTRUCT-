@@ -26,6 +26,13 @@ const Map<String, String> _ar = {
       'ΣF_i = {0} kN وF_b = {1} kN — {2} (8-18 p.138)',
   'matching': 'مطابق',
   'not matching': 'غير مطابق',
+  'θ = {0} at storey {1} — {2} (8-8-2-2 p.150-151)':
+      'θ = {0} في الدور {1} — {2} (8-8-2-2 ص.150-151)',
+  'the secondary effects are neglected (θ ≤ 0.10)':
+      'التأثيرات الثانوية تهمل (θ ≤ 0.10)',
+  'the forces are multiplied by 1/(1−θ) = {0}':
+      'القوى مضروبة في 1/(1−θ) = {0}',
+  'a (P-Δ) analysis is required': 'تحليل (P-Δ) مطلوب',
   'R of the foundation = max(0.60 × {0}, 1.0) = {1} · R of the piles = {2} '
       '(8-8-2-6 p.152)':
       'R الأساس = max(0.60 × {0}, 1.0) = {1} · الخوازيق R = {2} (8-8-2-6 p.152)',
