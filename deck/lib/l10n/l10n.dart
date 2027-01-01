@@ -26,6 +26,12 @@ const Map<String, String> _ar = {
       'ΣF_i = {0} kN وF_b = {1} kN — {2} (8-18 p.138)',
   'matching': 'مطابق',
   'not matching': 'غير مطابق',
+  'T₁ = {0} s — {1} (appendix 8-B p.156)':
+      'T₁ = {0} ث — {1} (ملحق 8-ب ص.156)',
+  'the code formula (B-1): C_t {0} × H^0.75':
+      'المعادلة (B-1): C_t {0} × H^0.75',
+  'from the analysis, capped at 1.2 × (B-1) = {0} s':
+      'من التحليل، بسقف 1.2 × (B-1) = {0} ث',
   'θ = {0} at storey {1} — {2} (8-8-2-2 p.150-151)':
       'θ = {0} في الدور {1} — {2} (8-8-2-2 ص.150-151)',
   'the secondary effects are neglected (θ ≤ 0.10)':

@@ -1957,8 +1957,18 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         't1',
-        '\u2066T\u2069₁ = ${_n(t1, 4)} ث — ${i.periodSource == PeriodSource.codeFormula ? "المعادلة (B-1): C_t ${_n(ct, 3)} × \u2066H\u2069^0.75" : "من التحليل، بسقف 1.2 × \u2066(\u2066B\u2069-1)\u2069 = ${_n(1.2 * codeT, 4)} ث"} '
-            '\u2066(ملحق 8-ب p.156)\u2069',
+        arf(kPeriodStep, <String>[
+          _n(t1, 4),
+          i.periodSource == PeriodSource.codeFormula
+              ? arf(kPeriodFormula, <String>[_n(ct, 3)])
+              : arf(kPeriodAnalysis, <String>[_n(1.2 * codeT, 4)]),
+        ]),
+        textEn: enf(kPeriodStep, <String>[
+          _n(t1, 4),
+          i.periodSource == PeriodSource.codeFormula
+              ? enf(kPeriodFormula, <String>[_n(ct, 3)])
+              : enf(kPeriodAnalysis, <String>[_n(1.2 * codeT, 4)]),
+        ]),
         clause: '8-b-2',
         page: 'p.156',
       ),
@@ -2131,6 +2141,15 @@ const String _storeyHeightEn =
 /// The θ step, and the four bands of 8-8-2-2 pp.150-151 it can print. The
 /// sentence is one key and the band is one of four words, so the step reads the
 /// same in both languages instead of switching language at the band.
+/// The period step: the number, and where it came from - the code's own
+/// formula, or the analysis with the code's cap on it. The two branches were an
+/// Arabic ternary inside an Arabic sentence, so neither language ever read it
+/// whole.
+const String kPeriodStep = 'T₁ = {0} s — {1} (appendix 8-B p.156)';
+const String kPeriodFormula = 'the code formula (B-1): C_t {0} × H^0.75';
+const String kPeriodAnalysis =
+    'from the analysis, capped at 1.2 × (B-1) = {0} s';
+
 const String kThetaStep =
     'θ = {0} at storey {1} — {2} (8-8-2-2 p.150-151)';
 const String kThetaNeglected =
