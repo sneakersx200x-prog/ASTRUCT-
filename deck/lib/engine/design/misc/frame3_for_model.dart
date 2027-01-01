@@ -83,19 +83,6 @@ ModelFrame3 frame3ForModel(
   bool baseMomentDesigned = false,
   List<Frame3Load> loads = const [],
 
-  /// Solve the frame on the service loads instead of the design loads.
-  ///
-  /// False is the design path, and every number it produces is what it was
-  /// before this parameter existed. True replaces each line's load with the
-  /// same line on the **unfactored** dead and live - the two the crack width
-  /// and the deflection are written for - built by the same
-  /// [computeBeamLineLoads] the beam's own service moment uses, so the frame
-  /// and the beam cannot disagree about what a service load is.
-  ///
-  /// A building whose model holds no dead or no live has no service case: the
-  /// frame refuses by name rather than solving it on a zero.
-  bool serviceLoads = false,
-
   /// The width each line is solved with, mm, keyed by line name. Absent,
   /// the model's own per-line width stands, and then the one width for the
   /// building. Passed in, it is the width the design has reached - a frame
@@ -289,38 +276,7 @@ ModelFrame3 frame3ForModel(
                       (design.slabLoadKNm <= 0 ? 1 : design.slabLoadKNm)))
               .clamp(0.0, design.shearLoadKNm);
     final deadPart = fullLoad - livePart;
-    // The service load on this line, when the frame is being solved for one:
-    // the unfactored dead and live over the same tributary, the wall and the
-    // beam's own weight added unfactored. No division anywhere - the two are
-    // read from the model's own areal loads, which is the same pair the beam's
-    // service moment is built from.
-    final BeamLineLoads? serviceDead = !serviceLoads
-        ? null
-        : (lm.totalDeadKnm2 == null
-              ? null
-              : computeBeamLineLoads(model, line, lm.totalDeadKnm2!));
-    final BeamLineLoads? serviceLive = !serviceLoads
-        ? null
-        : (lm.liveKnm2 == null
-              ? null
-              : computeBeamLineLoads(model, line, lm.liveKnm2!));
-    if (serviceLoads && (serviceDead == null || serviceLive == null)) {
-      throw StateError(
-        'the frame was asked for its service loads and ${line.name} has no '
-        '${serviceDead == null ? 'dead' : 'live'} load: a service case on half '
-        'a building is a moment for a load the member does not carry.',
-      );
-    }
     double wFor(int spanIndex) {
-      if (serviceLoads) {
-        return _serviceLineKNm(
-          serviceDead!,
-          serviceLive!,
-          spanIndex,
-          wallKNm: design.wallKNm,
-          selfKNm: design.selfWeightKNm,
-        );
-      }
       final f = spanLiveFactor?.call(line.name, spanIndex) ?? 1.0;
       return deadPart + livePart * f;
     }
@@ -614,59 +570,6 @@ class Frame3Envelope {
 /// which is the rigid diaphragm a floor slab gives: a building whose plan
 /// nobody has entered has no other defensible distribution, and an equal share
 /// is stated rather than hidden.
-/// One span's service line load, kN/m: the unfactored dead and live over the
-/// span's own tributary, added. The wall and the beam's own weight are the
-/// caller's, because they are per line and not per span.
-double _serviceLineKNm(
-  BeamLineLoads dead,
-  BeamLineLoads live,
-  int spanIndex, {
-  required double wallKNm,
-  required double selfKNm,
-}) {
-  final int i = spanIndex < dead.momentKNm.length
-      ? spanIndex
-      : dead.momentKNm.length - 1;
-  final int j = spanIndex < live.momentKNm.length
-      ? spanIndex
-      : live.momentKNm.length - 1;
-  return dead.momentKNm[i] + live.momentKNm[j] + wallKNm + selfKNm;
-}
-
-/// One span's service load, kN/m, from the model's own unfactored fields.
-///
-/// Exposed so a test can pin the number a service case is built on, with the
-/// arithmetic written beside it: the dead areal load over the span's tributary,
-/// the live the same way, the wall and the beam's own weight unfactored. The
-/// frame's own service case calls this, so the tested number and the solved one
-/// cannot be two numbers.
-double serviceLineKNmOf(
-  BuildingModel model,
-  BeamLine line,
-  int spanIndex,
-) {
-  final lm = model.loads;
-  final double? dead = lm.totalDeadKnm2;
-  final double? live = lm.liveKnm2;
-  if (dead == null || live == null) {
-    throw StateError('${line.name}: the model holds no dead or no live load, '
-        'so there is no service load to state');
-  }
-  final BeamLineLoads? d = computeBeamLineLoads(model, line, dead);
-  final BeamLineLoads? l = computeBeamLineLoads(model, line, live);
-  if (d == null || l == null) {
-    throw StateError('${line.name}: the line loads are not computable');
-  }
-  final design = designBeamLineWithLoads(model, line);
-  return _serviceLineKNm(
-    d,
-    l,
-    spanIndex,
-    wallKNm: design?.wallKNm ?? 0,
-    selfKNm: design?.selfWeightKNm ?? 0,
-  );
-}
-
 class LateralCase {
   const LateralCase({
     required this.name,
