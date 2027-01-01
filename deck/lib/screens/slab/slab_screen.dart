@@ -1149,6 +1149,54 @@ class _SlabScreenState extends State<SlabScreen> {
     return out;
   }
 
+  /// Where a missing input is entered, in the words the screens use. The
+  /// cover is not the slab page's number: it is one of the four the cover rule
+  /// reads, and it is typed on the cover card. A line that names the gap and
+  /// not the card sends the reader through the page looking for a field that is
+  /// not on it.
+  String _whereEntered(SlabField f) => switch (f.module) {
+    'cover' => tr('cover card'),
+    'loads' => tr('loads screen'),
+    _ => tr('the slab design card'),
+  };
+
+  /// The one line a sheet that cannot compute says.
+  ///
+  /// It names ONE input - the first the sheet is waiting for, in the order the
+  /// page's own fields sit - says where it is entered, and counts the rest.
+  /// Every gap printed in one run-on list is a wall of names: it does not say
+  /// which one to fill first, and it reads the same whether two are missing or
+  /// seven. The count is what tells him the sheet is one number from working,
+  /// or a page away from it.
+  String _gapLine({String? first, String? where, int more = 0}) {
+    final String load = _missingLoad == null
+        ? ''
+        : '${tr('the load')}: ${tr(_missingLoad!)} (${tr('loads screen')})';
+    final StringBuffer b = StringBuffer(tr('Not computed'));
+    if (first != null) {
+      b.write(' — ${tr('missing')}: $first');
+      if (where != null) b.write(' ($where)');
+      if (more > 0) b.write(' · ${trf('and {0} more', <String>['$more'])}');
+    }
+    if (load.isNotEmpty) b.write(first == null ? ' — $load' : ' · $load');
+    return b.toString();
+  }
+
+  /// The solid sheet's gap line, with the card each first gap is entered on.
+  String _missingLine(List<SlabField> gaps) => gaps.isEmpty
+      ? _gapLine()
+      : _gapLine(
+          first: tr(gaps.first.labelEn),
+          where: _whereEntered(gaps.first),
+          more: gaps.length - 1,
+        );
+
+  /// The ribbed sheet names its gaps by label already, and every one of them is
+  /// a field on this page.
+  String _ribbedMissingLine(List<String> labels) => labels.isEmpty
+      ? _gapLine()
+      : _gapLine(first: labels.first, more: labels.length - 1);
+
   SlabInputs? get _inputs {
     if (_missing.isNotEmpty) return null;
     // The durability leg comes from the project's cover card, which already
@@ -1498,6 +1546,18 @@ class _SlabScreenState extends State<SlabScreen> {
                     style: ts(context, size: 11.5, color: t.amber),
                   ),
                 ),
+              // The cover is not this page's number, and a field that reads
+              // empty with no word about it looks like a page that lost it. The
+              // card that holds it is named here, in the same breath.
+              if (_missing.any((SlabField f) => f.module == 'cover'))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    tr('the clear cover is not entered: the cover card holds it, '
+                        'and no row here computes until it does'),
+                    style: ts(context, size: 11.5, color: t.amber),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1828,12 +1888,9 @@ class _SlabScreenState extends State<SlabScreen> {
             children: <Widget>[
               if (ribbed ? rows.isEmpty : inputs == null)
                 Text(
-                  '${tr('Not computed')} — ${tr('missing')}: '
-                  '${(ribbed ? _ribbedMissing : _missing.map((SlabField f) => tr(f.labelEn)).toList()).join(' · ')}'
-                  // A design load the page could not build is a load the project
-                  // does not hold, and the reader is told which one and where it
-                  // is entered rather than left with a blank page.
-                  '${_missingLoad == null ? '' : ' · ${tr('the load')}: ${tr(_missingLoad!)} (${tr('loads screen')})'}',
+                  ribbed
+                      ? _ribbedMissingLine(_ribbedMissing)
+                      : _missingLine(_missing),
                   style: ts(context, size: 12.5, color: t.amber),
                 )
               else

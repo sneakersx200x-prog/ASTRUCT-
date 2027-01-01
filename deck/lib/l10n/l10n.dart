@@ -8334,6 +8334,10 @@ const Map<String, String> _ar = {
   'Open the site page from the sidebar and pick the governorate and the city, or read the place from the device: the wind speed, the exposure and the seismic zone are read from there and from nothing else.': 'افتح صفحة الموقع من القايمة واختار المحافظة والمدينة، أو اقرا المكان من الجهاز: سرعة الرياح وفئة التعرض والمنطقة الزلزالية بتتقرا من هناك ومش من أي حاجة تانية.',
   'Step: open a design page and enter its inputs': 'الخطوة: افتح صفحة تصميم وأدخل مدخلاتها',
   'loads screen': 'شاشة الأحمال',
+  'cover card': 'كارت الغطا',
+  'the slab design card': 'كارت تصميم البلاطة',
+  'the clear cover is not entered: the cover card holds it, and no row here computes until it does':
+      'الغطاء الصافي مش مدخل: كارت الغطا هو اللي شايله، ومفيش صف هنا بيحسب قبله.',
   'reading the reports folder': 'بيقرا مجلد التقارير',
   'with a picture': 'بصورة',
 
