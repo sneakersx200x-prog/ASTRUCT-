@@ -18,9 +18,12 @@ void main() {
   });
 
   test('every face a picture needs is on disk', () async {
-    for (final MapEntry<String, String> face in kShotFonts.entries) {
-      expect(File(face.value).existsSync(), isTrue,
-          reason: '${face.key} is missing: the picture would print boxes');
+    for (final MapEntry<String, List<String>> face in kShotFonts.entries) {
+      for (final String path in face.value) {
+        expect(File(path).existsSync(), isTrue,
+            reason: '${face.key} is missing $path: the picture would print '
+                'boxes, and a weight it does not carry would print as 400');
+      }
     }
     // And loading them is what makes a shot legal.
     await loadShotFonts();

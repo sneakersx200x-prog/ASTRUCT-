@@ -17,10 +17,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// The faces the app draws with: the Arabic face, the Latin face, and the icon
 /// font. Each path is checked, so a moved asset fails here instead of in a
 /// picture nobody reads closely.
-const Map<String, String> kShotFonts = <String, String>{
-  'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-  'Inter': 'assets/fonts/Inter.ttf',
-  'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+/// A family may carry more than one file, and the Arabic one must: with only
+/// the Regular face every w500/w600/w700 in a picture was drawn at 400, so the
+/// pictures were lighter than the app they claimed to show. A harness that
+/// renders a different app than the one that ships is the same class of fault
+/// as a guard that measures a different function.
+const Map<String, List<String>> kShotFonts = <String, List<String>>{
+  'IBM Plex Sans Arabic': <String>[
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+  ],
+  'Inter': <String>['assets/fonts/Inter.ttf'],
+  'MaterialIcons': <String>['test/fixtures/fonts/MaterialIcons-Regular.otf'],
 };
 
 bool _loaded = false;
@@ -32,18 +42,20 @@ final Set<String> loadedFaces = <String>{};
 
 /// Loads every face in [kShotFonts]. Call it once per file, in `setUpAll`.
 Future<void> loadShotFonts() async {
-  for (final MapEntry<String, String> face in kShotFonts.entries) {
-    final File file = File(face.value);
-    if (!file.existsSync()) {
-      throw StateError(
-        'the ${face.key} font is not at ${face.value}: a picture drawn without '
-        'it prints boxes, not words or icons',
+  for (final MapEntry<String, List<String>> face in kShotFonts.entries) {
+    final FontLoader loader = FontLoader(face.key);
+    for (final String path in face.value) {
+      final File file = File(path);
+      if (!file.existsSync()) {
+        throw StateError(
+          'the ${face.key} font is not at $path: a picture drawn without '
+          'it prints boxes, not words or icons',
+        );
+      }
+      loader.addFont(
+        Future<ByteData>.value(ByteData.sublistView(file.readAsBytesSync())),
       );
     }
-    final FontLoader loader = FontLoader(face.key);
-    loader.addFont(
-      Future<ByteData>.value(ByteData.sublistView(file.readAsBytesSync())),
-    );
     await loader.load();
     loadedFaces.add(face.key);
   }
