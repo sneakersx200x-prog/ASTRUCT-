@@ -39,6 +39,14 @@ BuildingModel _model() {
   // a footing with no load. Unbraced is the answer that claims nothing.
   p.setValue('model', 'columnBraceX', 2);
   p.setValue('model', 'columnBraceY', 2);
+  // The cover, which the column design refuses without: `columnsConfigOf` builds
+  // `coverMm = 0` when the project has not written `cover/column`, and the
+  // refusal comes before the loads. With nobody stating it, every column was
+  // refused, the footing set came back empty, and both paths compared an empty
+  // list to an empty list.
+  p.setValue('cover', 'column', 25);
+  p.setValue('cover', 'beam', 25);
+  p.setValue('cover', 'crackSection', 'second');
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

@@ -23,6 +23,8 @@ import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 
+import '../fixtures/cover_fixture.dart';
+
 const _config = FootingsConfig(
 qAllow: 250,
   foundingDepth: 1.5,
@@ -78,6 +80,17 @@ BuildingModel _model({Project? project, int floors = 5}) {
   // the project's own answer, and this fixture is a project.
   p.setValue('model', 'columnBraceX', 2);
   p.setValue('model', 'columnBraceY', 2);
+  // The cover is the project's, and the column engine refuses a section whose
+  // cover nobody stated: `columnsConfigOf` builds `coverMm = 0` when the project
+  // has not written `cover/column`, `ColumnsConfig.missing` carries «the
+  // concrete cover», and the refusal comes before the loads are looked at - so
+  // every column was refused, the footing set came back empty, and each test
+  // below read an empty list as an answer. The bracing above was already here
+  // and was not the cause: this fixture is a project, and it states its cover
+  // the way the reference building does.
+  p.setValue('cover', 'column', testCoverMm);
+  p.setValue('cover', 'beam', testCoverMm);
+  p.setValue('cover', 'crackSection', 'second');
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -221,12 +234,15 @@ void main() {
       expect(i.requiredSlidingFactor, 1.5, reason: i.code);
       expect(i.requiredOverturningFactor, 1.5, reason: i.code);
     }
-    // And the rows name only what is still missing: the horizontal load and the
-    // overturning moment, not the friction the project stated.
+    // And the rows blame nothing the project stated. This fixture gives the
+    // footing no lateral case at all, so the honest note is that one: it used
+    // to be read as «the horizontal load is missing», and the row is now
+    // specific about which of the two is absent. What the test is about is the
+    // factor, and the factor must not appear in the note.
     final eq = design.results.first.equilibrium!;
-    expect(eq.sliding.noteEn, contains('the horizontal load'));
+    expect(eq.sliding.noteEn, contains('no lateral case'));
     expect(eq.sliding.noteEn, isNot(contains('friction coefficient')));
-    expect(eq.overturning.noteEn, contains('the overturning moment'));
+    expect(eq.overturning.noteEn, contains('no lateral case'));
     expect(
       eq.overturning.noteEn,
       isNot(contains('required overturning factor')),
@@ -319,7 +335,10 @@ void main() {
   test('the page line says not computed, and names the clauses', () {
     final String line =
         footingEquilibriumLine(const <FootingEquilibrium?>[null]);
-    expect(line, contains('not computed yet'));
+    // The meaning, not the sentence: the row says the check is not computed and
+    // names the clauses. Pinning 'not computed yet' broke the moment the row got
+    // more specific about what it is waiting for, which is a better row.
+    expect(line, contains('not computed'));
     expect(line, contains('8-7-3-2-3'));
     expect(line, contains('8-7-3-2-4'));
   });
