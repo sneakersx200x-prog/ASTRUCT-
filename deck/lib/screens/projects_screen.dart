@@ -14,6 +14,8 @@
 //    says "open" while the engine holds another building is worse than none.
 // 3. A save that fails stays on screen. The banner is not a toast: it stays
 //    until he closes it, and it names the step, the path and the reason.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/reference_project.dart';
@@ -36,7 +38,16 @@ import '../engine/input/tools/crack_width.dart';
 import '../engine/input/tools/number_input.dart';
 
 class ProjectsScreen extends StatefulWidget {
-  const ProjectsScreen({Key? key}) : super(key: key);
+  const ProjectsScreen({
+    Key? key,
+    this.listTimeout = const Duration(seconds: 5),
+  }) : super(key: key);
+
+  /// How long the list of projects may take before the screen says it could not
+  /// read it. A parameter and not a constant in the widget, so a test can
+  /// measure the failure with a short timeout instead of waiting five real
+  /// seconds for a number nobody typed.
+  final Duration listTimeout;
 
   @override
   State<ProjectsScreen> createState() => _ProjectsScreenState();
@@ -112,6 +123,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   bool _loading = true;
   bool _busy = false;
 
+  /// Why the list could not be read, when it could not. Null while it can.
+  String? _failure;
+
   bool _firstLoad = true;
 
   @override
@@ -181,13 +195,41 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     }
   }
 
+  /// Reads the projects, and says so when it cannot.
+  ///
+  /// It had no timeout and no catch: a `store.list()` that threw or never
+  /// finished left `_loading` true, and the screen spun for ever under the
+  /// sentence «Reading the projects from the files» with no way out. A screen
+  /// that is waiting and a screen that is stuck looked the same, which is the
+  /// defect: the spinner was reporting on what it did not know.
   Future<void> _reload() async {
     final AppState app = context.app;
-    final List<Project> listed = await app.store.list();
+    final Duration limit = widget.listTimeout;
+    List<Project>? listed;
+    Object? failure;
+    try {
+      listed = await app.store.list().timeout(limit);
+    } catch (e) {
+      failure = e;
+    }
     if (!mounted) return;
+    final List<Project>? got = listed;
+    if (got == null) {
+      setState(() {
+        _loading = false;
+        _failure = failure is TimeoutException
+            ? 'the list did not arrive in ${limit.inSeconds} s'
+            : '$failure';
+      });
+      // Printed as well as shown: the box says what a person can act on, the
+      // log keeps the object that came out of the store.
+      debugPrint('projects: reading the list failed: $failure');
+      return;
+    }
     setState(() {
-      _projects = listed;
+      _projects = got;
       _loading = false;
+      _failure = null;
     });
   }
 
@@ -447,6 +489,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         ],
                       ),
                     )
+                  else if (_failure != null)
+                    _ReadFailure(
+                      t: t,
+                      detail: _failure!,
+                      onRetry: _busy
+                          ? null
+                          : () {
+                              setState(() {
+                                _loading = true;
+                                _failure = null;
+                              });
+                              _reload();
+                            },
+                    )
                   else if (_projects.isEmpty)
                     _Empty(t: t)
                   else
@@ -693,6 +749,48 @@ class _Empty extends StatelessWidget {
   }
 }
 
+
+/// The list could not be read. It says so, and it offers the one thing that
+/// helps: reading it again.
+class _ReadFailure extends StatelessWidget {
+  const _ReadFailure({required this.t, required this.detail, this.onRetry});
+
+  final AppTokens t;
+  final String detail;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: t.fail),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            tr('The projects could not be read'),
+            style: TextStyle(fontSize: 13, color: t.fail, height: 1.4),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            detail,
+            style: TextStyle(fontSize: 11.5, color: t.muted, height: 1.4),
+          ),
+          const SizedBox(height: 10),
+          Pressable(
+            onTap: onRetry,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Text(tr('Try again'), style: const TextStyle(fontSize: 12.5)),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// One number in the new-project form: the label above the field, the unit
 /// beside it. Two to a row at 360 points, one when the phone is narrower.

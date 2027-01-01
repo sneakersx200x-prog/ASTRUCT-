@@ -75,12 +75,20 @@ Project _project() => Project(
   },
 );
 
-Widget _page(AppState state, Widget child) => AppScope(
+/// The page, in the box the app puts it in.
+///
+/// A whole screen scrolls itself. A section card does not: it is a card in the
+/// inputs page's list (inputs_screen.dart:175 returns the SingleChildScrollView
+/// that holds MaterialsSection at :280). Drawn here in a fixed box with no
+/// scroll, the materials card overflowed by 552 pixels - a defect of this
+/// harness, not of the card, and the same shape as a store with no folder: a
+/// measurement that fails on the box instead of on the page.
+Widget _page(AppState state, Widget child, {bool inList = false}) => AppScope(
   state: state,
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
-    home: Scaffold(body: child),
+    home: Scaffold(body: inList ? SingleChildScrollView(child: child) : child),
   ),
 );
 
@@ -112,7 +120,7 @@ enum _Target { number, name }
 
 class _Page {
   const _Page(this.name, this.file, this.build,
-      {this.target = _Target.number});
+      {this.target = _Target.number, this.inList = false});
 
   /// The name the run prints. It is the screen's name, because a failure that
   /// says "a page lost its number" sends nobody anywhere.
@@ -123,6 +131,10 @@ class _Page {
   final String file;
 
   final Widget Function(Project project) build;
+
+  /// Whether this page is a section card rather than a screen, so the harness
+  /// draws it inside the list the app draws it in.
+  final bool inList;
 
   /// What the first field of this page writes, so the case asks the project the
   /// question the page answers. One page writes the project's own name, which is
@@ -140,8 +152,8 @@ final List<_Page> _pages = <_Page>[
   _Page('geotech', 'lib/screens/geotech/geotech_screen.dart', (Project p) => const GeotechScreen()),
   _Page('influence', 'lib/screens/influence/influence_screen.dart', (Project p) => const InfluenceScreen()),
   _Page('inputs', 'lib/screens/inputs_screen.dart', (Project p) => const InputsScreen()),
-  _Page('floors section', 'lib/screens/inputs/floors_section.dart', (Project p) => FloorsSection(project: p)),
-  _Page('materials section', 'lib/screens/inputs/materials_section.dart', (Project p) => MaterialsSection(project: p)),
+  _Page('floors section', 'lib/screens/inputs/floors_section.dart', (Project p) => FloorsSection(project: p), inList: true),
+  _Page('materials section', 'lib/screens/inputs/materials_section.dart', (Project p) => MaterialsSection(project: p), inList: true),
   _Page('loads', 'lib/screens/loads/loads_screen.dart', (Project p) => LoadsScreen(project: p)),
   _Page('mix', 'lib/screens/mix/mix_screen.dart', (Project p) => MixScreen(project: p)),
   _Page('panelled', 'lib/screens/panelled/panelled_screen.dart', (Project p) => PanelledScreen(project: p)),
@@ -200,7 +212,9 @@ void main() {
       state.openProject(project);
       addTearDown(state.dispose);
 
-      await tester.pumpWidget(_page(state, page.build(project)));
+      await tester.pumpWidget(
+          _page(state, page.build(project), inList: page.inList),
+      );
       await tester.pumpAndSettle();
 
       Finder fields = await _firstField(tester);
@@ -226,7 +240,9 @@ void main() {
       }
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(_page(state, page.build(project)));
+      await tester.pumpWidget(
+          _page(state, page.build(project), inList: page.inList),
+      );
       await tester.pumpAndSettle();
 
       fields = await _firstField(tester);
