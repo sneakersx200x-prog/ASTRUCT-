@@ -8,9 +8,23 @@
 repo: the tests fail with "Could not be compared against non-existent file",
 which is a test that never measured anything, not a stale picture.
 
-Generate them, open every one and say what it shows (pen lifted, hand working,
-no stray wall), then commit them. Then a guard that walks every golden test in
-the repo and fails by name when its file is missing.
+Done: plan_first_screen_360, plan_armed_360, drag_before_360, drag_after_360
+and pen_badge_and_chip_360 are generated, looked at and committed. Generating
+them found two real faults, both the same shape - the page doing nothing where
+it should do something:
+
+- The hand never reached the canvas, so a drag with the hand up drew a wall.
+- DONE did not put the pen down, so a user who finished a wall and dragged to
+  look around got a second wall. The drag test named it: the view did not move
+  and W2 appeared in the project.
+
+Still open: beam_tool_removed/restored/undo and column_removed_3d. Those tests
+fail on the tap, not on the picture - 'the span is not in the project: the tap
+did not reach it' - so the beam tool has the same kind of fault the hand had,
+and it needs diagnosing, not regenerating.
+
+Then a guard that walks every golden test in the repo and fails by name when its
+file is missing.
 
 ## After that: 0022, member end releases
 
