@@ -33,6 +33,17 @@ Future<void> _arm(WidgetTester tester) async {
 /// the other are a double tap to the page even when the test meant two taps.
 /// The tools that used to sit on the bar are one button deep now: the bar is
 /// seven fingertip targets at 360 and the rest moved behind "More tools".
+/// The pen down, the way the man puts it away: the pen button, which says what
+/// it will do. Every test below that moves a wall or holds one says its mode
+/// with this line, because the page now has two: with the pen in his hand a
+/// drag draws, and with the hand down it moves.
+Future<void> _penDown(WidgetTester tester) async {
+  final Finder up = find.byTooltip(tr('Pen is up: tap to put it down'));
+  if (up.evaluate().isEmpty) return;
+  await tester.tap(up);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _more(WidgetTester tester) async {
   await tester.tap(find.byTooltip(tr('More tools')));
   await tester.pumpAndSettle();
@@ -189,6 +200,10 @@ void main() {
     expect(drawn['id'], 'W1');
     final double x1 = (drawn['x1'] as num).toDouble();
 
+    // The mode is the hand: with the pen in his hand this same drag draws the
+    // next wall from that end, which is what plan_tool_beats_element_test
+    // measures. Here the wall is what is being moved, so the pen is away.
+    await _penDown(tester);
     // Pick the end up and pull it back along the wall.
     final TestGesture g = await tester.startGesture(end);
     await tester.pump();
@@ -1400,8 +1415,12 @@ void main() {
     final Map<String, dynamic> a = _rows(state).single;
 
     // End the run, so the next tap starts a new wall rather than adding to it.
+    // DONE puts the pen up with the command it ends, so the mode is said again
+    // before the next tap: this test is about the pen, and a tap with no tool
+    // in hand names nothing.
     await tester.tap(find.byIcon(Icons.check));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     // A finger 6 px off the end of the wall it can see: the end takes it.
     await _gap(tester);
@@ -1483,7 +1502,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Held: the wall's own tools are listed, one tap deep behind the more
-    // button, because the bar keeps seven fingertip targets at 360.
+    // button, because the bar keeps seven fingertip targets at 360. The mode is
+    // the hand: a hold with the pen in his hand is a line he is taking his time
+    // over, and it takes nothing.
+    await _penDown(tester);
     await tester.longPressAt(canvas.center + const Offset(80, 0));
     await tester.pump();
     await _more(tester);
@@ -1530,6 +1552,9 @@ void main() {
     await tester.tapAt(canvas.center + const Offset(160, 0));
     await tester.pumpAndSettle();
 
+    // The mode is the hand: a hold with the pen in his hand draws, and this test
+    // is about what a hold takes.
+    await _penDown(tester);
     await tester.longPressAt(canvas.center + const Offset(80, 0));
     await tester.pump();
     await _more(tester);

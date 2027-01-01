@@ -1998,6 +1998,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     sections: memberSectionsOf(model, _memberDesign),
     showSections: _showSections,
     columnLoadsNote: _columnLoadsNote,
+    structureGaps: context.app.modelGaps.join(', '),
     placeMode: _copying,
     onPlaceTap: _placeCopy,
     eraseMode: _erasing,

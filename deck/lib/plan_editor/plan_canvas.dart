@@ -192,6 +192,7 @@ class PlanCanvas extends StatefulWidget {
     this.onBeamTap,
     this.columnLoads = const <String, double>{},
     this.columnLoadsNote,
+    this.structureGaps,
     this.onPenArmed,
     this.onDrawingChanged,
     this.onDrawDropped,
@@ -306,6 +307,12 @@ class PlanCanvas extends StatefulWidget {
   /// reader who is told the frame is incomplete goes and completes it; a reader
   /// told 'not computed' does not know whether to wait or to act.
   final String? columnLoadsNote;
+
+  /// What the project is missing before the grid exists, as the project names
+  /// it: the spans, the storeys, the column side, the beam width, the slab. A
+  /// column or a beam placed with no grid has nothing to stand on, and the
+  /// sheet says which input is missing instead of going quiet.
+  final String? structureGaps;
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
@@ -821,9 +828,13 @@ class PlanCanvasState extends State<PlanCanvas> {
       _panned = false;
       _held = false;
       final Offset at = _view.toModel(e.localPosition);
-      // The hand takes nothing: no piece, no end, no wall body. A finger that
-      // grabbed something would drag that instead of the sheet.
-      final bool taking = !widget.handMode;
+      // The tool takes nothing. With the pen in his hand a finger draws, and
+      // it draws from the point under it even when that point is the end of a
+      // wall he just drew: the end used to be taken first, so the gesture he
+      // makes to carry a wall on - down on its end, drag away - moved the old
+      // wall's end and made an angle instead of starting the next wall. The
+      // same for the hand: no piece, no end, no body.
+      final bool taking = !widget.handMode && !_draws;
       final String? item = (widget.cutMode || !taking) ? null : _itemAt(at);
       final ({String id, bool start})? picked =
           (widget.cutMode || item != null || !taking) ? null : _endAt(at);
@@ -1130,6 +1141,11 @@ class PlanCanvasState extends State<PlanCanvas> {
         !widget.measuring &&
         !widget.angleMode &&
         !widget.placeMode &&
+        // A tap is not a drag: with the pen in his hand a tap on a wall still
+        // selects it, and the drag that carries the drawing on draws. Only the
+        // column and the beam own the tap, because their place is a tap.
+        !widget.columnMode &&
+        !widget.beamMode &&
         _movingItem == null &&
         _moving == null) {
       final Offset at = _view.toModel(e.localPosition);
@@ -1254,6 +1270,22 @@ class PlanCanvasState extends State<PlanCanvas> {
     }
     if (wasSingle && tap && widget.beamMode) {
       final String? key = _memberAt(_view.toModel(e.localPosition));
+      if (key == null && widget.structure == null) {
+        // A beam runs on a span between grid lines, and the spans come from the
+        // grid. A tap that hits nothing is a tool that says nothing; the gap is
+        // named instead.
+        widget.onDrawDropped?.call(trf(
+          'a beam runs on the grid, and the grid is not entered: {0}',
+          <String>[widget.structureGaps ?? ''],
+        ));
+        setState(() {
+          _dragging = false;
+          _downScreen = null;
+          _anchor = null;
+          _chainFirst = null;
+        });
+        return;
+      }
       setState(() {
         _dragging = false;
         _downScreen = null;
@@ -1265,6 +1297,21 @@ class PlanCanvasState extends State<PlanCanvas> {
     }
     if (wasSingle && tap && widget.columnMode) {
       final (int, int)? i = _crossingAt(_view.toModel(e.localPosition));
+      if (i == null && widget.structure == null) {
+        // The column stands where the grid lines cross, and the grid is built
+        // from the spans and the storeys. A project with a plan drawn and no
+        // grid has no crossing anywhere, so the tap did nothing and said
+        // nothing - which reads as a broken tool. It names what is missing.
+        widget.onDrawDropped?.call(trf(
+          'a column stands where the grid crosses, and the grid is not entered: {0}',
+          <String>[widget.structureGaps ?? ''],
+        ));
+        setState(() {
+          _dragging = false;
+          _downScreen = null;
+        });
+        return;
+      }
       setState(() {
         _dragging = false;
         _downScreen = null;
@@ -1427,6 +1474,10 @@ class PlanCanvasState extends State<PlanCanvas> {
         );
         return GestureDetector(
           onLongPressStart: (LongPressStartDetails d) {
+            // The tool wins here too: a long press with the pen in his hand
+            // is the start of a line he is taking his time over, not a hold on
+            // whatever happens to be under the finger.
+            if (_draws) return;
             final Offset at = _view.toModel(d.localPosition);
             final String? item = _itemAt(at);
             if (item != null) {
