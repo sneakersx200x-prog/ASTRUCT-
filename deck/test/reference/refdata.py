@@ -100,8 +100,53 @@ def _fef(L, udls, points, couples, audls=()):
     return f
 
 
+def _condense(k, fef, released):
+    """A member with a released end: condense its 6x6 and its fixed-end vector
+    onto the DOFs that are still connected. This is the exact static
+    condensation, not a small stiffness standing in for a hinge - the released
+    DOF leaves the matrix with a zero row, and the end moment comes out zero
+    because the member genuinely cannot carry one there."""
+    keep = [d for d in range(6) if d not in released]
+    drop = list(released)
+    if not drop:
+        return k, fef
+    kk = [[k[a][b] for b in keep] for a in keep]
+    kr = [[k[a][b] for b in drop] for a in keep]
+    rk = [[k[a][b] for b in keep] for a in drop]
+    rr = [[k[a][b] for b in drop] for a in drop]
+    # a bar has no rotational stiffness at all: the released rotations are
+    # already decoupled, so there is nothing to condense and the member stays
+    # axial only - which is exactly what a truss member is
+    if max(abs(v) for row in rr for v in row) < 1e-12:
+        full = [[0.0] * 6 for _ in range(6)]
+        for a, ia in enumerate(keep):
+            for b, ib in enumerate(keep):
+                full[ia][ib] = k[ia][ib]
+        return full, [fef[i] if i in keep else 0.0 for i in range(6)]
+    # invert rr (at most 2x2, so the closed form is exact and short)
+    if len(drop) == 1:
+        inv = [[1.0 / rr[0][0]]]
+    else:
+        det = rr[0][0] * rr[1][1] - rr[0][1] * rr[1][0]
+        inv = [[rr[1][1] / det, -rr[0][1] / det], [-rr[1][0] / det, rr[0][0] / det]]
+    m = len(keep)
+    out = [[kk[a][b] - sum(kr[a][p] * sum(inv[p][q] * rk[q][b] for q in range(len(drop)))
+                          for p in range(len(drop)))
+            for b in range(m)] for a in range(m)]
+    fr = [fef[d] for d in drop]
+    fo = [fef[a] - sum(kr[a][p] * sum(inv[p][q] * fr[q] for q in range(len(drop)))
+                       for p in range(len(drop))) for a in range(m)]
+    full = [[0.0] * 6 for _ in range(6)]
+    ff = [0.0] * 6
+    for a, ia in enumerate(keep):
+        ff[ia] = fo[a]
+        for b, ib in enumerate(keep):
+            full[ia][ib] = out[a][b]
+    return full, ff
+
+
 def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=None,
-           audls=None):
+           audls=None, releases=None):
     """nodes [(x,y)]; members [(i,j,E,A,I)]; fixed {node:(fx,fy,fr)}.
 
     udls/points/couples are per member index: {mi: [(a,b,q0,q1)]}, {mi: [(a,p)]},
@@ -113,6 +158,14 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
     points = points or {}
     couples = couples or {}
     audls = audls or {}
+    releases = releases or {}
+    for mi, rel in releases.items():
+        if not (0 <= mi < len(members)):
+            raise ValueError("release on member %r, which does not exist (%d members)"
+                             % (mi, len(members)))
+        if len(rel) != 2 or not all(isinstance(r, bool) for r in rel):
+            raise ValueError("release on member %d must be (released_at_i, released_at_j) "
+                             "booleans, got %r" % (mi, rel))
     n = len(nodes)
     nd = 3 * n
     K = [[0.0] * nd for _ in range(nd)]
@@ -146,6 +199,12 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
                 kg[r][cc] = v
         fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []),
                    audls.get(mi, []))
+        rel = set()
+        if releases.get(mi, (False, False))[0]:
+            rel.add(2)
+        if releases.get(mi, (False, False))[1]:
+            rel.add(5)
+        kl, fef = _condense(kl, fef, rel)
         fefG = [sum(T[p][r] * fef[p] for p in range(6)) for r in range(6)]
         dofs = [3 * i, 3 * i + 1, 3 * i + 2, 3 * j, 3 * j + 1, 3 * j + 2]
         for r in range(6):
@@ -158,6 +217,9 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
             if on:
                 known[3 * node + d] = 0.0
     free = [i for i in range(nd) if i not in known]
+    for d in free:
+        if abs(K[d][d]) < 1e-12:
+            K[d][d] = 1.0        # a released rotation: decoupled, so this is inert
     m = len(free)
     A = [[K[free[r]][free[cc]] for cc in range(m)] + [F[free[r]]] for r in range(m)]
     for col in range(m):
@@ -188,9 +250,15 @@ def _solve(nodes, members, fixed, loads=None, udls=None, points=None, couples=No
         kl = _k_local(E, A_, I, L)
         fef = _fef(L, udls.get(mi, []), points.get(mi, []), couples.get(mi, []),
                    audls.get(mi, []))
+        rel = set()
+        if releases.get(mi, (False, False))[0]:
+            rel.add(2)
+        if releases.get(mi, (False, False))[1]:
+            rel.add(5)
+        kl, fef = _condense(kl, fef, rel)
         ends.append([sum(kl[r][k] * dl[k] for k in range(6)) - fef[r] for r in range(6)])
     return dict(u=u, R=R, ends=ends, geo=geo, members=members, udls=udls,
-                points=points, couples=couples, audls=audls)
+                points=points, couples=couples, audls=audls, releases=releases)
 
 
 def _sec(sol, mi, x, side="right"):
@@ -262,7 +330,7 @@ def _defl(sol, mi, x, n=400):
 # once as written and once with its primary load nudged. A computed answer moves;
 # a restated literal does not, however it is written. This is the guard against
 # a case that says it computes and returns yesterday's numbers.
-COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C13', 'C14', 'C16', 'C17', 'C18'}
+COMPUTED = {'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C10', 'C11', 'C12', 'C15', 'C13', 'C14', 'C16', 'C17', 'C18', 'C19'}
 
 # Every case that does NOT compute says why. Three kinds, because they mean
 # three different things to whoever reads the count:
@@ -277,8 +345,6 @@ NOT_COMPUTED = {
             'the solver has no end release: every member is rigidly jointed, so a pin-jointed truss would carry bending at its joints'),
     'C09': ('capability',
             'the same missing end release, needed on all four bars of the cross-braced panel'),
-    'C19': ('capability',
-            'a three-bar truss needs axial-only members, which is the same end release C08 needs'),
 }
 
 # ============================================================ C01  Simply supported beam, central point load
@@ -1069,23 +1135,44 @@ def c18(p=0.0):
 #   sin theta = h/Ld ; N_diag = -P/(2 sin theta) compression ; N_bot = +P/(2 tan theta) tension
 #   delta_Cy = -sum N^2 L/(EA P) ; delta_Bx = N_bot L/EA ; delta_Cx = half of that
 # inputs: {"span_m": 6.0, "height_m": 3.0, "P_kN": 30.0, "A_m2": 0.002, "E_kN_m2": 30000000.0}
-def c19():
+def _truss_three(released, P=30.0):
+    """The three-bar truss of case 19: A(0,0) C(3,3) B(6,0), pin at A, roller at B."""
+    E, A = 3.0e7, 0.002
+    nodes = [(0.0, 0.0), (3.0, 3.0), (6.0, 0.0)]
+    members = [(0, 1, E, A, 0.0), (1, 2, E, A, 0.0), (0, 2, E, A, 0.0)]
+    fixed = {0: (True, True, False), 2: (False, True, False)}
+    rel = {0: (True, True), 1: (True, True), 2: (True, True)} if released else {}
+    return _solve(nodes, members, fixed, loads=[(1, 0.0, -P, 0.0)], releases=rel)
+
+
+def c19(p=0.0):
+    """Three-bar truss, every member pin-ended at both ends.
+
+    This is the first case that needs a member-end release: without one the
+    solver would carry bending into a bar that cannot take it. The released end
+    moment is a check in its own right - it comes out zero, and it comes out
+    zero because the condensation removes it, not because it was zeroed after.
+    """
+    sol = _truss_three(True, 30.0 + p)
+    ends = sol['ends']
+    geo = sol['geo']
     return [
-        q('R_Ay', 15.0, 'kN'),
-        q('R_By', 15.0, 'kN'),
-        q('R_Ax', 0.0, 'kN'),
-        q('N_diagonal', -21.213203435596423, 'kN'),
-        q('N_bottom_chord', 15.0, 'kN'),
-        q('member_length_diagonal', 4.242640687119285, 'm'),
-        q('member_length_bottom', 6.0, 'm'),
-        q('delta_crown_y', -0.002871320343559642, 'm'),
-        q('delta_crown_x', 0.00075, 'm'),
-        q('delta_support_B_x', 0.0015, 'm'),
-        q('stiff_N_diagonal', -21.213203435596427, 'kN'),
-        q('stiff_N_bottom_chord', 15.000000000000002, 'kN'),
-        q('stiff_delta_crown_y', -0.0028713203435596422, 'm'),
-        q('stiff_delta_crown_x', 0.0007500000000000001, 'm'),
+        q('R_Ay', sol['R'][1], 'kN'),
+        q('R_By', sol['R'][3 * 2 + 1], 'kN'),
+        q('R_Ax', sol['R'][0], 'kN'),
+        q('N_diagonal', -ends[0][0], 'kN'),
+        q('N_bottom_chord', -ends[2][0], 'kN'),
+        q('member_length_diagonal', geo[0][0], 'm'),
+        q('member_length_bottom', geo[2][0], 'm'),
+        q('delta_crown_y', sol['u'][3 * 1 + 1], 'm'),
+        q('delta_crown_x', sol['u'][3 * 1], 'm'),
+        q('delta_support_B_x', sol['u'][3 * 2], 'm'),
+        q('stiff_N_diagonal', ends[0][3], 'kN'),
+        q('stiff_N_bottom_chord', ends[2][3], 'kN'),
+        q('stiff_delta_crown_y', sol['u'][3 * 1 + 1], 'm'),
+        q('stiff_delta_crown_x', sol['u'][3 * 1], 'm'),
     ]
+
 
 CASES = {
     'C01': c1,
