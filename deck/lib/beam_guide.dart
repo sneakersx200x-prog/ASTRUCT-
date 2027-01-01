@@ -47,7 +47,7 @@ const List<BeamClause> beamGuideClauses = [
         'د. أول كانة على مسافة لا تزيد عن 50 مم من وجه الركيزة، ومسافة الكانات في المنطقة الحرجة أقل القيم من h/4 و8×أصغر قطر سيخ طولي و24×قطر الكانة و200 مم.\n'
         'هـ. باقي البحر لا يزيد عن الأقل من h/2 و200 مم.',
     provenance: ClauseProvenance.read,
-    engineValue: 'المنطقة الحرجة: أقل من h/4 و8d_b و24d_s و200 مم؛ أول كانة 50 مم؛ باقي البحر min\u2066(h/2, 200)\u2069',
+    engineValue: 'المنطقة الحرجة: أقل من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم؛ أول كانة 50 مم؛ باقي البحر \u2066min(h/2, 200)\u2069',
   ),
   BeamClause(
     '6-8-2-2-3',
@@ -69,7 +69,7 @@ const List<BeamClause> beamGuideClauses = [
     '6-3-1-7',
     'ص.⁦6⁩-38',
     provenance: ClauseProvenance.read,
-    engineValue: 'حد النحافة: ⁦40b_c⁩ و200b_c²/d للمستمرة، و⁦20b_c⁩ و80b_c²/d للكابولي',
+    engineValue: 'حد النحافة: ⁦40b_c⁩ و\u2066200b_c²/d\u2069 للمستمرة، و⁦20b_c⁩ و\u206680b_c²/d\u2069 للكابولي',
   ),
   BeamClause('6-3-1-9', 'ص.⁦6⁩-39', provenance: ClauseProvenance.read),
   BeamClause(

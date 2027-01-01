@@ -20,20 +20,17 @@ final RegExp _bracketedLatin =
 final RegExp _literal = RegExp(r"'([^'\\\n]{4,400})'");
 
 
-/// The units and symbols the dictionary prints as they are. Written out, not
-/// hidden in a pattern: a reader who sees this list knows that a new symbol
-/// has to be added here, and a reader who does not see it would think the
-/// guard was guessing.
-const Set<String> kSymbols = <String>{
-  'mm', 'cm', 'm', 'km', 'MPa', 'kPa', 'kN', 'kg', 't', 'm2', 'm3', 'mm2',
-  'mm3', 'deg', 'kNm', 'kN.m', 'kg/m3', 'kN/m2', 'N/mm2',
-};
-
 /// A symbol, a reference or a code: the Latin this project keeps Latin.
+///
+/// The rule is the shape and not a list of names. It used to start with a set
+/// of units written out by hand, and that set was a second rule beside the
+/// shape rules below: every name in it - mm, kN, m3, kN.m, MPa - is four
+/// characters or fewer, or carries a digit or a dot, so the shape already
+/// answered for it. A list that decides nothing is a list that grows in
+/// silence, and the next reader takes it for the rule.
 bool _isSymbolic(String run) {
   final String t = run.trim();
   if (t.isEmpty) return true;
-  if (kSymbols.contains(t)) return true;
   // A_creq, f_cu, P_u, mm2: an identifier with an underscore in it.
   if (t.contains('_')) return true;
   // 6-8-3-3-1, p.6-91, S-08a, B-B, X1, RB1, 4Ø16, 2Ø8@200: a code, a reference

@@ -187,7 +187,7 @@ jointHorizontalShear({
     return (
       qUjhKN: null,
       blocked:
-          'Q_ujh محتاج مساحة حديد الكمرة عند الوش \u2066(A_s علوي وسفلي)\u2069. '
+          '\u2066Q_ujh\u2069 محتاج مساحة حديد الكمرة عند الوش \u2066(A_s علوي وسفلي)\u2069. '
           'الموديول مش بيصمم حديد الكمرة، فالمساحة مش محسوبة — ومش هفترضها.',
       source: source,
       formula: formula,
@@ -229,7 +229,7 @@ jointHorizontalShear({
   double qucolKN = 0,
   double lambda = 1.0,
 }) {
-  const source = 'clause 6-6-2، PDF p. 256 \u2066(نص صيغة Qju لسه مش عندي)\u2069';
+  const source = '\u2066clause 6-6-2\u2069، \u2066PDF p. 256\u2069 \u2066(نص صيغة Qju لسه مش عندي)\u2069';
   if (leverArmM == null || leverArmM <= 0) {
     return (
       qBeamKN: null,

@@ -616,7 +616,7 @@ List<FrameJointCheck> limitedColumnChecks({
   if (grade != DuctilityLevel.limited) {
     final why = grade == DuctilityLevel.adequate
         ? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند 6-8-2-3-2 '
-              '(ص.⁦6⁩-87)، ومسافات كاناته أوسع: 8d_b و24d_b ونصف البعد و150 مم '
+              '(ص.⁦6⁩-87)، ومسافات كاناته أوسع: \u20668d_b\u2069 و\u206624d_b\u2069 ونصف البعد و150 مم '
               'من غير شرط على إجهاد الخضوع.'
         : 'مستوى المطاولة مش معلن، فالبند مش موجه للعمود ده.';
     final whyEn = grade == DuctilityLevel.adequate

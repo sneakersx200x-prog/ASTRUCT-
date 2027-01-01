@@ -21,6 +21,17 @@ import 'dart:io';
 final RegExp _arabic = RegExp(r'[\u0621-\u064A]');
 final RegExp _latin = RegExp(r'[A-Za-z]');
 final RegExp _isolate = RegExp(r'[\u2066-\u2069]|\\u206[6-9]');
+
+/// The spans that are isolated, whether the marks are typed or escaped.
+///
+/// A span, not a mark: the guard below asks whether each reference sits inside
+/// one of these. `hasMatch` on the whole string answered a different question -
+/// "does this string hold an isolate anywhere" - and passed a sentence with ten
+/// references and one isolate over one of them.
+final RegExp _isolateSpan = RegExp(
+  r'[\u2066\u2068][^\u2069]*[\u2069]'
+  r'|\\u206[68][^\\]*\\u2069',
+);
 final RegExp _latinWord = RegExp(r'[A-Za-z]{2,}');
 final RegExp _letterRef =
     RegExp(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z]|[A-Za-z][\d\s\-–]*\d|\d[\d\s\-–]*[A-Za-z])');
@@ -95,12 +106,18 @@ List<LatinRef> scanLatinRefs(Directory root) {
       for (final RegExpMatch m in _literal.allMatches(line)) {
         final String body = m.group(1) ?? m.group(2) ?? '';
         if (body.isEmpty || !_isArabic(body)) continue;
-        if (_isolate.hasMatch(body)) continue;
         if (_isBilingualPair(body)) continue;
-        if (!_isReference(
-            body.replaceAll(_openInterpolation, '').replaceAll(_interpolation, ''))) {
-          continue;
-        }
+        // What is left once the isolated spans and the code are taken out is
+        // the Latin the reader sees with no mark around it, and that is the
+        // whole question. Naming symbols in a list answered a different one:
+        // it asked whether a run is a symbol, so a new symbol had to be added
+        // by hand, and `PDF` - neither a symbol nor a clause number - fell
+        // into the same bucket as `p.6-44`.
+        final String bare = body
+            .replaceAll(_isolateSpan, ' ')
+            .replaceAll(_openInterpolation, '')
+            .replaceAll(_interpolation, '');
+        if (!_isReference(bare)) continue;
         hits.add(LatinRef(f.path, i + 1, body,
             continuation: !_entryLine.hasMatch(line)));
       }
