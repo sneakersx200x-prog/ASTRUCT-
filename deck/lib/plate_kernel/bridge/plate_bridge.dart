@@ -1053,6 +1053,8 @@ class PlateBridge {
       revision: revision,
       language: language,
       paper: paper,
+      statuses: <String>[for (final StairNote n in stairNotes.rows) n.tag],
+      references: <String>[for (final StairNote n in stairNotes.rows) n.source],
     );
     return BridgeResult(
       plates: <BridgePlate>[
@@ -1630,6 +1632,12 @@ class PlateBridge {
     // default because it is what the register asks for, so the plate that
     // printed before this parameter prints the same millimetres after it.
     Paper paper = const Paper(size: PaperSize.a1, landscape: true),
+    // The status and the reference of each note, when the caller keeps them
+    // apart from the rule. A note that carries its citation inside its own
+    // sentence prints a bracket inside a sentence, and 25 of 25 notes on the
+    // stair sheet did. Empty means the note is all there is.
+    List<String> statuses = const <String>[],
+    List<String> references = const <String>[],
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -1639,6 +1647,33 @@ class PlateBridge {
             ? 'مفيش ملاحظات، فمفيش لوحة'
             : 'There is no note to print, so there is no sheet',
       ]);
+    }
+    // A note is a rule, not a citation. A bracket, an "Eq." or a "pp." inside
+    // the sentence means the rule and the reference were joined back together,
+    // and the plate then prints a bracket inside a sentence - 25 of 25 stair
+    // notes did, one of them a bracket inside a bracket. The plate says so by
+    // name rather than printing it: a citation that is not clean is a defect in
+    // the caller, and printing it hides it on paper.
+    for (var i = 0; i < notes.length; i++) {
+      final String n = notes[i];
+      // A parenthesis is not a citation by itself: a rule may say "centres at
+      // least 1.3 lap lengths" in brackets and still be a rule. What is refused
+      // is a bracket that holds a citation - a clause number, ECP, art., a PDF
+      // page - and the two markers a citation leaves behind.
+      final bool cites = RegExp(r'\bEq\.|\bpp\.|\[CODE-VERIFIED\]|'
+              r'\[ARITHMETIC ONLY\]')
+          .hasMatch(n) ||
+          RegExp(r'\([^)]*(?:\d+-\d|ECP|\bart\.|PDF|p\.\d)[^)]*\)')
+              .hasMatch(n);
+      if (cites) {
+        return BridgeResult(refusals: <String>[
+          language == PlateLanguage.arabic
+              ? 'الملاحظة ${i + 1} فيها استشهاد جوه الجملة: الملاحظة قاعدة، '
+                  'والاستشهاد عمود لوحده'
+              : 'note ${i + 1} carries its citation inside the sentence: a note '
+                  'is the rule, and the reference prints in its own column',
+        ]);
+      }
     }
     // A note is a sentence, and the column is 150 mm wide. The table widens a
     // column to hold its widest word, so an unwrapped clause - the riser note is
@@ -1650,7 +1685,14 @@ class PlateBridge {
     // 150 mm the table covered 182 mm of an 811 mm sheet: a receipt in the
     // middle of a white field, and every extra millimetre of width is a row
     // that does not have to move to the next sheet.
-    final double noteColMm = paper.drawingBox.w - itemColMm - 44;
+    // The rule column is what is left of the sheet after the item, the status
+    // and the reference: a column that takes width without giving it back is
+    // how a table grows past its own paper.
+    final double noteColMm = paper.drawingBox.w -
+        itemColMm -
+        44 -
+        (statuses.isNotEmpty ? 34 : 0) -
+        (references.isNotEmpty ? 150 : 0);
     const double textMm = 2.5;
     final double wrapMm = noteColMm - textMm * (0.8 + 0.33);
     final List<List<String>> noteRows = <List<String>>[];
@@ -1659,7 +1701,14 @@ class PlateBridge {
       for (var k = 0; k < lines.length; k++) {
         // The item number sits on the note's first line: the continuation lines
         // belong to it and a number against each would read as several notes.
-        noteRows.add(<String>[k == 0 ? '${i + 1}' : '', lines[k]]);
+        noteRows.add(<String>[
+          k == 0 ? '${i + 1}' : '',
+          lines[k],
+          // The status and the reference sit on the note's first line, like its
+          // item number: a row continued from the line above carries them once.
+          if (statuses.isNotEmpty) k == 0 ? statuses[i] : '',
+          if (references.isNotEmpty) k == 0 ? references[i] : '',
+        ]);
       }
     }
     // The sheet holds 58 note rows at 9 mm and these notes need 82. A plate that
@@ -1676,6 +1725,12 @@ class PlateBridge {
       ScheduleColumn(language == PlateLanguage.arabic ? 'بند' : 'ITEM', itemColMm),
       ScheduleColumn(
           language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE', noteColMm),
+      if (statuses.isNotEmpty)
+        ScheduleColumn(
+            language == PlateLanguage.arabic ? 'الحالة' : 'STATUS', 34),
+      if (references.isNotEmpty)
+        ScheduleColumn(
+            language == PlateLanguage.arabic ? 'المرجع' : 'REFERENCE', 150),
     ];
     PlateView tableAt(double d, List<List<String>> pageRows) => ScheduleTable(
           title: tableTitle,
@@ -1719,7 +1774,12 @@ class PlateBridge {
       if (i > 0) {
         // The continuation says where it came from: a reader who opens the
         // second sheet first has to know it is not the beginning.
-        page.add(<String>['', 'Continued from $sheetNo']);
+        page.add(<String>[
+          '',
+          'Continued from $sheetNo',
+          if (statuses.isNotEmpty) '',
+          if (references.isNotEmpty) '',
+        ]);
       }
       page.addAll(noteRows.sublist(i, end));
       pages.add(page);

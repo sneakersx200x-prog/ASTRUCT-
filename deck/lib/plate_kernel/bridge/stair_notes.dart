@@ -15,15 +15,53 @@ library;
 
 import '../../engine/design/stair/stair_detailing.dart';
 
+/// One note, split into what a reader acts on and where it came from.
+///
+/// The sheet printed the two joined in one sentence - "Riser, maximum: 163 mm
+/// not more than 170 mm (Executive regulations ... art. 104 (two matching
+/// published copies, not the Official Gazette) ...)" - so a bracket opened
+/// inside a sentence that was already in a bracket, and 25 of 25 notes carried
+/// their citation in the middle of the rule. The rule and the reference are two
+/// things, and the plate prints them in two places.
+class StairNote {
+  const StairNote({
+    required this.name,
+    required this.detail,
+    required this.source,
+    required this.tag,
+  });
+
+  /// What the check is: "Riser, maximum".
+  final String name;
+
+  /// The comparison in numbers: "163 mm not more than 170 mm".
+  final String detail;
+
+  /// The rule behind it, as the check recorded it - the clause, or the word
+  /// practice. Printed in the reference column, never inside the rule.
+  final String source;
+
+  /// CODE-VERIFIED or ARITHMETIC ONLY, printed in the status column.
+  final String tag;
+
+  /// The rule as a sentence, with no citation in it.
+  String get text => detail.isEmpty ? name : '$name: $detail';
+}
+
 /// The note sheet's lines, and how many checks were dropped for having no rule.
 class StairNotes {
   const StairNotes({
     required this.lines,
+    required this.rows,
     required this.dropped,
     required this.total,
   });
 
+  /// The rule sentences, one per note: the note column of the sheet.
   final List<String> lines;
+
+  /// The same notes with their reference and status kept apart.
+  final List<StairNote> rows;
   final int dropped;
   final int total;
 
@@ -33,6 +71,7 @@ class StairNotes {
 /// One line per check that carries a rule, then the count of what was dropped.
 StairNotes stairNotesOf(List<StairCheck> checks) {
   final List<String> lines = <String>[];
+  final List<StairNote> rows = <StairNote>[];
   int dropped = 0;
   for (final StairCheck c in checks) {
     final String rule = c.source.trim();
@@ -45,11 +84,20 @@ StairNotes stairNotesOf(List<StairCheck> checks) {
     final String tag = c.tag == StairTag.codeVerified
         ? 'CODE-VERIFIED'
         : 'ARITHMETIC ONLY';
-    final String numbers = c.detail.trim().isEmpty
-        ? ''
-        : '${c.detail.trim()} ';
-    lines.add('${c.name}: $numbers($rule) [$tag]');
+    final StairNote note = StairNote(
+      name: c.name,
+      detail: c.detail.trim(),
+      source: rule,
+      tag: tag,
+    );
+    rows.add(note);
+    lines.add(note.text);
   }
   lines.add('$dropped of ${checks.length} notes not printed');
-  return StairNotes(lines: lines, dropped: dropped, total: checks.length);
+  return StairNotes(
+    lines: lines,
+    rows: rows,
+    dropped: dropped,
+    total: checks.length,
+  );
 }
