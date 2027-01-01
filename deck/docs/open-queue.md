@@ -1,5 +1,20 @@
 # What is left, and in what order
 
+## 0. The reference-harness chain: 0019, 0020, 0021 (do this first)
+
+Three patches from the engine's author supersede parts of what is on the head
+already. `0019` is the same tolerance move this branch made in `42dbc139c`, and
+it also adds the `dupes` guard - the one that asks where a tolerance's document
+is - which this branch does not have. `0020` makes the counter `len(fails)` with
+an internal add-up check, and `0021` generates the summary label from the same
+lengths and gives every tolerance above 1e-9 a named source.
+
+They must go in that order: `0020` edits a line that `0019` writes, so it cannot
+apply alone. The work is to take `0019` over `42dbc139c` (theirs has the source
+guard, ours has the q() rewrite), then 0020, then 0021, and to run
+`verify --selftest` after each - 272 is the number the author measured.
+
+
 Written at the end of a run, because the order is part of the work and the next
 agent does not have this one's memory.
 
