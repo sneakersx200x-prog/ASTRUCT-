@@ -37,6 +37,7 @@ import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/screens/foundation/tie_beams_screen.dart';
 import 'package:astruct/screens/frame/portal_frame_screen.dart';
 import 'package:astruct/screens/geotech/geotech_screen.dart';
+import 'package:astruct/screens/influence/influence_screen.dart';
 import 'package:astruct/screens/inputs/floors_section.dart';
 import 'package:astruct/screens/inputs/materials_section.dart';
 import 'package:astruct/screens/inputs_screen.dart';
@@ -114,6 +115,7 @@ final List<_Page> _pages = <_Page>[
   _Page('footings', (Project p) => const FootingsScreen()),
   _Page('tie beams', (Project p) => const TieBeamsScreen()),
   _Page('geotech', (Project p) => const GeotechScreen()),
+  _Page('influence', (Project p) => const InfluenceScreen()),
   _Page('inputs', (Project p) => const InputsScreen()),
   _Page('floors section', (Project p) => FloorsSection(project: p)),
   _Page('materials section', (Project p) => MaterialsSection(project: p)),

@@ -28,6 +28,7 @@ import '../../engine/design/frame/influence_line.dart';
 import '../../engine/design/frame/load_train.dart';
 import '../../engine/design/frame/truss_model.dart';
 import '../../engine/design/frame/truss_solver.dart';
+import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/influence_sheet_painter.dart';
@@ -80,6 +81,21 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     'height': TextEditingController(text: '2'),
   };
 
+  /// The project module the page's inputs live in.
+  ///
+  /// The page kept twelve numbers and five choices in memory only, and nothing
+  /// said so: a member typed and closed was gone, and the reader had no way to
+  /// know before he typed it again. `own_member` prints that sentence in amber;
+  /// this page printed nothing. The numbers are the project's now, written as
+  /// they are typed, and the page opens on them.
+  static const String _module = 'influence';
+
+  /// The project this page last read its fields from. The identity, not a flag,
+  /// so a page opened before the project exists loads when it arrives and a page
+  /// whose project is replaced loads the new one - and a page rebuilt by its own
+  /// write does not reload the field he is typing in.
+  Project? _loadedFor;
+
   /// Which member is on the page: the continuous beam, or the truss.
   bool _truss = false;
 
@@ -99,6 +115,80 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
 
   double _v(String key, double fallback) =>
       parseFieldNumber(_c[key]!.text.trim().replaceAll(',', '.')) ?? fallback;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Project? p = context.app.project;
+    if (p == null || identical(_loadedFor, p)) return;
+    _loadedFor = p;
+    for (final MapEntry<String, TextEditingController> e in _c.entries) {
+      final double? v = p.maybeNumber(_module, e.key);
+      if (v != null) e.value.text = _n(v);
+    }
+    _truss = p.maybeBool(_module, 'truss') ?? _truss;
+    _left = _storedChoice(p, 'left', SupportKind.values, _left);
+    _right = _storedChoice(p, 'right', SupportKind.values, _right);
+    _shape = _storedChoice(p, 'shape', LoadKind.values, _shape);
+    _style = _storedChoice(p, 'style', TrussStyle.values, _style);
+  }
+
+  /// A choice the project holds, by the name it was written under. An unknown
+  /// name - an enum renamed, or a file written by an older build - leaves the
+  /// page on the choice it opened with rather than on a wrong one.
+  static T _storedChoice<T extends Enum>(Project p, String key, List<T> values, T fallback) {
+    final Object? v = p.modules[_module]?[key];
+    if (v is! String) return fallback;
+    for (final T value in values) {
+      if (value.name == v) return value;
+    }
+    return fallback;
+  }
+
+  /// Writes the numbers he typed into the project, one key at a time.
+  ///
+  /// One key, not the whole page: the other eleven boxes hold the page's own
+  /// starting numbers, and a number the app chose must not be written into the
+  /// project as a number he entered - the rule the slab fields carry a
+  /// `default` mark for. A box he never touched keeps falling back to the page's
+  /// default the way it did before anything was stored.
+  void _writeFields(Iterable<String> keys) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    for (final String key in keys) {
+      final TextEditingController? c = _c[key];
+      if (c == null) continue;
+      final double? v = parseFieldNumber(c.text.trim().replaceAll(',', '.'));
+      if (v == null) {
+        // An emptied box is cleared, not written as a zero: a span of 0 m is not
+        // a span nobody entered.
+        p.clear(_module, key);
+      } else {
+        p.setValue(_module, key, v);
+      }
+    }
+    app.noteValueWritten();
+    app.saveProject(p);
+  }
+
+  /// The five choices, written together: they are what the numbers mean.
+  ///
+  /// A span of six metres under a pinned beam and the same span under a fixed
+  /// one are two members, so a page that restored the numbers and forgot the
+  /// supports would open on an answer to a question nobody asked.
+  void _writeChoices() {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    p.setValue(_module, 'truss', _truss);
+    p.setValue(_module, 'left', _left.name);
+    p.setValue(_module, 'right', _right.name);
+    p.setValue(_module, 'shape', _shape.name);
+    p.setValue(_module, 'style', _style.name);
+    app.noteValueWritten();
+    app.saveProject(p);
+  }
 
   @override
   void dispose() {
@@ -321,12 +411,18 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ChoiceChip(
             label: Text(tr('Beam')),
             selected: !_truss,
-            onSelected: (_) => setState(() => _truss = false),
+            onSelected: (_) => setState(() {
+              _truss = false;
+              _writeChoices();
+            }),
           ),
           ChoiceChip(
             label: Text(tr('Truss')),
             selected: _truss,
-            onSelected: (_) => setState(() => _truss = true),
+            onSelected: (_) => setState(() {
+              _truss = true;
+              _writeChoices();
+            }),
           ),
         ],
       ),
@@ -344,6 +440,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           SizedBox(
             width: 96,
             child: TextField(
+              key: ValueKey<String>('influence-$key'),
               controller: _c[key],
               textAlign: TextAlign.end,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -355,8 +452,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
               // No button: the number is the input, and the drawing is the
               // answer. A page that waits for "calculate" is a page that made
-              // the reader ask twice.
-              onChanged: (_) => setState(() {}),
+              // the reader ask twice. Written as it is typed, so the member the
+              // page designs is the member the project holds.
+              onChanged: (_) {
+                setState(() {});
+                _writeFields(<String>[key]);
+              },
             ),
           ),
         ],
@@ -420,15 +521,25 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               final double len = n * _v('span', 6);
               _c['section']!.text = _n(math.min(_v('section', len / 2), len - 0.1));
               _c['load']!.text = _n(math.min(_v('load', len / 3), len));
+              _writeFields(<String>['spans']);
             }),
             _field(t, 'span', tr('Span length'), unit: 'm'),
             _chips<SupportKind>(tr('Left support'), SupportKind.values, _left,
-                _supportWord, (SupportKind k) => _left = k),
+                _supportWord, (SupportKind k) {
+              _left = k;
+              _writeChoices();
+            }),
             _chips<SupportKind>(tr('Right support'), SupportKind.values, _right,
-                _supportWord, (SupportKind k) => _right = k),
+                _supportWord, (SupportKind k) {
+              _right = k;
+              _writeChoices();
+            }),
             _field(t, 'section', tr('The section, from the left end'), unit: 'm'),
             _chips<LoadKind>(tr('The shape of the load'), LoadKind.values, _shape,
-                _shapeWord, (LoadKind k) => _shape = k),
+                _shapeWord, (LoadKind k) {
+              _shape = k;
+              _writeChoices();
+            }),
             if (_shape == LoadKind.distributed)
               _field(t, 'width', tr('The load length'), unit: 'm'),
             _field(
@@ -451,7 +562,10 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                   TrussStyle.warren => tr('Warren'),
                   TrussStyle.pratt => tr('Pratt'),
                   TrussStyle.howe => tr('Howe'),
-                }, (TrussStyle s) => _style = s),
+                }, (TrussStyle s) {
+              _style = s;
+              _writeChoices();
+            }),
             _field(t, 'panels', tr('Panels'), unit: ''),
             _field(t, 'panel', tr('Panel length'), unit: 'm'),
             _field(t, 'height', tr('Truss height'), unit: 'm'),
@@ -479,6 +593,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             // The drag is the interaction: every frame of it re-solves the beam
             // and redraws, and the cache above is what keeps that cheap.
             onChanged: (double v) => setState(() => _c['load']!.text = _n(v)),
+            // Written where the drag ends, not on every frame of it: a drag is
+            // one number he chose, and a save per frame is a save per frame.
+            onChangeEnd: (double v) => _writeFields(<String>['load']),
           ),
         ],
       ),
