@@ -2359,8 +2359,14 @@ Outcome<List<WallDesign>> designWalls(
     return Refused<List<WallDesign>>(
       code: RefusalCode.missingInputs,
       numbers: {RefusalKeys.requested: walls.length.toDouble()},
-      detail:
-          'the wall config carries fcu, fy, fcd, dc, dcs, ka, cbd and cover',
+      // What is missing, in words, not the names of the fields it lives in:
+      // this sentence reaches the engineer through `trf` in
+      // `walls_for_model.dart`, and a list of the config's own field names is
+      // the code talking to itself. That caller names the missing numbers one
+      // by one, and returns before it gets here, so this branch answers a
+      // caller that did not - not the engineer, who has already been told
+      // which numbers he is waiting for.
+      detail: tr('the wall inputs are not complete'),
     );
   }
   return Settled([for (final w in walls) designWall(w, config)]);

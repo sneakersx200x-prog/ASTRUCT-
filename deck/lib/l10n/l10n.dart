@@ -5285,6 +5285,7 @@ const Map<String, String> _ar = {
   // reads as a sentence in Arabic instead of a list of field names. The Latin
   // symbol stays beside the Arabic: an engineer knows `fcd` from the code, and
   // a translation that hides it moves the information instead of carrying it.
+  'the wall inputs are not complete': 'مدخلات الحوائط مش كاملة',
   'fcd': 'مقاومة التصميم للخرسانة ⁦(fcd)⁩',
   'dc': 'قطر سيخ العمود ⁦(dc)⁩',
   'dcs': 'قطر كانة العمود ⁦(dcs)⁩',
