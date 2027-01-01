@@ -7,7 +7,6 @@ test/screens/bill_blocker_go_test.dart :: the pill on the bill takes the reader 
 test/screens/column_sketch_not_after_design_test.dart :: a designed column draws the section, not the inputs sketch
 test/screens/footings_persist_test.dart :: an emptied field is cleared from the project, not left on the
 test/screens/footings_persist_test.dart :: the numbers this card owns are written to the project as they
-test/screens/loads_combinations_shot_test.dart :: the combinations card, with the chain above it
 test/screens/model_3d_screen_test.dart :: a project with no geometry says so instead of drawing a default
 test/screens/model_3d_screen_test.dart :: a tap on the picture selects the element under it, and a second
 test/screens/model_3d_screen_test.dart :: the page as he opens it, at phone size
@@ -26,7 +25,6 @@ test/screens/reference_isolation_test.dart :: the wall inputs print their clause
 test/screens/reference_isolation_test.dart :: the walls guide prints its references isolated
 test/screens/results_blocker_test.dart :: the footings page says what the missing bearing pressure costs
 test/screens/results_plan_test.dart :: a read-only canvas takes no finger
-test/screens/stair_bay_shot_test.dart :: the bay grid, each cell carrying its own name
 test/screens/tie_beams_own_pads_test.dart :: tie beams size their own pads with no design handed in
 test/screens/verification_screen_test.dart :: a project with no grid says so, and what to enter
 test/screens/verification_screen_test.dart :: a real clause row, in Arabic, with its numbers isolated
@@ -35,5 +33,4 @@ test/screens/verification_screen_test.dart :: the source line says the clause on
 test/screens/verification_screen_test.dart :: the whole tab, in Arabic: every clause row the panel makes
 test/shell/boq_opens_test.dart :: boq
 test/slab_clause_refs_test.dart :: every clause reference on the slab page is isolated
-test/slab_full_shot_test.dart :: slab type, solid then ribbed, 360 wide, Arabic
 test/theme/field_text_test.dart :: the footings page prints its ratio to three places

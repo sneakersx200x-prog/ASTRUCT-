@@ -70,6 +70,11 @@ void main() {
       state: s,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        // The app wraps every page in this Directionality (lib/app.dart);
+        // without it the host draws the Arabic page left to right and the
+        // golden is a picture of a page the user never sees.
+        builder: (BuildContext c, Widget? w) =>
+            Directionality(textDirection: TextDirection.rtl, child: w!),
         theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
         home: const Scaffold(body: StairScreen()),
       ),
