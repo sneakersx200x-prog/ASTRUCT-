@@ -1053,8 +1053,18 @@ class PlateBridge {
       revision: revision,
       language: language,
       paper: paper,
-      statuses: <String>[for (final StairNote n in stairNotes.rows) n.tag],
-      references: <String>[for (final StairNote n in stairNotes.rows) n.source],
+      // One entry per note, and one more for the count at the foot: the footer
+      // is a row of its own and it is not a rule, so its status and reference
+      // are empty. Without that entry the three lists are one apart and the
+      // last row reads past the end of two of them.
+      statuses: <String>[
+        for (final StairNote n in stairNotes.rows) n.tag,
+        '',
+      ],
+      references: <String>[
+        for (final StairNote n in stairNotes.rows) n.source,
+        '',
+      ],
     );
     return BridgeResult(
       plates: <BridgePlate>[
