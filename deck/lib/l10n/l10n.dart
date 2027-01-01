@@ -1682,6 +1682,14 @@ const Map<String, String> _ar = {
       'خانة لسه فيها القيمة الافتراضية بتاعة التطبيق',
   'drawn on the app\'s default values: this is not a design':
       'مرسوم على قيم افتراضية — مش تصميم',
+  // The labels the combined footing's refusal card prints: the engine names
+  // the number, the card prints the name through `tr`. Without these four the
+  // Arabic card carried one English line between two Arabic ones.
+  'the allowable bearing pressure from the soil report':
+      'قدرة التحمل المسموحة من تقرير التربة',
+  'the dead load on the first column': 'الحمل الميت على العمود الأول',
+  'the dead load on the second column': 'الحمل الميت على العمود التاني',
+  'the soil modulus E_soil': 'معامل مرونة التربة \u2066E_soil\u2069',
   'Not computed': 'مش محسوب',
   'Each row with its own cell': 'كل صف بخانته',
   'Concrete fcu': 'الخرسانة ⁦fcu⁩',
