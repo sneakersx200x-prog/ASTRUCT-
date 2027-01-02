@@ -44,7 +44,20 @@ import 'plan_source.dart';
 /// column, a line for a beam, an arrow for the bare sheet - and it sits on the
 /// point the snap chose, so the ring and the length in the chip are the same
 /// point and not two answers to one press.
-enum PlanTool { none, pen, eraser, hand, column, beam }
+enum PlanTool {
+  none,
+  pen,
+  eraser,
+  hand,
+  column,
+  beam,
+  opening,
+  item,
+  measure,
+  cut,
+  place,
+  angle,
+}
 
 /// Where the drawing sits on the glass, and how big a metre is.
 class PlanView {
@@ -528,10 +541,37 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (widget.handMode) return PlanTool.hand;
     if (widget.columnMode) return PlanTool.column;
     if (widget.beamMode) return PlanTool.beam;
-    if (widget.openingMode || widget.itemMode) return PlanTool.column;
+    if (widget.openingMode) return PlanTool.opening;
+    if (widget.itemMode) return PlanTool.item;
     if (_draws) return PlanTool.pen;
+    if (widget.measuring) return PlanTool.measure;
+    if (widget.cutMode) return PlanTool.cut;
+    if (widget.placeMode) return PlanTool.place;
+    if (widget.angleMode) return PlanTool.angle;
     return PlanTool.none;
   }
+
+  /// Whether the tool in his hand takes the drag as well as the tap.
+  ///
+  /// The pen draws with a drag and the hand pans with one, so those two leave
+  /// the drag alone. Everything else owns it: a tool that takes the tap and
+  /// leaves the drag to the wall is how the ruler drew a wall behind itself.
+  /// The switch names every value, so a tool added to [PlanTool] does not
+  /// compile until it is decided here, and the list is pinned in the test as
+  /// well - a new mode is a red test, not a silent wall.
+  static bool toolOwnsDrag(PlanTool t) => switch (t) {
+        PlanTool.none || PlanTool.pen || PlanTool.hand => false,
+        PlanTool.eraser ||
+        PlanTool.column ||
+        PlanTool.beam ||
+        PlanTool.opening ||
+        PlanTool.item ||
+        PlanTool.measure ||
+        PlanTool.cut ||
+        PlanTool.place ||
+        PlanTool.angle =>
+          true,
+      };
 
   /// Where the finger is on the glass, while it is on the glass. A phone has
   /// no hover, so this is the whole life of the cursor: down to up.
@@ -1382,7 +1422,29 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (dragFrom != null && _dragging && !_draws) {
       widget.onDrawDropped?.call(tr('the pen went up mid-drag'));
     }
-    if (_draws && _dragging && dragFrom != null) {
+    // An armed tool owns the drag the way it owns the tap: the ruler is dragged
+    // like a ruler in any drawing program, and a wall behind the ruler is the
+    // engine being broken, not a feature.
+    if (dragFrom != null && widget.measuring) {
+      final Offset to = _hit?.point ?? _view.toModel(e.localPosition);
+      setState(() {
+        _mA = null;
+        _mB = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _dragging = false;
+        _downScreen = null;
+        _hit = null;
+      });
+      widget.onMeasured?.call(dragFrom, to);
+      return;
+    }
+    // The same rule for every tool that takes the tap: it takes the drag too.
+    // The tools that took the tap and left the drag to the wall were the fault,
+    // not the exception.
+    final bool toolHoldsTheDrag = PlanCanvasState.toolOwnsDrag(_tool);
+    if (_draws && _dragging && dragFrom != null && !toolHoldsTheDrag) {
       // A drag with the pen up is a wall: the finger went down at one point and
       // lifted at another, and that is the line. The chain carries on from the
       // point the finger left, so a room is four drags and no extra taps.
@@ -3343,10 +3405,14 @@ class PlanCanvasPainter extends CustomPainter {
     final Offset? f = finger;
     if (f == null) return;
     final Offset at = snapAt ?? f;
+    // The colour is the one each mode had before the enum learned its name:
+    // the ruler, the cut, the copy and the angle never drew a cursor of their
+    // own, and they still do not.
     final Color ink = switch (tool) {
       PlanTool.eraser => t.rose,
       PlanTool.hand => t.muted,
       PlanTool.none => t.muted,
+      PlanTool.measure || PlanTool.cut || PlanTool.place || PlanTool.angle => t.muted,
       _ => t.blue,
     };
     final double r = tool == PlanTool.eraser ? 18 : 15;
@@ -3373,11 +3439,21 @@ class PlanCanvasPainter extends CustomPainter {
       case PlanTool.eraser:
         // The tip: a small square, the size of what one tap takes out.
         canvas.drawRect(Rect.fromCenter(center: at, width: 9, height: 9), pen);
+      // The door and the chair drew the column's square before the enum named
+      // them, and they draw it still: a mode added to the enum is a mode that
+      // has to say what its cursor is.
       case PlanTool.column:
+      case PlanTool.opening:
+      case PlanTool.item:
         canvas.drawRect(Rect.fromCenter(center: at, width: 11, height: 11), pen);
       case PlanTool.beam:
         canvas.drawLine(at + const Offset(-8, 0), at + const Offset(8, 0), pen);
+      // The modes that never drew a cursor of their own keep the bare arrow.
       case PlanTool.none:
+      case PlanTool.measure:
+      case PlanTool.cut:
+      case PlanTool.place:
+      case PlanTool.angle:
         // The bare sheet: an arrow, the thing a select tool looks like.
         canvas.drawLine(at + const Offset(0, 0), at + const Offset(0, 11), pen);
         canvas.drawLine(at + const Offset(0, 11), at + const Offset(4, 6), pen);
