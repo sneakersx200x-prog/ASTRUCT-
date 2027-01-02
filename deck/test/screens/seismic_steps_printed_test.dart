@@ -145,7 +145,7 @@ void main() {
 
     // The card, its count, and the steps themselves: a count without the rows
     // is a promise the reader cannot check.
-    expect(find.text('إزاي كل رقم اتكوّن'), findsOneWidget);
+    expect(find.text('إزاي كل رقم اتكون'), findsOneWidget);
     expect(find.text('${report.steps.length}'), findsWidgets);
 
     final List<String> missing = <String>[
@@ -192,7 +192,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(360, 2200));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('إزاي كل رقم اتكوّن'),
+      find.text('إزاي كل رقم اتكون'),
       300,
       scrollable: find.byType(Scrollable).first,
     );

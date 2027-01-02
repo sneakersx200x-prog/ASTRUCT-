@@ -1153,7 +1153,7 @@ List<Frame3Load> lateralLoads(
         // elements were compared on two different scales.
         // The lever of a torsion about the vertical is the distance measured
         // ACROSS the push, not along it: 8-7-2 p.139 defines x as «بعد العنصر
-        // ... مقاسًا في اتجاه متعامد على الاتجاه الذي يتم فيه حساب الأحمال».
+        // ... مقاسا في اتجاه متعامد على الاتجاه الذي يتم فيه حساب الأحمال».
         // It stood here as the coordinate along the push, which put every
         // element's arm on the wrong axis.
         holds.add((

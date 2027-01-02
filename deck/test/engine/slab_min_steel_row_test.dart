@@ -66,7 +66,7 @@ void main() {
     expect(d.minGovernsShortPos, isTrue, reason: 'the fixture has to reach the floor');
     expect(c.note(), contains('هو الحاكم'),
         reason: 'the sentence names the floor as the one that decided: "${c.note()}"');
-    expect(c.note(), contains('الحديد المسلّح هو الحد الأدنى نفسه'),
+    expect(c.note(), contains('الحديد المسلح هو الحد الأدنى نفسه'),
         reason: 'and says the steel IS the floor, so a reader who sees the two '
             'numbers match is not left doubting the arithmetic: "${c.note()}"');
   });

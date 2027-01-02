@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('an Arabic paragraph is never reported', (WidgetTester tester) async {
     expect(
-      await _read(tester, 'الحوائط مش محسوبة: الغطاء مش مدخل، والصف بيسمّي اللي ناقص'),
+      await _read(tester, 'الحوائط مش محسوبة: الغطاء مش مدخل، والصف بيسمي اللي ناقص'),
       isEmpty,
     );
   });

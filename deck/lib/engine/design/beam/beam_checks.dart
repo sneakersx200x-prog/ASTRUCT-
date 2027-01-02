@@ -415,7 +415,7 @@ int beamRowsNotPassing(List<Check> rows) =>
 
 /// The member's verdict, computed from its rows and never stated beside them.
 ///
-/// The card used to print the fixed claim «كل الفحوصات عدّت» as its name over
+/// The card used to print the fixed claim «كل الفحوصات عدت» as its name over
 /// the count of the rows that did not pass, so a beam with three such rows
 /// printed the claim directly above the number three - a verdict wrong in the
 /// reassuring direction, and the reader stops at the big sentence. The sentence

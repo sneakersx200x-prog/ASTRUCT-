@@ -69,7 +69,7 @@ const List<TieBeamField> kTieBeamFields = <TieBeamField>[
 /// The table's headers, in the order the row prints its cells, with the width
 /// each one takes. Kept as one list so the guard reads the same words the
 /// screen prints: `Tie` and `Between` were handed to `tr` from inside a loop,
-/// where no scan of `tr('…')` calls can see them, and an Arabic page printed
+/// where no scan of `tr(<a literal>)` calls can see them, and an Arabic page printed
 /// them in English.
 const List<(String, int)> kTieBeamTableHeaders = <(String, int)>[
   ('Tie beam', 2),

@@ -74,7 +74,7 @@ void main() {
       _row('b', CheckVerdict.pass),
     ]);
     expect(v.verdict, CheckVerdict.pass);
-    expect(v.name, 'كل الفحوصات عدّت');
+    expect(v.name, 'كل الفحوصات عدت');
     expect(v.value, contains('2'));
   });
 
@@ -87,7 +87,7 @@ void main() {
       _row('d', CheckVerdict.review),
     ]);
     expect(v.verdict, CheckVerdict.fail);
-    expect(v.name, isNot('كل الفحوصات عدّت'),
+    expect(v.name, isNot('كل الفحوصات عدت'),
         reason: 'the claim may only appear when every row is a pass');
     expect(v.name, contains('3'));
     expect(v.name, contains('4'));
@@ -102,7 +102,7 @@ void main() {
       _row('b', CheckVerdict.review),
     ]);
     expect(v.verdict, CheckVerdict.fail);
-    expect(v.name, isNot('كل الفحوصات عدّت'));
+    expect(v.name, isNot('كل الفحوصات عدت'));
     expect(v.value, contains('1 ${CheckVerdict.review.label()}'));
     expect(v.value, isNot(contains(CheckVerdict.fail.label())));
   });
@@ -127,6 +127,6 @@ void main() {
     final ({String name, String value, CheckVerdict verdict}) v =
         beamVerdictFor(const <Check>[]);
     expect(v.verdict, CheckVerdict.notComputed);
-    expect(v.name, isNot('كل الفحوصات عدّت'));
+    expect(v.name, isNot('كل الفحوصات عدت'));
   });
 }

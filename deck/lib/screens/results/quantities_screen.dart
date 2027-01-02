@@ -1310,7 +1310,7 @@ String _lineCount(int n, {required bool measured}) {
     one: 'بند',
     two: 'بندان',
     few: 'بنود',
-    many: 'بندًا',
+    many: 'بندا',
   );
   return measured
       ? tpl('{0} measured', '{0} محسوب', <String>[count])
