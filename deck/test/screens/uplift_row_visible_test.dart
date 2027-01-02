@@ -312,14 +312,30 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((Text t) => t.data ?? '')
         .firstWhere((String d) => d.contains('صف في الإجمالي'));
-    final List<int> nums = RegExp(r'\d+')
-        .allMatches(line)
+    // The total is the number the sentence names as the total, not the last
+    // number in it. The line ends with "1 family with no check" when a family
+    // has no decided row, so the last number is that count and the total is the
+    // one before it - `nums.last` read the family count as the total and the
+    // tab was accused of printing 1 row over a body of 226. Reading the total
+    // by its own words is reading it the way the sentence states it, which is
+    // the shape-independent thing this test is for.
+    final int totalAt = line.indexOf('صف في الإجمالي');
+    expect(totalAt, greaterThan(0),
+        reason: 'the header names no total in its own words: $line');
+    final List<int> named = RegExp(r'\d+')
+        .allMatches(line.substring(0, totalAt))
         .map((RegExpMatch m) => int.parse(m.group(0)!))
         .toList();
-    expect(nums.last, rows.length,
+    expect(named, isNotEmpty,
+        reason: 'the header names a total and no states before it: $line');
+    final int total = named.last;
+    expect(total, rows.length,
         reason: 'the header total is not the number of rows: $line');
-    expect(nums.take(nums.length - 1).fold<int>(0, (int a, int b) => a + b),
-        rows.length,
+    // The states the header names add up to the total it prints. The total
+    // matching the rows is not enough: a header can print the right total over
+    // states that sum to something else, and the reader adds the states up.
+    expect(named.take(named.length - 1).fold<int>(0, (int a, int b) => a + b),
+        total,
         reason: 'the states the header names do not add up to its total: $line');
   });
 }
