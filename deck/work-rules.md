@@ -289,3 +289,24 @@ it is printing, and the guard prints the difference and not the population. A
 guard that prints everything it found makes every run look like a catastrophe,
 and a catastrophe nobody can act on gets ignored - which is how a guard that was
 right gets switched off.
+
+## A tree that was cut short measures a tree that does not exist
+
+`git checkout <sha> -- deck` on this repository does not finish in a minute, and
+a `timeout` kills it mid-write. What is left is a tree with `lib/` complete and
+`test/` holding eighteen entries instead of eighty-two, and nothing says so. A
+measurement on that tree found `testCoverMm` undefined and reported a compile
+error on the head: the file was there the whole time, the reader simply did not
+have it. A tree that is short prints numbers that are false, and it looks
+healthy while it does it.
+
+1. `git checkout <sha> -- <dir>` over a large directory is not how a tree is
+   built here.
+2. Any tree that gets measured is counted first, and the count is written
+   beside the number: `ls test | wc -l`.
+3. A git command that was interrupted leaves a tree that is not valid. It is
+   built again from the start, not measured.
+
+This is the same family as `git apply --check` is not a compile and
+`dart analyze` is not a compile: what measures a tree is the suite, on a tree
+that is whole.
