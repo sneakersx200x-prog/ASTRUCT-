@@ -58,6 +58,8 @@ Future<void> _loadFonts() async {
 ElementCheck _row(String id, CheckVerdict v) => ElementCheck(
       elementId: id,
       elementName: 'Slab $id',
+      elementKey: 'Slab {0}',
+      elementCode: id,
       check: Check(
         id: id,
         nameKey: 'a row',
@@ -166,7 +168,7 @@ void main() {
       Padding(
         padding: const EdgeInsets.all(8),
         child: CheckTile(
-          row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: top),
+          row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', elementKey: 'Slab {0}', elementCode: 'S1', check: top),
         ),
       ),
     ]), isAr: true));
@@ -205,7 +207,7 @@ void main() {
     )!;
     final List<ElementCheck> rows = verificationOrder(<ElementCheck>[
       for (final Check c in slabClauseChecks(d, elementId: 'S1'))
-        ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: c),
+        ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', elementKey: 'Slab {0}', elementCode: 'S1', check: c),
     ]);
     await tester.binding.setSurfaceSize(const Size(390, 1500));
     await tester.pumpWidget(_host(
@@ -268,7 +270,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 340));
     await tester.pumpWidget(_host(Column(children: <Widget>[
       CheckTile(
-        row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: top),
+        row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', elementKey: 'Slab {0}', elementCode: 'S1', check: top),
       ),
     ]), isAr: true));
     await tester.pumpAndSettle();

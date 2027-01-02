@@ -55,6 +55,55 @@ List<ElementCheck> verificationOrder(List<ElementCheck> rows) {
   return out;
 }
 
+/// The element families the engine decided nothing about, named with the
+/// reason the rows carry.
+///
+/// The header counts rows, and a family with no design is one `notComputed` row
+/// among five hundred: on a project whose column design was refused the page
+/// read «184 passed · 501 rows in all · 2 not computed», and the two rows that
+/// said the columns were never designed were two numbers inside a count that
+/// read as a clean building. The family that failed was the one thing the
+/// header could not say in words.
+///
+/// So a family is named here when none of its rows is a verdict the engine
+/// made - pass, fail or review. A family with one decided row is a family that
+/// was checked, whatever else its rows say.
+List<({String name, String reason})> familiesWithNoChecks(
+  List<ElementCheck> rows,
+) {
+  final Map<String, List<ElementCheck>> byFamily =
+      <String, List<ElementCheck>>{};
+  for (final ElementCheck r in rows) {
+    (byFamily[r.elementKey] ??= <ElementCheck>[]).add(r);
+  }
+  final List<({String name, String reason})> out =
+      <({String name, String reason})>[];
+  byFamily.forEach((String key, List<ElementCheck> family) {
+    final bool decided = family.any((ElementCheck r) =>
+        r.check.verdict == CheckVerdict.pass ||
+        r.check.verdict == CheckVerdict.fail ||
+        r.check.verdict == CheckVerdict.review);
+    if (decided) return;
+    // The row's own sentence first: `fillInEn` names the field that closes the
+    // gap, and it is the one a reader can act on.
+    String reason = '';
+    for (final ElementCheck r in family) {
+      final String s = r.check.fillInEn.isNotEmpty
+          ? r.check.fillInEn
+          : (r.check.noteEn.isNotEmpty ? r.check.noteEn : '');
+      if (s.isNotEmpty) {
+        reason = s;
+        break;
+      }
+    }
+    out.add((
+      name: trf(key, const <String>['']).trim(),
+      reason: reason.isEmpty ? tr('nothing was computed for it') : tr(reason),
+    ));
+  });
+  return out;
+}
+
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
 
@@ -229,6 +278,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     int of(CheckVerdict v) =>
         rows.where((ElementCheck r) => r.check.verdict == v).length;
+    // The families the engine decided nothing about, named with the reason
+    // their own rows carry. A header that counts rows cannot say this.
+    final List<({String name, String reason})> absent = familiesWithNoChecks(rows);
     // Every state the list holds, and the count of rows, so the header adds up.
     // It named four of the seven and printed the total beside them: 501 against
     // 540, with 39 rows in states the header never mentioned - not applicable,
@@ -255,6 +307,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
         state(of(CheckVerdict.silent), '{0} silent'),
       if (of(CheckVerdict.pass) > 0) state(of(CheckVerdict.pass), '{0} passed'),
       state(rows.length, '{0} rows in all'),
+      if (absent.isNotEmpty)
+        trf('{0} families have no check: {1}', <String>[
+          '${absent.length}',
+          absent
+              .map((({String name, String reason}) a) => '${a.name} - ${a.reason}')
+              .join(' · '),
+        ]),
     ];
     final String counts = <String>[
       ...parts,
