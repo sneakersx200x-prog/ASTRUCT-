@@ -179,6 +179,7 @@ class PlanCanvas extends StatefulWidget {
     this.measuring = false,
     this.measures = const <PlanMeasure>[],
     this.onMeasured,
+    this.onMeasureErased,
     this.angleMode = false,
     this.showDimensions = true,
     this.settings = const SnapSettings(),
@@ -404,6 +405,10 @@ class PlanCanvas extends StatefulWidget {
   /// The second point landed: the two points are a distance he wants kept.
   final void Function(Offset a, Offset b)? onMeasured;
 
+  /// A saved measurement is to go: the eraser took its line, or a tap on its
+  /// number took it. The index is where it sits in [measures].
+  final void Function(int index)? onMeasureErased;
+
   /// True while the angle tool is out: a tap names a wall, a second tap names
   /// another, and the angle between their two directions is read out. It is the
   /// reading he wants on a room that is not square, after it is drawn - while he
@@ -547,6 +552,12 @@ class PlanCanvasState extends State<PlanCanvas> {
   Offset? _mA;
   Offset? _mB;
 
+  /// Where the saved measurements' numbers were drawn, in canvas coordinates.
+  /// The painter fills it every frame, so a tap on a number knows which
+  /// measurement it is standing on - the number is the thing in his way, and
+  /// the shortest way to be rid of it is to touch it.
+  final List<Rect> _measureChips = <Rect>[];
+
   /// The two walls the angle is read between, if the tool is out.
   String? _angA;
   String? _angB;
@@ -613,6 +624,10 @@ class PlanCanvasState extends State<PlanCanvas> {
     b: _mB,
     lengthM: (_mA == null || _mB == null) ? null : (_mB! - _mA!).distance,
   );
+
+  /// Where the saved measurements' numbers are on the glass, so a test can
+  /// touch one instead of guessing at pixels.
+  List<Rect> get measureChips => List<Rect>.unmodifiable(_measureChips);
 
   /// Clears the measurement: the tool leaves nothing behind.
   void clearMeasure() {
@@ -756,6 +771,32 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (v >= lines[k] && v <= lines[k + 1]) return k;
     }
     return 0;
+  }
+
+  /// How far the finger is from a saved measurement's line, on the glass.
+  double _measureDistance(Offset screen, PlanMeasure m) {
+    final Offset a = _view.toScreen(m.a), b = _view.toScreen(m.b);
+    final Offset ab = b - a;
+    final double l2 = ab.distanceSquared;
+    if (l2 < 1e-12) return (screen - a).distance;
+    final Offset ap = screen - a;
+    final double t = ((ap.dx * ab.dx + ap.dy * ab.dy) / l2).clamp(0.0, 1.0);
+    return (a + ab * t - screen).distance;
+  }
+
+  /// The saved measurement under the finger, by its line: the eraser takes a
+  /// measurement the way it takes a wall, so he has one model and not two.
+  int? _measureAt(Offset screen) {
+    int? best;
+    double bestD = 18;
+    for (int i = 0; i < widget.measures.length; i++) {
+      final double d = _measureDistance(screen, widget.measures[i]);
+      if (d <= bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
   }
 
   String? _wallAt(Offset p) {
@@ -1059,7 +1100,8 @@ class PlanCanvasState extends State<PlanCanvas> {
     }
     if (wasSingle && tap && widget.eraseMode) {
       final Offset at = _view.toModel(e.localPosition);
-      final String? item = _itemAt(at);
+      final int? measure = _measureAt(e.localPosition);
+      final String? item = measure == null ? _itemAt(at) : null;
       final String? wall = item == null ? _wallAt(at) : null;
       setState(() {
         // The eraser takes the tap: nothing else may also act on it.
@@ -1076,6 +1118,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         _dragging = false;
         _downScreen = null;
       });
+      if (measure != null) widget.onMeasureErased?.call(measure);
       if (item != null) widget.onItemErased?.call(item);
       if (wall != null) widget.onWallErased?.call(wall);
       return;
@@ -1121,7 +1164,23 @@ class PlanCanvasState extends State<PlanCanvas> {
       });
       return;
     }
-    if (wasSingle && tap && widget.measuring && _hit != null) {
+    if (wasSingle && tap && widget.measuring) {
+      // A tap on a number he already has takes that measurement away: the
+      // number is what is in his way, and reaching for it is the shortest way
+      // to be rid of it. This is read before the point is taken, or the same
+      // tap would both start a measurement and delete one.
+      for (int i = 0; i < _measureChips.length && i < widget.measures.length; i++) {
+        if (!_measureChips[i].contains(e.localPosition)) continue;
+        setState(() {
+          _mA = null;
+          _mB = null;
+          _dragging = false;
+          _downScreen = null;
+        });
+        widget.onMeasureErased?.call(i);
+        return;
+      }
+      if (_hit == null) return;
       setState(() {
         // The tool takes the tap: nothing else may also act on it. A tap on a
         // wall's end also picks that end up for a drag, and a measurement that
@@ -1546,6 +1605,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               measureA: _mA,
               measureB: _mB,
               measures: widget.measures,
+              chipSink: _measureChips,
               angleA: _angA,
               angleB: _angB,
               showDimensions: widget.showDimensions,
@@ -1668,6 +1728,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.measureA,
     this.measureB,
     this.measures = const <PlanMeasure>[],
+    this.chipSink,
     this.angleA,
     this.angleB,
     this.showDimensions = true,
@@ -1742,6 +1803,10 @@ class PlanCanvasPainter extends CustomPainter {
   final Offset? measureA;
   final Offset? measureB;
   final List<PlanMeasure> measures;
+
+  /// Where each saved measurement's number landed, collected for the canvas to
+  /// hit-test a tap against.
+  final List<Rect>? chipSink;
   final String? angleA;
   final String? angleB;
   final bool showDimensions;
@@ -3105,12 +3170,13 @@ class PlanCanvasPainter extends CustomPainter {
   /// Every measurement the project holds, drawn exactly like the live one, so
   /// a distance he took yesterday reads the same as one he is taking now.
   void _savedMeasures(Canvas canvas, Size size) {
+    chipSink?.clear();
     for (final PlanMeasure m in measures) {
-      _drawMeasure(canvas, size, m.a, m.b);
+      _drawMeasure(canvas, size, m.a, m.b, saved: true);
     }
   }
 
-  void _drawMeasure(Canvas canvas, Size size, Offset a, Offset b) {
+  void _drawMeasure(Canvas canvas, Size size, Offset a, Offset b, {bool saved = false}) {
     final Offset as = view.toScreen(a);
     final Offset bs = view.toScreen(b);
     final Paint mark = Paint()
@@ -3165,6 +3231,7 @@ class PlanCanvasPainter extends CustomPainter {
       Rect.fromLTWH(x - tp.width / 2 - 8, y - tp.height / 2 - 4, tp.width + 16, tp.height + 8),
       const Radius.circular(7),
     );
+    if (saved) chipSink?.add(r.outerRect);
     canvas.drawRRect(r, Paint()..color = t.surface.op(0.95));
     canvas.drawRRect(
       r,

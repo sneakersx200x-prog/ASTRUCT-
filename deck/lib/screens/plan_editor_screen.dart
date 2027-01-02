@@ -618,6 +618,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// A saved measurement goes: the eraser took its line, or a tap on its number
+  /// took it. One model for him - the eraser removes what is on the sheet - and
+  /// one shortcut, because the number is the thing in his way.
+  void _measureErased(int index) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = measureRows(p);
+    if (index < 0 || index >= rows.length) return;
+    _remember(rows, module: kPlanModule, key: kMeasureRowsKey);
+    final List<Map<String, dynamic>> left = <Map<String, dynamic>>[...rows]..removeAt(index);
+    app.writeValue(kPlanModule, kMeasureRowsKey, left);
+    setState(() {});
+  }
+
   /// A piece of furniture, where he tapped.
   void _placeItem(Offset at) {
     final String? kind = _itemTool;
@@ -2278,6 +2293,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     measuring: _measuring,
     measures: PlanMeasure.of(context.app.project),
     onMeasured: _measureDone,
+    onMeasureErased: _measureErased,
     angleMode: _angleMode,
     cutMode: _trimming || _extending,
     onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
