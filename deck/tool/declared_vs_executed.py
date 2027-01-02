@@ -66,6 +66,67 @@ SKIP = re.compile(r"""\s+|//[^\n]*\n""")
 
 TAGS = re.compile(r"""^@Tags\(\s*(?:<String>\s*)?\[([^\]]*)\]\s*\)""", re.M)
 
+# Every string literal in the source, so a `test(` quoted inside a fixture is not
+# read as a declaration. `host_direction_guard_test.dart` keeps sample tests in
+# its own literals to prove the rule can say no, and warns in a comment that
+# reading them would make the guard its own first offender. It was: the check
+# reported the fixture's `test('an engine', ...)` as a test that never ran.
+STRING = re.compile(
+    r"'''(?:\\.|[^\\])*?'''"
+    r'|"""(?:\\.|[^\\])*?"""'
+    r"|'(?:\\.|[^'\\\n])*'"
+    r'|"(?:\\.|[^"\\\n])*"',
+    re.S)
+
+# The tags a single test carries: `}, tags: 'golden');` or `tags: ['a', 'b']`.
+TAG_ON_CALL = re.compile(r"""tags\s*:\s*(?:'([^']*)'|"([^"]*)"|\[([^\]]*)\])""")
+
+
+def literal_spans(src):
+    """Every string literal as (start, end)."""
+    return [(m.start(), m.end()) for m in STRING.finditer(src)]
+
+
+def inside_literal(pos, spans):
+    for start, end in spans:
+        if start <= pos < end:
+            return True
+        if start > pos:
+            break
+    return False
+
+
+def call_end(src, pos, jump):
+    """The index just past the `)` closing the call whose `(` follows pos."""
+    i = pos
+    depth = 1  # CALL has already consumed the opening `(`
+    opened = True
+    while i < len(src):
+        if i in jump:
+            i = jump[i]
+            continue
+        c = src[i]
+        if c == '(':
+            depth += 1
+            opened = True
+        elif c == ')':
+            depth -= 1
+            if opened and depth == 0:
+                return i + 1
+        i += 1
+    return len(src)
+
+
+def call_tags(span):
+    out = set()
+    for m in TAG_ON_CALL.finditer(span):
+        raw = m.group(1) or m.group(2) or m.group(3) or ''
+        for part in raw.split(','):
+            part = part.strip().strip("'\"")
+            if part:
+                out.add(part)
+    return out
+
 
 def file_tags(src):
     """The tags a file declares at the top, which the runner applies to every test in it."""
@@ -97,14 +158,14 @@ def declared_names(root, excluded=frozenset()):
                 # had run nothing when the suite had simply been asked to skip them.
                 skipped_files.append(os.path.relpath(path, os.path.dirname(root)))
                 continue
-            for name in names_in(src):
+            for name in names_in(src, excluded):
                 if '$' in name:
                     continue  # interpolated: not readable from the source
                 out.append((name, os.path.relpath(path, os.path.dirname(root))))
     return out
 
 
-def names_in(src):
+def names_in(src, excluded=frozenset()):
     """The literal names handed to test( and testWidgets(, in source order.
 
     A name written as adjacent literals is one name: the call is read to the
@@ -113,7 +174,11 @@ def names_in(src):
     tests of never running when the suite had run them.
     """
     out = []
+    spans = literal_spans(src)
+    jump = {a: b for a, b in spans}
     for m in CALL.finditer(src):
+        if inside_literal(m.start(), spans):
+            continue  # a test-shaped string in a fixture is not a declaration
         pos = m.end()
         parts = []
         while True:
@@ -127,8 +192,16 @@ def names_in(src):
                 if not skip:
                     break
                 pos = skip.end()
-        if parts:
-            out.append(''.join(parts).replace("\\'", "'").replace('\\"', '"'))
+        if not parts:
+            continue
+        if excluded:
+            # The tag is on the test, not on the file: `--exclude-tags golden`
+            # leaves this one out by instruction, so it is not missing. Ten of
+            # the eleven the gate accused were individually tagged this way.
+            end = call_end(src, m.end(), jump)
+            if call_tags(src[m.end():end]) & set(excluded):
+                continue
+        out.append(''.join(parts).replace("\\'", "'").replace('\\"', '"'))
     return out
 
 
@@ -217,8 +290,8 @@ def main():
         print(f'::error::{short} fewer tests ran than the tree declares '
               f'({len(actual)} executed, {len(declared)} declared): a partial run')
     if excluded:
-        print(f'excluded by tag {sorted(excluded)}: the files that declare it are not '
-              f'counted as declared')
+        print(f'excluded by tag {sorted(excluded)}: the files and the tests that '
+              f'declare it are not counted as declared')
     print(f'{len(declared)} declared, {len(actual)} executed, {len(missing)} never ran, '
           f'{len(silent)} files ran none')
     return 1 if (missing or silent) else 0
