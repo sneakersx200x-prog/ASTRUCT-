@@ -11,6 +11,7 @@ import '../dimensions.dart';
 import '../tools/bar_schedule.dart' show hisBeamBottomMm, hisBeamTopMm;
 import 'project.dart';
 import '../covers/durability_table.dart';
+import 'crack_section.dart';
 
 /// The values a model reads from the app, and the two lookups over them.
 class ProjectInputs {
@@ -355,6 +356,41 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     columnCoverEntered: enteredIn('column'),
     beamCoverEntered: enteredIn('beam'),
   );
+}
+
+/// The four cover keys, written once for a project that has chosen an exposure
+/// section.
+///
+/// The engine reads the column's cover from `cover/column` ([coverReadiness]
+/// and [enteredIn]), and the app writes it in two places: the new-project path
+/// and the cover card on the inputs page. A project that reached the design
+/// without passing either - a file made before the field existed, a test
+/// fixture, a project whose section was chosen on a screen that did not write
+/// the four - has the key **absent**, not zero, and every column and footing
+/// design is refused with a sentence that names a field nobody was sent to.
+///
+/// This is that one place: given a project whose exposure section is chosen,
+/// the four covers it does not hold are written from جدول (٤-١٣) - the code's
+/// number for the section the engineer chose, not a default the app picked -
+/// and a number he typed is never overwritten. A project with no exposure
+/// section gets nothing: the table has no entry without one, and the refusal
+/// says so rather than the app choosing 25 mm.
+bool ensureProjectCover(Project p) {
+  if (projectExposureSection(p) == null) return false;
+  final CoverInputs covers = coverReadiness(ProjectInputs(project: p)).covers;
+  bool wrote = false;
+  for (final (String member, double mm) in <(String, double)>[
+    ('column', covers.columnMm),
+    ('beam', covers.beamMm),
+    ('slab', covers.slabMm),
+    ('footing', covers.footingMm),
+  ]) {
+    final num? held = p.value<num>('cover', member);
+    if (held != null && held > 0) continue;
+    p.setValue('cover', member, mm);
+    wrote = true;
+  }
+  return wrote;
 }
 
 class MaterialsReadiness {

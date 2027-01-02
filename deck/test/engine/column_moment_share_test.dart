@@ -15,6 +15,7 @@
 // above it - the only arrangement in which the halving runs at all. Three
 // storeys is one group, which is why the reference building never showed it.
 import 'package:flutter/material.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
@@ -111,6 +112,11 @@ Project _project() {
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
   p.setValue('cover', 'crackSection', 'first');
+  // The section is stated above and the four covers were not: the engine reads
+  // the column's cover from cover/column, and a fixture that states one without
+  // the other is the state the app refuses - so the fixture goes through the
+  // same one write the app does.
+  ensureProjectCover(p);
   p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);

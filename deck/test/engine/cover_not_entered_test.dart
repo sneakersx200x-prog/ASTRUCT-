@@ -52,8 +52,14 @@ void main() {
         reason: 'the design must not read the card\'s 25 when the project '
             'holds no cover');
     expect(c.coverNotEntered, isTrue);
-    expect(c.missing, contains('the concrete cover'),
+    // The sentence, not the noun: it has to name the field he has to fill and
+    // the page it is on, and an exact match on a phrase is what pinned the old
+    // one-word gap in place.
+    final String gap = c.missing.join(' · ');
+    expect(gap, contains('concrete cover'),
         reason: 'the gap has to name the field he has to fill: ${c.missing}');
+    expect(gap, contains('cover card'),
+        reason: 'the gap has to say which page the field is on: ${c.missing}');
   });
 
   test('a column with a cover entered designs on it', () {
@@ -70,7 +76,7 @@ void main() {
     expect(c.coverNotEntered, isFalse);
     expect(c.coverMm, greaterThan(0),
         reason: 'the cover the project holds, raised to its table entry');
-    expect(c.missing, isNot(contains('the concrete cover')));
+    expect(c.missing.any((String m) => m.contains('concrete cover')), isFalse);
   });
 
   test('a beam line with no cover entered refuses by key', () {
@@ -111,7 +117,8 @@ void main() {
     expect(col.coverNotEntered, isTrue);
     expect(col.coverMm, 0,
         reason: 'the table entry is not the cover the engineer enters');
-    expect(col.missing, contains('the concrete cover'));
+    expect(col.missing.any((String m) => m.contains('concrete cover')), isTrue,
+        reason: 'the column has to name the cover: ${col.missing}');
 
     // The beam refuses by the same rule.
     expect(

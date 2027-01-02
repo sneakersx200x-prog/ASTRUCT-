@@ -16,6 +16,7 @@
 // asserts that it differs, so a day when the two paths agree by accident is a
 // day this file says so instead of passing quietly.
 
+import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
@@ -49,6 +50,13 @@ BuildingModel _model({
   final Project project = Project(name: 'config');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  // The exposure section is a stated input of this fixture, like the bracing
+  // and the end case: the cover is read from Table 4-13 through it, and a
+  // building that never chose one is refused at the cover - correctly - and
+  // designs no column at all. The four covers are then the table's, written by
+  // the one place the app writes them.
+  project.setValue('cover', kCrackSectionKey, 'second');
+  ensureProjectCover(project);
   project.setValue('model', 'columnEndCase', 1);
   // The bracing is a stated input of this fixture, not a hidden default: a
   // building nobody answered is not designed at all now, so a fixture that

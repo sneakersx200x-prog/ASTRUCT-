@@ -377,7 +377,10 @@ class ColumnsConfig {
         // page, and an exposure section is a choice on the cover card. Naming
         // the wrong one sends him to the wrong page.
         message: coverNotEntered
-            ? 'the concrete cover'
+            ? 'the concrete cover is not entered, and it is read from Table '
+                '4-13 through the exposure section: both are on the cover card '
+                'in the inputs page, and the column is not designed on a '
+                'number the app chose'
             : 'the exposure section (the cover is read from Table 4-13 '
                 'through it, and the app does not choose one)',
       ),

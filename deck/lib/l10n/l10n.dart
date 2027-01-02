@@ -8868,6 +8868,12 @@ const Map<String, String> _en = {
           'positions are read from it. Enter the cover in the project and this '
           'page designs itself',
   'columns.missing.cover': 'the columns\' concrete cover',
+  'This project was made before the exposure section was asked: the cover is '
+      'read from Table 4-13 through it, so it is set here once. Choose the '
+      'section and the four covers are written from the table - the app does '
+      'not choose a number for you': 'المشروع ده اتعمل قبل ما قسم التعرّض يتسأل: '
+      'الغطا بيتقرا من جدول (٤-١٣) عن طريقه، فبيتحدد هنا مرة واحدة. اختار القسم '
+      'والأربعة هيتكتبوا من الجدول — التطبيق مش بيختار رقم مكانك',
   'columns.missing.fcu': 'the concrete grade f_cu',
   'columns.missing.floors': 'the number of floors',
   'columns.missing.fy': 'the steel grade f_y',

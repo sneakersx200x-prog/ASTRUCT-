@@ -760,7 +760,7 @@ class _InputsScreenState extends State<InputsScreen> {
         // those four keys, so a project with the section chosen was still
         // refused for a cover nobody could enter - the columns first of all.
         // The table's number is the hint and the project's is the field.
-        const CoverMemberFields(),
+        CoverMemberFields(onChooseSection: sectionFocus.requestFocus),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           // The door the card's cover row opens: table 4-13 reads the cover
@@ -791,8 +791,20 @@ class _InputsScreenState extends State<InputsScreen> {
                 ),
               ),
           ],
-          onChanged: (String? v) => context.app
-              .writeValue('cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v),
+          // The section is what the four covers are read through, so choosing
+          // it is the moment they exist: one write, through the one place that
+          // writes them, and a project that never had a cover has one from the
+          // table the moment he answers. Without this a project made before the
+          // question was asked stayed refused after he answered it.
+          onChanged: (String? v) async {
+            await context.app.writeValue(
+                'cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v);
+            final Project? p = context.app.project;
+            if (p != null && ensureProjectCover(p)) {
+              await context.app.saveProject(p);
+            }
+            if (mounted) setState(() {});
+          },
         ),
         // The limit the section sets, on its own line and labelled as a limit:
         // it is a width, not part of the section's name.
@@ -1102,7 +1114,14 @@ double _fireCoverMm(CoverInputs c) {
 /// project's, and the columns were refused for a cover the engineer had no way
 /// to enter.
 class CoverMemberFields extends StatefulWidget {
-  const CoverMemberFields({super.key});
+  const CoverMemberFields({super.key, this.onChooseSection});
+
+  /// The door to the exposure section, which is the control below the four
+  /// fields on this card. A project that was made before the section was a
+  /// question has no cover and cannot have one - the table has no entry
+  /// without it - so the card says that here and hands the reader the door
+  /// instead of a number.
+  final VoidCallback? onChooseSection;
 
   /// The four members the designs read, with the sentence each field is
   /// labelled by. One list, so a member added to the design is added here once.
@@ -1162,9 +1181,42 @@ class _CoverMemberFieldsState extends State<CoverMemberFields> {
 
   @override
   Widget build(BuildContext context) {
+    final Project? project = context.app.project;
+    // The state the app can no longer produce and the files on his phone still
+    // hold: a project made before the exposure section was asked. Nothing is
+    // written on open - a cover the app chooses is a cover nobody entered - so
+    // the card says what is missing, where it is set, and that the design
+    // refuses until it is.
+    final bool neverAsked = project != null &&
+        projectExposureSection(project) == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (neverAsked)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    tr('This project was made before the exposure section was '
+                        'asked: the cover is read from Table 4-13 through it, '
+                        'so it is set here once. Choose the section and the '
+                        'four covers are written from the table - the app does '
+                        'not choose a number for you'),
+                    style: ts(context, size: 11.5, color: context.tokens.amber),
+                  ),
+                ),
+                if (widget.onChooseSection != null)
+                  TextButton(
+                    key: const ValueKey<String>('cover-choose-section'),
+                    onPressed: widget.onChooseSection,
+                    child: Text(tr('Choose the section')),
+                  ),
+              ],
+            ),
+          ),
         for (final (String key, String label) in CoverMemberFields.members)
           SheetField(
             // The id the required-inputs card carries: `cover.column` opens

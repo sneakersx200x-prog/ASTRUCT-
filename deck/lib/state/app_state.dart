@@ -15,7 +15,6 @@ import '../engine/design/model/loads_of_project.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
-import '../engine/input/covers/cover_inputs.dart';
 import '../engine/input/loads/occupancy.dart';
 import '../engine/input/project/crack_section.dart';
 import '../engine/input/project/project_inputs.dart';
@@ -829,12 +828,10 @@ class AppState extends ChangeNotifier {
       // the inputs page holds the fields that change it - a starting value with
       // a source, not a default nobody entered. Without it the columns refuse
       // for a cover the form never asked for.
-      final CoverInputs covers =
-          coverReadiness(ProjectInputs(project: p)).covers;
-      p.setValue('cover', 'column', covers.columnMm);
-      p.setValue('cover', 'beam', covers.beamMm);
-      p.setValue('cover', 'slab', covers.slabMm);
-      p.setValue('cover', 'footing', covers.footingMm);
+      // One place writes the four: the new-project path and the cover card
+      // both go through [ensureProjectCover], so a project cannot hold the
+      // section on one screen and lack the cover on the next.
+      ensureProjectCover(p);
     }
     // The file the store wrote held the empty project. The geometry is on the
     // phone only after this write, so this is the answer the caller shows.

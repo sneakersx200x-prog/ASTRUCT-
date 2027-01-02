@@ -44,13 +44,20 @@ void main() {
         'roofLive': 1.0,
       },
       'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
-      'cover': <String, dynamic>{'aggregateSize': 20},
+      'cover': <String, dynamic>{
+        'aggregateSize': 20,
+        // The exposure section, stated: the column's cover is read from
+        // Table 4-13 through it, and the four member covers are then the
+        // table's own.
+        'crackSection': 'first',
+      },
     },
   );
 
   test('every element of the reference building has a section the card draws',
       () {
     final Project p = project();
+    ensureProjectCover(p);
     final BuildingModel m = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[4, 4],
