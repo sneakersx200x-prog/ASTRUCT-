@@ -148,13 +148,40 @@ class _GridEditorState extends State<GridEditor> {
   @override
   void initState() {
     super.initState();
+    _x = TextEditingController();
+    _y = TextEditingController();
+    _f = TextEditingController();
+    _readFromProject();
+  }
+
+  /// The three fields follow the project, like the rest of the editor's reads.
+  ///
+  /// They were seeded once here and the rest of the page read live: a project
+  /// that changed while the editor was open left the fields on the old numbers
+  /// and the page on the new ones. Same fault as the custom-grade field on the
+  /// project data page, same fix.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _readFromProject();
+  }
+
+  @override
+  void didUpdateWidget(covariant GridEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _readFromProject();
+  }
+
+  void _readFromProject() {
     final Project? p = widget.project;
-    _x = TextEditingController(
-        text: _spansText(p?.numbers('model', 'xSpans', const <double>[]) ?? const <double>[]));
-    _y = TextEditingController(
-        text: _spansText(p?.numbers('model', 'ySpans', const <double>[]) ?? const <double>[]));
-    _f = TextEditingController(
-        text: '${p?.maybeNumber('model', 'floors')?.round() ?? ''}');
+    final String x =
+        _spansText(p?.numbers('model', 'xSpans', const <double>[]) ?? const <double>[]);
+    final String y =
+        _spansText(p?.numbers('model', 'ySpans', const <double>[]) ?? const <double>[]);
+    final String f = '${p?.maybeNumber('model', 'floors')?.round() ?? ''}';
+    if (x != _x.text) _x.text = x;
+    if (y != _y.text) _y.text = y;
+    if (f != _f.text) _f.text = f;
   }
 
   @override

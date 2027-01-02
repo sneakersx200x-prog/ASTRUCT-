@@ -99,10 +99,36 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   @override
   void initState() {
     super.initState();
-    final double? v =
-        widget.project?.maybeNumber(widget.module, widget.keyName);
-    _custom = v != null && !_isOnAChip(v);
-    _c = TextEditingController(text: _custom ? _plain(v!) : '');
+    _c = TextEditingController();
+  }
+
+  /// The field follows the project, in the same place the chips read it.
+  ///
+  /// It used to be seeded once in initState and never again, while build read
+  /// the project live for the chip highlight: a project that changed while the
+  /// page was open left the field on the old number and the chip on the new
+  /// one, and the page said two different things about one value. didChangeDependencies
+  /// runs again whenever the app's scope notifies, which is when the project
+  /// changed under the page.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _readFromProject();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProjectChoice oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _readFromProject();
+  }
+
+  void _readFromProject() {
+    final double? v = widget.project?.maybeNumber(widget.module, widget.keyName);
+    final bool custom = v != null && !_isOnAChip(v);
+    final String text = custom ? _plain(v) : '';
+    if (custom == _custom && text == _c.text) return;
+    _custom = custom;
+    _c.text = text;
   }
 
   bool _isOnAChip(double v) =>
