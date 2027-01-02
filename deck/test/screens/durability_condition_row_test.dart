@@ -135,7 +135,9 @@ void main() {
     // Two: the closed field's value, and the helper line under it. Both say
     // the same word, and neither says a number.
     expect(
-      find.descendant(of: _row(), matching: find.text('مش مكتوب')),
+      // The word is the card's, read from the dictionary rather than typed: a
+      // test that spells the Arabic itself is a second copy of it.
+      find.descendant(of: _row(), matching: find.text(tr('not set'))),
       findsWidgets,
       reason: 'an unset condition does not read as "not set"',
     );
