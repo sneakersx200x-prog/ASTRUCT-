@@ -512,7 +512,7 @@ class BeamSheet {
               docTr(lang, 'Crack width  w_k'),
               docNumber(lang, design.crack!.width!.wkMm.toStringAsFixed(3)),
               'mm',
-              docTr(lang, 'against w_kmax ') +
+              docTr(lang, 'against the crack-width limit ') +
                   '${docNumber(lang, design.crack!.width!.wMaxMm.toStringAsFixed(2))} mm'
                   '${inputs.exposureSection == null ? '' : ', section ${docNumber(lang, inputs.exposureSection!.number.toString())}'}'
                   '${docTr(lang, " (table 4-12, p.4-69)")}',

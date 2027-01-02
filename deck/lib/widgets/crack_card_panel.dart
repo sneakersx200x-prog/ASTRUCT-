@@ -31,7 +31,8 @@ class CrackCardPanel extends StatelessWidget {
   /// One line, in the reader's language, because a clause number and a page
   /// number are what the engineer takes to the book.
   static String sourceLine() => tr(
-    'cl. 4-3-2 · eq [4-83] · Table 4-12 w_kmax · printed p.4-67, the limit p.4-69',
+    'cl. 4-3-2 · eq [4-83] · Table 4-12, the crack-width limit · printed p.4-67, '
+    'the limit p.4-69',
   );
 
   @override

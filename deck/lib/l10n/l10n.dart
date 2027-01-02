@@ -758,8 +758,9 @@ const Map<String, String> _ar = {
       'التصميم مالوش فحص شرخ، فعرض الشرخ مش محتسب',
   'the engine returned a width with no limit to compare it against, so nothing has been checked':
       'المحرك رجع عرض شرخ من غير حد يتقارن بيه، فمفيش حاجة اتفحصت',
-  'the limit is Table 4-12, p.4-69: w_kmax for the exposure condition':
-      'الحد من جدول \u20684-12\u2069 ص.\u20684-69\u2069: \u2068w_kmax\u2069 لشرط التعرض',
+  'the limit is Table 4-12, p.4-69: the crack-width limit for the exposure '
+      'condition':
+      'الحد من جدول \u20684-12\u2069 ص.\u20684-69\u2069: حد عرض الشرخ لشرط التعرض',
   'Nominal maximum aggregate': 'أقصى مقاس اسمي للركام',
   // Six literals the deck handed to tr() with no entry behind them. They were
   // on the screen in English inside an Arabic page, and a key with no entry is
@@ -7145,7 +7146,7 @@ const Map<String, String> _ar = {
       'الصفوف اللي بتتحرك بالاختيارات دي مش بتدعي غطا: {0} مش محدد',
   'Crack width  w_k': 'عرض الشرخ  \u2066w_k\u2069',
   'the check was refused': 'الفحص مرفوض',
-  'against w_kmax ': 'مقابل \u2066w_kmax\u2069 ',
+  'against the crack-width limit ': 'مقابل حد عرض الشرخ ',
   'crack width limit': 'حد عرض الشرخ',
   'FLEXURE': 'الانحناء',
   'CRACKING': 'الشروخ',
@@ -8727,9 +8728,10 @@ const Map<String, String> _ar = {
   'bottom (sagging)': 'السفلي (موجب)',
   'the width the section cracks against the limit the code sets':
       'عرض الشرخ مقابل الحد اللي الكود بيحدده',
-  'cl. 4-3-2 · eq [4-83] · Table 4-12 w_kmax · printed p.4-67, the limit p.4-69':
-      'بند \u20664-3-2\u2069 · معادلة \u2066[4-83]\u2069 · جدول \u20664-12\u2069 '
-          '\u2066w_kmax\u2069 · مطبوع ص \u20664-67\u2069، والحد ص \u20664-69\u2069',
+  'cl. 4-3-2 · eq [4-83] · Table 4-12, the crack-width limit · printed p.4-67, '
+      'the limit p.4-69':
+      'بند \u20664-3-2\u2069 · معادلة \u2066[4-83]\u2069 · جدول \u20664-12\u2069، '
+          'حد عرض الشرخ · مطبوع ص \u20664-67\u2069، والحد ص \u20664-69\u2069',
   // What the card is waiting for, named field by field.
   'the cover': 'الغطا',
   'the number of bars': 'عدد الأسياخ',

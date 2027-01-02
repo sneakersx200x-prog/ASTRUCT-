@@ -285,8 +285,8 @@ String crackLine(CrackWidthResult r) {
   // print a member as failed on a number nobody set.
   if (r.wMaxMm <= 0) {
     return 'REVIEW | crack width ${r.wkMm.toStringAsFixed(3)} mm with no limit '
-        'to compare it against (cl. 4-3-2, Table 4-12 w_kmax p.4-69 is the '
-        'limit, and it is not set)';
+        'to compare it against (cl. 4-3-2, Table 4-12, the crack-width limit, '
+        'p.4-69, and it is not set)';
   }
   final verdict = r.passes ? 'PASS' : 'FAIL';
   final scan = r.assumedFromScan
@@ -298,11 +298,12 @@ String crackLine(CrackWidthResult r) {
   if (r.uncracked) {
     return '$verdict | no crack: the section is at or below its cracking '
         'moment (M_cr/M >= 1), so no width is computed; the limit is '
-        '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
-        'w_kmax p.4-69)$scan';
+        '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12, '
+        'the crack-width limit, p.4-69)$scan';
   }
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
-      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
+      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12, the '
+      'crack-width limit, p.4-69)$scan';
 }
 
 /// The modulus of the concrete, N/mm2, for the cracked-section steel stress.

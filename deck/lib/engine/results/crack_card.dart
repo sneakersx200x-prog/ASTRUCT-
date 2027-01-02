@@ -32,7 +32,8 @@ const String kCrackPage = '4-67';
 /// Where the limit comes from. The clause says a width shall not exceed
 /// w_kmax; the number itself is the table's.
 const String kCrackLimitNote =
-    'the limit is Table 4-12, p.4-69: w_kmax for the exposure condition';
+    'the limit is Table 4-12, p.4-69: the crack-width limit for the exposure '
+    'condition';
 
 /// Said when the section did not crack: the width is a computed zero, not a
 /// measurement, so the row prints no number and says why. {0} is the limit.
