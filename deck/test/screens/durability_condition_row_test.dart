@@ -31,7 +31,6 @@ import 'package:astruct/theme/app_theme.dart';
 
 /// The row's label as the card paints it: the dictionary's Arabic, not the
 /// English key it is written with.
-const String kRowLabelAr = 'شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -106,7 +105,7 @@ Future<AppState> _pump(WidgetTester tester, Project project) async {
 }
 
 Finder _row() => find.ancestor(
-  of: find.text(kRowLabelAr),
+  of: find.text('شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣'),
   matching: find.byType(DropdownButtonFormField<String>),
 );
 

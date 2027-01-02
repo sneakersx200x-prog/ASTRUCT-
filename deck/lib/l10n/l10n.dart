@@ -818,7 +818,7 @@ const Map<String, String> _ar = {
       'the five conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
       'التقييد مش مسجل في اتجاه \u2068{0}\u2069. حدد لكل اتجاه: مقيد ولا لأ؟ '
-      '(مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الخمسة متحققة.) '
+      '— مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الخمسة متحققة. '
       'والعمود مش هيتصمم قبل ما تحدد.',
   'bracing not stated in directions {0} and {1}: say whether the building is '
       'braced in each (concrete walls carrying every horizontal force, and the '
@@ -5694,7 +5694,7 @@ const Map<String, String> _ar = {
   'the design needs {0} mm and the limit you set is {1} mm: the design stops here':
       'التصميم محتاج {0} مم والسقف اللي انت حددته {1} مم: التصميم بيقف هنا',
   'the exposure section (the cover is read from Table 4-13 through it, and the app does not choose one)':
-      'فئة التعرض (الغطا بيتقرا من جدول ⁦4-13⁩ عن طريقها، والتطبيق مابيختارش واحدة)',
+      'فئة التعرض — الغطا بيتقرا من جدول ⁦4-13⁩ عن طريقها، والتطبيق مابيختارش واحدة',
   'the section you entered is not a number: it was not used, and the row is built at {0} mm instead. Enter the section you want, or clear it': 'المقاس اللي كتبته مش رقم: ماتستعملش، والصف اتبنى على {0} مم بدله. اكتب المقاس اللي انت عايزه، أو امسح الخانة',
   'the section you entered is {0} mm and the limit you set is {1} mm: it is used as typed, every check is made on it, and it is above the architectural maximum':
       'المقطع اللي كتبته {0} مم والسقف اللي انت حددته {1} مم: بيتاخد زي ما هو، وكل الفحوص بتتعمل عليه، وهو فوق الحد المعماري',
@@ -5859,7 +5859,7 @@ const Map<String, String> _ar = {
   // Arabic, because a sentence that explains what a number is not cannot be
   // printed in a language the engineer does not read.
   ' (secondary copy: the 119/2008 text held here came from two web sources, not the official gazette)':
-      ' (نسخة ثانوية: نص 119/2008 اللي عندنا جاي من مصدرين على النت، مش من الجريدة الرسمية)',
+      ' — نسخة ثانوية: نص 119/2008 اللي عندنا جاي من مصدرين على النت، مش من الجريدة الرسمية',
   '{0}{1}. Not the approved basis: ECP 203-2025 has no stair clause. The value set against it is this app\'s arithmetic, not a number read from a clause.':
       '{0}{1}. مش الأساس المعتمد: الكود المصري 203-2025 مافيهوش بند للسلم. والقيمة اللي بتتقارن بيه دي حساب التطبيق، مش رقم مقروء من بند.',
   'Practice (2R + T), no code clause': 'العارف \u2066(2R + T)\u2069، مفيش بند',
@@ -6151,7 +6151,7 @@ const Map<String, String> _ar = {
   'How far the first flight starts below the floor. 0 means no drop: the flight starts at floor level, and the screen says so in words rather than passing a zero as if it were measured. With a drop, the bottom bars turn down into it and their anchorage is vertical, measured from the face of the beam at the drop.': 'القلبة الأولى بتبدأ قد إيه تحت الأرضية. و0 يعني مفيش هبوط: القلبة بتبدأ عند منسوب الأرضية، والشاشة بتقول كده بالكلام بدل ما تعدي صفر كأنه مقيس. ومع الهبوط، حديد السفلي بيتني لتحت جواه وتثبيته رأسي، بيتقاس من وش الكمرة عند الهبوط.',
   'Clear storey height hu': 'الارتفاع الصافي للدور ⁦hu⁩',
   'SEISMIC MINIMUM, 6-8-3-3': 'الحد الأدنى الزلزالي، 6-8-3-3',
-  'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.': 'قطر السيخ ومسافات الحديد الموزع. البند بيحدد حد أدنى وحد أقصى للاتنين (السيخ 10 مم على الأقل، والمسافة 200 مم على الأكثر)، ونسبة الحديد مش بتحدد ولا واحد فيهم. والخانة الفاضية تفضل فاضية والصف يقول محتاج إيه.',
+  'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.': 'قطر السيخ ومسافات الحديد الموزع. البند بيحدد حد أدنى وحد أقصى للاتنين — السيخ 10 مم على الأقل، والمسافة 200 مم على الأكثر —، ونسبة الحديد مش بتحدد ولا واحد فيهم. والخانة الفاضية تفضل فاضية والصف يقول محتاج إيه.',
   'vertical bar': 'سيخ رأسي',
   'vertical spacing': 'مسافات رأسية',
   'horizontal bar': 'سيخ أفقي',
@@ -7753,8 +7753,7 @@ const Map<String, String> _ar = {
   // They reach the screen through tr(), and without an entry here they printed
   // in English on an Arabic page - the sentence that tells him which field to
   // fill was the one sentence he could not read.
-  'the allowable bearing pressure is not entered: it is read from the soil '
-          'report, and no indicative table is filled in for it':
+  'the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it':
       'ضغط التحميل المسموح للتربة مش مدخل: بيتقرا من تقرير التربة، ومفيش جدول '
           'استرشادي متسجل بيه',
   'the founding depth is not entered: it is the overburden the net pressure '
@@ -8185,7 +8184,7 @@ const Map<String, String> _ar = {
   'concentrated, both ends': 'مركز، على النهايتين',
   'Lf, the clear distance between horizontal supports': 'المسافة الصافية بين الركائز الأفقية ⁦Lf⁩',
   'k from Eq 6-56': 'المعامل k من معادلة 6-56',
-  'the support case (1 = more than one horizontal support, 2 = a single one)': 'حالة الركيزة (1 = أكثر من ركيزة أفقية، 2 = ركيزة واحدة)',
+  'the support case (1 = more than one horizontal support, 2 = a single one)': 'حالة الركيزة — 1 = أكثر من ركيزة أفقية، 2 = ركيزة واحدة',
   'the bracing class (1 = restrained at both ends, 2 = free to rotate)': 'فئة التقييد (1 = مقيد من الطرفين، 2 = حر الدوران)',
   'field missing': 'ناقص حقل',
   'the slenderness ratio against the limit the table gives this restraint': 'نسبة النحافة مقابل الحد اللي الجدول بيديه للتقييد ده',

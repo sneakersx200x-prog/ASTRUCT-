@@ -18,6 +18,7 @@ import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -227,14 +228,14 @@ void main() {
     await tester.pumpWidget(_appEn(const SeismicScreen(initial: _stated)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('page visited, text not copied'),
+      find.text(tr('page visited, text not copied')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     // The badge in English, and no Arabic left where the badge sits: an Arabic
     // badge on an English page is the same fault the other way round.
-    expect(find.text('page visited, text not copied'), findsWidgets);
+    expect(find.text(tr('page visited, text not copied')), findsWidgets);
     expect(find.textContaining('الصفحة اتزارت'), findsNothing);
     final RenderRepaintBoundary boundary =
         tester.renderObject<RenderRepaintBoundary>(

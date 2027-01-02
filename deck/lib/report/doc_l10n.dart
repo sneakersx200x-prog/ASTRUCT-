@@ -1286,7 +1286,7 @@ const Map<String, String> docAr = {
       'الجسة {} · الطبقات التي أخذت منها القدرة',
   'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.': 'السجل كما سجل بمنسوب التأسيس. وقدرة الورقة الأولى مجموعها؛ ولا تصميم هنا.',
   '{} of the log': '{} من السجل',
-  'Loads (each beam line)': 'الأحمال (كل خط كمرة)',
+  'Loads (each beam line)': 'الأحمال — كل خط كمرة',
   'the load every beam line was designed against, moment and shear':
       'الحمل الذي صمم عليه كل خط كمرة، عزما وقصا',
   'Each line\'s arithmetic adds up. Shear uses his Q, a different slab load: it sizes the stirrups.':
@@ -2424,6 +2424,7 @@ const Map<String, String> docAr = {
   'Rib bar': 'غطاء سيخ العصب',
   'cl. 6-2-1-2-3 on b·t': 'البند 6-2-1-2-3 على b·t',
   'cl. 6-2-2-2 · pp. 6-14, 6-15': 'البند 6-2-2-2 · ص.6-14، 6-15',
+  '6-2-1-2-3 pp.6-6 to 6-7': '6-2-1-2-3 ص.6-6 إلى 6-7',
   'Rib bars': 'أسياخ النصب',
   'Panel steel': 'حديد البلاطة',
   'The section is drawn on the screen from the same numbers; the plate is a separate file.': 'المقطع مرسوم على الشاشة من نفس الأرقام؛ واللوحة ملف منفصل.',
