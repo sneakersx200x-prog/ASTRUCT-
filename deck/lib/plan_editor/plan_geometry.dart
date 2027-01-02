@@ -20,13 +20,29 @@ import 'dart:ui' show Offset;
 /// The order of this list is the priority: closing the shape beats an endpoint,
 /// an endpoint beats a midpoint, a midpoint beats a right angle onto a wall, and
 /// all of them beat the grid. A corner is never lost to the grid it sits on.
-enum SnapKind { free, grid, ortho, onWall, perpendicular, midpoint, endpoint, close, equalRun }
+enum SnapKind {
+  free,
+  grid,
+  /// Forty-five degrees: a diagonal, taken only when the finger is clearly
+  /// nearer 45 than square. Square outranks it - a plan is built on right
+  /// angles, and a diagonal that fought the square would make every square
+  /// wall a guess.
+  diagonal,
+  ortho,
+  onWall,
+  perpendicular,
+  midpoint,
+  endpoint,
+  close,
+  equalRun,
+}
 
 /// The word the status line shows for a kind. A key, not a sentence: the screen
 /// translates it, and the drawing does not know what language it is read in.
 String snapWord(SnapKind k) => switch (k) {
   SnapKind.free => 'FREE',
   SnapKind.grid => 'GRID',
+  SnapKind.diagonal => '45 DEGREES',
   SnapKind.ortho => 'SQUARE',
   SnapKind.onWall => 'ON WALL',
   SnapKind.perpendicular => 'PERPENDICULAR',
@@ -47,6 +63,7 @@ class SnapSettings {
     this.midpoint = true,
     this.perpendicular = true,
     this.ortho = true,
+    this.diagonal = true,
     this.close = true,
     this.equalRun = true,
     this.gridStepM = 0.25,
@@ -71,6 +88,12 @@ class SnapSettings {
   /// whichever the finger is closer to.
   final bool ortho;
 
+  /// Takes a new wall to forty-five degrees when the finger is clearly nearer
+  /// that than square. It never wins a tie: square is the angle a plan is drawn
+  /// on, and a diagonal that took a square wall would be worse than no diagonal
+  /// at all.
+  final bool diagonal;
+
   /// Catches the first point of the run being drawn, so a shape closes on
   /// itself instead of ending a thumb's width away from where it started.
   final bool close;
@@ -92,6 +115,7 @@ class SnapSettings {
     bool? midpoint,
     bool? perpendicular,
     bool? ortho,
+    bool? diagonal,
     bool? close,
     bool? equalRun,
     double? gridStepM,
@@ -102,6 +126,7 @@ class SnapSettings {
     midpoint: midpoint ?? this.midpoint,
     perpendicular: perpendicular ?? this.perpendicular,
     ortho: ortho ?? this.ortho,
+    diagonal: diagonal ?? this.diagonal,
     close: close ?? this.close,
     equalRun: equalRun ?? this.equalRun,
     gridStepM: gridStepM ?? this.gridStepM,
@@ -175,6 +200,19 @@ Offset nearestOnSegment(Offset p, Offset a, Offset b) {
   t = t.clamp(0.0, 1.0);
   return a + ab * t;
 }
+
+/// How far [deg] is from the nearest multiple of [base] degrees, 0 to base/2.
+double angleToMultiple(double deg, double base) {
+  final double m = deg % base;
+  return math.min(m, base - m);
+}
+
+/// How close to forty-five the finger has to be before the drawing takes it.
+const double kDiagonalWindowDeg = 8;
+
+/// How much nearer forty-five it has to be than square before it is taken:
+/// a diagonal that ties with the square is not a diagonal he asked for.
+const double kDiagonalMarginDeg = 4;
 
 double snapToStep(double v, double step) =>
     step <= 0 ? v : (v / step).roundToDouble() * step;
@@ -275,7 +313,27 @@ SnapHit resolveSnap({
     if (onWall != null) return SnapHit(onWall, SnapKind.onWall);
   }
 
-  // 5. Square to the wall being drawn from.
+  // 5. Forty-five degrees, when it is clearly the angle he means. Square still
+  //    wins: the diagonal has to be nearer by [kDiagonalMarginDeg] degrees, so
+  //    a wall a hair off square stays square and the drawing does not fight
+  //    him on the angle a plan is built from.
+  if (settings.diagonal && anchor != null) {
+    final Offset d = raw - anchor;
+    if (d.distance > 1e-9) {
+      final double deg = segmentAngleDeg(anchor, raw);
+      final double toDiagonal = angleToMultiple(deg - 45, 90);
+      final double toSquare = angleToMultiple(deg, 90);
+      if (toDiagonal <= kDiagonalWindowDeg && toDiagonal + kDiagonalMarginDeg < toSquare) {
+        final double target = 45 + 90 * ((deg - 45) / 90).roundToDouble();
+        final double rad = target * math.pi / 180;
+        final Offset u = Offset(math.cos(rad), math.sin(rad));
+        final double len = d.dx * u.dx + d.dy * u.dy;
+        if (len > 1e-9) return SnapHit(anchor + u * len, SnapKind.diagonal);
+      }
+    }
+  }
+
+  // 6. Square to the wall being drawn from.
   var p = raw;
   var squared = false;
   if (settings.ortho && anchor != null) {

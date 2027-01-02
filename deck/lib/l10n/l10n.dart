@@ -7058,6 +7058,24 @@ const Map<String, String> _ar = {
   'A whole room': 'أوضة كاملة',
   '3D model': 'المجسم',
   'Square walls: tap to draw any angle': 'حيطان قايمة: دوس ترسم بأي زاوية',
+  // The snaps, one switch each: a snap that cannot be turned off is a prison.
+  'Square walls: hold the angle': 'حيطان قايمة: امسك الزاوية',
+  'Snap to forty-five degrees': 'سناب على ٤٥ درجة',
+  'Generate the grid from the drawing': 'ولّد الشبكة من الرسمة',
+  'Generate': 'ولّد',
+  'the drawing gives {0} lines one way and {1} the other, and {2} crossings':
+      'الرسمة بتدي {0} خط في اتجاه و{1} في الاتجاه التاني، و{2} تقاطع',
+  'these lines are in the model and not in the drawing, and they stay':
+      'الخطوط دي في الموديل ومش في الرسمة، وهتفضل زي ما هي',
+  'the drawing has no grid in it yet: draw two walls that cross':
+      'الرسمة لسه مفيهاش شبكة: ارسم حيطتين بيتقاطعوا',
+  '45 DEGREES': '٤٥ درجة',
+  'Snap to the grid': 'سناب على الشبكة',
+  'Snap to wall ends': 'سناب على أطراف الحيطان',
+  'Snap to the middle of a wall': 'سناب على نص الحيطة',
+  'Snap onto a wall': 'سناب على الحيطة نفسها',
+  "Match the opposite wall's length": 'خلي طول الحيطة زي اللي مقابلها',
+  'Close the shape on its first point': 'اقفل الشكل على أول نقطة',
   'Any angle: tap to hold walls square': 'أي زاوية: دوس تخلي الحيطان قايمة',
   'Desk': 'مكتب',
   'Chair': 'كرسي',

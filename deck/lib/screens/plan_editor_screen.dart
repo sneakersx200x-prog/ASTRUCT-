@@ -239,7 +239,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// not a rectangle. Without this switch there was no way to draw an angle at
   /// all: the snap took every wall to 0/90/180/270 and the angle the chip
   /// printed was always one of four.
-  bool _squareSnap = true;
+  /// The snaps, each one its own switch. A snap that cannot be turned off is a
+  /// prison: every one of them is on the menu with its state in the tick, and
+  /// the canvas is handed exactly what the menu shows.
+  SnapSettings _snaps = const SnapSettings();
 
   /// The pen is up: the sheet's badge says so, and the bar's own line stops
   /// saying it. Two copies of one instruction on a 360 px phone are two
@@ -395,58 +398,102 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
   }
 
-  /// The grid, taken from the drawing, and only when there is no grid.
+  /// The grid the drawing would give, and what that would do to the grid the
+  /// model already has - worked out without writing anything.
   ///
-  /// The columns stand where the grid lines cross and the beams run between
-  /// them, and the grid is the spans. A man who drew his plan had drawn the
-  /// spans already, and the page kept them to itself and then refused every
-  /// column with nothing on the screen. The numbers are his own - the distances
-  /// between the lines he drew and the corner he drew from - and not one of
-  /// them is invented here. Nothing moves: the grid comes to the drawing. A
-  /// grid he entered is never touched, and when this fills it in the sheet says
-  /// so.
-  void _gridFromDrawing(AppState app, Project p) {
-    if (p.numbers('model', 'xSpans', const <double>[]).isNotEmpty ||
-        p.numbers('model', 'ySpans', const <double>[]).isNotEmpty) {
-      return;
-    }
-    // Only a wall that runs along a grid line is a grid line: a diagonal wall
-    // has a bounding box, not a span, and taking its corners would put a grid
-    // on a drawing that has none. A horizontal wall gives the x lines it runs
-    // between and the y line it sits on; a vertical wall the other way round.
-    final Set<double> xs = <double>{};
-    final Set<double> ys = <double>{};
+  /// The lines the drawing gives are its own: an axis-aligned wall runs between
+  /// two x lines and sits on a y line, or the other way round. A line the model
+  /// has and the drawing does not is **kept**: a line he removed from the plan
+  /// may be a line the design still stands on, and deleting a grid line
+  /// silently is deleting work.
+  ({List<double> xs, List<double> ys, List<double> keptX, List<double> keptY}) _gridPlan(Project p) {
+    final Set<double> dx = <double>{};
+    final Set<double> dy = <double>{};
     for (final Map<String, dynamic> r in wallRows(p)) {
-      // A row's number is read the way every other field's is: NaN and
-      // Infinity are not numbers somebody entered, and a wall drawn from one
-      // is a wall with no position.
-      double? n(String k) =>
-          r[k] is num ? finiteNum(r[k] as num) : parseFinite('${r[k]}');
+      double? n(String k) => r[k] is num ? finiteNum(r[k] as num) : parseFinite('${r[k]}');
       final double? x0 = n('x0'), x1 = n('x1'), y0 = n('y0'), y1 = n('y1');
       if (x0 == null || x1 == null || y0 == null || y1 == null) continue;
-      final bool horizontal = (y1 - y0).abs() < 0.001;
-      final bool vertical = (x1 - x0).abs() < 0.001;
-      if (horizontal) {
-        xs.add(x0);
-        xs.add(x1);
-        ys.add(y0);
-      } else if (vertical) {
-        ys.add(y0);
-        ys.add(y1);
-        xs.add(x0);
+      if ((y1 - y0).abs() < 0.001) {
+        dx.add(x0);
+        dx.add(x1);
+        dy.add(y0);
+      } else if ((x1 - x0).abs() < 0.001) {
+        dy.add(y0);
+        dy.add(y1);
+        dx.add(x0);
       }
     }
-    final List<double> sx = _spansOf(xs);
-    final List<double> sy = _spansOf(ys);
-    if (sx.isEmpty || sy.isEmpty) return;
-    final List<double> lx = xs.toList()..sort();
-    final List<double> ly = ys.toList()..sort();
-    app.writeValue('model', 'xSpans', sx);
-    app.writeValue('model', 'ySpans', sy);
-    // The grid's corner is the corner he drew from, so its lines fall on his
-    // walls. The drawing does not move by a millimetre.
-    app.writeValue('plan', 'gridOriginX', lx.first);
-    app.writeValue('plan', 'gridOriginY', ly.first);
+    final List<double> xs = dx.toList()..sort();
+    final List<double> ys = dy.toList()..sort();
+    final List<double> mx = _modelLines(p, 'xSpans', 'gridOriginX');
+    final List<double> my = _modelLines(p, 'ySpans', 'gridOriginY');
+    bool near(List<double> l, double v) => l.any((double e) => (e - v).abs() < 0.02);
+    return (
+      xs: <double>[...xs, for (final double v in mx) if (!near(xs, v)) v]..sort(),
+      ys: <double>[...ys, for (final double v in my) if (!near(ys, v)) v]..sort(),
+      keptX: <double>[for (final double v in mx) if (!near(xs, v)) v],
+      keptY: <double>[for (final double v in my) if (!near(ys, v)) v],
+    );
+  }
+
+  /// The grid lines the model already holds, as absolute positions.
+  List<double> _modelLines(Project p, String spansKey, String originKey) {
+    final List<double> spans = p.numbers('model', spansKey, const <double>[]);
+    if (spans.isEmpty) return <double>[];
+    final double origin = p.maybeNumber('plan', originKey) ?? 0;
+    final List<double> out = <double>[origin];
+    double at = origin;
+    for (final double s in spans) {
+      at += s;
+      out.add(at);
+    }
+    return out;
+  }
+
+  /// The grid from the drawing, on his word: it says what it will do first.
+  Future<void> _generateGridFromDrawing() async {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final ({List<double> xs, List<double> ys, List<double> keptX, List<double> keptY}) plan =
+        _gridPlan(p);
+    if (plan.xs.length < 2 || plan.ys.length < 2) {
+      setState(() => _fault = tr('the drawing has no grid in it yet: draw two walls that cross'));
+      return;
+    }
+    final int crossings = plan.xs.length * plan.ys.length;
+    final bool? go = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: Text(tr('Generate the grid from the drawing')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(trf('the drawing gives {0} lines one way and {1} the other, and {2} crossings',
+                <String>['${plan.xs.length}', '${plan.ys.length}', '$crossings'])),
+            if (plan.keptX.isNotEmpty || plan.keptY.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(tr('these lines are in the model and not in the drawing, and they stay'),
+                  style: TextStyle(color: Theme.of(c).colorScheme.error)),
+              Text(<String>[
+                for (final double v in plan.keptX) 'X ${lengthText(v)}',
+                for (final double v in plan.keptY) 'Y ${lengthText(v)}',
+              ].join(' · ')),
+            ],
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(tr('Cancel'))),
+          OutlinedButton(onPressed: () => Navigator.of(c).pop(true), child: Text(tr('Generate'))),
+        ],
+      ),
+    );
+    if (go != true) return;
+    app.writeValue('model', 'xSpans', _spansOf(plan.xs.toSet()));
+    app.writeValue('model', 'ySpans', _spansOf(plan.ys.toSet()));
+    app.writeValue('plan', 'gridOriginX', plan.xs.first);
+    app.writeValue('plan', 'gridOriginY', plan.ys.first);
     setState(() => _gridFromPlan = true);
   }
 
@@ -485,7 +532,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // save to finish before showing it would leave a wall he drew invisible for
     // as long as the phone takes to write the file - and a drag started in that
     // gap would draw a second wall on top of it.
-    _gridFromDrawing(app, p);
+    //
+    // The grid is NOT taken from the drawing here. It used to be, on every
+    // wall, and that is a model changing under him while he draws: the grid is
+    // generated when he asks for it, on a screen that says what it will do.
     setState(() {});
   }
 
@@ -735,8 +785,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _remember(rows);
     app.writeValue(kWallModule, kWallRowsKey, <Map<String, dynamic>>[...rows, ...made]);
     // A room is four walls, and the spans between them are the grid the columns
-    // and the beams need: the same rule as a wall drawn by hand.
-    _gridFromDrawing(app, p);
+    // and the beams need - but the grid is generated when he asks for it, not
+    // under his hand: a model that changes while he draws is a model nobody can
+    // explain afterwards.
     final List<Map<String, dynamic>> openings = openingRows(p);
     app.writeValue(
       kWallModule,
@@ -1836,8 +1887,54 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
                 CheckedPopupMenuItem<String>(
                   value: 'square',
-                  checked: _squareSnap,
+                  checked: _snaps.ortho,
                   child: Text(tr('Square walls: hold the angle')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'grid-from-drawing',
+                  child: Row(children: <Widget>[
+                    Icon(Icons.grid_4x4, size: 18, color: _gridFromPlan ? t.green : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Generate the grid from the drawing'))),
+                  ]),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:diagonal',
+                  checked: _snaps.diagonal,
+                  child: Text(tr('Snap to forty-five degrees')),
+                ),
+                const PopupMenuDivider(),
+                // One switch per snap. The tick is the state: a switch whose
+                // state has to be inferred is a switch he cannot trust.
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:grid',
+                  checked: _snaps.grid,
+                  child: Text(tr('Snap to the grid')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:endpoint',
+                  checked: _snaps.endpoint,
+                  child: Text(tr('Snap to wall ends')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:midpoint',
+                  checked: _snaps.midpoint,
+                  child: Text(tr('Snap to the middle of a wall')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:onWall',
+                  checked: _snaps.perpendicular,
+                  child: Text(tr('Snap onto a wall')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:equalRun',
+                  checked: _snaps.equalRun,
+                  child: Text(tr("Match the opposite wall's length")),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:close',
+                  checked: _snaps.close,
+                  child: Text(tr('Close the shape on its first point')),
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem<String>(
@@ -1967,7 +2064,23 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _onMoreTool(String v) {
     switch (v) {
       case 'square':
-        setState(() => _squareSnap = !_squareSnap);
+        setState(() => _snaps = _snaps.copyWith(ortho: !_snaps.ortho));
+      case 'grid-from-drawing':
+        _generateGridFromDrawing();
+      case 'snap:diagonal':
+        setState(() => _snaps = _snaps.copyWith(diagonal: !_snaps.diagonal));
+      case 'snap:grid':
+        setState(() => _snaps = _snaps.copyWith(grid: !_snaps.grid));
+      case 'snap:endpoint':
+        setState(() => _snaps = _snaps.copyWith(endpoint: !_snaps.endpoint));
+      case 'snap:midpoint':
+        setState(() => _snaps = _snaps.copyWith(midpoint: !_snaps.midpoint));
+      case 'snap:onWall':
+        setState(() => _snaps = _snaps.copyWith(perpendicular: !_snaps.perpendicular));
+      case 'snap:equalRun':
+        setState(() => _snaps = _snaps.copyWith(equalRun: !_snaps.equalRun));
+      case 'snap:close':
+        setState(() => _snaps = _snaps.copyWith(close: !_snaps.close));
       case 'measure':
         setState(() {
           _measuring = !_measuring;
@@ -2330,7 +2443,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     cutMode: _trimming || _extending,
     onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
     overlappingItems: _clashing(src),
-    settings: SnapSettings(ortho: _squareSnap),
+    settings: _snaps,
     label: ts(context, size: 12),
     // The sheet floats over the drawing, so a held wall is centred
     // in the part above it: closed it is the 42 px header, open it

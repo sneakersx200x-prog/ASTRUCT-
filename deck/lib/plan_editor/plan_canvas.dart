@@ -706,7 +706,11 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   void _updateCursor(Offset screen) {
     final Offset raw = _view.toModel(screen);
-    final Offset? anchor = _anchor;
+    // A drag that draws a wall has an anchor too: the point the finger went
+    // down on. Without it the square, the forty-five, the right angle and the
+    // length match all skipped on the gesture a phone draws with, and only the
+    // grid was left - the snap was working for taps and asleep for drags.
+    final Offset? anchor = _anchor ?? (_dragging ? _dragFrom : null);
     _hit = resolveSnap(
       raw: raw,
       anchor: anchor,
@@ -3325,8 +3329,56 @@ class PlanCanvasPainter extends CustomPainter {
         ..color = t.blue,
     );
     final SnapHit? h = hit;
-    if (h != null && h.kind != SnapKind.free) {
-      canvas.drawCircle(cs, 2.2, Paint()..color = t.blue);
+    if (h != null) _snapMark(canvas, cs, h.kind);
+  }
+
+  /// The mark that says what caught the point.
+  ///
+  /// The chip says it in his language, in a line of text under the finger; this
+  /// says it at the point itself, where he is actually looking, and it says
+  /// which one: a corner for square, a bar with a foot for a right angle, two
+  /// bars for a matched length, a ring for the shape closing.
+  void _snapMark(Canvas canvas, Offset at, SnapKind kind) {
+    final Paint ink = Paint()
+      ..color = t.blue
+      ..strokeWidth = 1.8
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final Paint solid = Paint()..color = t.blue;
+    switch (kind) {
+      case SnapKind.free:
+        return;
+      case SnapKind.grid:
+        canvas.drawLine(at + const Offset(-5, 0), at + const Offset(5, 0), ink);
+        canvas.drawLine(at + const Offset(0, -5), at + const Offset(0, 5), ink);
+      case SnapKind.diagonal:
+        canvas.drawLine(at + const Offset(-5, 5), at + const Offset(5, -5), ink);
+      case SnapKind.ortho:
+        canvas.drawLine(at + const Offset(-6, 6), at + const Offset(6, 6), ink);
+        canvas.drawLine(at + const Offset(6, 6), at + const Offset(6, -6), ink);
+      case SnapKind.onWall:
+        canvas.drawLine(at + const Offset(-8, 0), at + const Offset(8, 0), ink);
+        canvas.drawCircle(at, 2.2, solid);
+      case SnapKind.perpendicular:
+        canvas.drawLine(at + const Offset(-7, 6), at + const Offset(7, 6), ink);
+        canvas.drawLine(at + const Offset(0, 6), at + const Offset(0, -6), ink);
+      case SnapKind.midpoint:
+        canvas.drawPath(
+          Path()
+            ..moveTo(at.dx, at.dy - 6)
+            ..lineTo(at.dx + 6, at.dy + 4)
+            ..lineTo(at.dx - 6, at.dy + 4)
+            ..close(),
+          ink,
+        );
+      case SnapKind.endpoint:
+        canvas.drawRect(Rect.fromCenter(center: at, width: 9, height: 9), ink);
+      case SnapKind.close:
+        canvas.drawCircle(at, 7, ink);
+        canvas.drawCircle(at, 2.2, solid);
+      case SnapKind.equalRun:
+        canvas.drawLine(at + const Offset(-6, 1), at + const Offset(6, 1), ink);
+        canvas.drawLine(at + const Offset(-6, 5), at + const Offset(6, 5), ink);
     }
   }
 

@@ -89,6 +89,13 @@ void main() {
   ) async {
     final AppState s = await _pump(tester);
     await _room(tester);
+    // The grid is generated on his word, not while he draws.
+    await tester.tap(find.byTooltip(tr('More tools')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Generate the grid from the drawing')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Generate')).last);
+    await tester.pumpAndSettle();
 
     final Rect c = tester.getRect(find.byType(PlanCanvas));
     PlanCanvasPainter p() => tester
