@@ -614,10 +614,6 @@ What the gate holds, in two places and one direction:
 - `:317` — an intersection is REVIEW, and the end rule still runs
   Expected: contains 'UNDETERMINED' / Actual: 'this wall meets another wall: tee with W1 at its end. every joint on this wall is an end of a wall, so 6-8-3-3-3 (ج) states the concentrated steel at each one - 0.2 per cent o
 
-### `test/wiring/unwired_from_lib_test.dart`
-
-- `:91` — no line on the register is stale
-  Expected: empty / Actual: [ / 'lib/diagnostics/feedback_files_io.dart - it is reached now',
 
 ## Goldens — a rendering difference on a runner, not this machine
 
