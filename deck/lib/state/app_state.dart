@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 
+import '../app_version.dart';
 import '../diagnostics/crash_log.dart';
 
 import '../data/models.dart';
@@ -721,7 +722,28 @@ class AppState extends ChangeNotifier {
 
   /// The answer to the last save, so a banner can say "اتحفظ" or name the step
   /// that failed. Null before the first save of this session.
-  SaveResult? lastSave;
+  ///
+  /// A failure is also written to the fault file, with the step, the path, the
+  /// platform's words, the clock and the build. The banner is read once, on the
+  /// phone, by someone working; the file is what survives the app being closed
+  /// and the one thing that can be sent. It was a field, so a save that failed
+  /// on his phone left nothing behind but a sentence he had already closed.
+  SaveResult? get lastSave => _lastSave;
+
+  set lastSave(SaveResult? answer) {
+    _lastSave = answer;
+    final StorageFailure? failure = answer?.failure;
+    if (failure == null) return;
+    CrashLog.record(
+      failure,
+      StackTrace.current,
+      kind: 'save',
+      where: '${failure.kind.name} · ${failure.step} · ${failure.path} · '
+          '$installedStamp',
+    );
+  }
+
+  SaveResult? _lastSave;
 
   /// Why storage is not working, in the platform's own words, or null when it
   /// is. A project that cannot be kept says so; it does not pretend.

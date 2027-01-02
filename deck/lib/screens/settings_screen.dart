@@ -9,9 +9,13 @@
 // Everything here reads and writes the one AppState that owns both, so the two
 // buttons in the bar and the two rows on this page cannot disagree.
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+
 
 import '../app_version.dart';
 import '../l10n/l10n.dart';
+import '../diagnostics/crash_log.dart';
+import 'diagnostics_screen.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -117,6 +121,28 @@ class SettingsScreen extends StatelessWidget {
                   trailing: Icon(Icons.chevron_right, size: 18, color: t.muted),
                 ),
               ),
+              const SizedBox(height: 12),
+              // The fault file, sent as text. A save that fails on his phone
+              // used to leave a sentence he had already closed and nothing to
+              // read afterwards; the file is what survives the app closing, and
+              // this is the door out of the phone. It carries the build, the
+              // step, the path and the platform's own words, so the next report
+              // is the reason instead of a guess.
+              Pressable(
+                onTap: () async {
+                  final List<String> lines = await CrashLog.read();
+                  final String body = lines.isEmpty
+                      ? '${tr('Nothing has failed on this phone yet.')}\n$installedStamp'
+                      : '$installedStamp\n${lines.join('\n')}';
+                  await Share.share(body, subject: 'ASTRUCT · $installedStamp');
+                },
+                radius: 10,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _Row(
+                  label: tr('Send the fault log'),
+                  trailing: Icon(Icons.ios_share, size: 18, color: t.muted),
+                ),
+              ),
             ],
           ),
         ),
@@ -143,6 +169,22 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text('© ${footerYear()}',
                   style: ts(context, size: 12, color: t.muted)),
+              const SizedBox(height: 10),
+              // The fault file had no reader: the app wrote it and nothing
+              // showed it. This is the door to the screen that does.
+              Pressable(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DiagnosticsScreen(),
+                  ),
+                ),
+                radius: 10,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _Row(
+                  label: tr('Diagnostics'),
+                  trailing: Icon(Icons.chevron_right, size: 18, color: t.muted),
+                ),
+              ),
             ],
           ),
         ),
