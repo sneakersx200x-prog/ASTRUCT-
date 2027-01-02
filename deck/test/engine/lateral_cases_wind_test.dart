@@ -49,22 +49,27 @@ Project _project({WindInputs? wind}) => Project(name: 'w')
   };
 
 void main() {
-  test('the wind is a case of its own, on the axis its face pushes along', () {
+  test('the wind is a case of its own, on both axes, from one pressure', () {
+    // This test used to hold one case, on the axis the wind page's face pushes
+    // along: the long face is the x face, so the case was `wind/y`. The face
+    // decides the pressure and nothing else - the frames along X were left with
+    // no lateral load at all, which is a frame designed and never checked. The
+    // pressure is still computed once; it is applied along both directions.
     final LateralCases cases = lateralCasesOf(_project(), model: _model());
     final List<LateralCase> wind =
-        cases.cases.where((LateralCase c) => c.name == 'wind').toList();
-    expect(wind, hasLength(1));
-    // The long face is the x face, so the wind on it pushes along y.
-    expect(wind.single.axis, 'y');
-    expect(wind.single.storeyForcesKN, hasLength(4));
-    expect(wind.single.isSeismic, isFalse);
+        cases.cases.where((LateralCase c) => c.name.startsWith('wind')).toList();
+    expect(wind, hasLength(2));
+    expect(wind.map((LateralCase c) => c.axis).toSet(), <String>{'x', 'y'});
+    expect(wind.first.storeyForcesKN, wind.last.storeyForcesKN);
+    expect(wind.first.storeyForcesKN, hasLength(4));
+    expect(wind.first.isSeismic, isFalse);
   });
 
   test('the wind case is the page\'s own total, storey by storey', () {
     final WindPath path = windFor(_wind).path!;
     final LateralCase c = lateralCasesOf(_project(), model: _model())
         .cases
-        .firstWhere((LateralCase c) => c.name == 'wind');
+        .firstWhere((LateralCase c) => c.name.startsWith('wind'));
     expect(c.storeyForcesKN, path.storeyForcesKN);
   });
 
@@ -74,9 +79,22 @@ void main() {
     expect(none.cases.where((LateralCase c) => c.name == 'wind'), isEmpty);
   });
 
-  test('a square plan has no long face, so the question has no answer', () {
+  test('a square plan is taken along both directions, and says so', () {
+    // This test used to expect null: a square plan has no long face, so the
+    // question the wind page asks about had no answer. Then it expected 'x',
+    // one case standing for both. Both were about the faces, and the faces are
+    // only the input to the pressure: the frames along X and the frames along Y
+    // are different frames, and each one is checked. The note says the pressure
+    // is the same on both, not that the load is taken once.
     expect(windAxisOf(_model(xTotal: 12, yTotal: 12), WindDirection.onLongFace),
-        isNull);
+        'x');
+    final Project square = _project();
+    final LateralCases cases =
+        lateralCasesOf(square, model: _model(xTotal: 12, yTotal: 12));
+    final List<LateralCase> wind =
+        cases.cases.where((LateralCase c) => c.name.startsWith('wind')).toList();
+    expect(wind, hasLength(2));
+    expect(cases.notes['wind'], contains('square'));
   });
 
   test('wind on the short face pushes along the long axis', () {

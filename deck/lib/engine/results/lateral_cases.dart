@@ -39,6 +39,7 @@ class LateralCases {
     this.torsionReason,
     this.baseShearKN,
     this.baseOverturningKNm,
+    this.notes = const <String, String>{},
   });
 
   /// `seismic X` and `seismic Y`, each at the full base shear. Empty when the
@@ -55,6 +56,15 @@ class LateralCases {
   final String? torsionReason;
 
   bool get isEmpty => cases.isEmpty;
+
+  /// Why a case the code asks for is not in [cases] - or, when it is in, what
+  /// the reader has to know about the way it was taken - keyed by the case's
+  /// name: `wind`, `seismic`.
+  ///
+  /// A case that is missing with nothing said is the shape that makes a check
+  /// look like a pass: a building with no wind case and no sentence beside it
+  /// reads as a building the wind does not reach, and the design goes ahead.
+  final Map<String, String> notes;
 
   /// The base shear the cases carry, kN: the sum of the storey forces, which is
   /// the run's own design base shear after the P-Delta amplification. Null when
@@ -159,23 +169,49 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
   final WindRun wind = windRunOf(project);
   final WindPath? windPath = wind.path;
   final String? windAxis = windAxisOf(model, wind.page?.inputs.direction);
-  if (windPath != null &&
-      windPath.storeyForcesKN.isNotEmpty &&
-      windAxis != null) {
-    cases.add(
-      LateralCase(
-        name: 'wind',
-        axis: windAxis,
-        storeyForcesKN: windPath.storeyForcesKN,
-      ),
-    );
+  final Map<String, String> notes = <String, String>{};
+  if (wind.page == null) {
+    notes['wind'] = tr('the wind page has no input for this project, so no '
+        'wind case is taken: the building is designed without one');
+  } else if (wind.result.blocking.isNotEmpty) {
+    final WindRefusal r = wind.result.blocking.first;
+    notes['wind'] = trf('the wind run stopped at {0} {1}: {2}', <String>[
+      r.clause.isEmpty ? r.what : r.clause,
+      r.page,
+      r.why,
+    ]);
+  } else if (windPath != null && windPath.storeyForcesKN.isNotEmpty && windAxis != null) {
+    // The wind is applied to both directions, at the pressure computed once.
+    // A case in one direction only is not a smaller load: it is the frames of
+    // the other direction with no lateral load at all, designed and never
+    // checked. The wind page states the face it strikes, and that face sets the
+    // pressure; which frames the pressure then pushes on is the plan's
+    // question, and the plan has two directions.
+    for (final String axis in <String>['x', 'y']) {
+      cases.add(
+        LateralCase(
+          name: 'wind $axis',
+          axis: axis,
+          storeyForcesKN: windPath.storeyForcesKN,
+        ),
+      );
+    }
     // The seismic base shear stays the seismic base shear: it is what the
     // seismic page prints, and the wind is a second case beside it.
+    if (_planIsSquare(model)) {
+      notes['wind'] = tr('the plan is square: the two directions are the same '
+          'face, so the same pressure is applied along both - the faces are '
+          'equal, the frames are not');
+    }
+  } else {
+    notes['wind'] = tr('the wind run produced no storey forces, so no wind '
+        'case is taken');
   }
 
   return LateralCases(
     cases: cases,
     reason: cases.isEmpty ? reason : null,
+    notes: notes,
     torsionReason: torsionReason,
     baseShearKN: baseShearKN,
     baseOverturningKNm: baseOverturningKNm,
@@ -190,12 +226,26 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
 /// model has no spans gets no axis and no wind case - a force pushed along a
 /// guessed axis is a column designed for the wrong direction. A square plan has
 /// no long face, and the question has no answer either.
+/// Whether the plan's two dimensions are the same, which is what makes the two
+/// wind directions one face.
+bool _planIsSquare(BuildingModel? model) {
+  if (model == null || model.xSpans.isEmpty || model.ySpans.isEmpty) return false;
+  final double x = model.xSpans.fold<double>(0, (double a, double b) => a + b);
+  final double y = model.ySpans.fold<double>(0, (double a, double b) => a + b);
+  return x > 0 && y > 0 && (x - y).abs() < 1e-9;
+}
+
 String? windAxisOf(BuildingModel? model, WindDirection? direction) {
   if (model == null || direction == null) return null;
   if (model.xSpans.isEmpty || model.ySpans.isEmpty) return null;
   final double x = model.xSpans.fold<double>(0, (double a, double b) => a + b);
   final double y = model.ySpans.fold<double>(0, (double a, double b) => a + b);
-  if (x <= 0 || y <= 0 || (x - y).abs() < 1e-9) return null;
+  if (x <= 0 || y <= 0) return null;
+  // A square plan has the same face in both directions, so one case stands for
+  // both: the wind still pushes on a square building, and the equality means
+  // one direction is enough to describe it - not that there is no load. This
+  // returned null, and a square building was designed with no wind at all.
+  if ((x - y).abs() < 1e-9) return 'x';
   final bool xIsLong = x > y;
   return direction == WindDirection.onLongFace
       ? (xIsLong ? 'y' : 'x')
