@@ -43,6 +43,52 @@ def failing(path):
     return out
 
 
+FRAME = re.compile(r'((?:test|integration_test)/[\w/.\-]+\.dart)[ :](\d+):\d+')
+
+
+def frames(json_path):
+    """test name -> (file, line), read from the run's JSON stream.
+
+    The log carries a failing test's name and not the frame that threw, and
+    known-reds.md is written as `file:line`. Two files describing one red in two
+    shapes is how registering a red became a hand copy from one to the other,
+    and a hand copy drifts: it was 141 names against 130 rows, and no one could
+    say which eleven were new without reading the stacks by eye.
+
+    The frame that threw is the last one in the stack that sits in the test's
+    own tree; the frames above it are matcher and flutter_test.
+    """
+    import json
+    suites, names, fails, stacks, out = {}, {}, [], {}, {}
+    with open(json_path, encoding='utf-8', errors='replace') as fh:
+        for raw in fh:
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                continue
+            kind = event.get('type')
+            if kind == 'suite':
+                suites[event['suite']['id']] = event['suite'].get('path', '')
+            elif kind == 'testStart':
+                names[event['test']['id']] = event['test'].get('name', '')
+            elif kind == 'testDone':
+                if event.get('result') == 'failure' and not event.get('hidden'):
+                    fails.append(event['testID'])
+            elif kind == 'error':
+                stacks[event['testID']] = event.get('stackTrace') or ''
+    order = {}
+    for tid in fails:
+        frame = None
+        for frame in FRAME.finditer(stacks.get(tid, '')):
+            pass
+        if frame is not None:
+            order.setdefault(names.get(tid, ''), (frame.group(1), int(frame.group(2))))
+    return order
+
+
 def main(argv):
     if len(argv) < 3:
         print('usage: suite_ceiling.py <test-output> <suite_ceiling.txt> [code]')
@@ -72,9 +118,22 @@ def main(argv):
     ceiling = int(numbers[0])
     failed = failing(log)
     n = len(failed)
+    # The JSON stream the run also keeps: same reds, with the frame that threw.
+    jpath = os.path.splitext(log)[0] + '.json'
+    if not os.path.exists(jpath):
+        jpath = os.path.join(os.path.dirname(os.path.abspath(log)), 'suite.json')
+    where = frames(jpath) if os.path.exists(jpath) else {}
     print(f'suite reds: {n}, ceiling: {ceiling}')
+    if not where:
+        print(f'no JSON stream beside {log}: the reds are printed as names, and '
+              'a name is not a row in known-reds.md')
+    # Paired by the test's own name, never by position: the log and the stream
+    # do not hold the same number of entries (a file that fails to load prints
+    # one [E] and records no test), and a frame printed against the wrong name
+    # is worse than no frame - it is a row someone would write down.
     for name in failed:
-        print(f'  red: {name}')
+        spot = where.get(name)
+        print(f'  red: {spot[0]}:{spot[1]}  {name}' if spot else f'  red: ?  {name}')
     if n > ceiling:
         print(f'FAIL: {n - ceiling} more red(s) than the ceiling of {ceiling}')
         return 1
