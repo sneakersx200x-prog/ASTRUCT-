@@ -18,7 +18,14 @@ import 'package:flutter_test/flutter_test.dart';
 final RegExp _bareSum = RegExp(r'=>\s*[A-Za-z_][A-Za-z0-9_]*KNm?\s*\+\s*[A-Za-z_][A-Za-z0-9_]*KNm?');
 
 /// A line that claims the field is already factored.
-final RegExp _factoredClaim = RegExp(r'factored', caseSensitive: false);
+///
+/// `unfactored` is the opposite claim, and matching it turned this guard into a
+/// false alarm: `frame3_for_model.dart` says five times that its lines are
+/// unfactored, and the bare sum it was flagged for is a lateral split - the
+/// walls' share plus the columns' share of one seismic force, printed on the
+/// page and read by no design. A guard that fires on a file for saying the
+/// right thing is a guard that gets switched off.
+final RegExp _factoredClaim = RegExp(r'(?<!un)factored', caseSensitive: false);
 
 void main() {
   test('no engine file sums its loads bare while calling them factored', () {
@@ -36,6 +43,20 @@ void main() {
     expect(offenders, isEmpty,
         reason: 'a file that calls its loads factored is summing them as they '
             'are: the factors are missing where the load is built');
+  });
+
+  test('the claim the guard reads is "factored", not "unfactored"', () {
+    // The two sentences this guard has to tell apart, on the source it reads:
+    // one says the load is factored and sums it bare, the other says it is not.
+    const String claimsFactored =
+        '/// the factored line loads\ndouble get total => wallKN + columnKN;';
+    const String saysUnfactored =
+        '/// the unfactored dead and live\ndouble get total => wallKN + columnKN;';
+    expect(_factoredClaim.hasMatch(claimsFactored), isTrue,
+        reason: 'a file that claims factored loads is the one this guard is for');
+    expect(_factoredClaim.hasMatch(saysUnfactored), isFalse,
+        reason: 'a file that says its loads are unfactored is not claiming the '
+            'factors are in, and flagging it is a false alarm');
   });
 
   test('the frame takes its load from the combination engine, not a factor', () {
