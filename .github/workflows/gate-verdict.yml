@@ -1,0 +1,70 @@
+name: Gate verdict
+
+# A cancelled run is not a green one, and on the branch it is not even a run.
+#
+# The suite on integ/staging is allowed to cancel: it is the deep measurement
+# and the fast gate has already measured the head. What is not allowed is the
+# fourth state reading as blank. A head with no result and a head with a green
+# result look the same in a commit list, and the difference is the whole
+# question - 49 of 65 suite runs on 1 Jan 2027 were cancelled and none was
+# green, and the branch looked like it had simply stopped reporting.
+#
+# So the conclusion of the run is written back onto the head as a commit
+# status, in four states: success, failure, error for cancelled, and pending
+# while it runs (set by the workflow itself). "cancelled" is an error and says
+# so in words, because a head that was never measured must not be countable as
+# anything else.
+
+on:
+  workflow_run:
+    workflows: ['Analyze']
+    types: [completed]
+
+permissions:
+  statuses: write
+
+jobs:
+  verdict:
+    runs-on: ubuntu-latest
+    steps:
+      # The count comes from the tree that was measured, not from a number
+      # written into this file: a status that says "945" while the tree holds
+      # 1000 is the same class of fault as a cancelled run reading as green.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          sparse-checkout: deck/test
+          sparse-checkout-cone-mode: true
+      - name: the run's conclusion, on the head it measured
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          files=$(find deck/test -name '*_test.dart' | wc -l)
+          case "$CONCLUSION" in
+            success)
+              state=success
+              desc="$files test files measured on this head and green"
+              ;;
+            cancelled)
+              state=error
+              desc="cancelled: $files test files never measured on this head"
+              ;;
+            *)
+              state=failure
+              desc="red: the suite finished $CONCLUSION with $files test files on this head"
+              ;;
+          esac
+          jq -n --arg s "$state" --arg c gate/suite --arg d "$desc" --arg u "$URL" \
+            '{state:$s,context:$c,description:$d,target_url:$u}' |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            --data @- \
+            "https://api.github.com/repos/$REPO/statuses/$SHA" \
+            > /dev/null
+          echo "$SHA $CONCLUSION -> $state"
