@@ -5949,6 +5949,8 @@ const Map<String, String> _ar = {
   'FLOOR': 'الدور',
   'MEMBERS': 'الأعضاء',
   'LENGTH': 'الطول',
+  'x, defaulted to midspan': 'س، على منتصف البحر',
+  'v max, downward': 'أقصى ترخيم، لأسفل',
   'ENDPOINT': 'نقطة النهاية',
   'Make a project': 'اعمل مشروع',
   'Pick a member': 'اختر عنصر',

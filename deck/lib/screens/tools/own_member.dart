@@ -44,6 +44,19 @@ enum _Support { pinned, roller, fixed }
 /// end and the face, `M_left_of_x_3` says the station and the side it was read
 /// on. A row called "moment" would be the same word for three different numbers
 /// on this page.
+/// Two rows are sentences and not symbols.
+///
+/// The rest of this card prints the names an engineer reads in a text: R_A,
+/// M_max_sagging, x_of_M_max. These two say something a symbol cannot - that
+/// the station was not typed and the midspan was used, and that the deflection
+/// is the downward one - and printing the identifier instead put
+/// `x_defaulted_to_midspan` on the screen in both languages.
+String _rowName(String id) => switch (id) {
+      'x_defaulted_to_midspan' => tr('x, defaulted to midspan'),
+      'v_max_downward' => tr('v max, downward'),
+      _ => id,
+    };
+
 class _Line {
   const _Line(this.name, this.value, this.unit);
 
@@ -283,7 +296,7 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
         _Line('M_B_internal', b.m, 'kN·m'),
       ]),
       _Group('At the station', <_Line>[
-        if (xTyped == null) _Line('x_defaulted_to_midspan', span / 2, 'm'),
+        if (xTyped == null) _Line(_rowName('x_defaulted_to_midspan'), span / 2, 'm'),
         _Line('N_left_of_x_$sx', left.n, 'kN'),
         _Line('V_left_of_x_$sx', left.v, 'kN'),
         _Line('M_left_of_x_$sx', left.m, 'kN·m'),
@@ -297,7 +310,7 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
         // sagging or hogging, and the reader cannot tell which from the number
         _Line(maxM.value >= 0 ? 'M_max_sagging' : 'M_max_hogging', maxM.value, 'kN·m'),
         _Line('x_of_M_max', maxM.station, 'm'),
-        _Line('v_max_downward', maxV.value * 1000, 'mm'),
+        _Line(_rowName('v_max_downward'), maxV.value * 1000, 'mm'),
         _Line('x_of_v_max', maxV.station, 'm'),
       ]),
     ]);
