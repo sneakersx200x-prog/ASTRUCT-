@@ -11,6 +11,7 @@
 // not a second method.
 
 import '../../input/project/combined_footing_input.dart';
+import 'combined_footing_rigidity.dart';
 import '../../results/footing_seismic.dart';
 import '../seismic/seismic_engine.dart';
 import '../../input/project/combined_footing_project.dart';
@@ -285,27 +286,38 @@ class CombinedFootingDesign {
     effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
+    //
+    // The rule is 6-7-3-2 and it lives in one file, combined_footing_rigidity.dart:
+    // K_r = E_c I_b/(E_soil b^3) [6-60a] and beta = (K_r b/(4 E_c I))^(1/4)
+    // [6-60b], both p.6-74. This engine calls it and keeps the numbers; it does
+    // not restate the equations, because two copies of them are how a gate ends
+    // up disagreeing with itself.
     final tM = i.thicknessMm / 1000;
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
-    // E_c in kN/m2: the input carries 24100 kN/m2 for a 30 MPa concrete, and the
-    // clause's equations are in N and m, so the factor of 1000 is the unit and
-    // not a coefficient.
+    // Both moduli in N/m2, because the clause's equations are in N and m: E_c
+    // 24100 kN/m2 becomes 24.1e6 N/m2 and E_soil 20000 kN/m2 becomes 20e6 N/m2.
+    // Until 2027-01-02 only E_c was converted, so K_r came out 1000 times too
+    // large (6.42667 where the clause's ratio is 0.00642667) and the spacing
+    // limit 41.62 m where the clause gives 234.06 m. The design still said
+    // "rigid", but on a ratio that was a unit error and a limit that was not the
+    // clause's. The same file's own test pinned 0.00747 and 234 m from the
+    // module and never compared them to what this engine produced, which is why
+    // the gap lived; combined_footing_engine_rigidity_test.dart compares them.
     final ecNPerM2 = i.ecKnm2 * 1000;
-    relativeStiffnessKr =
-        ecNPerM2 * inertiaPerM / (i.eSoilKnm2! * bM * bM * bM);
-    // beta of [6-60b], p.6-74: (K_r b / (4 E_c I))^(1/4), with I the strip's own
-    // inertia. It was computed from k_s, the subgrade modulus of a spring model,
-    // a number the clause does not print, and the two betas are not close: on
-    // this engine's own numbers - E_c 24100 kN/m2, a 0.80 m strip 2 m wide,
-    // E_soil 20 MN/m2 and k_s 20000 kN/m3 - the clause's beta is 0.0075 1/m and
-    // its spacing limit 234 m, where the k_s beta is 0.314 1/m and its limit
-    // 5.57 m. The spacing condition is written on the clause's beta.
-    betaPerM = math.pow(
-      relativeStiffnessKr * bM / (4 * ecNPerM2 * inertiaPerM),
-      0.25,
-    ).toDouble();
-    spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
+    final eSoilNPerM2 = i.eSoilKnm2! * 1000;
+    relativeStiffnessKr = relativeStiffness(
+      ecNPerM2: ecNPerM2,
+      ibM4: inertiaPerM,
+      esoilNPerM2: eSoilNPerM2,
+      bM: bM,
+    );
+    betaPerM = stiffnessBeta(
+      kr: relativeStiffnessKr,
+      bM: bM,
+      ecITimesIM: ecNPerM2 * inertiaPerM,
+    );
+    spanLimitMm = rigidSpacingLimit(betaPerM) * 1000;
     adjacentSpacingMm = i.spacingMm;
     // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
     // the span limit - the page says either condition. The engine had 0.050, a
@@ -313,7 +325,11 @@ class CombinedFootingDesign {
     // stiff, and a stiff strip is designed on a linear pressure distribution the
     // clause only allows for one. It also required both conditions, which is a
     // gate stricter than the clause bolted onto a distribution looser than it.
-    rigid = relativeStiffnessKr >= 0.50 || adjacentSpacingMm < spanLimitMm;
+    rigid = isRigid(
+      kr: relativeStiffnessKr,
+      spacingM: adjacentSpacingMm / 1000,
+      beta: betaPerM,
+    );
 
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;

@@ -5724,6 +5724,10 @@ const Map<String, String> _ar = {
   'Plan': 'المسقط',
   // The column sketch, drawn before the design runs.
   'from the inputs': 'من المدخلات',
+  'the grid has no spans yet': 'الشبكة لسه مفيهاش بايات',
+  'the grid': 'الشبكة',
+  'from the design': 'من التصميم',
+  'Footing plan': 'مسقط القاعدة',
   'the size': 'المقاس',
   'the bars and the cover come with the design':
       'الحديد والغطاء بعد التصميم',

@@ -11,6 +11,7 @@
 library;
 
 export 'bridge/bar_rows.dart';
+export 'bridge/general_notes.dart';
 export 'bridge/footing_rows.dart';
 export 'bridge/model_rows.dart';
 export 'bridge/plate_marks.dart';

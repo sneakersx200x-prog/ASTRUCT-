@@ -340,15 +340,15 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           // The walls read the model's own wall nodes and the project's inputs,
           // never a list this page typed. A model with no wall comes back empty
           // and the plate refuses by name.
-          const PlateBridge().wallSheet(
-            walls: wallPlateInputsFor(
-              walls: openModel.walls ?? const <WallNode>[],
-              inputs: wallsInputsOf(openProject, openModel),
-              refusals: planRefused,
-              project: openProject,
-            ),
+          // The project's own wall sheet, not the input list built here: this
+          // call is what carries the wall's cut list and what keeps the sheet
+          // in the set when the wall cannot be designed. The list built at the
+          // call site was the second path, and the two drifted - the app's S-11
+          // had no bars on it and vanished when a wall was refused.
+          const PlateBridge().wallSheetFromProject(
+            project: openProject,
+            model: openModel,
             sheetNo: PlateRegister.wallSchedule,
-      project: openProject.name,
           ),
         ];
         for (final BridgeResult r in drawnPlans) {
@@ -363,7 +363,20 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // schedule, the columns, the beam sheet, the pile layout, a cap detail per
     // size, the plans and the schedule. The cover is added below, after the
     // sheets it counts exist.
+    // The general notes: the first sheet a reader opens, and the one sheet the
+    // pack did not carry. `notesSheet` was built and tested and no screen
+    // called it, so S-01 was missing from every set this page exported.
+    final BridgeResult notes = openProject == null
+        ? BridgeResult(refusals: <String>[
+            tr('No project is open, so there are no general notes'),
+          ])
+        : const PlateBridge().notesSheet(
+            sheetNo: PlateRegister.generalNotes,
+            project: openProject.name,
+            notes: generalNotesFor(openProject),
+          );
     final List<BridgePlate> body = <BridgePlate>[
+      ...notes.plates,
       ...stair.plates,
       ...footings.plates,
       ...columns.plates,
@@ -407,6 +420,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           ...built.refusals,
           ...plans.refusals,
           ...schedule.refusals,
+          ...notes.refusals,
         ])
           if (r.contains(':')) r.split(':').first: r,
       },
@@ -419,6 +433,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...built.refusals,
       ...plans.refusals,
       ...schedule.refusals,
+      ...notes.refusals,
       ...cover.refusals,
     ];
     final List<BridgePlate> plates = <BridgePlate>[

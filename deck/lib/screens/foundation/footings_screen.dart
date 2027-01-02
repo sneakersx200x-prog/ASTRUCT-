@@ -20,6 +20,7 @@ import '../../engine/input/project/project_inputs.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../painters/footing_plan_painter.dart';
+import '../../painters/footings_grid_painter.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/foundation/pile_cap_from_model.dart';
@@ -493,6 +494,40 @@ class _FootingsScreenState extends State<FootingsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
+        // The plan first: the question a reader opens this page with is how big
+        // the pad is and where the column sits on it, and the page answered it
+        // at the bottom, under the soil card and the checks. With no pad sized
+        // yet, the grid plan says where the columns are instead of leaving the
+        // page with no drawing at all.
+        if (pads == null || pads.results.isEmpty)
+          _gridPlan(context, t)
+        else
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  '${tr('Footing plan')} — ${tr('from the design')}',
+                  style: ts(context, size: 12.5).copyWith(
+                    color: t.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  height: 230,
+                  child: _plan(context, t, pads.results.first, withCall: false),
+                ),
+                if (_config?.coverOverrideMm != null)
+                  Text(
+                    _planCall(pads.results.first, _config!.coverOverrideMm!),
+                    textAlign: TextAlign.center,
+                    style: ts(context, size: 12, color: t.muted),
+                  ),
+              ],
+            ),
+          ),
         SectionCard(
           title: tr('The soil and the materials'),
           subtitle: tr('From the report and the project'),
@@ -1096,7 +1131,77 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// empty box: the cover it was designed with is the one number the plan
   /// needs and the result does not carry, and an empty rectangle reads as a
   /// footing with nothing in it rather than as a page that could not draw.
-  Widget _plan(BuildContext context, AppTokens t, FootingResult r) {
+  /// The call a fixer reads off the plan: the cover, the bar and its two
+  /// spacings, and the depth the footing was designed at, in words.
+  String _planCall(FootingResult r, double cover) =>
+      '${tr('Cover')} ${cover.toStringAsFixed(0)} · '
+      'Ø${r.barDiaMm.toStringAsFixed(0)}@'
+      '${r.spacingB.round()}'
+      '${r.spacingB.round() == r.spacingL.round() ? ' ${tr('each way')}' : ' / ${r.spacingL.round()}'}'
+      ' · ${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}';
+
+  /// The plan of the grid, for a project whose footings are not sized yet.
+  ///
+  /// Without it the page opened on a soil card and a list of checks and drew
+  /// nothing at all, so a reader could not tell a page waiting for him from a
+  /// page with nothing on it. The columns are drawn where the grid puts them;
+  /// the pads are not, because no pad has been sized.
+  Widget _gridPlan(BuildContext context, AppTokens t) {
+    final BuildingModel? m = context.app.model;
+    final List<double> xs = m?.xSpans ?? const <double>[];
+    final List<double> ys = m?.ySpans ?? const <double>[];
+    if (xs.isEmpty || ys.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the grid has no spans yet')}',
+          style: ts(context, size: 11.5, color: t.amber),
+        ),
+      );
+    }
+    final double sideMm = (m?.columnSideM ?? 0) * 1000;
+    final double totalX = xs.fold(0.0, (double a, double b) => a + b);
+    final double totalY = ys.fold(0.0, (double a, double b) => a + b);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            '${tr('Footing plan')} — ${tr('from the inputs')}',
+            style: ts(context, size: 12.5).copyWith(
+              color: t.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 230,
+            child: CustomPaint(
+              painter: FootingsGridPainter(
+                xSpansM: xs,
+                ySpansM: ys,
+                columnMm: sideMm,
+                callLabel: '${tr('from the inputs')} · '
+                    '${tr('the grid')} ${_gridNum(totalX)} × ${_gridNum(totalY)} '
+                    '${tr('m')} · ${tr('the column')} ${sideMm.round()}',
+                tokens: t,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+                    'Inter',
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _gridNum(double v) =>
+      v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+
+  Widget _plan(BuildContext context, AppTokens t, FootingResult r,
+      {bool withCall = true}) {
     final double? cover = _config?.coverOverrideMm;
     if (cover == null) {
       return Padding(
@@ -1139,11 +1244,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // The call in words, not with a slash: `Ø16@200/200` reads as "200 in
       // both directions" and as "200 in two layers", and a man reading a
       // bar call off a drawing does not stop to ask which.
-      callLabel: '${tr('Cover')} ${cover.toStringAsFixed(0)} · '
-          'Ø${r.barDiaMm.toStringAsFixed(0)}@'
-          '${r.spacingB.round()}'
-          '${r.spacingB.round() == r.spacingL.round() ? ' ${tr('each way')}' : ' / ${r.spacingL.round()}'}'
-          ' · ${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}',
+      callLabel: withCall ? _planCall(r, cover) : '',
       t: t,
     );
     if (plan.isEmpty) {
