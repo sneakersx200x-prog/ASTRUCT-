@@ -149,10 +149,12 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          case "$BRANCH" in
-            integ/staging|deck-main) ;;
-            *) echo "the suite does not run on $BRANCH"; exit 0 ;;
-          esac
+          # The suite runs on a work branch too. It used to run on `integ/staging`
+          # and `deck-main` only, and the two branches that carry the work were
+          # the two it never measured: a red lived on a branch for as long as
+          # nobody merged it, and merging it was the first time the suite saw it.
+          # The cadence below is per branch, so this asks once an hour for the
+          # branch it is on, whatever the branch is called.
           runs=$(curl -sS \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
@@ -191,9 +193,13 @@ jobs:
           # The description carries the numbers, because "green" on its own is
           # the word that let 154 cancelled runs read as fine. What this status
           # means is "six checks passed here, and these files were not measured".
+          # The suite's answer for THIS head, not for the branch. Asking the
+          # branch answered with whatever ran last - an older head's red marked
+          # this head red, an older head's green marked it green - and a verdict
+          # about a different commit is not a verdict about this one.
           last=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/analyze.yml/runs?branch=$BRANCH&per_page=1")
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/analyze.yml/runs?head_sha=${{ github.sha }}&per_page=1")
           suite=$(printf '%s' "$last" | jq -r '.workflow_runs[0].conclusion // "none"')
           created=$(printf '%s' "$last" | jq -r '.workflow_runs[0].created_at // ""')
           if [ -n "$created" ]; then
@@ -217,12 +223,28 @@ jobs:
           # the rest are not. Two was one short, and the line under-reported
           # how much of the suite the gate does not measure.
           uncovered=$((total - 3))
-          if [ "${{ job.status }}" = "success" ]; then
-            state=success
-            desc="6 checks passed · suite $suite $when · $uncovered test files not measured here"
-          else
+          # The verdict is the suite's, and `job.status` is only half of it. The
+          # state used to come from `job.status` alone: the suite's conclusion
+          # was written into the description and never decided anything, so a red
+          # suite, a cancelled suite and a suite that never ran all posted green
+          # as long as the six text guards passed. Six guards passing over an
+          # unmeasured suite is not a green head.
+          #
+          # `pending` is a state, not a pass: a head whose suite has not finished
+          # is not green yet, and the suite posts `gate/suite` on this same sha
+          # when it does. A status that says "wait" is read as wait; a status that
+          # says "success" over a missing measurement is read as done.
+          case "$suite" in
+            success) suite_state=success ;;
+            failure|timed_out|startup_failure) suite_state=failure ;;
+            *) suite_state=pending ;;
+          esac
+          if [ "${{ job.status }}" != "success" ]; then
             state=failure
             desc="a text guard is red · suite $suite $when · $uncovered test files not measured here"
+          else
+            state=$suite_state
+            desc="6 checks passed · suite $suite $when · $uncovered test files not measured here"
           fi
           echo "$desc"
           jq -n --arg s "$state" --arg c gate/fast --arg d "$desc" \
