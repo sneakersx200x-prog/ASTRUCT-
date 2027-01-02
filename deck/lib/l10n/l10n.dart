@@ -136,8 +136,8 @@ const Map<String, String> _ar = {
       'تطبيق | محاضرة 2 سلايد 7: \u2066alpha = g^4/(1+g^4)\u2069، '
       '\u2066beta = 1/(1+g^4)\u2069، و\u2066g\u2069 = نسبة البحرين. البند '
       '6-2-4 ص.6-16 مابيطبعش معاملات توزيع. والفقرة هـ من 6-2-4 ص.6-16 '
-      'بتحوّل الكمرات المتقاطعة لتحليل بنظرية المرونة مع الاتزان '
-      'والتوافق، والفقرة د بتحوّل البلاطات اللي بينها للبند 6-2-1-2 أو '
+      'بتحول الكمرات المتقاطعة لتحليل بنظرية المرونة مع الاتزان '
+      'والتوافق، والفقرة د بتحول البلاطات اللي بينها للبند 6-2-1-2 أو '
       '6-2-2، أو لطريقة خطوط الخضوع في 6-2-1-4 ص.6-10، معادلة \u2066[6-10]\u2069.',
   kPanelledShareBasisPrinted:
       'تطبيق | د. شاكر البهي ص.178 (محاضرة 2 سلايد 45): \u2066alpha\u2069 '
@@ -151,7 +151,7 @@ const Map<String, String> _ar = {
   kPanelledSlabSteelBasis:
       'تطبيق | محاضرة 2 سلايد 19: 5 أسياخ 10 مم/م في الاتجاهين. والحد '
       'الأدنى في الكود هو نسبة البند 6-2-1-2-3 من ص.6-6 لص.6-7، والتطبيق '
-      'بيطبّقها في slab_engine.dart.',
+      'بيطبقها في slab_engine.dart.',
   kPanelledSlabThicknessBasis:
       'تطبيق | نسب السماكة من المحاضرة (سلايد 6-8): \u2066ts = Ls/(35 إلى '
       '45)\u2069، و\u2066d = ts - {0}\u2069 في الاتجاه القصير و\u2066ts - '
@@ -314,7 +314,7 @@ const Map<String, String> _ar = {
   'Step: open the plan and mark the stair bay':
       'الخطوة: افتح المسقط وحدد بحر السلم',
   'Step: open Footings and enter the bearing pressure: the ties are designed from the pads':
-      'الخطوة: افتح القواعد واكتب ضغط التحمّل: كمرات الربط بتتصمم من القواعد',
+      'الخطوة: افتح القواعد واكتب ضغط التحمل: كمرات الربط بتتصمم من القواعد',
   'the project holds no column design yet': 'المشروع لسه مفيهوش تصميم عمود',
   'the project holds no beam line yet': 'المشروع لسه مفيهوش خط كمرة',
   'the project holds no footing design yet': 'المشروع لسه مفيهوش تصميم قاعدة',
@@ -326,23 +326,23 @@ const Map<String, String> _ar = {
       'صف لكل مجموعة أعمدة الإطار إداها عزم',
   'one row per beam line the model draws': 'صف لكل خط كمرة الموديل بيرسمه',
   'one row per pad, sized on the bearing pressure':
-      'صف لكل قاعدة، متحددة على ضغط التحمّل',
+      'صف لكل قاعدة، متحددة على ضغط التحمل',
   'one row per column on a cap': 'صف لكل عمود على قاعدة خوازيق',
   'one row per tie run between the pads': 'صف لكل كمرة ربط بين القواعد',
   'the stair the plan marks, detailed once':
-      'السلم اللي المسقط بيحدده، بيتفصّل مرة واحدة',
+      'السلم اللي المسقط بيحدده، بيتفصل مرة واحدة',
 
   // The site gate's refusal: one sentence the engine writes and every shut
   // page prints, so it lives here with the page's other words.
   'no place is recorded for this project: the wind speed, the exposure and the seismic zone all come from the place, and without one there is nothing to read them from':
-      'مفيش مكان مسجّل للمشروع ده: سرعة الرياح والتعرّض والنطاق الزلزالي كلهم جايين من المكان، ومن غير مكان مفيش حاجة تتقرا منها',
+      'مفيش مكان مسجل للمشروع ده: سرعة الرياح والتعرض والنطاق الزلزالي كلهم جايين من المكان، ومن غير مكان مفيش حاجة تتقرا منها',
 
   // The storey-weight page: what the weight leaves out, and which storeys carry
   // a number the engineer typed over the model's. The engine carries the fact
   // (wallsNotCounted, notCountedBillParts) so these are the words only.
   'the walls: the material takeoff has no inputs for this building, so their weight is not in this number':
       'الحوائط مش في الوزن ده: الحصر مالوش مدخلات للمبنى ده، فوزنها مش داخل الرقم',
-  'the bill did not count {0}': 'الحصر ماعدّش {0}',
+  'the bill did not count {0}': 'الحصر ماعدش {0}',
   'written by hand on this screen: storey {0}': 'مكتوب بالإيد على الشاشة: الدور {0}',
 
   // The dashboard's own words, and the frame's row: three of them were
@@ -362,13 +362,13 @@ const Map<String, String> _ar = {
   'Lateral stability':
       'الاستقرار الجانبي',
   'cl 6-3-1-7: not checked, the unbraced lateral length is not held':
-      'بند 6-3-1-7: مش متفحص، الطول الحر جانبيًا مش مدخل',
+      'بند 6-3-1-7: مش متفحص، الطول الحر جانبيا مش مدخل',
   'cl 6-3-1-7: the unbraced length of the compression zone against the clause limit, {0}':
       'بند 6-3-1-7: الطول الحر لمنطقة الضغط مقابل حد البند، ⁦{0}⁩',
   'cl 4-2-4-1: not checked, the support width is not entered':
       'بند 4-2-4-1: مش متفحص، عرض الركيزة مش مدخل',
   'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity, on {0} mm assumed from the column: the verdict changes when the width is entered':
-      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة، على ⁦{0}⁩ مم مفترضة من العمود: الحكم بيتغيّر لما العرض يتدخل',
+      'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة، على ⁦{0}⁩ مم مفترضة من العمود: الحكم بيتغير لما العرض يتدخل',
   'cl 4-2-4-1: the reaction at the support against the concrete bearing capacity':
       'بند 4-2-4-1: رد الفعل عند الركيزة مقابل تحمل الخرسانة',
   // The defect report on the tools page: the words he reads before he sends.
@@ -382,7 +382,7 @@ const Map<String, String> _ar = {
   'Shared': 'اتشارك',
   'saving the report': 'حفظ التقرير',
   'sharing the report': 'مشاركة التقرير',
-  'The report carries the page, the build and its commit, the words on the screen and the last log lines. Nothing is sent from inside the app: the file leaves with the share sheet, the way a drawing does.': 'التقرير فيه الصفحة والبناء ورقم البناء والكلمات التي على الشاشة وآخر سطور السجل. لا شيء يُرسل من داخل التطبيق: الملف يُحفظ، مثل الرسمة.',
+  'The report carries the page, the build and its commit, the words on the screen and the last log lines. Nothing is sent from inside the app: the file leaves with the share sheet, the way a drawing does.': 'التقرير فيه الصفحة والبناء ورقم البناء والكلمات التي على الشاشة وآخر سطور السجل. لا شيء يرسل من داخل التطبيق: الملف يحفظ، مثل الرسمة.',
   'A report is kept on the phone. The browser build keeps none.': 'التقرير بيتحفظ على الموبايل. نسخة المتصفح مابتحفظش حاجة.',
   'The train\'s largest response':
       'أكبر استجابة للعربية',
@@ -523,7 +523,7 @@ const Map<String, String> _ar = {
   'The beam and the load':
       'الكمرة والحمل',
   'change a support, the shape of the load or where it stands, and the drawing follows without a button':
-      'غيّر ركيزة، أو شكل الحمل، أو مكانه، والرسمة تتبعه من غير زرار',
+      'غير ركيزة، أو شكل الحمل، أو مكانه، والرسمة تتبعه من غير زرار',
   'Spans':
       'البحور',
   'Left support':
@@ -636,7 +636,7 @@ const Map<String, String> _ar = {
       'الجزء اللي بيتضاف بعد التشطيبات: {8} مم مقابل {9} مم، حد \u2066L/{10}\u2069، '
       'معادلة \u2066{11}\u2069',
   'the part added after the finishes: {8} mm, and its limit is not chosen: cl. 4-3-1-2 prints L/480 (Eq 4-78) where the adjoining elements are affected by the deflection and L/240 (Eq 4-79) where they are not, p.4-63 - the answer is on the slab page, and until it is given the numbers above are not a verdict':
-      'الجزء اللي بيتضاف بعد التشطيبات: {8} مم، وحدّه لسه ماتحددش: بند \u20664-3-1-2\u2069 '
+      'الجزء اللي بيتضاف بعد التشطيبات: {8} مم، وحده لسه ماتحددش: بند \u20664-3-1-2\u2069 '
       'بيطبع \u2066L/480\u2069 معادلة \u20664-78\u2069 لما العناصر المجاورة تكون متأثرة بالترخيم، '
       'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لما ماتكونش، ص.4-63 — والاختيار في شاشة البلاطة، '
       'ولحد ما يتحدد الأرقام اللي فوق مش حكم',
@@ -645,7 +645,7 @@ const Map<String, String> _ar = {
       '\u2066L/480\u2069 معادلة \u20664-78\u2069 لو متأثرة، '
       'و\u2066L/240\u2069 معادلة \u20664-79\u2069 لو مش متأثرة، ص.4-63',
   'The limit after the finishes, cl 4-3-1-2':
-      'حدّ ما بعد التشطيبات، بند \u20664-3-1-2\u2069',
+      'حد ما بعد التشطيبات، بند \u20664-3-1-2\u2069',
   'L/480 (Eq 4-78) if the adjoining elements are affected by the deflection, L/240 (Eq 4-79) if they are not, p.4-63':
       '\u2066L/480\u2069 لو العناصر المجاورة متأثرة بالترخيم، و\u2066L/240\u2069 لو مش متأثرة، معادلة \u20664-78\u2069 و\u20664-79\u2069، ص.4-63',
   'are the adjoining elements affected by the deflection?':
@@ -818,7 +818,7 @@ const Map<String, String> _ar = {
       'the five conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
       'التقييد مش مسجل في اتجاه \u2068{0}\u2069. حدد لكل اتجاه: مقيد ولا لأ؟ '
-      '(مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الخمسة متحققة.) '
+      '— مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الخمسة متحققة. '
       'والعمود مش هيتصمم قبل ما تحدد.',
   'bracing not stated in directions {0} and {1}: say whether the building is '
       'braced in each (concrete walls carrying every horizontal force, and the '
@@ -1209,10 +1209,10 @@ const Map<String, String> _ar = {
   'Not settled': 'لم يستقر',
   'the frame was solved {0} time(s) and the sections stopped moving: these are '
           'a fixed point':
-      'حُلّل الإطار {0} مرة وتوقفت القطاعات عن التحرك: هذه نقطة ثبات',
+      'حلل الإطار {0} مرة وتوقفت القطاعات عن التحرك: هذه نقطة ثبات',
   'the frame was solved {0} time(s) and the sections were still moving: the '
           'last pass is not a fixed point':
-      'حُلّل الإطار {0} مرة وكانت القطاعات لا تزال تتحرك: الدورة الأخيرة ليست نقطة ثبات',
+      'حلل الإطار {0} مرة وكانت القطاعات لا تزال تتحرك: الدورة الأخيرة ليست نقطة ثبات',
   'the moment the section carries, over the moment it was designed for · '
           'utilisation {0}%':
       'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه · نسبة الاستغلال {0}٪',
@@ -1253,7 +1253,7 @@ const Map<String, String> _ar = {
       'العزم الذي يحمله المقطع، مقابل العزم المصمم عليه',
   'the balanced limit of the section as detailed, over the design moment: '
           'over-reinforcement':
-      'حد التوازن للمقطع كما هو مسلَّح، مقابل عزم التصميم: فرط التسليح',
+      'حد التوازن للمقطع كما هو مسلح، مقابل عزم التصميم: فرط التسليح',
   // The columns page, when the design has no rows. The engine hands a key and
   // its values; the page says it here.
   'the column design has no rows because the project has not entered {0}':
@@ -1585,13 +1585,13 @@ const Map<String, String> _ar = {
           'wind page or the seismic page and the two rows fill themselves.':
       'الانزلاق والانقلاب عند القاعدة مش محسوبين: المشروع ملهوش تشغيل رياح ولا '
           'تشغيل زلازل، فمفيش حالة أفقية بتوصل للقاعدة ومفيش حمل أفقي يتحقق عليه. '
-          'شغّل صفحة الرياح أو صفحة الزلازل والصفين يتملّوا.',
+          'شغل صفحة الرياح أو صفحة الزلازل والصفين يتملوا.',
   'Sliding and overturning at the footing are not computed: the row names the '
           'input it is waiting for, and the horizontal load is the one '
           'distributed over the lateral elements by their stiffness '
           '(8-7-3-2-3 item 5, p.137) with the torsional amplification of '
           '8-7-3-2-4, p.138-139.':
-      'الانزلاق والانقلاب عند القاعدة مش محسوبين: الصف بيسمّي المدخل اللي '
+      'الانزلاق والانقلاب عند القاعدة مش محسوبين: الصف بيسمي المدخل اللي '
           'مستنيه، والحمل الأفقي هو الموزع على العناصر الجانبية بجساءتها '
           '(8-7-3-2-3 بند 5، ص137) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
   'The footings are not measured from the columns':
@@ -1691,6 +1691,34 @@ const Map<String, String> _ar = {
   'the dead load on the first column': 'الحمل الميت على العمود الأول',
   'the dead load on the second column': 'الحمل الميت على العمود التاني',
   'the soil modulus E_soil': 'معامل مرونة التربة \u2066E_soil\u2069',
+  // The columns page's steel-ceiling sentence: the report reads it from
+  // its own dictionary, and the checks page reads `translations` alone.
+  // One sentence, one Arabic string.
+  'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\'s own ceiling still holds, and the answer is a bigger section, not fewer bars.{2}':
+      'الحديد الذي يفرضه تباعد ٢٥٠ مم يضع {0}٪ على المقطع، مقابل {1}٪ التي يسمح بها البند في موضع هذا العمود من الإطار. هذا سقف يتجاوزه الحديد مع بقاء سقف المقطع سليما، والحل مقطع أكبر لا أسياخ أقل.{2}',
+  'The projects could not be read':
+      'مشروع أو أكتر مش قادرين يتقروا',
+  'The case that governs this column': 'الحالة اللي بتحكم العمود ده',
+  'the splice is not computed: the concrete and the steel grade are not entered, and 1.3 L_d is read from both':
+      'التراكب مش محسوب: رتبة الخرسانة ورتبة الحديد مش مدخلين، و1.3 L_d بيتقرأ من الاتنين',
+  'a door or a window is cut in a wall: tap the wall':
+      'الباب أو الشباك بيتقطع في حيطة: دوس على الحيطة',
+  'Hand: tap to draw again':
+      'اليد: دوس عشان ترسم تاني',
+  'Hand: drag the sheet, do not draw on it':
+      'اليد: اسحب الشيت، وماترسمرش عليه',
+  'More tools':
+      'أدوات أكتر',
+  'Square walls: hold the angle':
+      'حوائط متعامدة: ثبت الزاوية',
+  'close':
+      'إغلاق',
+  'Plates':
+      'اللوحات',
+  'the plan holds {0} wall rows and none of them reached the model: a coordinate is not a number':
+      'الرسمة فيها {0} صف حيطة ومحدش منهم وصل للموديل: فيه إحداثي مش رقم',
+  'the wall has no thickness or height yet: draw it on the plan and the section follows':
+      'الحيطة لسه من غير سماكة ولا ارتفاع: ارسمها على الرسمة والقطاع يتبعها',
   'Not computed': 'مش محسوب',
   'Each row with its own cell': 'كل صف بخانته',
   'Concrete fcu': 'الخرسانة ⁦fcu⁩',
@@ -1699,7 +1727,7 @@ const Map<String, String> _ar = {
   'Thickness t': 'السماكة t',
   'One height per storey, and the cell each comes from': 'ارتفاع لكل دور، والخانة اللي جاي منها',
   'Not entered': 'ناقص',
-  'the cells of this table are not loaded: the register holds its address and its evidence, not its rows': 'خلايا الجدول ده مش محمّلة: السجل شايل عنوانه وأدلته، مش صفوفه',
+  'the cells of this table are not loaded: the register holds its address and its evidence, not its rows': 'خلايا الجدول ده مش محملة: السجل شايل عنوانه وأدلته، مش صفوفه',
   'cl {0}': 'بند {0}',
   'The stair is detailed': 'السلم متعمول تفصيله',
   'read {0}': 'قراءة {0}',
@@ -2268,7 +2296,7 @@ const Map<String, String> _ar = {
   'the grid places the columns: a drawn column is not stored yet':
       'الشبكة بتحط الأعمدة: العمود المرسوم لسه مش متخزن',
   'the grid was taken from the drawing: edit it on the grid screen':
-      'الشبكة اتاخدت من الرسمة: عدّلها من شاشة الشبكة',
+      'الشبكة اتاخدت من الرسمة: عدلها من شاشة الشبكة',
   'the beams run between the columns: a drawn beam is not stored yet':
       'الكمرات بتمشي بين الأعمدة: الكمرة المرسومة لسه مش متخزنة',
   'No footing is designed yet. The depth, the steel and the pressure all come from the values listed above. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مفيش قاعدة متصممة لسه. العمق والحديد والضغط كله جاي من القيم اللي فوق. اكتبها والتصميم يظهر؛ وسمك الهامة في تاب ⁦INPUTS.⁩',
@@ -2554,7 +2582,7 @@ const Map<String, String> _ar = {
   'Not entered: {0}. No footing is designed while anything here is missing: the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم وهي ناقصة: العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
   'the bearing pressure from the soil report': 'قدرة التحمل من تقرير الجسات',
   'The storey height is entered as {0} m: it has to be a number above zero for the stair to be laid out':
-      'ارتفاع الدور مكتوب ⁦{0}⁩ م: لازم يكون رقم أكبر من صفر عشان السلم يتوزّع',
+      'ارتفاع الدور مكتوب ⁦{0}⁩ م: لازم يكون رقم أكبر من صفر عشان السلم يتوزع',
   'the concrete grade f_cu': 'رتبة الخرسانة ⁦fcu⁩',
   'the steel grade f_y': 'رتبة الحديد ⁦fy⁩',
   'the dead to live load ratio, from the loads screen':
@@ -3691,9 +3719,9 @@ const Map<String, String> _ar = {
   'Name': 'الاسم',
   'Walls': 'الحوائط',
   'a wall takes a share of the storey force only when the project declares it part of the resisting system, and then by its own stiffness - bending and shear - beside the columns\'. The model carries no material for a wall, so a wall that is not declared is in the building and not in the analysis, and the frame carries the whole force':
-      'الحايطة ما تاخدش نصيب من قوة الدور غير لما المشروع يعلنها جزء من نظام المقاومة، وساعتها بتاخده بجساءتها هي — انحناء وقص — جنب الأعمدة. الموديل مش شايل مادة لأي حايطة، فالحايطة اللي مش معلَّنة موجودة في المبنى ومش في التحليل، والإطار بياخد القوة كلها',
+      'الحايطة ما تاخدش نصيب من قوة الدور غير لما المشروع يعلنها جزء من نظام المقاومة، وساعتها بتاخده بجساءتها هي — انحناء وقص — جنب الأعمدة. الموديل مش شايل مادة لأي حايطة، فالحايطة اللي مش معلنة موجودة في المبنى ومش في التحليل، والإطار بياخد القوة كلها',
   'no wall is declared as part of the resisting system, so the storey force is distributed over the frame alone. A wall on the plan that is meant to resist has to be declared, and it then takes its share by its stiffness':
-      'مفيش حوائط مقاومة معلَّمة — التوزيع على الإطار بس. أي حايطة على المسقط المفروض تقاوم لازم تتعلَّم، وساعتها بتاخد نصيبها بجساءتها',
+      'مفيش حوائط مقاومة معلمة — التوزيع على الإطار بس. أي حايطة على المسقط المفروض تقاوم لازم تتعلم، وساعتها بتاخد نصيبها بجساءتها',
   'qU': 'قوة القص',
   'Exposure class': 'فئة التعرض',
   'Fire rating': 'مقاومة الحريق',
@@ -4911,7 +4939,7 @@ const Map<String, String> _ar = {
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   '{0} of these items are printed in the clause and not transcribed yet.':
-      '{0} من البنود دي مطبوع في البند ومش متحوّل لسه.',
+      '{0} من البنود دي مطبوع في البند ومش متحول لسه.',
   'Adequate': 'كافية',
   '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش درجة يطبعها الكود: صفوف الحديد فيه 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش صف بينهم. غير الدرجة من مواد المشروع.',
   'Set it above, 6-8-2-1: Ductility.':
@@ -5666,7 +5694,7 @@ const Map<String, String> _ar = {
   'the design needs {0} mm and the limit you set is {1} mm: the design stops here':
       'التصميم محتاج {0} مم والسقف اللي انت حددته {1} مم: التصميم بيقف هنا',
   'the exposure section (the cover is read from Table 4-13 through it, and the app does not choose one)':
-      'فئة التعرض (الغطا بيتقرا من جدول ⁦4-13⁩ عن طريقها، والتطبيق مابيختارش واحدة)',
+      'فئة التعرض — الغطا بيتقرا من جدول ⁦4-13⁩ عن طريقها، والتطبيق مابيختارش واحدة',
   'the section you entered is not a number: it was not used, and the row is built at {0} mm instead. Enter the section you want, or clear it': 'المقاس اللي كتبته مش رقم: ماتستعملش، والصف اتبنى على {0} مم بدله. اكتب المقاس اللي انت عايزه، أو امسح الخانة',
   'the section you entered is {0} mm and the limit you set is {1} mm: it is used as typed, every check is made on it, and it is above the architectural maximum':
       'المقطع اللي كتبته {0} مم والسقف اللي انت حددته {1} مم: بيتاخد زي ما هو، وكل الفحوص بتتعمل عليه، وهو فوق الحد المعماري',
@@ -5831,7 +5859,7 @@ const Map<String, String> _ar = {
   // Arabic, because a sentence that explains what a number is not cannot be
   // printed in a language the engineer does not read.
   ' (secondary copy: the 119/2008 text held here came from two web sources, not the official gazette)':
-      ' (نسخة ثانوية: نص 119/2008 اللي عندنا جاي من مصدرين على النت، مش من الجريدة الرسمية)',
+      ' — نسخة ثانوية: نص 119/2008 اللي عندنا جاي من مصدرين على النت، مش من الجريدة الرسمية',
   '{0}{1}. Not the approved basis: ECP 203-2025 has no stair clause. The value set against it is this app\'s arithmetic, not a number read from a clause.':
       '{0}{1}. مش الأساس المعتمد: الكود المصري 203-2025 مافيهوش بند للسلم. والقيمة اللي بتتقارن بيه دي حساب التطبيق، مش رقم مقروء من بند.',
   'Practice (2R + T), no code clause': 'العارف \u2066(2R + T)\u2069، مفيش بند',
@@ -6123,7 +6151,7 @@ const Map<String, String> _ar = {
   'How far the first flight starts below the floor. 0 means no drop: the flight starts at floor level, and the screen says so in words rather than passing a zero as if it were measured. With a drop, the bottom bars turn down into it and their anchorage is vertical, measured from the face of the beam at the drop.': 'القلبة الأولى بتبدأ قد إيه تحت الأرضية. و0 يعني مفيش هبوط: القلبة بتبدأ عند منسوب الأرضية، والشاشة بتقول كده بالكلام بدل ما تعدي صفر كأنه مقيس. ومع الهبوط، حديد السفلي بيتني لتحت جواه وتثبيته رأسي، بيتقاس من وش الكمرة عند الهبوط.',
   'Clear storey height hu': 'الارتفاع الصافي للدور ⁦hu⁩',
   'SEISMIC MINIMUM, 6-8-3-3': 'الحد الأدنى الزلزالي، 6-8-3-3',
-  'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.': 'قطر السيخ ومسافات الحديد الموزع. البند بيحدد حد أدنى وحد أقصى للاتنين (السيخ 10 مم على الأقل، والمسافة 200 مم على الأكثر)، ونسبة الحديد مش بتحدد ولا واحد فيهم. والخانة الفاضية تفضل فاضية والصف يقول محتاج إيه.',
+  'The bar diameter and the spacing of the distributed steel. The clause puts a floor and a cap on both (bar at least 10 mm, spacing at most 200 mm), and a steel percentage fixes neither. A blank field stays blank and the row says what it needs.': 'قطر السيخ ومسافات الحديد الموزع. البند بيحدد حد أدنى وحد أقصى للاتنين — السيخ 10 مم على الأقل، والمسافة 200 مم على الأكثر —، ونسبة الحديد مش بتحدد ولا واحد فيهم. والخانة الفاضية تفضل فاضية والصف يقول محتاج إيه.',
   'vertical bar': 'سيخ رأسي',
   'vertical spacing': 'مسافات رأسية',
   'horizontal bar': 'سيخ أفقي',
@@ -6633,7 +6661,7 @@ const Map<String, String> _ar = {
   '{0} not applicable': 'مش منطبق \u2066{0}\u2069',
   '{0} not checked': 'مش مفحوص \u2066{0}\u2069',
   '{0} silent': 'ساكت \u2066{0}\u2069',
-  '{0} passed': 'عدّى \u2066{0}\u2069',
+  '{0} passed': 'عدى \u2066{0}\u2069',
   '{0} rows in all': '\u2066{0}\u2069 صف في الإجمالي',
   'worst first': 'الأخطر الأول',
   // The same sentence doc_l10n carries, in the app's own map: the source line
@@ -6813,7 +6841,7 @@ const Map<String, String> _ar = {
   'the limit {0}': 'الحد {0}',
   'no exposure section is defined: the cover is read from table 4-13 '
           'through it, and the app does not choose one':
-      'مفيش فئة تعرض معرّفة: الغطا بيتقرأ من جدول ⁦4-13⁩ عن طريقها، والتطبيق مايختارش واحدة بنفسه',
+      'مفيش فئة تعرض معرفة: الغطا بيتقرأ من جدول ⁦4-13⁩ عن طريقها، والتطبيق مايختارش واحدة بنفسه',
   'Choose the section': 'اختار فئة التعرض',
   'the design does not run until they are entered':
       'والتصميم مش هيشتغل قبل ما تدخلهم',
@@ -7037,10 +7065,10 @@ const Map<String, String> _ar = {
   'close to {0} ({1} m) - {2} m out': 'قريبة من {0} ({1} م) - الفرق {2} م',
   'to draw a wall: + then Wall, then drag on the sheet': 'عشان ترسم حيطة: دوس + وبعدين حيطة، وبعدين اسحب على اللوحة',
   'Pick the pen up: drag on the sheet to draw a wall': 'ارفع القلم: اسحب على اللوحة عشان ترسم حيطة',
-  'Pen is up: tap to put it down': 'القلم مرفوع: دوس عشان تنزّله',
+  'Pen is up: tap to put it down': 'القلم مرفوع: دوس عشان تنزله',
   'Wall: drag on the sheet': 'حيطة: اسحب على اللوحة',
   'One strip of the panel: the thickness and the two spans as the fields hold them, and no bar the engine has not designed': 'شريحة من البلاطة: السماكة والبحرين زي ما الحقول شايلاهم، ومفيش سيخ لأن المحرك ماشتغلش',
-  'Eraser is up: tap to put it down': 'الممحاة مرفوعة: دوس عشان تنزّلها',
+  'Eraser is up: tap to put it down': 'الممحاة مرفوعة: دوس عشان تنزلها',
   'Pick the eraser up: tap a wall or a piece to delete it': 'ارفع الممحاة: دوس على حيطة أو قطعة عشان تشيلها',
   'Copy it, then tap where it goes': 'انسخها، وبعدين دوس فين تروح',
   'tap where the copy goes': 'دوس فين النسخة تروح',
@@ -7144,7 +7172,7 @@ const Map<String, String> _ar = {
   'Rev': 'الإصدار',
   'Date': 'التاريخ',
   'NOTES': 'ملاحظات',
-  'HOW EACH NUMBER WAS MADE': 'إزاي كل رقم اتكوّن',
+  'HOW EACH NUMBER WAS MADE': 'إزاي كل رقم اتكون',
   'page visited, text not copied': 'الصفحة اتزارت والنص مش منقول',
   'every step the run took, with the clause and the page behind it': 'كل خطوة المشوار عملها، وجنبها البند والصفحة',
   'BAR SCHEDULE': 'جدول حديد التسليح',
@@ -7513,7 +7541,7 @@ const Map<String, String> _ar = {
           '{4} not checked · {5} silent · {6} passed · {7} rows in all':
       'فشل \u2066{0}\u2069 · مش محسوب \u2066{1}\u2069 · مراجعة \u2066{2}\u2069 · '
           'مش منطبق \u2066{3}\u2069 · مش مفحوص \u2066{4}\u2069 · '
-          'ساكت \u2066{5}\u2069 · عدّى \u2066{6}\u2069 · '
+          'ساكت \u2066{5}\u2069 · عدى \u2066{6}\u2069 · '
           '\u2066{7}\u2069 صف في الإجمالي',
   '{0} rows, the ones that failed first': '{0} صف، الأخطر الأول',
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
@@ -7635,7 +7663,7 @@ const Map<String, String> _ar = {
   'the ductility level and the joint capacities the column design does not hand out':
       'مستوى المطاولة وقدرات الوصلة: تصميم الأعمدة مش بيطلعهم',
   'the joints are checked on the portal frame page: the board does not run a frame, and this project holds no stored joint result':
-      'الوصلات بتتفحص على صفحة الإطار البوابي: اللوحة مش بتشغّل إطار، والمشروع ده مش مسجل عنده نتيجة وصلات',
+      'الوصلات بتتفحص على صفحة الإطار البوابي: اللوحة مش بتشغل إطار، والمشروع ده مش مسجل عنده نتيجة وصلات',
   'no stair is on the plan': 'مفيش سلم على المسقط',
   'the pile cap inputs: no cap is entered': 'مدخلات القاعدة الخازوقية: مفيش قاعدة مدخلة',
   'Clear spacing': 'التباعد الصافي بين الأسياخ',
@@ -7694,9 +7722,9 @@ const Map<String, String> _ar = {
   'the combined footing is designed from the soil report and the grades: until they are entered there is no footing, and none is drawn':
       'القاعدة المشتركة بتتصمم من تقرير التربة والرتب: لحد ما يدخلوا مفيش قاعدة، ومفيش حاجة بتترسم',
   'The design returned nothing':
-      'التصميم مارجّعش حاجة',
+      'التصميم مارجعش حاجة',
   'the input is complete and the engine returned no design':
-      'المدخلات كاملة والمحرك مارجّعش تصميم',
+      'المدخلات كاملة والمحرك مارجعش تصميم',
   'The bearing pressure, maximum':
       'ضغط التربة، الأقصى',
   'The bearing pressure, minimum':
@@ -7729,7 +7757,7 @@ const Map<String, String> _ar = {
   '{0} of {1} joint rows fail':
       '{0} من {1} صف وصلة راسب',
   'the stored joint result is older than the project: the portal frame page has not run since the last change':
-      'نتيجة الوصلات المخزّنة أقدم من المشروع: صفحة الإطار البوابي مشتغلتش بعد آخر تعديل',
+      'نتيجة الوصلات المخزنة أقدم من المشروع: صفحة الإطار البوابي مشتغلتش بعد آخر تعديل',
   'Ribbed spans': 'البلاطات المضلعة',
   'the panel {0} is designed on the effective span {1} m, {2}':
       'البلاطة {0} متصممة على البحر الفعال {1} م، {2}',
@@ -7759,8 +7787,7 @@ const Map<String, String> _ar = {
   // They reach the screen through tr(), and without an entry here they printed
   // in English on an Arabic page - the sentence that tells him which field to
   // fill was the one sentence he could not read.
-  'the allowable bearing pressure is not entered: it is read from the soil '
-          'report, and no indicative table is filled in for it':
+  'the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it':
       'ضغط التحميل المسموح للتربة مش مدخل: بيتقرا من تقرير التربة، ومفيش جدول '
           'استرشادي متسجل بيه',
   'the founding depth is not entered: it is the overburden the net pressure '
@@ -7915,9 +7942,9 @@ const Map<String, String> _ar = {
       'مقاومة البحر كنسبة من أكبر مقاومة عند الوش',
   'the line is {0} cm and the least is 5 cm': 'الخط كان {0} سم، والحد الأدنى 5 سم',
   'The frame joints, the clauses of 6-8-2': 'وصلات الإطار، ودي بنود 6-8-2',
-  'the frame page, which designs the frame and its joints': 'صفحة الإطار، اللي بتصمّم الإطار ووصلاته',
+  'the frame page, which designs the frame and its joints': 'صفحة الإطار، اللي بتصمم الإطار ووصلاته',
   'the frame has not been designed on its page, and its joint rows are made there': 'الإطار ماتصممش على صفحته، وصفوف وصلاته بتتعمل هناك',
-  'the frame has changed since its joints were checked: rows kept from the frame it was would describe a frame that is not this one, so they are not printed': 'الإطار اتغيّر بعد ما وصلاته اتفحصت، والصفوف اللي محفوظة من الإطار القديم هتوصف إطار مش ده، فمش بنطبعها',
+  'the frame has changed since its joints were checked: rows kept from the frame it was would describe a frame that is not this one, so they are not printed': 'الإطار اتغير بعد ما وصلاته اتفحصت، والصفوف اللي محفوظة من الإطار القديم هتوصف إطار مش ده، فمش بنطبعها',
   'Longitudinal steel against the spacing ceiling, 6-4-7 item ب': 'الحديد الطولي مقابل حد المسافات، 6-4-7 بند ب',
   'the storey forces sum to the base shear: the analysis closes': 'قوى الأدوار بتجمع على قاعدة القص، والتحليل مقفول',
   'the storey forces do not sum to the base shear: every number carried from this run is suspect': 'قوى الأدوار مش بتجمع على قاعدة القص، وكل رقم جاي من التحليل ده مش مضمون',
@@ -7953,7 +7980,7 @@ const Map<String, String> _ar = {
   'sheets': 'ورقة',
   'numbers': 'رقم',
   'No project is open, so there is no cover: a cover sheet with no project name is not handed over':
-      'مفيش مشروع مفتوح، فمفيش غلاف: ورقة غلاف بلا اسم مشروع مابتتسلّمش',
+      'مفيش مشروع مفتوح، فمفيش غلاف: ورقة غلاف بلا اسم مشروع مابتتسلمش',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
   'Every span is drawn from its own length and its line design. The pile layout and one cap detail per cap size come from the caps the engine designed. The stair, the footings and their schedule, the columns, the beam sheet and the pile caps are exported with this set. The wall and the slab plates are not drawn on this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. مخطط الخوازيق وتفصيلة قاعدة لكل مقاس بتيجي من القواعد اللي المحرك صممها. السلم والقواعد وجدولها والأعمدة ولوحة الكمرات وقواعد الخوازيق بتتصدر مع الطقم ده. لوحات الحوائط والبلاطات لسه مش بترسم على الصفحة دي.',
@@ -8191,7 +8218,7 @@ const Map<String, String> _ar = {
   'concentrated, both ends': 'مركز، على النهايتين',
   'Lf, the clear distance between horizontal supports': 'المسافة الصافية بين الركائز الأفقية ⁦Lf⁩',
   'k from Eq 6-56': 'المعامل k من معادلة 6-56',
-  'the support case (1 = more than one horizontal support, 2 = a single one)': 'حالة الركيزة (1 = أكثر من ركيزة أفقية، 2 = ركيزة واحدة)',
+  'the support case (1 = more than one horizontal support, 2 = a single one)': 'حالة الركيزة — 1 = أكثر من ركيزة أفقية، 2 = ركيزة واحدة',
   'the bracing class (1 = restrained at both ends, 2 = free to rotate)': 'فئة التقييد (1 = مقيد من الطرفين، 2 = حر الدوران)',
   'field missing': 'ناقص حقل',
   'the slenderness ratio against the limit the table gives this restraint': 'نسبة النحافة مقابل الحد اللي الجدول بيديه للتقييد ده',
@@ -8613,7 +8640,7 @@ const Map<String, String> _ar = {
   'the stirrups carry the shear, at the spacing above': 'الكانات شايلة القص، على التباعد اللي فوق',
   'the bars in a layer against the legs': 'الأسياخ في الطبقة مقابل الأرجل',
   'legs': 'أذرع',
-  'more bars than legs is a detailing decision: raise the legs, or accept the bars between them': 'أسياخ أكتر من الأرجل قرار تفصيل: زوّد الأرجل، أو اقبل الأسياخ بينها',
+  'more bars than legs is a detailing decision: raise the legs, or accept the bars between them': 'أسياخ أكتر من الأرجل قرار تفصيل: زود الأرجل، أو اقبل الأسياخ بينها',
   'the legs take the bars of one layer': 'الأرجل شايلة أسياخ الطبقة',
   'The drawing': 'الرسمة',
   'the section the numbers above belong to, with its dimensions on it': 'المقطع اللي الأرقام اللي فوق بتاعته، ومقاساته مرسومة عليه',  'Your own average, if you want one': 'متوسطك إنت، لو عايز واحد',
@@ -8716,13 +8743,13 @@ const Map<String, String> _ar = {
   'Why not the others': 'ليه مش التانيين',
   'the frame analysis did not reach them: {0}': 'تحليل الإطار ماأوصلهومش: {0}',
   'The bracing in {0} is stated braced, and the five conditions of cl 6-4-2 (p.6-41) are not confirmed: a direction is not read as braced until they are. Confirm them on the columns page, or state the factor by hand.':
-      'التقييد في {0} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكّدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
+      'التقييد في {0} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
   'The bracing in {0} and {1} is stated braced, and the five conditions of cl 6-4-2 (p.6-41) are not confirmed: a direction is not read as braced until they are. Confirm them on the columns page, or state the factor by hand.':
-      'التقييد في {0} و{1} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكّدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
+      'التقييد في {0} و{1} متقال مربوط، وشروط البند \u20666-4-2\u2069 الخمسة (ص.\u20666-41\u2069) مش متأكدة: الاتجاه مابيتقريش مربوط قبل ما تتأكد. أكدهم في صفحة الأعمدة، أو اكتب المعامل بيدك.',
   'braced in {0}: the five conditions of cl 6-4-2, p.6-41 are not confirmed, so the direction is not read as braced - confirm them on the columns page':
-      'مربوط في {0}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فالاتجاه مابيتقريش مربوط — أكّدهم في صفحة الأعمدة',
+      'مربوط في {0}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فالاتجاه مابيتقريش مربوط — أكدهم في صفحة الأعمدة',
   'braced in {0} and {1}: the five conditions of cl 6-4-2, p.6-41 are not confirmed, so neither direction is read as braced - confirm them on the columns page':
-      'مربوط في {0} و{1}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فمفيش اتجاه بيتقري مربوط — أكّدهم في صفحة الأعمدة',
+      'مربوط في {0} و{1}: شروط البند \u20666-4-2\u2069 الخمسة، ص.\u20666-41\u2069، مش متأكدة، فمفيش اتجاه بيتقري مربوط — أكدهم في صفحة الأعمدة',
   'the water level is not entered, so the recommendation says nothing about dewatering':
       'منسوب المياه مش مدخل، فالتوصية مابتقولش حاجة عن النزح',
   'the area checks (the raft and the combined footing) need the total service load, which this page does not ask for: the recommendation reads the ground alone':
@@ -8734,8 +8761,8 @@ const Map<String, String> _ar = {
   'Open the site page from the sidebar and pick the governorate and the city, or read the place from the device: the wind speed, the exposure and the seismic zone are read from there and from nothing else.': 'افتح صفحة الموقع من القايمة واختار المحافظة والمدينة، أو اقرا المكان من الجهاز: سرعة الرياح وفئة التعرض والمنطقة الزلزالية بتتقرا من هناك ومش من أي حاجة تانية.',
   'Step: open a design page and enter its inputs': 'الخطوة: افتح صفحة تصميم وأدخل مدخلاتها',
   'loads screen': 'شاشة الأحمال',
-  '{0} of {1} rows do not pass': '{0} من {1} صف مش عدّيين',
-  '{0} rows, every one of them a pass': '{0} صف، كلهم عدّوا',
+  '{0} of {1} rows do not pass': '{0} من {1} صف مش عديين',
+  '{0} rows, every one of them a pass': '{0} صف، كلهم عدوا',
   'no row is computed for this beam': 'مفيش صف محسوب للكمرة دي',
   'cover card': 'كارت الغطا',
   'the slab design card': 'كارت تصميم البلاطة',
@@ -8753,7 +8780,7 @@ const Map<String, String> _ar = {
       'ترخيم البلاطة دي مش محسوب: قاعدة البحر/السمك في جدول (4-10)، بند 4-3-1-3-1، بتعفيها فالكود مابيطلبش حساب',
   // four keys other screens translate and the map did not carry
   'This beam': 'الكمرة دي',
-  'All checks pass': 'كل الفحوصات عدّت',
+  'All checks pass': 'كل الفحوصات عدت',
   'rows not passing': 'صفوف مش عادية',
   'the footings are not computed': 'القواعد مش محسوبة',
 
@@ -9046,7 +9073,7 @@ bool isFormula(String s) =>
 /// Every key [tr] was handed that the dictionary does not hold.
 ///
 /// Recorded inside [tr] and nowhere else, because that is the one place every
-/// request passes through. A guard that reads call sites sees `tr('literal')`
+/// request passes through. A guard that reads call sites sees `tr(<a literal>)`
 /// and is blind to `tr(variable)` and to a sentence printed without `tr` at
 /// all - which is how nineteen English sentences reached the reports page while
 /// the guard reported three.

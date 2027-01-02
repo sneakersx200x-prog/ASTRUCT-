@@ -69,7 +69,7 @@ class TopBar extends StatelessWidget {
     // which is the same defect one step over.
     final Widget reportBtn = _IconBtn(
       icon: Icons.bug_report_outlined,
-      tooltip: context.tr('Report a defect', 'بلّغ عن عيب'),
+      tooltip: context.tr('Report a defect', 'بلغ عن عيب'),
       // The keyboard is over the sheet the moment he taps the note, so the
       // sheet is lifted by the inset it reports: a note field under the
       // keyboard is a field he types into blind.

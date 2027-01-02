@@ -1444,7 +1444,7 @@ class PlateBridge {
       return BridgeResult(refusals: <String>[
         language == PlateLanguage.arabic
             ? 'المشروع مفتوح بلا اسم، فمفيش غلاف: ورقة غلاف بلا اسم مشروع '
-                  'مابتتسلّمش'
+                  'مابتتسلمش'
             : 'The open project has no name, so there is no cover: a cover '
                   'sheet with no project name is not handed over',
       ]);
@@ -1531,7 +1531,7 @@ class PlateBridge {
     final String tally = drawn.isEmpty
         ? (language == PlateLanguage.arabic
               ? '\u2066$plateCount\u2069 لوحة في الريجستر. عدد لوحات هذه النسخة مش موصل '
-                  'للفهرس، فالفهرس مايعدّهاش.'
+                  'للفهرس، فالفهرس مايعدهاش.'
               : '$plateCount plates in the register. The sheets this issue '
                   'carries were not handed to the index, so it does not count '
                   'them.')
