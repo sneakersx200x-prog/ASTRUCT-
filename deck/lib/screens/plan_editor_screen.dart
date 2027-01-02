@@ -591,6 +591,33 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// A distance he measured between two points is written to the project, so it
+  /// is still on the sheet after the tool goes away and after the project is
+  /// closed and opened. A reading that dies with the tool is not a measurement
+  /// he can show anyone.
+  void _measureDone(Offset a, Offset b) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = measureRows(p);
+    _remember(rows, module: kPlanModule, key: kMeasureRowsKey);
+    app.writeValue(
+      kPlanModule,
+      kMeasureRowsKey,
+      <Map<String, dynamic>>[
+        ...rows,
+        <String, dynamic>{
+          'id': 'M${rows.length + 1}',
+          'ax': double.parse(a.dx.toStringAsFixed(3)),
+          'ay': double.parse(a.dy.toStringAsFixed(3)),
+          'bx': double.parse(b.dx.toStringAsFixed(3)),
+          'by': double.parse(b.dy.toStringAsFixed(3)),
+        },
+      ],
+    );
+    setState(() {});
+  }
+
   /// A piece of furniture, where he tapped.
   void _placeItem(Offset at) {
     final String? kind = _itemTool;
@@ -2249,6 +2276,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       _selectedMember = null;
     }),
     measuring: _measuring,
+    measures: PlanMeasure.of(context.app.project),
+    onMeasured: _measureDone,
     angleMode: _angleMode,
     cutMode: _trimming || _extending,
     onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),

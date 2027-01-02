@@ -234,6 +234,54 @@ List<Map<String, dynamic>> itemRows(Project? p) {
   ];
 }
 
+/// The distance measurements he put on the sheet.
+///
+/// A measurement used to be a reading that died with the tool: two taps and a
+/// number, and the sheet forgot it the moment the tool went away. He asked for
+/// the distance between two points to stay on the drawing, so it is a row now,
+/// in the project like a wall or a chair.
+const String kMeasureRowsKey = 'measures';
+
+List<Map<String, dynamic>> measureRows(Project? p) {
+  final Object? raw = p?.modules[kPlanModule]?[kMeasureRowsKey];
+  if (raw is! List) return <Map<String, dynamic>>[];
+  return <Map<String, dynamic>>[
+    for (final Object? r in raw)
+      if (r is Map) Map<String, dynamic>.from(r),
+  ];
+}
+
+/// One saved measurement: the two points in metres, which is what the painter
+/// draws and what the number on the sheet says.
+class PlanMeasure {
+  const PlanMeasure(this.a, this.b);
+
+  final Offset a;
+  final Offset b;
+
+  double get lengthM => (b - a).distance;
+
+  /// The rows read back as points. A row without both ends is skipped: a
+  /// measurement in an invented place is worse than one that is missing.
+  static List<PlanMeasure> of(Project? p) {
+    final List<PlanMeasure> out = <PlanMeasure>[];
+    for (final Map<String, dynamic> r in measureRows(p)) {
+      final double ax = _num(r['ax']), ay = _num(r['ay']);
+      final double bx = _num(r['bx']), by = _num(r['by']);
+      if (ax.isNaN || ay.isNaN || bx.isNaN || by.isNaN) continue;
+      out.add(PlanMeasure(Offset(ax, ay), Offset(bx, by)));
+    }
+    return out;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanMeasure && other.a == a && other.b == b;
+
+  @override
+  int get hashCode => Object.hash(a, b);
+}
+
 PlanSource planSourceOf(Project? p) {
   final List<Map<String, dynamic>> rows = wallRows(p);
   final List<PlanWall> walls = <PlanWall>[];

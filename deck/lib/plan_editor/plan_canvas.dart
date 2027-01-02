@@ -20,7 +20,7 @@
 import '../engine/design/model/member_keys.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show mapEquals, setEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 
 import '../engine/design/model/building_model.dart';
@@ -177,6 +177,8 @@ class PlanCanvas extends StatefulWidget {
     this.selectedItemId,
     this.overlappingItems = const <String>{},
     this.measuring = false,
+    this.measures = const <PlanMeasure>[],
+    this.onMeasured,
     this.angleMode = false,
     this.showDimensions = true,
     this.settings = const SnapSettings(),
@@ -393,6 +395,14 @@ class PlanCanvas extends StatefulWidget {
   /// measures between them, and a third starts again. A measurement is a
   /// reading, not an element, and it never becomes a row.
   final bool measuring;
+
+  /// The measurements already on the sheet, in metres. A measurement he takes
+  /// is written to the project and drawn from here, so it is still on the
+  /// drawing after the tool goes away and after the project is reopened.
+  final List<PlanMeasure> measures;
+
+  /// The second point landed: the two points are a distance he wants kept.
+  final void Function(Offset a, Offset b)? onMeasured;
 
   /// True while the angle tool is out: a tap names a wall, a second tap names
   /// another, and the angle between their two directions is read out. It is the
@@ -1130,6 +1140,19 @@ class PlanCanvasState extends State<PlanCanvas> {
           _mB = _hit!.point;
         }
       });
+      final Offset? a = _mA, b = _mB;
+      if (a != null && b != null) {
+        // The second point closes the measurement, and it is kept: he asked for
+        // the distance to stay on the sheet. The live pair is cleared at once -
+        // the saved row is drawn from the same two points, so nothing moves and
+        // the next tap starts a new measurement instead of measuring a third
+        // point off the one he just took.
+        widget.onMeasured?.call(a, b);
+        setState(() {
+          _mA = null;
+          _mB = null;
+        });
+      }
       return;
     }
     // The double tap: the one gesture that picks the pen up and puts it down.
@@ -1522,6 +1545,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               overlappingItems: widget.overlappingItems,
               measureA: _mA,
               measureB: _mB,
+              measures: widget.measures,
               angleA: _angA,
               angleB: _angB,
               showDimensions: widget.showDimensions,
@@ -1643,6 +1667,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.overlappingItems = const <String>{},
     this.measureA,
     this.measureB,
+    this.measures = const <PlanMeasure>[],
     this.angleA,
     this.angleB,
     this.showDimensions = true,
@@ -1716,6 +1741,7 @@ class PlanCanvasPainter extends CustomPainter {
   final Set<String> overlappingItems;
   final Offset? measureA;
   final Offset? measureB;
+  final List<PlanMeasure> measures;
   final String? angleA;
   final String? angleB;
   final bool showDimensions;
@@ -1850,6 +1876,7 @@ class PlanCanvasPainter extends CustomPainter {
       _balloonList(canvas, size);
     }
     _measure(canvas, size);
+    _savedMeasures(canvas, size);
     _angleRead(canvas);
     _pending(canvas);
     _movingEnd(canvas);
@@ -3067,15 +3094,29 @@ class PlanCanvasPainter extends CustomPainter {
 
   void _measure(Canvas canvas, Size size) {
     final Offset? a = measureA;
-    final Offset? b = measureB;
     if (a == null) return;
     final Offset as = view.toScreen(a);
+    canvas.drawCircle(as, 5, Paint()..color = t.green);
+    final Offset? b = measureB;
+    if (b == null) return;
+    _drawMeasure(canvas, size, a, b);
+  }
+
+  /// Every measurement the project holds, drawn exactly like the live one, so
+  /// a distance he took yesterday reads the same as one he is taking now.
+  void _savedMeasures(Canvas canvas, Size size) {
+    for (final PlanMeasure m in measures) {
+      _drawMeasure(canvas, size, m.a, m.b);
+    }
+  }
+
+  void _drawMeasure(Canvas canvas, Size size, Offset a, Offset b) {
+    final Offset as = view.toScreen(a);
+    final Offset bs = view.toScreen(b);
     final Paint mark = Paint()
       ..color = t.green
       ..strokeWidth = 1.6;
     canvas.drawCircle(as, 5, Paint()..color = t.green);
-    if (b == null) return;
-    final Offset bs = view.toScreen(b);
     canvas.drawCircle(bs, 5, Paint()..color = t.green);
     _dashed(canvas, as, bs, mark);
     final Offset mid = (as + bs) / 2;
@@ -3398,6 +3439,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.showDimensions != showDimensions ||
       old.measureA != measureA ||
       old.measureB != measureB ||
+      !listEquals(old.measures, measures) ||
       old.angleA != angleA ||
       old.angleB != angleB ||
       !setEquals(old.overlappingItems, overlappingItems) ||
