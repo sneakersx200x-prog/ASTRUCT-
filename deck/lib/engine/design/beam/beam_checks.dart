@@ -410,8 +410,25 @@ String beamNumber(double v) => v == v.roundToDouble()
     ? v.toStringAsFixed(0)
     : (v.abs() < 1 ? v.toStringAsFixed(3) : v.toStringAsFixed(1));
 
+/// The rows that count against the member: every verdict but a pass and but
+/// NOT APPLICABLE.
+///
+/// A NOT APPLICABLE row is not a judgement on this member - the condition the
+/// check tests is not present, so the check never reached it. Counting it as a
+/// row that "does not pass" printed a beam as failing four rows when two of the
+/// four were rows that do not apply: the card said «4 من 13 صف مش عدّيين» over a
+/// page whose only two non-passing rows were a review and a row never computed.
+/// The count and the rows are one set, and that set is the rows that carry a
+/// judgement. A row that is a gap (code silent, engine not checking) stays
+/// counted: a gap is news about the member, not an absence of a question.
+/// Whether a row counts against the member: every verdict but a pass and but
+/// NOT APPLICABLE. One predicate, so the page's card and the verification tab
+/// cannot count the same member two ways.
+bool beamRowCounts(CheckVerdict v) =>
+    v != CheckVerdict.pass && v != CheckVerdict.notApplicable;
+
 int beamRowsNotPassing(List<Check> rows) =>
-    rows.where((Check c) => c.verdict != CheckVerdict.pass).length;
+    rows.where((Check c) => beamRowCounts(c.verdict)).length;
 
 /// The member's verdict, computed from its rows and never stated beside them.
 ///

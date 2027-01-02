@@ -26,8 +26,15 @@ void main() {
 
     expect(inTheTab, isNotEmpty,
         reason: 'the tab lists no row for $name, so this test compares nothing');
+    // The tab counts a row against the member by the same predicate the page's
+    // card counts it by. The tab used to count every verdict that was not a
+    // pass, so a NOT APPLICABLE row - a check whose condition is not present,
+    // not a failure - was counted as one that did not pass, and the page said
+    // «4 من 13 صف مش عدّيين» over a member with two such rows. The two sides now
+    // read one rule; this test still compares them, and it compares them on the
+    // rows that carry a judgement.
     final int inTheTabNotPassing = inTheTab
-        .where((ElementCheck r) => r.check.verdict != CheckVerdict.pass)
+        .where((ElementCheck r) => beamRowCounts(r.check.verdict))
         .length;
     final int inTheTabCount = inTheTabNotPassing;
     expect(onThePage, inTheTabCount,
