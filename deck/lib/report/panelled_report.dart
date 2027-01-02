@@ -214,7 +214,7 @@ List<(String, String)> panelledReportRows(Project project, String lang) {
       docTr(lang, 'The slab steel, each way'),
       '${panelledSlabSteelMm2PerM.toStringAsFixed(0)} mm2/m · '
           '${docTr(lang, 'lecture 2 slide 19, practice')} · '
-          '${docTr(lang, '6-2-1-2-3 pp.6-6 to 6-7')}',
+          '6-2-1-2-3 pp.6-6 to 6-7',
     ),
     (
       docTr(lang, 'The line load on the beam'),

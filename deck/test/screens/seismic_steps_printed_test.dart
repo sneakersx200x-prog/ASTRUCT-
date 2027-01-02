@@ -18,7 +18,6 @@ import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
-import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -146,7 +145,7 @@ void main() {
 
     // The card, its count, and the steps themselves: a count without the rows
     // is a promise the reader cannot check.
-    expect(find.text('إزاي كل رقم اتكون'), findsOneWidget);
+    expect(find.text('إزاي كل رقم اتكوّن'), findsOneWidget);
     expect(find.text('${report.steps.length}'), findsWidgets);
 
     final List<String> missing = <String>[
@@ -193,7 +192,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(360, 2200));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('إزاي كل رقم اتكون'),
+      find.text('إزاي كل رقم اتكوّن'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
@@ -228,14 +227,14 @@ void main() {
     await tester.pumpWidget(_appEn(const SeismicScreen(initial: _stated)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text(tr('page visited, text not copied')),
+      find.text('page visited, text not copied'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     // The badge in English, and no Arabic left where the badge sits: an Arabic
     // badge on an English page is the same fault the other way round.
-    expect(find.text(tr('page visited, text not copied')), findsWidgets);
+    expect(find.text('page visited, text not copied'), findsWidgets);
     expect(find.textContaining('الصفحة اتزارت'), findsNothing);
     final RenderRepaintBoundary boundary =
         tester.renderObject<RenderRepaintBoundary>(

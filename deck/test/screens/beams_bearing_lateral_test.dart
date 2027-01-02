@@ -47,9 +47,9 @@ void main() {
     await _open(t, referenceProject(), ar: false);
 
     // The two names, on the card, in the reader's language.
-    expect(find.text(tr('Lateral stability')), findsOneWidget,
+    expect(find.text('Lateral stability'), findsOneWidget,
         reason: 'cl 6-3-1-7 is computed by the engine and must be on the page');
-    expect(find.text(tr('Bearing at the support')), findsOneWidget,
+    expect(find.text('Bearing at the support'), findsOneWidget,
         reason: 'cl 4-2-4-1 is computed by the engine and must be on the page');
     // And the numbers they were decided on, not only the names: a row with a
     // title and no number is a heading.
@@ -74,9 +74,9 @@ void main() {
     // Read from the dictionary, not typed here: the Arabic of a key is the
     // dictionary's, and a test that repeats the words it expects is a second
     // copy of the translation that drifts from the first.
-    expect(find.text(tr('Lateral stability')), findsOneWidget);
-    expect(find.text(tr('Bearing at the support')), findsOneWidget);
-    expect(find.textContaining(tr('Governing')), findsWidgets);
+    expect(find.text(translations['Lateral stability']!), findsOneWidget);
+    expect(find.text(translations['Bearing at the support']!), findsOneWidget);
+    expect(find.textContaining(translations['Governing']!), findsWidgets);
     expect(t.takeException(), isNull);
   });
 }

@@ -123,7 +123,8 @@ void main() {
     expect(find.text(tr('Not entered')), findsNothing,
         reason: 'a capacity the boreholes give is not a missing value');
     expect(
-      find.text(tr('from the q_all of the borehole layers: the lowest one at the founding level')),
+      find.text(tr('from the q_all of the borehole layers: the lowest one at '
+          'the founding level')),
       findsOneWidget,
       reason: 'the row says which number it printed and where it came from',
     );
@@ -183,7 +184,8 @@ void main() {
         reason: 'the number the design does not use is not printed as if it '
             'were the answer');
     expect(
-      find.text(tr('the layers decide this number: the typed capacity is not what the design uses')),
+      find.text(tr('the layers decide this number: the typed capacity is not '
+          'what the design uses')),
       findsOneWidget,
     );
   });

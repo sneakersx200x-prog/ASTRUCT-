@@ -17,6 +17,8 @@ import 'package:astruct/theme/app_theme.dart';
 /// The empty sheet's two sentences. Kept as constants so a test asks for the
 /// same words the page prints, and a key that goes missing fails here instead
 /// of quietly printing English on an Arabic screen.
+const String kNoRows = 'no rows yet: tap + and pick Wall, then drag on the sheet';
+const String kPenDown = 'the pen is down: drag on the sheet to draw a wall';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -84,7 +86,7 @@ void main() {
   // holds nothing is the screen that gets called broken.
   testWidgets('an empty sheet names the + that starts it', (WidgetTester t) async {
     await _open(t);
-    expect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')), findsOneWidget,
+    expect(find.text(tr(kNoRows)), findsOneWidget,
         reason: 'a new project must say how the first row is made');
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/plan_empty_sheet.png'));
@@ -95,8 +97,8 @@ void main() {
   testWidgets('the pen being down keeps a line on the sheet', (WidgetTester t) async {
     await _open(t);
     await _pen(t);
-    expect(find.text(tr('the pen is down: drag on the sheet to draw a wall')), findsOneWidget);
-    expect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')), findsNothing,
+    expect(find.text(tr(kPenDown)), findsOneWidget);
+    expect(find.text(tr(kNoRows)), findsNothing,
         reason: 'one line at a time: the pen-down sentence replaces the other');
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/plan_empty_sheet_pen_down.png'));
@@ -123,7 +125,7 @@ void main() {
     expect(p.dragFrom, isNotNull,
         reason: 'the painter must read the running drag, or the sheet is dead');
     expect(p.anchor, isNull, reason: 'no wall is committed yet');
-    expect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')), findsNothing,
+    expect(find.text(tr(kNoRows)), findsNothing,
         reason: 'the empty line steps aside while a wall is being drawn');
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/plan_drag_preview.png'));
@@ -150,8 +152,8 @@ void main() {
     await g.up();
     await t.pumpAndSettle();
     expect(planSourceOf(app.project).walls.length, 1);
-    expect(find.text(tr('no rows yet: tap + and pick Wall, then drag on the sheet')), findsNothing);
-    expect(find.text(tr('the pen is down: drag on the sheet to draw a wall')), findsNothing);
+    expect(find.text(tr(kNoRows)), findsNothing);
+    expect(find.text(tr(kPenDown)), findsNothing);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/plan_one_wall_drawn.png'));
   });

@@ -15,29 +15,29 @@ void main() {
   test('English counts one line and twenty-two lines', () {
     useLanguageForSession('en');
     expect(
-      arCount(1, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندا'),
+      arCount(1, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندًا'),
       '1 line',
     );
     expect(
-      arCount(22, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندا'),
+      arCount(22, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندًا'),
       '22 lines',
     );
     expect(
-      arCount(3, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندا'),
+      arCount(3, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندًا'),
       '3 lines',
     );
   });
 
   test('Arabic counts with its own four cases', () {
     useLanguageForSession('ar');
-    // ٣ بنود · ٢٢ بندا · ١١ بندا · ٢ بندان
+    // ٣ بنود · ٢٢ بندًا · ١١ بندًا · ٢ بندان
     expect(
-      arCount(3, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندا'),
+      arCount(3, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندًا'),
       contains('بنود'),
     );
     expect(
-      arCount(22, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندا'),
-      contains('بندا'),
+      arCount(22, en: 'line', one: 'بند', two: 'بندان', few: 'بنود', many: 'بندًا'),
+      contains('بندًا'),
     );
   });
 
