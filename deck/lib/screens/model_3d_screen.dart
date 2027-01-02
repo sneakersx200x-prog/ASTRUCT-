@@ -144,7 +144,10 @@ class _Model3DScreenState extends State<Model3DScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Text(
-              tr('computing the design - the answers arrive when it lands'),
+              tr(context.app.designFailed
+                  ? 'the design stopped - the reason is in the log; open the '
+                      'project again'
+                  : 'computing the design - the answers arrive when it lands'),
               style: ts(context, size: 12, color: t.muted),
             ),
           )

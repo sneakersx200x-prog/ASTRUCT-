@@ -19,9 +19,9 @@ import '../support/pump_app.dart';
 
 import 'package:astruct/data/reference_project.dart' show referenceProject;
 import 'package:astruct/engine/results/project_reading.dart' show readingRuns;
-import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
-import 'package:astruct/theme/app_theme.dart' show AppTheme;
+
+import '../support/pump_app.dart' show pumpAppShell;
 
 void main() {
   test('lib reads the project in app_state.dart and nowhere else', () {
@@ -66,11 +66,8 @@ void main() {
       webFonts: false,
       isAr: true,
       computeOffMain: true,
-    )
-      ..openProject(referenceProject(name: 'reference'))
-      ..navId = 'reports';
-    await pumpAppShell(tester, s);
-    await tester.pump();
+    )..openProject(referenceProject(name: 'reference'));
+    await pumpAppShell(tester, s, navId: 'reports');
     await tester.pump(const Duration(milliseconds: 50));
 
     for (final String screen in <String>['reports', 'footings', 'assistant']) {

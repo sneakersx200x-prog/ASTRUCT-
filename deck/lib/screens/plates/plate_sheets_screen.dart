@@ -500,14 +500,23 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     }
   }
 
-  /// The plan is built once per project, not on every frame: a design pass in
-  /// build is a page that stutters while the reader scrolls it.
+  /// The plan is built once per project state, and from the same rows the
+  /// header counts.
+  ///
+  /// It used to be built in `didChangeDependencies`, and the rows it needs were
+  /// built again by the header in the first `build`: the building's whole bar
+  /// schedule, twice, on the main isolate, before the page drew - 2,050 ms of
+  /// first frame on the reference project, measured on `70f3056`. One cache
+  /// keyed on the project's write stamp, and the schedule is built once.
   List<PlatePlanLine>? _plan;
+  int _planStamp = 0;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _plan ??= _planLines(context.app);
+  List<PlatePlanLine> _planFor(AppState app) {
+    final int stamp = app.valueRevision.value * 31 + app.revision.value;
+    if (_planStamp == stamp && _plan != null) return _plan!;
+    _planStamp = stamp;
+    _plan = _planLines(app);
+    return _plan!;
   }
 
   /// The plan's lines, straight off the model: the geometry a beam line has
@@ -516,7 +525,9 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
   List<PlatePlanLine> _planLines(AppState app) {
     final BuildingModel? model = app.model;
     if (model == null) return const <PlatePlanLine>[];
-    final List<BeamRow> rows = _rows(app, <String>[]);
+    // The header's cached rows, not a second pass: `_rows` builds the whole bar
+    // schedule, and this page asked for it twice per state.
+    final List<BeamRow> rows = _headerRows(app);
     final Map<String, String> sections = <String, String>{
       for (final BeamRow r in rows)
         r.mark: '${r.widthMm.toStringAsFixed(0)}x${r.depthMm.toStringAsFixed(0)}',
@@ -586,7 +597,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           // showed him a table of numbers, and a table is not a drawing of the
           // building. The same rows feed both, so the picture cannot say one
           // thing and the table another.
-          _PlatePlanCard(lines: _plan ?? const <PlatePlanLine>[], tokens: t),
+          _PlatePlanCard(lines: _planFor(context.app), tokens: t),
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,

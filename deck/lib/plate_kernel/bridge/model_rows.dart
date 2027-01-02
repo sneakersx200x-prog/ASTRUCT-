@@ -493,6 +493,14 @@ GeneralPlanInput? foundationPlanFromModel(
 /// a second caller that needs the same rows - with nothing to call. One row per
 /// span, its section from [designBeamLineWithLoads], and a line the design
 /// could not size keeps the engine's reason in [refusals].
+/// How many times the building's beam rows have been built.
+///
+/// The plates page built them twice per project state - once in
+/// `didChangeDependencies` for the plan, once in the first `build` for the
+/// header - which was 2,050 ms of first frame on the reference project. This
+/// counter is how a guard holds it at one.
+int beamRowsRuns = 0;
+
 List<BeamRow> beamRowsForModel(
   BuildingModel model, {
   List<String>? refusals,
@@ -507,6 +515,7 @@ List<BeamRow> beamRowsForModel(
   /// own answer and not a second vocabulary invented here.
   String Function(String key)? tr,
 }) {
+  beamRowsRuns++;
   final String Function(String key) say = tr ?? (String key) => key;
   // One design per line, computed once: the section and the bars come from the
   // same call, and the call is the one the bar-bending schedule makes - with the

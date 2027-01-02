@@ -274,6 +274,12 @@ const Map<String, String> _ar = {
           'بتطبع الرمز مش القيمة',
   'computing the design - the answers arrive when it lands':
       'بيحسب التصميم — الإجابات بتيجي لما يخلص',
+  'the design stopped - the reason is in the log; open the project again':
+      'التصميم وقف — السبب في السجل؛ افتح المشروع تاني',
+  'there is no design yet - design first, then the report':
+      'لسه مفيش تصميم، اعمل تصميم الأول وبعدين التقرير',
+  'the report did not come out - the reason is in the log':
+      'التقرير مطلعش — السبب في السجل',
 
   // Three sentences the census found by rendering the Arabic page: the pages
   // asked the dictionary through tr() and the dictionary had no entry, so each

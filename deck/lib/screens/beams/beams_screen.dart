@@ -169,6 +169,13 @@ class _BeamsScreenState extends State<BeamsScreen> {
       fy: grades.fy,
     );
     final bool computing = onFrame == null;
+    // A design that stopped is not a design on its way: the page says so
+    // instead of waiting for an answer that is not coming.
+    final bool stopped = computing && app.designFailed;
+    String waitingWord() => stopped
+        ? tr('the design stopped - the reason is in the log; open the project '
+            'again')
+        : tr('computing the design - the answers arrive when it lands');
     final BeamLineDesign? design = computing
         ? null
         : onFrame[line.name] ?? designBeamLineWithLoads(model, line);
@@ -200,10 +207,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
       drawingHeight: design == null ? 54 : 190,
       drawing: design == null
           ? Text(
-              computing
-                  ? tr('computing the design - the answers arrive when it '
-                      'lands')
-                  : refusal ?? tr('Not computed'),
+              computing ? waitingWord() : refusal ?? tr('Not computed'),
               textAlign: TextAlign.center,
               style: ts(context, size: 12.5, color: t.amber),
             )
@@ -254,10 +258,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
             builder: (BuildContext c) {
               if (design == null) {
                 return CheckRow(
-                  name: computing
-                      ? tr('computing the design - the answers arrive when it '
-                          'lands')
-                      : tr('Not computed'),
+                  name: computing ? waitingWord() : tr('Not computed'),
                   value: tr('no row is computed for this beam'),
                   verdict: CheckVerdict.notComputed.label(),
                 );

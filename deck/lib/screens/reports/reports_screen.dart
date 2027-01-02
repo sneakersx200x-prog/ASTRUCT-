@@ -223,10 +223,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
               // wearing a colour.
               Text(
                 designPending
-                    ? tr(
-                        'computing the design - the answers arrive when it '
-                        'lands',
-                      )
+                    ? context.app.designFailed
+                        ? tr(
+                            'the design stopped - the reason is in the log; '
+                            'open the project again',
+                          )
+                        : tr(
+                            'computing the design - the answers arrive when it '
+                            'lands',
+                          )
                     : anyMember
                     ? tr(
                         'A file written and not shared is still on the phone: '

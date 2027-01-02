@@ -95,6 +95,14 @@ jobs:
         if: always()
         run: python3 tool/reference_audit.py
 
+      # On 2 January 2027 the app carried 29 producers of plates, sheets and
+      # PDFs and 18 of them could not be reached from any screen. Every one was
+      # green in the suite, because a test calls the function it is about. This
+      # is the check that asks the other question: does the app call it. It
+      # needs no Flutter and takes about a second.
+      - name: every plate, sheet and PDF producer is reached or listed
+        run: python3 tool/caller_guard.py --check
+
       - name: a shot test that saves fixes the clock it saves with
         if: always()
         run: python3 tool/shot_clock_guard.py

@@ -19,7 +19,7 @@ import '../support/pump_app.dart';
 
 import 'package:astruct/data/reference_project.dart' show referenceProject;
 import 'package:astruct/engine/design/loads/beam_loads.dart'
-    show BeamLine, designBeamLineWithLoads;
+    show designBeamLineWithLoads;
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart' show lateralCasesOf;
@@ -29,9 +29,9 @@ import 'package:astruct/plate_kernel/bridge/reference_building.dart'
 import 'package:astruct/report/report_inputs.dart' show ReportInputs;
 import 'package:astruct/engine/design/misc/frame_beam_pass.dart'
     show beamDesignsRuns;
-import 'package:astruct/shell/app_shell.dart';
+import 'package:astruct/plate_kernel/bridge/model_rows.dart'
+    show beamRowsRuns;
 import 'package:astruct/state/app_state.dart';
-import 'package:astruct/theme/app_theme.dart';
 
 /// The functions that solve a building, and what each one costs.
 const List<String> _designs = <String>[
@@ -47,6 +47,8 @@ const List<String> _designs = <String>[
   'ribbedPanelsForModel',
   'ReportInputs.of',
   'lateralCasesOf',
+  'barRowsForModel',
+  'beamRowsForModel',
 ];
 
 /// What may stay inside a `build()`, with the number it costs and why.
@@ -142,7 +144,12 @@ String _bodyOf(String text, int paren) {
 
 void main() {
   test('every design called from build() is named with its number', () {
-    final RegExp build = RegExp(r'Widget build\(BuildContext [A-Za-z_]+\)');
+    // `build` is not the only place a frame runs: `didChangeDependencies` runs
+    // inside the frame too, and the plates page built the building's whole bar
+    // schedule there - a guard that read `build` alone called that tree clean.
+    final RegExp build = RegExp(
+      r'(Widget build\(BuildContext [A-Za-z_]+\)|void didChangeDependencies\(\))',
+    );
     final List<String> offenders = <String>[];
     final List<String> seen = <String>[];
     for (final FileSystemEntity f
@@ -159,6 +166,7 @@ void main() {
           if (reason == null) {
             offenders.add('${f.path}: $name is called inside build()');
           }
+          // ignore: unnecessary_statements
         }
       }
     }
@@ -217,6 +225,34 @@ void main() {
     }
   });
 
+  testWidgets('opening the plates page builds the beam rows once',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // The schedule is the building's, and it is not cheap: the page built it in
+    // `didChangeDependencies` for the plan and again in the first `build` for
+    // the header, twice per state, 2,050 ms of first frame on `70f3056`. A
+    // static scan cannot see the second call - it goes through a method - so
+    // this counts the build itself.
+    final int before = beamRowsRuns;
+    final AppState s = AppState(
+      webFonts: false,
+      isAr: true,
+      computeOffMain: true,
+    )..openProject(referenceProject(name: 'reference'));
+    await pumpAppShell(tester, s, navId: 'plates');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      beamRowsRuns - before,
+      1,
+      reason: 'the plates page built the beam rows '
+          '${beamRowsRuns - before} times for one open',
+    );
+    s.dispose();
+  });
+
   testWidgets('opening the beams page solves no frame on the main isolate',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 780);
@@ -230,11 +266,8 @@ void main() {
       webFonts: false,
       isAr: true,
       computeOffMain: true,
-    )
-      ..openProject(referenceProject(name: 'reference'))
-      ..navId = 'beams';
-    await pumpAppShell(tester, s);
-    await tester.pump();
+    )..openProject(referenceProject(name: 'reference'));
+    await pumpAppShell(tester, s, navId: 'beams');
     await tester.pump(const Duration(milliseconds: 50));
     expect(
       beamDesignsRuns - before,

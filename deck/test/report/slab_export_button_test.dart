@@ -42,8 +42,11 @@ void main() {
   // covered is the button's wiring of a successful save, and a flaky test would
   // be worse than this note.
 
-  testWidgets('a failure prints the step that stopped, not "something went '
-      'wrong"', (WidgetTester tester) async {
+  // The button prints a sentence the reader can act on. The engineering line
+  // ("The report stopped at: building the page. What the platform said: ...")
+  // is logged, not shown.
+  testWidgets('a failure prints a sentence, not the platform\'s line',
+      (WidgetTester tester) async {
     final Directory tmp = Directory.systemTemp.createTempSync('export');
     addTearDown(() => tmp.deleteSync(recursive: true));
     await tester.pumpWidget(_host(SlabExportButton(
@@ -55,10 +58,14 @@ void main() {
     )));
     await _tapAndWait(
       tester,
-      () => find.textContaining('stopped at').evaluate().isNotEmpty,
+      () => find
+          .textContaining('the report did not come out')
+          .evaluate()
+          .isNotEmpty,
     );
-    expect(find.textContaining('building the page'), findsOneWidget);
-    expect(find.textContaining('the engine refused the panel'), findsOneWidget);
+    expect(find.textContaining('the report did not come out'), findsOneWidget);
+    expect(find.textContaining('stopped at'), findsNothing);
+    expect(find.textContaining('the engine refused the panel'), findsNothing);
   });
 
   testWidgets('a disabled button makes nothing', (WidgetTester tester) async {

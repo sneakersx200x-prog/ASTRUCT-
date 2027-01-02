@@ -375,7 +375,12 @@ class _Opening extends StatelessWidget {
           Text(tr('Assistant'), style: ts(context, size: 18, weight: FontWeight.w700, color: t.text)),
           const SizedBox(height: 6),
           if (index.computing)
-            Text(tr('computing the design - the answers arrive when it lands'),
+            Text(
+                tr(context.app.designFailed
+                    ? 'the design stopped - the reason is in the log; open the '
+                        'project again'
+                    : 'computing the design - the answers arrive when it '
+                        'lands'),
                 style: ts(context, size: 12, color: t.muted))
           else
           Text(

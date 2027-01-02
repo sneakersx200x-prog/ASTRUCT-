@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/report/export_controller.dart';
 import 'package:astruct/report/report_action.dart';
+import 'package:astruct/report/set_report.dart' show SetReportEmpty;
 
 ExportController _controller({
   Future<ReportSaved> Function({
@@ -52,7 +53,11 @@ void main() {
     expect(c.message, isNull);
   });
 
-  test('a failure carries the step that stopped, not "something went wrong"',
+  // The reader gets a sentence he can act on, and the engineering line is
+  // logged instead of printed: `ReportFailure.toString` reads "The report
+  // stopped at: building the page. Path: ... What the platform said: ..." and
+  // it was shown under the button as if it were the answer.
+  test('a failure says what to do, and the technical line stays in the log',
       () async {
     final ExportController c = _controller(
       save: ({
@@ -64,9 +69,32 @@ void main() {
     );
     await c.run();
     expect(c.state, ExportState.failed);
-    expect(c.message, contains('building the page'));
-    expect(c.message, contains('the engine refused'));
+    expect(c.message, isNotNull);
+    expect(c.message, isNot(contains('building the page')));
+    expect(c.message, isNot(contains('the engine refused')));
     expect(c.path, isNull);
+  });
+
+  test('no design yet is said in words a reader can act on', () async {
+    final ExportController c = _controller(
+      save: ({
+        required String fileName,
+        required Future<List<int>> Function() build,
+      }) async =>
+          throw ReportFailure(
+            'building the page',
+            fileName,
+            SetReportEmpty('Nothing is computed for "Nile", so there is no '
+                'report to make.'),
+          ),
+    );
+    await c.run();
+    expect(c.state, ExportState.failed);
+    expect(
+      c.message,
+      'there is no design yet - design first, then the report',
+    );
+    expect(c.message, isNot(contains('Nothing is computed')));
   });
 
   test('a second run clears the first result instead of stacking two', () async {

@@ -582,6 +582,14 @@ class AppState extends ChangeNotifier {
   /// stopped waiting has to say why it has no numbers.
   String? lastDesignError;
 
+  /// True when the last design stopped instead of landing.
+  ///
+  /// A page that waits for a design and only knows two states - "computing" and
+  /// "here" - waits for ever after a failure, and a button that waits with it is
+  /// a button the reader presses again and again at a page that is not coming
+  /// back. The reason is kept in [lastDesignError] and read here.
+  bool get designFailed => lastDesignError != null;
+
   void _startReading(int key) {
     final Project? p = _project;
     final BuildingModel? m = model;

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import 'report_action.dart';
+import 'set_report.dart' show SetReportEmpty;
 
 /// What an export is doing, as a screen shows it.
 enum ExportState { idle, working, done, failed }
@@ -59,6 +61,21 @@ class ExportController extends ChangeNotifier {
 
   bool get canRun => enabled && _state != ExportState.working;
 
+  /// What the button says when the file did not come out.
+  String _wordsFor(ReportFailure e) {
+    final Object cause = e.cause;
+    if (cause is SetReportEmpty) {
+      return tr('there is no design yet - design first, then the report');
+    }
+    if (cause is NoProjectOpen) {
+      return tr(
+        'No project is open, so there is nothing to report. Open a project, or '
+        'make one.',
+      );
+    }
+    return tr('the report did not come out - the reason is in the log');
+  }
+
   Future<void> run() async {
     if (!canRun) return;
     _state = ExportState.working;
@@ -71,13 +88,18 @@ class ExportController extends ChangeNotifier {
       _path = saved.path;
       _state = ExportState.done;
     } on ReportFailure catch (e) {
-      // The failure's own words, not "something went wrong": a second attempt is
-      // only better if the first said where it stopped.
-      _message = e.toString();
+      // The reader gets a sentence he can act on. `ReportFailure.toString` is
+      // an engineering line - "The report stopped at: building the page. Path:
+      // report.pdf. What the platform said: ..." - and it was printed under the
+      // button as if it were the answer. The reason is logged; the screen says
+      // what to do next.
+      _message = _wordsFor(e);
       _state = ExportState.failed;
+      debugPrint('report: $e');
     } catch (e) {
-      _message = '$e';
+      _message = tr('the report did not come out - the reason is in the log');
       _state = ExportState.failed;
+      debugPrint('report: $e');
     }
     notifyListeners();
   }
