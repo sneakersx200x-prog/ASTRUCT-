@@ -17,9 +17,6 @@
 # parts, not "imported by nobody": 47 of these files are imported by other dead
 # files, so an import-by-import count calls the island wired.
 lib/beam_guide.dart|wire|the beams' clause guide (10 clauses, same shape as wall_guide.dart, which is live through screens/walls_clause_guide_screen.dart); it has no screen and no route, so the beam clauses reach the engineer only through the walls guide
-lib/diagnostics/feedback_files_io.dart|wire|where a defect report is written on the phone; only feedback_store.dart imports it and feedback_store.dart has no screen, so no report can be written
-lib/diagnostics/feedback_files_web.dart|wire|the browser's defect report, behind the same interface; same gap as the io file, no screen calls the store
-lib/diagnostics/feedback_store.dart|wire|the folder of defect reports the app owns; nothing in the app opens it, and there is no button that sends a report
 lib/dxf/bar_schedule_dxf.dart|superseded|the general bar schedule as DXF; the kernel draws it (plate_kernel/src/generators/general_schedule_plate.dart) and screens/plates/plate_sheets_screen.dart exports it; only test/dxf/bar_schedule_test.dart imports this
 lib/dxf/beam_dxf.dart|superseded|one beam line as a shop drawing; the kernel's beam plate does this now (plate_kernel/src/generators/beam_plate.dart); imported only by its own test
 lib/dxf/column_details_dxf.dart|superseded|column sections as details; the kernel's column_plate.dart and column_plan_plate.dart draw them; imported only by its own test
@@ -48,8 +45,6 @@ lib/engine/design/analysis/model_path.dart|wire|a member chain and the check tha
 lib/engine/design/beam/beam_interaction.dart|wire|the beam's flexure and shear charts from the beam engine's own arithmetic; the beams screen draws no chart, so the charts exist only for a test
 lib/engine/design/beam/corbel_engine.dart|wire|a corbel: 4-2-2-5, ص.4-34..4-35, ten clause references and a design; no screen offers a corbel and only its own test calls it
 lib/engine/design/beam/deep_beam_engine.dart|wire|a deep beam: 4-2-2-7-1, ص.4-40..4-42, the shear model that changes when span/depth falls under the clause; the beams screen classifies deep beams but does not run this engine
-lib/engine/design/beam/panelled_beams.dart|wire|panelled beams (الكمرات المتقاطعة), 1148 lines and fifteen clause references; branches panelled-beams and panelled-engine exist and neither has landed, so the module is written and unreachable
-lib/engine/design/beam/panelled_math.dart|wire|the arithmetic the panelled module stands on; reachable only through panelled_beams.dart, which is itself unreachable
 lib/engine/design/column/circular_column.dart|wire|a round section designed and checked the way the rectangular engine does its own, by strain compatibility over the twelve directions a screen asks about. The column guide says three times that the app designs rectangular sections only, and this is the section that was missing; no screen offers a diameter, so a circular column has no page
 lib/engine/design/column/column_seismic_detail.dart|wire|the column's seismic detailing held to the frame's ductility grade, six clause references; the columns screen does not call it, so the detailing rules only exist for a test
 lib/engine/design/foundation/combined_footing_rigidity.dart|wire|rigid-or-flexible: the test of 6-7-3-2 read off ص.6-74, six clause references; the combined footing screen designs the footing without asking this question
@@ -59,7 +54,6 @@ lib/engine/design/frame/member_graph.dart|wire|which columns a drawn member actu
 lib/engine/design/frame/portal_frame_input_of.dart|wire|the frame's input read from the project instead of invented by the page. The frame page still opens on const PortalFrameInput(fcu: 30, fy: 420) - nineteen numbers, seventeen of them the app's own suggestion - so a project with f_cu 25 opens a frame suggesting 30 with nothing on the row saying where 30 came from. It belongs wherever the frame is built without the page: the board and the 3D model
 lib/engine/design/loads/cases_for_line.dart|wire|the cases one line is designed on, split out of the load it carries; imported only by its closed-form test, so the line design runs on another path
 lib/engine/design/loads/element_combinations.dart|wire|one element's governing combination over the full ultimate set, wind included, because a wind case is not a floor load and never enters a gravity combination. The design load in use is gravity-only, so the combination that governs a member is not the one the member is designed on. It belongs in the chain that hands an element its effects, beside the gravity-only load it should replace
-lib/engine/design/misc/frame_beam_pass.dart|wire|the frame and the beams in one loop, the widths iterating with the frame; only a width-iteration test calls it
 lib/engine/design/model/model_walls.dart|wire|the walls the project holds, as the drawing needs them; the wall plate path is on the walls branches and this reader has no caller
 lib/engine/design/quantities/project_cost.dart|wire|what the building costs in materials, from the bill's own quantities; the bill screen does not read it
 lib/engine/design/seismic/seismic_note_text.dart|wire|the one sentence about seismic actions, kept free of Flutter so a test can read it; only the DXF files (superseded) import it

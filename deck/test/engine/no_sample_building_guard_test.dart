@@ -35,20 +35,36 @@ final List<RegExp> _forbidden = <RegExp>[
 /// outlives the project the reader has open, so a screen that touches it edits
 /// a footing that belongs to nobody. The type has to be a project - a `static
 /// const String` that mentions one is not state.
+///
+/// It is a FIELD that parks the object, so the declaration has to end where a
+/// field ends: `;`, `=`, or `,`. The guard read `static CombinedFootingProject
+/// read(Project? project)` as a parked footing and went red on the reader that
+/// builds one from the open project - a method holds nothing, and the footing it
+/// returns is as long-lived as its caller. What the regex has to see is the
+/// field; a name followed by `(` is a method and a name followed by ` get ` is a
+/// getter, and neither is a place for an object to live.
 final RegExp _staticProject = RegExp(
-  r'\bstatic\s+(?:final\s+|const\s+|late\s+)*([A-Z][A-Za-z0-9_]*Project[A-Za-z0-9_]*)\s+[a-zA-Z_]',
+  r'\bstatic\s+(?:final\s+|const\s+|late\s+)*([A-Z][A-Za-z0-9_]*Project[A-Za-z0-9_]*)\s+'
+  r'[a-zA-Z_][A-Za-z0-9_]*\s*(?:[;=,]|$)',
 );
 
-/// The source with its comments removed, line by line.
+/// The source with its comments removed, line for line.
 ///
 /// A guard that reads comments fails on the note that explains it: the comment
 /// in `combined_footing_project.dart` says which static was deleted, and the
 /// string it names is exactly what this file forbids. Code is what is being
 /// guarded.
+///
+/// A comment line becomes an empty string rather than disappearing, so the
+/// index in this list is the line number in the file. It used to be a filtered
+/// list, and the messages said `:37` for a declaration on line 80: a guard that
+/// names the wrong line sends the reader to code that is not the defect, and the
+/// number was never the file's.
 List<String> _codeLines(String source) => <String>[
   for (final String raw in source.split('\n'))
-    if (!raw.trimLeft().startsWith('//') && !raw.trimLeft().startsWith('*'))
-      raw.split('//').first,
+    (!raw.trimLeft().startsWith('//') && !raw.trimLeft().startsWith('*'))
+        ? raw.split('//').first
+        : '',
 ];
 
 /// Every `.dart` file under `lib/`, as path and source.

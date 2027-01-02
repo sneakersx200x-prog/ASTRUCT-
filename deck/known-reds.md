@@ -38,10 +38,6 @@ What the gate holds, in two places and one direction:
 
 ## The list
 
-### `test/claim_test_paths_test.dart`
-
-- `:50` — every test path named in lib/ is a file that exists
-  Expected: empty / Actual: {'test/guards/font_weights_test.dart': ['lib/theme/text.dart']} / lib/ names test files that are not in the tree: test/guards/font_weights_test.dart in lib/theme/text.dart
 
 ### `test/data/code_register_test.dart`
 
@@ -140,10 +136,6 @@ What the gate holds, in two places and one direction:
 - `:87` — the field itself refuses what it cannot use, and says why in words
   Expected: contains 'Service axial load on the cap' / Actual: 'The value 0 of Service load on the cap is outside the range 1 to 500000 kN.' / Which: does not contain 'Service axial load on the cap'
 
-### `test/engine/engine_design_functions_reach_the_app_test.dart`
-
-- `:87` — every design function a test calls is reached from lib
-  Expected: empty / Actual: [ / 'beamRowsNotPassing',
 
 ### `test/engine/factored_field_guard_test.dart`
 
@@ -226,10 +218,6 @@ What the gate holds, in two places and one direction:
 - `:116` — every element of the reference building has a section the card draws
   SECTIONS columns=0 beams=17 spans=17 of=29 / Expected: <12> / Actual: <0>
 
-### `test/engine/no_sample_building_guard_test.dart`
-
-- `:95` — no project object is parked on a class
-  Expected: empty / Actual: [ / 'lib/engine/input/project/combined_footing_project.dart:37: static CombinedFootingProject read(Project? project) {'
 
 ### `test/engine/project_store_test.dart`
 
@@ -555,10 +543,6 @@ What the gate holds, in two places and one direction:
 - `:147` — a missing input is named, and nothing is computed
   The following TestFailure was thrown running a test: / Expected: exactly one matching candidate / Actual: _TextContainingWidgetFinder:<Found 15 widgets with text containing ناقص: [
 
-### `test/shell/routes_test.dart`
-
-- `:123` — every screen the router opens has a row in the sidebar
-  Expected: empty / Actual: [ / 'layout opens a screen in routes.dart and has no row in the sidebar and no line in the alias list'
 
 ### `test/state/settings_scope_test.dart`
 
@@ -604,20 +588,12 @@ What the gate holds, in two places and one direction:
 - `:109` — a row that did not pass says what fills it, in its own verdict words
   Expected: empty / Actual: [ / 'columns/convergence: REVIEW with no line under it',
 
-### `test/version_guard_test.dart`
-
-- `:22` — the version constants are the pubspec version
-  Expected: <66> / Actual: <67>
 
 ### `test/walls_page_verdicts_test.dart`
 
 - `:317` — an intersection is REVIEW, and the end rule still runs
   Expected: contains 'UNDETERMINED' / Actual: 'this wall meets another wall: tee with W1 at its end. every joint on this wall is an end of a wall, so 6-8-3-3-3 (ج) states the concentrated steel at each one - 0.2 per cent o
 
-### `test/wiring/unwired_from_lib_test.dart`
-
-- `:91` — no line on the register is stale
-  Expected: empty / Actual: [ / 'lib/diagnostics/feedback_files_io.dart - it is reached now',
 
 ## Goldens — a rendering difference on a runner, not this machine
 
