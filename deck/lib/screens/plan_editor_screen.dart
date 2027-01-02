@@ -591,6 +591,37 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// Furniture stands against a wall, not inside it.
+  ///
+  /// A tap that lands in a wall's body puts the piece on the face he touched it
+  /// from, by its own half-depth along the wall's normal: a chair against a wall
+  /// is a room, the same chair 30 cm inside the wall is a mistake. The overlap
+  /// guard is left exactly as it is - a piece dragged into the wall by hand
+  /// still goes red, because that is the mistake the guard is there for.
+  Offset _againstWall(Offset at, double wM, double dM) {
+    final Project? p = context.app.project;
+    if (p == null) return at;
+    for (final PlanWall w in planSourceOf(p).walls) {
+      final double len = w.lengthM;
+      if (len < 1e-9) continue;
+      final Offset dir = (w.b - w.a) / len;
+      final Offset nrm = Offset(-dir.dy, dir.dx);
+      final double half = w.thicknessM / 2;
+      final Offset d = at - w.a;
+      final double along = (d.dx * dir.dx + d.dy * dir.dy).clamp(0.0, len);
+      final double across = d.dx * nrm.dx + d.dy * nrm.dy;
+      // How far the piece reaches along the wall's normal, in its own frame: a
+      // chair facing a horizontal wall stands on its depth, the same chair
+      // against a side wall on its width.
+      final double ext = nrm.dx.abs() * wM / 2 + nrm.dy.abs() * dM / 2;
+      if (across.abs() >= half + ext) continue;
+      if (along < -ext || along > len + ext) continue;
+      final double side = across.abs() < 1e-6 ? 1 : across.sign;
+      return w.a + dir * along + nrm * (side * (half + ext));
+    }
+    return at;
+  }
+
   /// A distance he measured between two points is written to the project, so it
   /// is still on the sheet after the tool goes away and after the project is
   /// closed and opened. A reading that dies with the tool is not a measurement
@@ -646,7 +677,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     app.writeValue(
       kPlanModule,
       kItemRowsKey,
-      withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
+      withItemRow(rows,
+          itemRow(id: nextItemId(rows, prefix), kind: kind, at: _againstWall(at, w, d), wM: w, dM: d)),
     );
     setState(() {});
   }
