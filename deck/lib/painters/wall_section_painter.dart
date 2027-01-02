@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'drawing_words.dart';
 
 class WallSectionPainter extends CustomPainter {
   const WallSectionPainter({
@@ -58,6 +59,7 @@ class WallSectionPainter extends CustomPainter {
           color: color,
           fontSize: size,
           fontFamily: fontFamily,
+          fontFamilyFallback: kArabicFallback,
           height: 1.1,
         ),
       ),
@@ -205,6 +207,7 @@ class WallSectionPainter extends CustomPainter {
             color: tokens.text,
             fontSize: 10.5,
             fontFamily: fontFamily,
+            fontFamilyFallback: kArabicFallback,
             height: 1.25,
           ),
         ),

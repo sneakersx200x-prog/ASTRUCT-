@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'drawing_words.dart';
 
 class FootingsGridPainter extends CustomPainter {
   const FootingsGridPainter({
@@ -131,6 +132,7 @@ class FootingsGridPainter extends CustomPainter {
             color: tokens.muted,
             fontSize: 12,
             fontFamily: fontFamily,
+            fontFamilyFallback: kArabicFallback,
             height: 1.25,
           ),
         ),
@@ -154,6 +156,7 @@ class FootingsGridPainter extends CustomPainter {
             color: color,
             fontSize: size,
             fontFamily: fontFamily,
+            fontFamilyFallback: kArabicFallback,
             fontWeight: weight),
       ),
       textDirection: TextDirection.ltr,

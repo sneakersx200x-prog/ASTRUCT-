@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'drawing_words.dart';
 
 /// One level of the building: its height and the force the run put on it.
 class SeismicLevel {
@@ -56,6 +57,7 @@ class SeismicElevationPainter extends CustomPainter {
           color: color,
           fontSize: size,
           fontFamily: fontFamily,
+          fontFamilyFallback: kArabicFallback,
           height: 1.1,
         ),
       ),
@@ -146,6 +148,7 @@ class SeismicElevationPainter extends CustomPainter {
             color: tokens.text,
             fontSize: 10.5,
             fontFamily: fontFamily,
+            fontFamilyFallback: kArabicFallback,
             height: 1.25,
           ),
         ),

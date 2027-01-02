@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../plate_kernel/plate_kernel.dart';
+import 'drawing_words.dart';
 
 /// One composed sheet, scaled to fit the space it is given.
 class PlateSheetPainter extends CustomPainter {
@@ -138,6 +139,7 @@ class PlateSheetPainter extends CustomPainter {
           fontSize: p.heightMm,
           height: 1,
           fontFamily: fontFamily,
+          fontFamilyFallback: kArabicFallback,
         ),
       ),
       textDirection: TextDirection.ltr,
