@@ -136,10 +136,6 @@ What the gate holds, in two places and one direction:
 - `:87` — the field itself refuses what it cannot use, and says why in words
   Expected: contains 'Service axial load on the cap' / Actual: 'The value 0 of Service load on the cap is outside the range 1 to 500000 kN.' / Which: does not contain 'Service axial load on the cap'
 
-### `test/engine/engine_design_functions_reach_the_app_test.dart`
-
-- `:87` — every design function a test calls is reached from lib
-  Expected: empty / Actual: [ / 'beamRowsNotPassing',
 
 ### `test/engine/factored_field_guard_test.dart`
 
