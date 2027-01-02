@@ -565,8 +565,19 @@ WindResult windFor(WindInputs i) {
   final terrain = i.terrain!;
   final exposure = i.exposure!;
   final height = i.heightM!;
-  // A typed speed governs where it is given; otherwise V is the table's row.
-  final v = i.vTyped ?? i.site!.speedMps;
+  // A typed speed governs where it is given; otherwise V is the table's row,
+  // and the run says so. A number the engineer typed and a number the table
+  // printed are two different claims, and a page that shows the second as if it
+  // were the first is a page that hides which one the design used.
+  final double? typedV = i.vTyped;
+  if (typedV == null) {
+    notes.add(
+      'No speed is written: the run uses the speed table (7-1) prints, '
+      '${i.site!.speedMps.toStringAsFixed(0)} m/s for ${i.site!.label}. Type '
+      'the speed of the site on the site page to replace it.',
+    );
+  }
+  final v = typedV ?? i.site!.speedMps;
   final ct = terrain.ct;
   var cs = i.csEntered!;
   if (cs < 1.0 - 1e-9) {

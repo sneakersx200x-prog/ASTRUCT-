@@ -80,6 +80,23 @@ class WindPage {
 
   /// The special case's own numbers, keyed the way the page keys them.
   final Map<String, double> caseNumbers;
+
+  /// The same page with its inputs replaced, for the one read path that puts the
+  /// site record's speed into them. Everything else is carried unchanged: this
+  /// is not a place to build a page, only to hand the stored one its speed.
+  WindPage withInputs(WindInputs inputs) => WindPage(
+    inputs: inputs,
+    caseName: caseName,
+    fenceSupport: fenceSupport,
+    chimneyShape: chimneyShape,
+    chimneyState: chimneyState,
+    vaultPosition: vaultPosition,
+    domeZone: domeZone,
+    canopyPosition: canopyPosition,
+    towerShape: towerShape,
+    frameShape: frameShape,
+    caseNumbers: caseNumbers,
+  );
 }
 
 /// The page as the project stores it.

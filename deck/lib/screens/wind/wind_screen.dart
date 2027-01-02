@@ -251,6 +251,24 @@ class _WindScreenState extends State<WindScreen> {
 
   WindPage get _page => WindPage(inputs: _inputs);
 
+  /// The typed speed has one home, the site record. This page writes it there
+  /// and keeps no copy, so the number the engine runs on is the number this
+  /// page shows.
+  void _writeTypedSpeed(double? v) {
+    final AppState app = context.app;
+    final Project? p = widget.project ?? app.project;
+    if (p == null) return;
+    final ClimateInput? c = decodeClimateInput(
+      p.value<String>(kClimateModule, kClimateInputKey),
+    );
+    if (c == null) return;
+    app.writeValue(
+      kClimateModule,
+      kClimateInputKey,
+      encodeClimateInput(c.withVManual(v)),
+    );
+  }
+
   /// Writes the page into the project and saves it, so what the screen shows
   /// after a keystroke is what the phone holds. The project's other pages hear
   /// the write through the app's revision.
@@ -659,8 +677,13 @@ class _WindScreenState extends State<WindScreen> {
                   _site = s;
                   // Picking a row is the engineer choosing the table's speed;
                   // a number he typed earlier is a different claim and stops
-                  // governing the moment he picks the row himself.
+                  // governing the moment he picks the row himself. Clearing it
+                  // here is a write to the site record, not a screen state: the
+                  // engine reads that record, and a field left holding the old
+                  // speed would keep governing a design this page no longer
+                  // says it governs.
                   _vTyped = null;
+                  _writeTypedSpeed(null);
                   _changed();
                 },
               ),
@@ -671,7 +694,11 @@ class _WindScreenState extends State<WindScreen> {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             _vTyped == null
-                ? tr('the speed the table prints for that site; a location it does not list reads the nearest one it does, 7-4-2')
+                ? tr(
+                    _site == null
+                        ? 'no speed is written: pick the row the table prints for the site, and that is the speed the design uses'
+                        : 'no speed is written: the design uses the ${_site!.speedMps.toStringAsFixed(0)} m/s table (7-1) prints for that site; a location the table does not list reads the nearest one it does, 7-4-2',
+                  )
                 : tr('the speed is typed by you on the site page, not the table\'s: it is kept in the site record, and the site row above is the place it was typed for'),
             style: ts(context, size: 10.5,
                 color: _vTyped == null ? t.faint : t.amber),

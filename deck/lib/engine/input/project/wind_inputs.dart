@@ -285,6 +285,38 @@ class WindInputs {
     if (b == null || h == null) return null;
     return b * h;
   }
+
+  /// The same inputs with the typed speed replaced, and nothing else touched.
+  ///
+  /// The speed has one home in the project, `climate/vManual`, and the wind page
+  /// does not keep a second copy: the read path takes the page as stored and
+  /// puts the site record's speed into it here, so the number the engine runs on
+  /// is the number the engineer typed, not a copy that can drift from it.
+  WindInputs withTypedSpeed(double? v) => WindInputs(
+    route: route,
+    site: site,
+    vTyped: v,
+    terrain: terrain,
+    exposure: exposure,
+    heightM: heightM,
+    lengthM: lengthM,
+    widthM: widthM,
+    direction: direction,
+    buildingKind: buildingKind,
+    roofSlopeDeg: roofSlopeDeg,
+    roofAccess: roofAccess,
+    roofRigidity: roofRigidity,
+    roofBays: roofBays,
+    openings: openings,
+    csEntered: csEntered,
+    material: material,
+    separatedStoreys: separatedStoreys,
+    latticeTower: latticeTower,
+    baseLevelM: baseLevelM,
+    storeyLevelsM: storeyLevelsM,
+    openingList: openingList,
+    internalHeightM: internalHeightM,
+  );
 }
 
 /// One surface's coefficients and pressures.

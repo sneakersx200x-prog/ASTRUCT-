@@ -134,6 +134,27 @@ void main() {
       );
     });
 
+    testWidgets('$name: no speed written says which speed it uses', (
+      WidgetTester tester,
+    ) async {
+      if (name != 'wind') return;
+      final List<String> painted = await _paint(
+        tester,
+        screen,
+        _project(climate: cairo),
+      );
+      // The table's speed is a different claim from one the engineer typed, and
+      // the page used to print the table's as though it were his. It says so
+      // now, and it names the number the design ran on.
+      expect(
+        painted.any(
+          (String s) => s.contains('no speed is written') && s.contains('33 m/s'),
+        ),
+        isTrue,
+        reason: 'the page used the table speed without saying so: $painted',
+      );
+    });
+
     testWidgets('$name: a place the tables hold opens the page', (
       WidgetTester tester,
     ) async {

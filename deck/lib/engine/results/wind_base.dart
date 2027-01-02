@@ -12,6 +12,7 @@
 // import one.
 
 import '../design/wind/wind_engine.dart';
+import '../input/project/climate_project.dart';
 import '../input/project/project.dart';
 import '../input/project/wind_project.dart';
 
@@ -65,12 +66,26 @@ WindRun windRunOf(Project? project) {
   if (project == null) {
     return const WindRun(page: null, result: WindResult(refusals: <WindRefusal>[]));
   }
-  final WindPage? page = decodeWindPage(
+  final WindPage? stored = decodeWindPage(
     project.value<String>(kWindModule, kWindInputKey),
   );
-  if (page == null) {
+  if (stored == null) {
     return const WindRun(page: null, result: WindResult(refusals: <WindRefusal>[]));
   }
+  // The speed the engineer typed has one home, the site record
+  // (`climate/vManual`), and the wind page writes nothing of its own. This is
+  // the one place the two are put together, so the run reads the typed speed
+  // and not a copy of it: a copy is a second answer to one question, and the
+  // two drift apart the first time one of them is edited. A project saved
+  // before the speed moved to the site record keeps the number it was designed
+  // with, which is why the page's own field is still read - after the site
+  // record, never instead of it.
+  final ClimateInput? climate = decodeClimateInput(
+    project.value<String>(kClimateModule, kClimateInputKey),
+  );
+  final WindPage page = stored.withInputs(
+    stored.inputs.withTypedSpeed(climate?.vManual ?? stored.inputs.vTyped),
+  );
   return WindRun(page: page, result: windFor(page.inputs));
 }
 

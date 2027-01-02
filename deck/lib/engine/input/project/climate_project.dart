@@ -83,6 +83,28 @@ class ClimateInput {
 
   /// ISO-8601, UTC.
   final String? fixAt;
+
+  /// The same record with the typed wind speed replaced, everything else kept.
+  ///
+  /// The site page writes this field, and the wind page clears it when the
+  /// engineer picks a table row himself: clearing is a write, because a field
+  /// left holding the old speed would govern a design the page no longer says
+  /// it governs.
+  ClimateInput withVManual(double? v) => ClimateInput(
+    governorate: governorate,
+    windSite: windSite,
+    seismicPlace: seismicPlace,
+    vManual: v,
+    agManual: agManual,
+    temperatureC: temperatureC,
+    placeId: placeId,
+    windNearestKm: windNearestKm,
+    windApproved: windApproved,
+    fixLat: fixLat,
+    fixLon: fixLon,
+    fixAccuracyM: fixAccuracyM,
+    fixAt: fixAt,
+  );
 }
 
 String encodeClimateInput(ClimateInput i) => jsonEncode({
