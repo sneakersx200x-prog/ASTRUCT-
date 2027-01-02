@@ -31,7 +31,13 @@ import 'package:astruct/theme/app_theme.dart';
 
 /// The row's label as the card paints it: the dictionary's Arabic, not the
 /// English key it is written with.
-const String kRowLabelAr = 'شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣';
+/// The row's label, read from the dictionary rather than typed here.
+///
+/// A test that writes the Arabic itself is a second copy of the dictionary: it
+/// says what the string was when it was typed, and it fails the day the
+/// dictionary is reworded even though the row is on the card. The label is the
+/// card's, so the test asks the card's own source for it.
+String get kRowLabelAr => tr('Durability condition, tables 2-21 to 2-23');
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
