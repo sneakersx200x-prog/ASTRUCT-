@@ -92,6 +92,13 @@ Future<Project> censusProject(
     // 25 mm is the calculator's cover row, not the building's: `wallsInputsOf`
     // reads `cover/column`, and a project with only the calculator's number is
     // a project that has not answered.
+    //
+    // 30 mm here, where the app's own creation path writes 25 for this exposure
+    // section. That difference is deliberate and stays: the census measures the
+    // building it has always drawn, and moving its cover to 25 changes what it
+    // measures. `cover/column` is a live key - `app_state.dart` writes it from
+    // `coverReadiness` and the walls and the frame read it - so this is not one
+    // of the dead soil keys and there is nothing here to fix.
     p.setValue('cover', 'column', 30.0);
     p.setValue('cover', 'crackSection', 'second');
   }

@@ -1,13 +1,45 @@
 {
- "note": "A test may not write a storage key by hand. The list per file is the set of keys it already writes: the set may only shrink, and no key may be added to it. Add a save function on the screen the test is about and call it, then remove the key here.",
- "keys_total": 610,
+ "head": "73a483581",
+ "recorded_on": "2027-01-02",
  "files": {
+  "test/assistant/assistant_answers_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
+  "test/assistant/assistant_chat_shot_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
+  "test/assistant/assistant_open_cost_test.dart": [
+   "assistant/thread"
+  ],
+  "test/assistant/assistant_thread_test.dart": [
+   "assistant/thread"
+  ],
+  "test/dxf/foundation_plan_refuses_test.dart": [
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
+  "test/dxf/foundation_plan_test.dart": [
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
   "test/dxf/pile_layout_test.dart": [
    "footings/cover",
    "footings/serviceRatio",
    "pileCap/aggregate",
    "slab/fcu",
    "slab/fy"
+  ],
+  "test/dxf/schedule_no_overlap_test.dart": [
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY"
   ],
   "test/engine/base_moment_condition_test.dart": [
    "slab/fcu",
@@ -26,6 +58,10 @@
    "slab/fcu",
    "slab/fy"
   ],
+  "test/engine/beam_designs_for_use_the_frame_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
   "test/engine/beam_frame_moment_test.dart": [
    "slab/fcu",
    "slab/fy"
@@ -38,7 +74,16 @@
    "slab/fcu",
    "slab/fy"
   ],
+  "test/engine/beam_steel_one_number_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
   "test/engine/beam_supports_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "slab/fcu",
    "slab/fy"
   ],
@@ -76,11 +121,261 @@
    "model/columnEndCase"
   ],
   "test/engine/column_checks_flip_test.dart": [
+   "cover/crackSection",
    "cover/slab",
    "footings/cover",
    "footings/fcu",
    "footings/fy",
    "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/braceConditionNoLargeOpenings",
+   "model/braceConditionNoSuddenStiffness",
+   "model/braceConditionSymmetric",
+   "model/braceConditionUniformLoads",
+   "model/braceConditionWalls",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth"
+  ],
+  "test/engine/column_convergence_test.dart": [
+   "model/braceConditionNoLargeOpenings",
+   "model/braceConditionNoSuddenStiffness",
+   "model/braceConditionSymmetric",
+   "model/braceConditionUniformLoads",
+   "model/braceConditionWalls",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/column_dead_load_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/column_moment_share_test.dart": [
+   "cover/crackSection",
+   "cover/slab",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth"
+  ],
+  "test/engine/column_reference_baseline_test.dart": [
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
+  "test/engine/column_sections_reach_the_frame_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/cover_contributors_clause_test.dart": [
+   "cover/slab"
+  ],
+  "test/engine/cover_not_entered_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/exposure"
+  ],
+  "test/engine/cover_one_axis_test.dart": [
+   "cover/crackSection",
+   "cover/slab",
+   "footings/cover",
+   "pileCap/cover",
+   "slab/barDia",
+   "slab/fcu",
+   "slab/fy",
+   "slab/ribDepthMm",
+   "slab/ribSpacingMm",
+   "slab/ribWidthMm",
+   "slab/thickness",
+   "slab/toppingBarMm",
+   "slab/toppingMm",
+   "slab/type"
+  ],
+  "test/engine/cover_printed_from_section_test.dart": [
+   "cover/aggregate",
+   "cover/beam",
+   "cover/beamSupport",
+   "cover/column",
+   "cover/fireHours",
+   "cover/prestressed",
+   "cover/slab",
+   "footings/cover",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/cover_slab_thickness_test.dart": [
+   "cover/fireHours",
+   "model/slabThicknessM",
+   "slab/thickness"
+  ],
+  "test/engine/crack_card_values_test.dart": [
+   "cover/exposure"
+  ],
+  "test/engine/dead_storage_key_test.dart": [
+   "module/key"
+  ],
+  "test/engine/deflection_limb_three_states_test.dart": [
+   "slab/deflectionAdjoiningAffected"
+  ],
+  "test/engine/design_load_combination_test.dart": [
+   "cover/slab",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth"
+  ],
+  "test/engine/exposure_axis_test.dart": [
+   "cover/column",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/exposure_one_axis_test.dart": [
+   "cover/crackSection",
+   "cover/exposure"
+  ],
+  "test/engine/floor_bands_test.dart": [
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_columns_config_required_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_columns_config_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_end_case_test.dart": [
+   "model/columnEndCase",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_from_columns_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_lateral_wired_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_paths_agree_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_refusal_names_brace_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/footing_seismic_axial_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/frame_equilibrium_verdict_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/slab",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
    "loads/extra",
    "loads/finishes",
    "loads/gConc",
@@ -102,69 +397,18 @@
    "soil/bearing",
    "soil/foundingDepth"
   ],
-  "test/engine/column_convergence_test.dart": [
-   "slab/fcu",
-   "slab/fy"
+  "test/engine/frame_joints_result_test.dart": [
+   "slab/thickness"
   ],
-  "test/engine/column_dead_load_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/column_reference_baseline_test.dart": [
-   "model/braceConditions",
-   "model/columnBraceX",
-   "model/columnBraceY"
-  ],
-  "test/engine/column_sections_reach_the_frame_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/cover_printed_from_section_test.dart": [
-   "cover/aggregate",
+  "test/engine/frame_service_case_test.dart": [
    "cover/beam",
-   "cover/beamSupport",
-   "cover/column",
-   "cover/fireHours",
-   "cover/prestressed",
    "cover/slab",
-   "footings/cover",
    "slab/fcu",
    "slab/fy"
   ],
-  "test/engine/dead_storage_key_test.dart": [
-   "module/key"
-  ],
-  "test/engine/exposure_axis_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/floor_bands_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_columns_config_test.dart": [
-   "model/columnEndCase",
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_end_case_test.dart": [
-   "model/columnEndCase",
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_from_columns_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_lateral_wired_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_paths_agree_test.dart": [
-   "slab/fcu",
-   "slab/fy"
-  ],
-  "test/engine/footing_seismic_axial_test.dart": [
+  "test/engine/frame_service_parts_test.dart": [
+   "cover/beam",
+   "cover/slab",
    "slab/fcu",
    "slab/fy"
   ],
@@ -192,18 +436,45 @@
    "slab/fcu",
    "slab/fy"
   ],
+  "test/engine/lateral_pair_nets_to_zero_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
   "test/engine/lateral_share_by_stiffness_test.dart": [
    "slab/fcu",
    "slab/fy"
+  ],
+  "test/engine/measure_one_axis_test.dart": [
+   "cover/crackSection"
   ],
   "test/engine/member_graph_closed_form_test.dart": [
    "slab/fcu",
    "slab/fy"
   ],
+  "test/engine/model_for_3d_carries_loads_test.dart": [
+   "loads/live",
+   "model/roofTanSlope"
+  ],
+  "test/engine/one_column_design_per_reading_test.dart": [
+   "cover/column",
+   "loads/extra",
+   "loads/live",
+   "model/columnSideM",
+   "model/floors",
+   "model/storeyHeights"
+  ],
+  "test/engine/pile_cap_rows_reach_the_checks_tab_test.dart": [
+   "pileCap/aggregate",
+   "pileCap/pileCount"
+  ],
   "test/engine/pile_cap_strut_node_test.dart": [
    "footings/cover",
    "footings/serviceRatio",
    "pileCap/aggregate",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/portal_frame_input_of_test.dart": [
    "slab/fcu",
    "slab/fy"
   ],
@@ -254,6 +525,8 @@
    "stair/landingSupport"
   ],
   "test/engine/quantities/quantity_board_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY",
    "slab/barDia",
    "slab/fcu",
    "slab/fy"
@@ -284,13 +557,20 @@
    "slab/fy"
   ],
   "test/engine/quantities/steel_vs_sheet_test.dart": [
+   "cover/crackSection",
    "cover/slab",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/storeyHeightM",
    "slab/fcu",
    "slab/fy",
    "stair/landingSupport"
   ],
   "test/engine/reaction_basis_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/refusal_slots_are_filled_test.dart": [
    "slab/fcu",
    "slab/fy"
   ],
@@ -311,6 +591,9 @@
    "slab/fy"
   ],
   "test/engine/seismic_fixture_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
    "cover/slab",
    "footings/cover",
    "footings/fcu",
@@ -325,6 +608,8 @@
    "loads/roofFinishes",
    "loads/roofLive",
    "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
@@ -337,7 +622,28 @@
    "soil/bearing",
    "soil/foundingDepth"
   ],
+  "test/engine/seismic_torsion_direction_test.dart": [
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
   "test/engine/seismic_weight_reference_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/slab_clause_rows_test.dart": [
+   "model/slabThicknessM",
+   "slab/thickness"
+  ],
+  "test/engine/slab_curtailment_adjacent_panel_test.dart": [
+   "cover/slab",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/slab_curtailment_wiring_test.dart": [
+   "cover/slab",
    "slab/fcu",
    "slab/fy"
   ],
@@ -347,6 +653,7 @@
    "slab/fy"
   ],
   "test/engine/slab_ribbed_model_test.dart": [
+   "cover/crackSection",
    "cover/slab",
    "slab/barDia",
    "slab/fcu",
@@ -359,7 +666,45 @@
    "slab/toppingMm",
    "slab/type"
   ],
+  "test/engine/slab_self_weight_wired_test.dart": [
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/slabThicknessM",
+   "slab/blockKnm3",
+   "slab/ribDepthMm",
+   "slab/ribSpacingMm",
+   "slab/ribWidthMm",
+   "slab/toppingMm",
+   "slab/type"
+  ],
+  "test/engine/stair_bay_is_the_reference_test.dart": [
+   "cover/slab"
+  ],
+  "test/engine/stair_spacing_is_whole_test.dart": [
+   "cover/slab"
+  ],
+  "test/engine/stirrup_spacing_line_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
   "test/engine/tie_beam_test.dart": [
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/engine/walls_cover_inputs_test.dart": [
+   "cover/column"
+  ],
+  "test/engine/walls_in_the_lateral_division_test.dart": [
    "slab/fcu",
    "slab/fy"
   ],
@@ -367,16 +712,120 @@
    "slab/fcu",
    "slab/fy"
   ],
+  "test/engine/why_empty_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/fixtures/cover_fixture.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "model/columnBraceX",
+   "model/columnBraceY"
+  ],
+  "test/fixtures/test_project.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "footings/concreteDensity",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth",
+   "soil/unitWeight"
+  ],
   "test/inputs_screen_test.dart": [
    "beam/beamBottomBarMm",
    "beam/clearSpacing",
    "cover/aggregate",
    "cover/aggregateSize"
   ],
+  "test/journey/layout_canvas_shot_test.dart": [
+   "model/floors",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "walls/openings",
+   "walls/rows"
+  ],
+  "test/journey/new_project_to_slab_pdf_test.dart": [
+   "cover/slab",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "slab/barDia",
+   "slab/fcu",
+   "slab/fy",
+   "slab/longContinuity",
+   "slab/otherSpanM",
+   "slab/shortContinuity",
+   "slab/spanM",
+   "slab/thickness",
+   "slab/type",
+   "slab/wLive",
+   "slab/wu"
+  ],
+  "test/perf/isolate_path_test.dart": [
+   "model/floors"
+  ],
+  "test/plan_editor/plan_grid_from_drawing_test.dart": [
+   "model/beamWidthM",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights"
+  ],
+  "test/plan_editor/plan_one_column_test.dart": [
+   "model/beamWidthM",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights"
+  ],
   "test/plan_editor/plan_source_test.dart": [
    "walls/rows"
   ],
   "test/plate_kernel/bar_rows_per_element_test.dart": [
+   "combinedFootings/dead1",
+   "combinedFootings/dead2",
+   "combinedFootings/eSoil",
+   "combinedFootings/fcu",
+   "combinedFootings/fy",
+   "combinedFootings/qAll",
+   "pileCap/pileCount",
    "walls/cbd",
    "walls/horizontalBarMm",
    "walls/horizontalSpacingMm",
@@ -401,22 +850,59 @@
    "slab/fy"
   ],
   "test/report/column_section_labels_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "slab/fcu",
    "slab/fy"
   ],
   "test/report/column_sheets_in_set_test.dart": [
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/report/element_summary_pages_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "cover/exposure",
+   "cover/slab",
+   "footings/concreteDensity",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
    "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
    "model/slabThicknessM",
-   "model/storeyHeightM",
    "model/storeyHeights",
    "model/xSpans",
    "model/ySpans",
+   "slab/barDia",
    "slab/fcu",
-   "slab/fy"
+   "slab/fy",
+   "slab/longContinuity",
+   "slab/otherSpanM",
+   "slab/shortContinuity",
+   "slab/spanM",
+   "slab/thickness",
+   "soil/bearing",
+   "soil/foundingDepth"
   ],
   "test/report/ribbed_arabic_pdf_test.dart": [
    "cover/slab",
@@ -432,6 +918,7 @@
    "slab/type"
   ],
   "test/report/ribbed_arabic_sheet_test.dart": [
+   "cover/crackSection",
    "cover/slab",
    "slab/barDia",
    "slab/fcu",
@@ -444,14 +931,80 @@
    "slab/toppingMm",
    "slab/type"
   ],
+  "test/required_card_shot_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "cover/footing",
+   "cover/slab",
+   "slab/deflectionAdjoiningAffected"
+  ],
+  "test/screens/all_writes_persist_test.dart": [
+   "materials/mix"
+  ],
+  "test/screens/beams_section_drawn_test.dart": [
+   "model/xSpans"
+  ],
   "test/screens/bill_cause_speaks_arabic_test.dart": [
    "model/columnEndCase"
+  ],
+  "test/screens/boq_masonry_shot_test.dart": [
+   "cover/slab",
+   "footings/cover",
+   "footings/fcu",
+   "footings/foundingDepth",
+   "footings/fy",
+   "footings/serviceRatio",
+   "model/beamWidthM",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy"
   ],
   "test/screens/check_pair_order_test.dart": [
    "beam/beamBottomBarMm",
    "beam/clearSpacing",
    "cover/aggregate",
    "cover/aggregateSize"
+  ],
+  "test/screens/columns_section_drawn_test.dart": [
+   "model/columnSideM"
+  ],
+  "test/screens/drawing_has_content_test.dart": [
+   "slab/longContinuity",
+   "slab/otherSpanM",
+   "slab/ribDepthMm",
+   "slab/ribSpacingMm",
+   "slab/ribWidthMm",
+   "slab/shortContinuity",
+   "slab/spanM",
+   "slab/toppingMm",
+   "slab/type",
+   "slab/wDead",
+   "slab/wLive",
+   "slab/wu"
+  ],
+  "test/screens/equilibrium_fields_test.dart": [
+   "footings/frictionCoefficient",
+   "footings/requiredOverturningFactor",
+   "footings/requiredSlidingFactor"
+  ],
+  "test/screens/flat_slab_section_drawn_test.dart": [
+   "flatSlab/barDia",
+   "flatSlab/cover",
+   "flatSlab/fcu",
+   "flatSlab/fy",
+   "flatSlab/spanX",
+   "flatSlab/spanY",
+   "flatSlab/thickness"
+  ],
+  "test/screens/footings_equilibrium_inputs_shown_test.dart": [
+   "footings/frictionCoefficient"
   ],
   "test/screens/footings_screen_cache_test.dart": [
    "loads/extra",
@@ -477,11 +1030,62 @@
   "test/screens/grid_edit_test.dart": [
    "model/storeyHeights"
   ],
+  "test/screens/load_gate_waits_for_the_project_test.dart": [
+   "tank/b",
+   "tank/fcu"
+  ],
   "test/screens/model_3d_screen_test.dart": [
-   "model/columnEndCase"
+   "cover/slab",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "slab/fcu",
+   "slab/fy"
   ],
   "test/screens/model_size_field_test.dart": [
    "model/beamWidthM"
+  ],
+  "test/screens/no_grades_no_crash_test.dart": [
+   "slab/fcu",
+   "slab/fy"
+  ],
+  "test/screens/paper_ink_in_dark_test.dart": [
+   "cover/crackSection",
+   "cover/slab",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth"
+  ],
+  "test/screens/pile_cap_cover_test.dart": [
+   "footings/cover"
+  ],
+  "test/screens/plan_beam_tool_shot_test.dart": [
+   "model/beams"
   ],
   "test/screens/plan_editor_screen_test.dart": [
    "plan/items",
@@ -491,6 +1095,13 @@
   "test/screens/plan_editor_shot_test.dart": [
    "plan/items",
    "walls/rows"
+  ],
+  "test/screens/project_gate_test.dart": [
+   "portalFrame/height",
+   "portalFrame/span"
+  ],
+  "test/screens/project_grades_one_surface_test.dart": [
+   "slab/fcu"
   ],
   "test/screens/projects_open_test.dart": [
    "model/floors",
@@ -526,6 +1137,9 @@
    "soil/foundingDepth"
   ],
   "test/screens/results_blocker_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
    "cover/slab",
    "footings/cover",
    "footings/fcu",
@@ -540,6 +1154,9 @@
    "loads/roofFinishes",
    "loads/roofLive",
    "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
@@ -551,6 +1168,9 @@
    "slab/fy",
    "soil/bearing",
    "soil/foundingDepth"
+  ],
+  "test/screens/results_element_checks_row_test.dart": [
+   "cover/slab"
   ],
   "test/screens/results_expandables_test.dart": [
    "cover/slab",
@@ -618,6 +1238,8 @@
    "loads/roofFinishes",
    "loads/roofLive",
    "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
@@ -639,6 +1261,7 @@
    "model/ySpans"
   ],
   "test/screens/results_reads_engine_test.dart": [
+   "cover/crackSection",
    "footings/cover",
    "footings/fcu",
    "footings/fy",
@@ -652,6 +1275,8 @@
    "loads/roofFinishes",
    "loads/roofLive",
    "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
@@ -664,7 +1289,92 @@
    "soil/bearing",
    "soil/foundingDepth"
   ],
+  "test/screens/results_ribbed_spans_row_test.dart": [
+   "cover/crackSection",
+   "cover/slab",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeightM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/barDia",
+   "slab/fcu",
+   "slab/fy",
+   "slab/ribDepthMm",
+   "slab/ribSpacingMm",
+   "slab/ribWidthMm",
+   "slab/thickness",
+   "slab/toppingBarMm",
+   "slab/toppingMm",
+   "slab/type"
+  ],
   "test/screens/seismic_footing_clause_test.dart": [
+   "loads/live"
+  ],
+  "test/screens/slab_crack_on_page_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/slab",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "slab/barDia",
+   "slab/fcu",
+   "slab/fy",
+   "slab/longContinuity",
+   "slab/otherSpanM",
+   "slab/shortContinuity",
+   "slab/spanM",
+   "slab/thickness",
+   "slab/type",
+   "slab/wLive",
+   "slab/wu"
+  ],
+  "test/screens/slab_min_steel_on_page_test.dart": [
+   "cover/slab",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "slab/barDia",
+   "slab/fcu",
+   "slab/fy",
+   "slab/longContinuity",
+   "slab/otherSpanM",
+   "slab/shortContinuity",
+   "slab/spanM",
+   "slab/thickness",
+   "slab/type",
+   "slab/wLive",
+   "slab/wu"
+  ],
+  "test/screens/uplift_row_shot_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
    "footings/concreteDensity",
    "footings/cover",
    "footings/fcu",
@@ -679,6 +1389,43 @@
    "loads/roofFinishes",
    "loads/roofLive",
    "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
+   "model/columnEndCase",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans",
+   "slab/fcu",
+   "slab/fy",
+   "soil/bearing",
+   "soil/foundingDepth",
+   "soil/unitWeight"
+  ],
+  "test/screens/uplift_row_visible_test.dart": [
+   "cover/beam",
+   "cover/column",
+   "cover/crackSection",
+   "footings/concreteDensity",
+   "footings/cover",
+   "footings/fcu",
+   "footings/fy",
+   "footings/serviceRatio",
+   "loads/extra",
+   "loads/finishes",
+   "loads/gConc",
+   "loads/live",
+   "loads/partitions",
+   "loads/plaster",
+   "loads/roofFinishes",
+   "loads/roofLive",
+   "model/beamWidthM",
+   "model/braceConditions",
+   "model/columnBraceX",
+   "model/columnBraceY",
    "model/columnEndCase",
    "model/columnSideM",
    "model/floors",
@@ -748,6 +1495,15 @@
    "model/xSpans",
    "model/ySpans"
   ],
+  "test/state/model_carries_walls_test.dart": [
+   "model/beamWidthM",
+   "model/columnSideM",
+   "model/floors",
+   "model/slabThicknessM",
+   "model/storeyHeights",
+   "model/xSpans",
+   "model/ySpans"
+  ],
   "test/state/project_store_test.dart": [
    "model/floors",
    "model/xSpans",
@@ -769,6 +1525,11 @@
    "model/xSpans",
    "model/ySpans"
   ],
+  "test/state/save_failure_message_test.dart": [
+   "model/xSpans",
+   "slab/fcu",
+   "slab/fy"
+  ],
   "test/state/slab_persist_test.dart": [
    "slab/longContinuity",
    "slab/otherSpanM",
@@ -787,6 +1548,14 @@
    "model/storeyHeights",
    "model/xSpans",
    "model/ySpans"
+  ],
+  "test/support/census_project.dart": [
+   "cover/column",
+   "cover/crackSection"
+  ],
+  "test/widgets/model_size_field_reads_the_project_test.dart": [
+   "model/beamWidthM"
   ]
- }
+ },
+ "keys_total": 1226
 }

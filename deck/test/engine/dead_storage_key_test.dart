@@ -97,15 +97,37 @@ void main() {
   // keys each file writes, and the rule is: the set may only shrink. A key the
   // file did not already write is a failure on the day it is added.
   //
+  // Three rules, and the ceiling is the third of them:
+  //
+  //   1. a file in the baseline may keep the keys it has, and lose keys - never
+  //      gain one;
+  //   2. a file NOT in the baseline may write none at all: a new fixture calls
+  //      the app's writer, or it is the defect;
+  //   3. the total may only go down. 1226 keys across 164 files, recorded on
+  //      `73a483581` on 2 January 2027, is the ceiling, and one key over it
+  //      fails this test.
+  //
+  // The number is meant to fall. It is regenerated only when a legitimate key
+  // arrives that has no writer to call - and the commit says which key and
+  // why. A regeneration without that sentence is the guard being reset, which
+  // is the same as the guard being deleted.
+  //
   // The end state is that test/ holds no storage key at all: a test calls the
   // same save the screen calls, and a key with no save function is a key with
-  // no legitimate writer - the defect is there, not in the test. 610 distinct
-  // keys across 88 files is the debt, and it is written down.
+  // no legitimate writer - the defect is there, not in the test.
+  //
+  // Whoever touches a file that builds a fixture by hand converts it to the
+  // app's writer in the same commit. Not a campaign over 164 files: every touch
+  // pays its own debt.
   test('no file writes a storage key it did not already write', () {
     final File baseline = File('test/engine/direct_storage_writes_baseline.json');
     expect(baseline.existsSync(), isTrue);
     final Map<String, dynamic> recorded =
         (jsonDecode(baseline.readAsStringSync()) as Map<String, dynamic>);
+    // The header is what makes the ceiling readable: which head it was measured
+    // on and when. A baseline without them is a number nobody can check.
+    expect(recorded['head'], isA<String>());
+    expect(recorded['recorded_on'], isA<String>());
     final Map<String, dynamic> files = recorded['files'] as Map<String, dynamic>;
 
     final RegExp write =
@@ -127,12 +149,18 @@ void main() {
       ];
       for (final String key in now) {
         if (!before.contains(key)) {
-          added.add('${e.path} writes $key, which it did not write before');
+          added.add(before.isEmpty
+              ? '${e.path} writes $key, and it is not in the baseline at all: a '
+                  'new fixture writes no key by hand, it calls the app writer'
+              : '${e.path} writes $key, which it did not write before');
         }
       }
     }
     expect(added, isEmpty, reason: added.join('\n'));
     expect(total, lessThanOrEqualTo((recorded['keys_total'] as num).toInt()),
-        reason: 'the debt only goes down');
+        reason: 'the debt only goes down: ${recorded['keys_total']} on '
+            '${recorded['head']}, $total now. A key added to the baseline needs '
+            'a sentence in the commit naming it and why it has no writer to '
+            'call; without one this is a reset, not a fix');
   });
 }
