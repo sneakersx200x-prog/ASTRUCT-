@@ -239,7 +239,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// not a rectangle. Without this switch there was no way to draw an angle at
   /// all: the snap took every wall to 0/90/180/270 and the angle the chip
   /// printed was always one of four.
-  bool _squareSnap = true;
+  /// The snaps, each one its own switch. A snap that cannot be turned off is a
+  /// prison: every one of them is on the menu with its state in the tick, and
+  /// the canvas is handed exactly what the menu shows.
+  SnapSettings _snaps = const SnapSettings();
 
   /// The pen is up: the sheet's badge says so, and the bar's own line stops
   /// saying it. Two copies of one instruction on a 360 px phone are two
@@ -1836,8 +1839,46 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
                 CheckedPopupMenuItem<String>(
                   value: 'square',
-                  checked: _squareSnap,
+                  checked: _snaps.ortho,
                   child: Text(tr('Square walls: hold the angle')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:diagonal',
+                  checked: _snaps.diagonal,
+                  child: Text(tr('Snap to forty-five degrees')),
+                ),
+                const PopupMenuDivider(),
+                // One switch per snap. The tick is the state: a switch whose
+                // state has to be inferred is a switch he cannot trust.
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:grid',
+                  checked: _snaps.grid,
+                  child: Text(tr('Snap to the grid')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:endpoint',
+                  checked: _snaps.endpoint,
+                  child: Text(tr('Snap to wall ends')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:midpoint',
+                  checked: _snaps.midpoint,
+                  child: Text(tr('Snap to the middle of a wall')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:onWall',
+                  checked: _snaps.perpendicular,
+                  child: Text(tr('Snap onto a wall')),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:equalRun',
+                  checked: _snaps.equalRun,
+                  child: Text(tr("Match the opposite wall's length")),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'snap:close',
+                  checked: _snaps.close,
+                  child: Text(tr('Close the shape on its first point')),
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem<String>(
@@ -1967,7 +2008,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   void _onMoreTool(String v) {
     switch (v) {
       case 'square':
-        setState(() => _squareSnap = !_squareSnap);
+        setState(() => _snaps = _snaps.copyWith(ortho: !_snaps.ortho));
+      case 'snap:diagonal':
+        setState(() => _snaps = _snaps.copyWith(diagonal: !_snaps.diagonal));
+      case 'snap:grid':
+        setState(() => _snaps = _snaps.copyWith(grid: !_snaps.grid));
+      case 'snap:endpoint':
+        setState(() => _snaps = _snaps.copyWith(endpoint: !_snaps.endpoint));
+      case 'snap:midpoint':
+        setState(() => _snaps = _snaps.copyWith(midpoint: !_snaps.midpoint));
+      case 'snap:onWall':
+        setState(() => _snaps = _snaps.copyWith(perpendicular: !_snaps.perpendicular));
+      case 'snap:equalRun':
+        setState(() => _snaps = _snaps.copyWith(equalRun: !_snaps.equalRun));
+      case 'snap:close':
+        setState(() => _snaps = _snaps.copyWith(close: !_snaps.close));
       case 'measure':
         setState(() {
           _measuring = !_measuring;
@@ -2330,7 +2385,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     cutMode: _trimming || _extending,
     onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
     overlappingItems: _clashing(src),
-    settings: SnapSettings(ortho: _squareSnap),
+    settings: _snaps,
     label: ts(context, size: 12),
     // The sheet floats over the drawing, so a held wall is centred
     // in the part above it: closed it is the 42 px header, open it
