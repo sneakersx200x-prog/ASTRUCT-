@@ -26,6 +26,9 @@ import '../design/quantities/concrete_rows.dart';
 import '../design/quantities/project_materials.dart';
 import '../design/quantities/quantity_board.dart';
 import '../design/quantities/wall_takeoff.dart';
+import '../design/walls/wall_engine.dart';
+import '../design/walls/walls_for_model.dart';
+import '../design/walls/walls_inputs_of.dart';
 import '../../plan_editor/plan_source.dart'
     show PlanOpening, PlanSource, PlanWall, planSourceOf;
 import '../design/schedule/schedule_engine.dart';
@@ -83,6 +86,8 @@ class ProjectReading {
     this.slabs,
     this.tensionZoneEndMm,
     this.tieBeams,
+    this.walls = const <WallDesign>[],
+    this.wallRefusals = const <String>[],
     this.model,
     this.project,
   });
@@ -163,6 +168,14 @@ class ProjectReading {
   /// read them: a family the sheet prints a row for and the report had no way
   /// to reach. They are data here like every other design.
   final TieBeamDesign? tieBeams;
+
+  /// The walls the model holds, designed. One reader for the sheet, the card
+  /// and the bill: a wall designed on its own page and read by nothing else
+  /// carried its concrete and its steel in no total.
+  final List<WallDesign> walls;
+
+  /// Why the walls were refused, when they were: the engine's own sentences.
+  final List<String> wallRefusals;
   final BarSchedule? schedule;
   final QuantityBoard? board;
   final ProjectMaterials? materials;
@@ -233,6 +246,8 @@ class ProjectReading {
     BeamCrackResult? stairCrack;
     StairDetail? stairDetail;
     TieBeamDesign? tieBeams;
+    List<WallDesign> wallDesigns = const <WallDesign>[];
+    final List<String> wallRefusals = <String>[];
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project, model: model);
@@ -447,6 +462,21 @@ class ProjectReading {
               ),
               brick: mats.inputs!.externalBrick,
             );
+      // The walls, designed here so the bill and the card can count them. The
+      // loads come from `wallsInputsOf`, the one reader the walls page, the
+      // plate and the bar schedule already share.
+      // A building with no wall is asked nothing: the walls' inputs read the
+      // column bar, and the column bar reads the frame - a reading that went
+      // looking for walls a project does not have would throw on a project
+      // whose beams are not designed yet, which is not a wall's business.
+      if ((model.walls ?? const <WallNode>[]).isNotEmpty) {
+        wallDesigns = wallDesignsForModel(
+          walls: model.walls!,
+          inputs: wallsInputsOf(project, model),
+          refusals: wallRefusals,
+          project: project,
+        );
+      }
       board = QuantityBoard.of(
         model: model,
         columns: columns,
@@ -456,6 +486,7 @@ class ProjectReading {
         pileCapInProject: pileCapInProject,
         panels: panelList,
         walls: walls,
+        wallDesigns: wallDesigns,
       );
       rows = <ConcreteRow>[
         ...slabRows(model),
@@ -548,6 +579,8 @@ class ProjectReading {
       billEmpty: billEmpty,
       assumedFootingInputs: assumedFootingInputs,
       tieBeams: tieBeams,
+      walls: wallDesigns,
+      wallRefusals: wallRefusals,
       model: model,
     project: project,
   );

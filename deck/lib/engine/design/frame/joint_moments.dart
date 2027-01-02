@@ -133,7 +133,11 @@ JointMoments jointMomentsOf(
       'frame the design then reads as gravity-only, and nothing says so',
     );
   }
-  final Frame3Envelope env = frame3Envelope(
+  // The envelope or its reason. The frame throws when a beam line has no
+  // design, and every caller of this record already reads a refusal: letting
+  // the throw through turned a building one input short of a design into a
+  // `Bad state` in the column design.
+  final Frame3EnvelopeAttempt attempt = attemptFrame3Envelope(
     model,
     fcuMpa: fcuMpa,
     columnSideMmByCode: columnSideMmByCode,
@@ -144,6 +148,11 @@ JointMoments jointMomentsOf(
     stiffness: stiffness,
     baseMomentDesigned: baseMomentDesigned,
   );
+  final Frame3Envelope? maybeEnv = attempt.envelope;
+  if (maybeEnv == null) {
+    return JointMoments.refused(attempt.refusal ?? 'the frame did not solve');
+  }
+  final Frame3Envelope env = maybeEnv;
   final out = <String, JointMoment>{};
   for (final ColumnEnvelopeMoment m in env.moments) {
     final JointMoment jm = JointMoment(

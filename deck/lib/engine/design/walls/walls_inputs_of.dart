@@ -57,11 +57,18 @@ class WallInputsOfProject {
     required this.horizontalSpacingMm,
     required this.rhoPct,
     required this.exposureSection,
+    this.frameReason,
     this.designByWall = const <String, WallDesignInputs>{},
     this.loadsByWall = const <String, WallLoads>{},
   });
 
   final double? fcu, fy, fcd, dc, dcs, ka, cbd, coverMm;
+
+  /// Why the column bar could not be read, when it could not: the frame refuses
+  /// to solve a building whose beam lines carry no design, and that refusal is
+  /// a fact about this project. The wall waits for the bar and the page says
+  /// which, instead of the exception reaching the screen as a crash.
+  final String? frameReason;
 
   /// The project's exposure section, جدول (٤-١١) p.4-68. Null when the project
   /// holds none, and then the wall's cover row says which input it waits for
@@ -155,7 +162,16 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     fcu: fcu,
     fy: fy,
   );
-  final double? columnBar = columnBarFor(project, model);
+  double? columnBar;
+  String? frameReason;
+  try {
+    columnBar = columnBarFor(project, model);
+  } catch (e) {
+    // A crash is not a refusal: the engine's own sentence is carried out of
+    // here and printed on the wall's page, and the wall is refused by name.
+    frameReason = e is StateError ? e.message : '$e';
+    columnBar = null;
+  }
   final double? verticalBarMm =
       finiteOf(project?.value<num>('walls', 'verticalBarMm'));
   // The cover the wall is designed with, read from the key a screen writes.
@@ -173,6 +189,7 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
   final double? typedCoverMm = finiteOf(project?.value<num>('cover', 'column'));
   final ExposureSection? exposureSection = projectExposureSection(project);
   return WallInputsOfProject(
+    frameReason: frameReason,
     fcu: fcu,
     fy: fy,
     // The code's design strength, the same 0.67 f_cu / 1.5 the beams are

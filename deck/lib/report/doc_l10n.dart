@@ -468,6 +468,16 @@ const Map<String, String> docAr = {
   'Short span, m': 'البحر القصير، م',
   'Long span, m': 'البحر الطويل، م',
   'Thickness, mm': 'السماكة، مم',
+  'Length, m': 'الطول، م',
+  'Height, m': 'الارتفاع، م',
+  'one row per wall the plan draws; the concrete and the steel are the '
+          "family's, read from the bill":
+      'صف لكل حيطة يرسمها المسقط؛ الخرسانة والحديد للمجموعة، مقروءين من الحصر',
+  'the model holds no designed wall, so no concrete is counted for one':
+      'الموديل مافيهوش حيطة متصممة، فمفيش خرسانة بتتحسب لحائط',
+  'the {0} walls on the Walls page, each run x its own thickness x its own '
+          'height':
+      'الحوائط الـ{0} في صفحة الحوائط، كل حائط طوله × سماكته × ارتفاعه',
   'Design': 'التصميم',
   'Section, mm': 'القطاع، مم',
   'Axial, kN': 'الضغط المحوري، \u2066kN\u2069',
@@ -501,6 +511,8 @@ const Map<String, String> docAr = {
   'the footing design produced no pad': 'تصميم القواعد لم ينتج قاعدة',
   'a pile cap is entered and none is designed': 'الطوفة مدخلة ولا واحدة مصممة',
   'the plan marks a stair bay and the stair is not detailed': 'المسقط يعلّم بحر السلم والسلم غير مفصل',
+  'the stair is marked on a bay this grid does not have, so no stair is designed':
+      'السلم معلّم على بحر مش موجود في الشبكة دي، فمفيش سلم متصمم',
   'the reason is not recorded': 'السبب غير مسجل',
   'the grades are not entered: {0}': 'الرتب غير مدخلة: {0}',
   'the frame gave no moment to {0} column(s), so none is designed': 'الإطار لم يعط عزما لـ{0} عمود، فلا عمود مصمم',

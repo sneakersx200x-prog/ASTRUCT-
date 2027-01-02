@@ -54,6 +54,59 @@ class ModelFrame3 {
 /// sized on, so the frame stands for the building rather than for a share of
 /// it. The base is held against translation at every column and left free to
 /// rotate, which is what a pad footing on soil is.
+/// The frame, or the reason there is none.
+///
+/// [frame3ForModel] throws on a model it cannot solve - no beam line, a line
+/// with no design, a span with no column at its end - and every one of those is
+/// a state the engineer can fix from the screens. A caller that lets the throw
+/// through dies with `Bad state` on a project that was one step from a design,
+/// and the sentence that says which lines are missing is lost inside the
+/// exception. This is the one door that turns it back into a value: the frame
+/// or the reason, and never an exception.
+class Frame3Attempt {
+  const Frame3Attempt({this.frame, this.refusal});
+
+  final ModelFrame3? frame;
+
+  /// The engine's own sentence, when there is no frame.
+  final String? refusal;
+
+  bool get ok => frame != null;
+}
+
+/// [frame3ForModel], caught. The parameters are the engine's own, passed
+/// straight through: a wrapper that defaulted one of them would solve a
+/// different building and call it a refusal.
+Frame3Attempt attemptFrame3ForModel(
+  BuildingModel model, {
+  required double fcuMpa,
+  double gRatio = 2.4,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  bool baseMomentDesigned = false,
+  double? fcuForBeams,
+  double? fyForBeams,
+}) {
+  try {
+    return Frame3Attempt(
+      frame: frame3ForModel(
+        model,
+        fcuMpa: fcuMpa,
+        gRatio: gRatio,
+        stiffness: stiffness,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: floorsPerGroup,
+        baseMomentDesigned: baseMomentDesigned,
+        fcuForBeams: fcuForBeams,
+        fyForBeams: fyForBeams,
+      ),
+    );
+  } on StateError catch (e) {
+    return Frame3Attempt(refusal: e.message);
+  }
+}
+
 ModelFrame3 frame3ForModel(
   BuildingModel model, {
   // No default. E is 4700*sqrt(fcu), so a frame built on the engine's own 30
@@ -753,6 +806,55 @@ class LateralCase {
 /// the set that produces the interior moment, and it is a subset of the cases
 /// a column must be checked for: wind and seismic are named as missing rather
 /// than silently omitted.
+/// The envelope, or the reason there is none.
+///
+/// The same door as [attemptFrame3ForModel] for the callers that solve the
+/// whole building: [frame3Envelope] throws the same way, and its callers
+/// already have a refusal shape to put the sentence in.
+class Frame3EnvelopeAttempt {
+  const Frame3EnvelopeAttempt({this.envelope, this.refusal});
+
+  final Frame3Envelope? envelope;
+  final String? refusal;
+
+  bool get ok => envelope != null;
+}
+
+/// [frame3Envelope], caught. The parameters are passed straight through.
+Frame3EnvelopeAttempt attemptFrame3Envelope(
+  BuildingModel model, {
+  required double fcuMpa,
+  double gRatio = 2.4,
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  Map<String, String> extraMissingCases = const {},
+  double? fcuForBeams,
+  double? fyForBeams,
+  required List<LateralCase> lateralCases,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+  bool baseMomentDesigned = false,
+}) {
+  try {
+    return Frame3EnvelopeAttempt(
+      envelope: frame3Envelope(
+        model,
+        fcuMpa: fcuMpa,
+        gRatio: gRatio,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: floorsPerGroup,
+        extraMissingCases: extraMissingCases,
+        fcuForBeams: fcuForBeams,
+        fyForBeams: fyForBeams,
+        lateralCases: lateralCases,
+        stiffness: stiffness,
+        baseMomentDesigned: baseMomentDesigned,
+      ),
+    );
+  } on StateError catch (e) {
+    return Frame3EnvelopeAttempt(refusal: e.message);
+  }
+}
+
 Frame3Envelope frame3Envelope(
   BuildingModel model, {
   // Required, not defaulted: a concrete grade is the project's, and a frame

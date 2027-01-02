@@ -1342,7 +1342,21 @@ class _SeismicScreenState extends State<SeismicScreen> {
       );
     }
     final LateralCase c = cases.cases.first;
-    final ModelFrame3 probe = frame3ForModel(model, fcuMpa: grades.fcu!);
+    // The frame or the reason. A model whose beam lines are not designed is a
+    // step short of a design, not a crash: the engine's sentence names the
+    // lines, and this page prints it instead of dying with `Bad state`.
+    final Frame3Attempt attempt = attemptFrame3ForModel(
+      model,
+      fcuMpa: grades.fcu!,
+    );
+    final ModelFrame3? maybeFrame = attempt.frame;
+    if (maybeFrame == null) {
+      return Text(
+        attempt.refusal ?? tr('The frame cannot be solved for this building'),
+        style: ts(context, size: 13, color: t.amber),
+      );
+    }
+    final ModelFrame3 probe = maybeFrame;
     final List<LateralElementShare> shares = lateralShares(model, probe, c);
     final LateralSplit division = lateralSplitOf(model, probe, c);
     if (shares.isEmpty) {

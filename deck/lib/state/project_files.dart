@@ -248,6 +248,18 @@ Future<ProjectFiles> openProjectFiles({String? rootPath}) async {
     getApplicationDocumentsDirectory,
     getApplicationSupportDirectory,
     getTemporaryDirectory,
+    // The fourth, and only reached when the three inside the app's own folder
+    // have all refused: the app's own folder on external storage, which is
+    // still this app's and needs no permission on Android 11+. It is a way out
+    // when the private ones are not writable, not a new home.
+    // getExternalStorageDirectory answers Directory?: the platform can say it
+    // has no external folder, and a null is not a folder to try. The candidate
+    // list is Directory, so a null throws here and the loop moves on.
+    () async {
+      final Directory? d = await getExternalStorageDirectory();
+      if (d == null) throw StateError('no external storage directory');
+      return d;
+    },
   ]) {
     try {
       final Directory dir = await candidate();

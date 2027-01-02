@@ -129,13 +129,14 @@ Project _project() {
   p.setValue('footings', 'concreteDensity', 25.0);
   p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 20.0);
-  // The exposure class is what the column's cover is read from, Table 4-13:
-  // without it the column design refuses before it produces a group, and every
-  // family that stands on a column - the columns, the pads, the ties - leaves
-  // the bill. A fixture without it is a building with no columns in it, and a
-  // sheet that prints its totals on one is a sheet that proves nothing about
-  // the columns.
-  p.setValue('cover', 'exposure', 'carbonation');
+  // The cover each member's design reads, Table 4-13: the column's and the
+  // beam's. The section the crack table takes them from is `crackSection`
+  // above - that is the key the readers open (`projectExposureSection`), and
+  // a key called `exposure` is read by nothing. Without the column's cover the
+  // column design refuses before it produces a group, and every family that
+  // stands on a column - the columns, the pads, the ties - leaves the bill. A
+  // fixture without it is a building with no columns in it, and a sheet that
+  // prints its totals on one is a sheet that proves nothing about the columns.
   p.setValue('cover', 'column', 25.0);
   p.setValue('cover', 'beam', 25.0);
   p.setValue('slab', 'fcu', 30.0);

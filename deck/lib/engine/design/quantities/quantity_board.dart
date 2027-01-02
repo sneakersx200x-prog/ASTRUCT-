@@ -26,6 +26,7 @@ import 'concrete_sensitivity.dart';
 import 'member_inventory.dart';
 import 'steel_quantities.dart';
 import 'wall_takeoff.dart';
+import '../walls/wall_engine.dart';
 
 /// The masonry, as a section of the bill: every wall the plan holds, measured on
 /// its own length and its own openings.
@@ -407,6 +408,10 @@ class QuantityBoard {
     // read off the model: a wall is a row in the project, and the bill is a
     // function of what it is given.
     WallTakeoff? walls,
+    // The walls as the engine designs them: the wall itself, its concrete and
+    // its bars. `walls` above is the brick that fills it, and the two are not
+    // the same quantity - one is masonry, the other is the wall.
+    List<WallDesign> wallDesigns = const <WallDesign>[],
   }) {
     final storeys = model.floors;
     // The what-if at the sheet's own slab thickness is a second design and is
@@ -422,6 +427,7 @@ class QuantityBoard {
       pileCap: pileCap,
       tieBeams: tieBeams,
       pileCapInProject: pileCapInProject,
+      walls: wallDesigns,
     );
 
     final concreteSection = QuantitySection(
@@ -494,6 +500,8 @@ class QuantityBoard {
       fy: model.inputs.number('slab', 'fy', 0),
       storeys: storeys,
       panels: panels,
+      walls: wallDesigns,
+      fcu: model.inputs.number('slab', 'fcu', 0),
       executionAtSheetThicknessKg: executionAtSheetThickness,
       sheetMethodAtSheetThicknessKg: sheetMethodAtSheetThickness,
     );

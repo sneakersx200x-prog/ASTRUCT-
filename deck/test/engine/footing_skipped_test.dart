@@ -18,6 +18,8 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart'
     show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../support/footing_refusal.dart';
 
 const _config = FootingsConfig(
@@ -117,13 +119,23 @@ void main() {
       fy: 400,
       serviceRatio: 1.4,
     );
+    // The column design reads `cover/column`, and a project that has not typed
+    // one refuses every column before a footing is ever built - so this test
+    // was measuring the column refusal, not the soil refusal it names. Stating
+    // the cover here is what leaves the two densities as the only thing the
+    // config is short of.
+    final Project project = Project(name: 'skipped')
+      ..setValue('cover', 'column', 25)
+      ..setValue('cover', 'crackSection', 'second');
+    final BuildingModel model = BuildingModel.forTests(
+        inputs: ProjectInputs(project: project));
     final d = footingsForModel(
-      BuildingModel.forTests(),
+      model,
       lateralCases: const [],
       config: bare,
       columnsConfig: columnsConfigOf(
-      model: BuildingModel.forTests(),
-      project: BuildingModel.forTests().inputs?.project,
+      model: model,
+      project: project,
       fcu: bare.fcu,
       fy: bare.fy,
       lateralCases: const <LateralCase>[],

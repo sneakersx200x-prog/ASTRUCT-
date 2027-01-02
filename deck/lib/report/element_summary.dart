@@ -27,6 +27,7 @@ import '../engine/design/stair/stair_detailing.dart';
 import '../engine/input/project/project.dart';
 import '../engine/results/project_reading.dart';
 import 'doc_l10n.dart';
+import '../engine/design/walls/wall_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'set_report.dart';
@@ -44,6 +45,7 @@ enum ElementFamily {
   pileCaps,
   stairs,
   tieBeams,
+  walls,
 }
 
 /// What one family's sheet says: a heading row and one row per element.
@@ -187,6 +189,10 @@ extension ElementFamilySheet on ElementFamily {
         return r.stairDetail != null;
       case ElementFamily.tieBeams:
         return r.tieBeams?.runs.isNotEmpty ?? false;
+      case ElementFamily.walls:
+        // A family that was refused still has something to say: the reasons.
+        // An empty table with no words is a page that lost the building.
+        return r.walls.isNotEmpty || r.wallRefusals.isNotEmpty;
     }
   }
 
@@ -198,6 +204,7 @@ extension ElementFamilySheet on ElementFamily {
     ElementFamily.pileCaps => 'Pile caps',
     ElementFamily.stairs => 'Stair',
     ElementFamily.tieBeams => 'Tie beams',
+    ElementFamily.walls => 'Walls',
   });
 
   /// Why this family has no sheet, when the project holds the inputs for one.
@@ -248,10 +255,26 @@ extension ElementFamilySheet on ElementFamily {
         }
         return docTr(lang, 'a pile cap is entered and none is designed');
       case ElementFamily.stairs:
-        final bool marked =
+        // The reading's own model is the statement about what the plan marks.
+        // Asking the project's keys alone lost a stair a plan had marked and
+        // the index said nothing about it - a family that vanishes reads as a
+        // building without one.
+        final bool inModel =
+            r.model?.stairI != null && r.model?.stairJ != null;
+        final bool inProject =
             p.maybeNumber('model', 'stairI') != null &&
             p.maybeNumber('model', 'stairJ') != null;
-        if (!marked) return null;
+        if (!inModel && !inProject) return null;
+        if (inModel && !(r.model?.hasStair ?? false)) {
+          // Marked, and the mark is not a bay of this grid. The stair is not
+          // missing from the building; it is missing from the grid, and the
+          // index has to say which.
+          return docTr(
+            lang,
+            'the stair is marked on a bay this grid does not have, so no '
+                'stair is designed',
+          );
+        }
         return docTr(
           lang,
           'the plan marks a stair bay and the stair is not detailed',
@@ -259,6 +282,10 @@ extension ElementFamilySheet on ElementFamily {
       case ElementFamily.tieBeams:
         if ((r.footings?.results.isEmpty ?? true)) return null;
         return docTr(lang, 'the ties between the pads are not designed');
+      case ElementFamily.walls:
+        // A building with no wall is not a building whose walls were lost.
+        if (r.wallRefusals.isNotEmpty) return r.wallRefusals.first;
+        return null;
     }
   }
 
@@ -697,6 +724,43 @@ extension ElementFamilySheet on ElementFamily {
             lang,
             'the stair the plan marks, detailed once; the sheet for it carries '
             'the flights, the bars and the checks',
+          ),
+        );
+
+      case ElementFamily.walls:
+        final List<WallDesign> walls = r.walls;
+        return FamilySheet(
+          title: titleIn(lang),
+          headers: <String>[
+            docTr(lang, 'Wall'),
+            docTr(lang, 'Length, m'),
+            docTr(lang, 'Thickness, mm'),
+            docTr(lang, 'Height, m'),
+          ],
+          widths: const <double>[46, 50, 54, 50],
+          keys: <String?>[for (final WallDesign w in walls) w.input.id],
+          quantities: familyQuantitiesOf(
+            board: r.board,
+            concretePartId: 'walls',
+            // sheet: deliberately English - the bill's own id for the family,
+            // not a label: it is looked up, never printed.
+            steelElement: 'Walls',
+            concreteByMember: const <String, double?>{},
+            steelByMember: steelByMember(r.board, 'Walls'),
+          ),
+          rows: <List<String>>[
+            for (final WallDesign w in walls)
+              <String>[
+                w.input.id,
+                ((w.input.length ?? 0) / 1000.0).toStringAsFixed(2),
+                (w.input.t ?? 0).toStringAsFixed(0),
+                ((w.input.height ?? 0) / 1000.0).toStringAsFixed(2),
+              ],
+          ],
+          note: docTr(
+            lang,
+            'one row per wall the plan draws; the concrete and the steel are '
+            'the family\'s, read from the bill',
           ),
         );
 

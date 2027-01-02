@@ -29,15 +29,19 @@
 // One rule throughout: a number here is read from the design that produced it
 // or computed from that design's own bar. Nothing is estimated, and where a
 // number is absent the element is named rather than counted as zero.
+import 'dart:math' as math;
 import '../../input/materials/material_tables.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/design/quantities/stair_quantities.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import '../../input/tools/bar_schedule.dart'
-    show barKgPerM, lapLengthM, stoppedBarExtensionM;
+    show barKgPerM, lapLengthM, stoppedBarExtensionM, BarScheduleRow,
+        ElementSchedule;
 import '../column/column_engine.dart';
 import '../foundation/tie_beam_engine.dart';
 import '../foundation/footing_engine.dart';
+import '../walls/wall_engine.dart';
+import '../schedule/bar_schedules.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
@@ -287,8 +291,44 @@ class SteelQuantities {
         const <({String id, TwoWayDesign design})>[],
     double? executionAtSheetThicknessKg,
     double? sheetMethodAtSheetThicknessKg,
+    // The walls the plan holds, designed: the bars the wall schedule cuts for
+    // them. A wall's steel was on the wall's own page and in no total.
+    List<WallDesign> walls = const <WallDesign>[],
+    double? fcu,
   }) {
     final out = <SteelRow>[];
+
+    // The walls, weighed from the schedule the walls page prints: a bar is its
+    // section times its cut length, and steel is 7.85 g a cubic centimetre. A
+    // wall's steel was on the wall's own page and in no total, so a document
+    // an engineer orders from left out every kilogram of it.
+    for (final WallDesign d in walls) {
+      final ElementSchedule sch = wallElementSchedule(
+        d,
+        fcu: fcu ?? 0,
+        fy: fy,
+      );
+      var kg = 0.0;
+      for (final BarScheduleRow r in sch.rows) {
+        kg +=
+            r.count *
+            (r.cutMm / 1000.0) *
+            (math.pi * r.diameterMm * r.diameterMm / 4.0) *
+            7.85e-3;
+      }
+      out.add(
+        SteelRow(
+          element: 'Walls',
+          member: d.input.id,
+          section:
+              'the wall ${d.input.id}, '
+              '${(d.input.t ?? 0).toStringAsFixed(0)} mm thick over '
+              '${((d.input.length ?? 0) / 1000.0).toStringAsFixed(2)} m, '
+              '${sch.rows.length} bar marks',
+          kg: <SteelItem, double>{SteelItem.main: kg},
+        ),
+      );
+    }
     final missing = <SteelGap>[];
 
     // --- beams -------------------------------------------------------------

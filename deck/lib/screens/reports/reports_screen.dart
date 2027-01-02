@@ -271,6 +271,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ElementFamily.pileCaps => 'Pile caps',
     ElementFamily.stairs => 'Stair',
     ElementFamily.tieBeams => 'Tie beams',
+    ElementFamily.walls => 'Walls',
   };
 
   /// What the sheet carries when it is in the set.
@@ -283,6 +284,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ElementFamily.pileCaps => 'one row per column on a cap',
     ElementFamily.stairs => 'the stair the plan marks, detailed once',
     ElementFamily.tieBeams => 'one row per tie run between the pads',
+    ElementFamily.walls => 'one row per wall the plan draws, with its concrete '
+        'and its bars',
   };
 
   /// What is missing, in the words of the input and not of the fix. A family
@@ -296,6 +299,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ElementFamily.pileCaps => 'the project holds no pile cap yet',
     ElementFamily.stairs => 'the plan marks no stair yet',
     ElementFamily.tieBeams => 'the project holds no footing for a tie to join',
+    ElementFamily.walls => 'the plan holds no wall yet',
   };
 
   /// What makes the sheet appear.
@@ -308,6 +312,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       'Step: open Footings and enter the bearing pressure',
     ElementFamily.pileCaps => 'Step: open Pile caps and state the pile count',
     ElementFamily.stairs => 'Step: open the plan and mark the stair bay',
+    ElementFamily.walls => 'Step: open the plan and draw the walls',
     ElementFamily.tieBeams =>
       'Step: open Footings and enter the bearing pressure: the ties are '
           'designed from the pads',

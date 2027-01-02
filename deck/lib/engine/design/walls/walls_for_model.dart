@@ -48,6 +48,17 @@ List<WallDesign> wallDesignsForModel({
     refusals?.add(tr('The model holds no wall, so there is no wall plate'));
     return const <WallDesign>[];
   }
+  // The bar the wall is detailed to comes from the frame, and the frame refuses
+  // to solve a building whose beam lines carry no design. The wall waits for
+  // that bar; the page says which, by the engine's own sentence, instead of the
+  // exception reaching the screen as a crash.
+  final String? frameReason = inputs.frameReason;
+  if (frameReason != null) {
+    refusals?.add(
+      trf('The walls are not computed: {0}', <String>[frameReason]),
+    );
+    return const <WallDesign>[];
+  }
   // The wall's own thickness and height come off the plan's row, and a row that
   // carries neither is drawn at the sheet's start value - 250 mm of thickness
   // and 3.0 m of height. That is a number nobody entered, and the design read it

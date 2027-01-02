@@ -27,6 +27,7 @@
 // adds nothing: a total short of a member he was not told about is worse than a
 // number he knows is partial.
 import '../../input/project/gaps.dart';
+import '../walls/wall_engine.dart';
 import 'dart:math' as math;
 
 import '../layout/layout_engine.dart' show polygonArea;
@@ -133,6 +134,10 @@ class ConcreteQuantities {
     // is a statement about the building: its foundation is the footings, so
     // there is no cap to count and nothing to go looking for.
     bool? pileCapInProject,
+    // The walls the plan holds, as the engine designs them. Empty is a
+    // building with no wall; the part below says so rather than printing a
+    // silent zero.
+    List<WallDesign> walls = const <WallDesign>[],
   }) {
     final parts = <ConcretePart>[];
 
@@ -272,6 +277,51 @@ class ConcreteQuantities {
                   : 'stair.does_not_fit'),
       ),
     );
+
+    // The wall itself, from the wall the engine designed: its run, its own
+    // thickness and its own height. The bill has counted the brick that fills
+    // a wall since the masonry section existed, and never the wall - a
+    // designed wall's concrete sat on its own page and in no total.
+    final List<WallDesign> designedWalls = <WallDesign>[
+      for (final WallDesign d in walls)
+        if ((d.input.t ?? 0) > 0 &&
+            (d.input.length ?? 0) > 0 &&
+            (d.input.height ?? 0) > 0)
+          d,
+    ];
+    final double? wallsM3 = designedWalls.isEmpty
+        ? null
+        : designedWalls.fold<double>(
+            0.0,
+            (double a, WallDesign d) =>
+                a +
+                d.input.t! *
+                    d.input.length! *
+                    d.input.height! /
+                    (1000.0 * 1000.0 * 1000.0),
+          );
+    // A building with no wall is not a building whose walls are missing: the
+    // bill keeps no walls line at all, so the "x of y measured" count and the
+    // total are the numbers they were before a wall existed.
+    if (walls.isNotEmpty) {
+      parts.add(
+      ConcretePart(
+        id: 'walls',
+        label: tr('Walls'),
+        unit: 'm3',
+        volumeM3: wallsM3,
+        source: trf(
+          'the {0} walls on the Walls page, each run x its own thickness x '
+          'its own height',
+          <String>['${designedWalls.length}'],
+        ),
+        missing: wallsM3 == null
+            ? tr('the model holds no designed wall, so no concrete is counted '
+                  'for one')
+            : null,
+      ),
+      );
+    }
 
     return ConcreteQuantities(List<ConcretePart>.unmodifiable(parts));
   }
