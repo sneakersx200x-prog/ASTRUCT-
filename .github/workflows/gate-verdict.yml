@@ -45,23 +45,27 @@ jobs:
         run: |
           set -euo pipefail
           files=$(find deck/test -name '*_test.dart' | wc -l)
-          case "$CONCLUSION" in
-            success)
-              state=success
-              desc="$files test files measured on this head and green"
-              ;;
-            cancelled)
-              state=error
-              desc="cancelled: $files test files never measured on this head"
-              ;;
-            *)
-              state=failure
-              desc="red: the suite finished $CONCLUSION with $files test files on this head"
-              ;;
-          esac
+          # This workflow writes exactly one state: the one the run itself
+          # cannot write. A cancelled run has no job left to post a status, and
+          # `cancelled` is the state that has to survive a head looking blank.
+          #
+          # Every other conclusion is left alone, because `analyze.yml` already
+          # posted `gate/suite` on this sha from the ceiling's own exit code -
+          # "did this head add a red the list does not name". This workflow used
+          # to write `failure` from `workflow_run.conclusion`, which is the whole
+          # run: on a head with any known red the run is `failure`, so it wrote
+          # `failure` over a correct verdict, and it runs last, so the correct
+          # verdict lost every time. Two writers for one status is not a backup;
+          # it is one of them deleting the other.
+          if [ "$CONCLUSION" != "cancelled" ]; then
+            echo "$SHA $CONCLUSION -> left to analyze.yml (the ceiling's verdict)"
+            exit 0
+          fi
+          state=error
+          desc="cancelled: $files test files never measured on this head"
           jq -n --arg s "$state" --arg c gate/suite --arg d "$desc" --arg u "$URL" \
             '{state:$s,context:$c,description:$d,target_url:$u}' |
-          curl -sS -X POST \
+          curl -sS -f -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
             --data @- \
