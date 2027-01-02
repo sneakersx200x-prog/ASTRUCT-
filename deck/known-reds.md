@@ -79,6 +79,8 @@ What the gate holds, in two places and one direction:
 
 - `:215` — every clause the code cites is registered, read, or on the drift list
   Expected: empty / Actual: [ / '4-2-1-2-3',
+- `:306` — an address appears twice only when the two rows agree
+  Expected: empty / Actual: ['6-8-2-2: page ص.6-82 against ص.؟']
 
 ### `test/engine/column_checks_flip_test.dart`
 
@@ -127,6 +129,8 @@ What the gate holds, in two places and one direction:
   Bad state: No element / dart:core                                   _Array.first / test/engine/cover_one_axis_test.dart 63:26  main.<fn>
 
 ### `test/engine/dead_storage_key_test.dart`
+- `:159` — no file writes a storage key it did not already write
+  Expected: empty / Actual: [
 
 
 ### `test/engine/element_fields_test.dart`
@@ -139,8 +143,6 @@ What the gate holds, in two places and one direction:
 
 ### `test/engine/factored_field_guard_test.dart`
 
-- `:36` — no engine file sums its loads bare while calling them factored
-  Expected: empty / Actual: ['lib/engine/design/misc/frame3_for_model.dart:1450: => wallKN + columnKN'] / a file that calls its loads factored is summing them as they are: the factors are missing where the load is built
 
 ### `test/engine/footing_columns_config_test.dart`
 
@@ -469,10 +471,6 @@ What the gate holds, in two places and one direction:
 
 ### `test/screens/durability_condition_row_test.dart`
 
-- `:126` — the row is on the card, and it starts not set
-  The following TestFailure was thrown running a test: / Expected: exactly one matching candidate / Actual: _AncestorWidgetFinder:<Found 0 widgets with type "DropdownButtonFormField<String>" that
-- `:149` — choosing a condition writes the key, and its cover follows
-  The following assertion was thrown running a test: / The finder "Found 0 widgets with type "DropdownButtonFormField<String>" that are ancestors of / widgets with text "شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣": []" (used in a ca
 
 ### `test/screens/fire_period_unread_test.dart`
 
@@ -604,3 +602,53 @@ a red.
 
 - `test/journey/layout_canvas_shot_test.dart:112` — the layout row opens the plan canvas, and the canvas paints
   LAYOUT canvases=1 painters=8 texts=5 / The following assertion was thrown while running async test code: / Golden "goldens/layout_canvas.png": Pixel test failed, 3.44%, 123767px diff detected.
+
+
+### `test/journey/layout_canvas_shot_test.dart`
+
+- `:?` — the layout row opens the plan canvas, and the canvas paints
+  Expected: empty / Actual: [
+
+### `test/screens/tools_own_member_test.dart`
+
+- `:?` — a simply supported beam prints wL/2, wL^2/8 and 5wL^4/384EI
+- `:?` — a point load at midspan prints PL/4 and PL/2
+
+### `test/screens/seismic_storey_weights_test.dart`
+
+- `:69` — the numbers the page shows are the model's
+  Expected: '8548.2' / Actual: '8617.6' / Which: is different. / Expected: 8548.2 / Actual: 8617.6
+- `:?` — the line says where the number came from and what is not in it
+
+### `test/screens/settings_page_test.dart`
+
+- `:?` — the settings page, Arabic, dark, at 360
+
+### `test/quantities/walls_in_the_bill_test.dart`
+
+- `:118` — a wall on a project whose beams are not designed refuses, it does not crash
+  Expected: empty / Actual: [Instance of 'WallDesign']
+
+### `test/engine/engine_design_functions_reach_the_app_test.dart`
+
+- `:87` — every design function a test calls is reached from lib
+  Expected: empty / Actual: [
+
+### `test/engine/storey_weights_test.dart`
+
+- `:25` — the reference building weighs more than its slabs
+  Expected: a numeric value within <0.6> of <8548.2> / Actual: <8617.600147965535> / Which:  differs by <69.40014796553442>
+- `:59` — a page opens on the model's rows, unless the engineer typed his own
+  Expected: '1745.5' / Actual: '1759.3' / Which: is different. / Expected: 1745.5 / Actual: 1759.3
+
+### `test/wiring/unwired_from_lib_test.dart`
+
+- `:73` — every file under lib is reached from lib/main.dart, or on the register
+  Expected: empty / Actual: ['lib/plate_kernel/src/plate_texts.dart'] / Expected: empty / Actual: [
+- `:91` — no line on the register is stale
+  Expected: empty / Actual: [
+
+### `test/plate_kernel/beam_plate_matches_schedule_test.dart`
+
+- `:55` — every plate row prints the groups the schedule cuts
+  Expected: '3Ø12' / Actual: '4Ø12' / Which: is different. / Expected: 3Ø12 / Actual: 4Ø12
