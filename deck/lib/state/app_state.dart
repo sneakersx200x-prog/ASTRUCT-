@@ -1106,12 +1106,6 @@ class AppState extends ChangeNotifier {
   /// name rather than designed as horizontal.
   double? get roofTanSlope => _project?.maybeNumber('model', 'roofTanSlope');
 
-  /// True when the project holds its own loads. The model's load model is the
-  /// engine's reference one until the loads screen writes the project's own,
-  /// and a design run on reference loads is a design of a building he did not
-  /// describe - so a screen that designs asks this first.
-  bool get hasLoads => _project?.has('loads', 'live') ?? false;
-
   void toggleTheme() {
     themeMode = isDark ? ThemeMode.light : ThemeMode.dark;
     notifyListeners();
