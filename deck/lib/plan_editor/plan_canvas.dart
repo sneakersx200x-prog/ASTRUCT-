@@ -1346,6 +1346,17 @@ class PlanCanvasState extends State<PlanCanvas> {
         _dragging = false;
         _downScreen = null;
       });
+      // A tap on the bare sheet lets go of what was held: he selected a wall,
+      // and the empty part of the drawing says he is done with it. Only when
+      // there is something to let go of, and only when nothing is under the
+      // finger - the tap on the element is how its section opens.
+      final bool holding = widget.selectedId != null || widget.selectedItemId != null;
+      if (holding) {
+        final Offset bare = _view.toModel(e.localPosition);
+        if (_memberAt(bare) == null && _wallAt(bare) == null && _itemAt(bare) == null) {
+          widget.onCleared?.call();
+        }
+      }
       return;
     }
     if (wasSingle && tap && _hit != null) {
