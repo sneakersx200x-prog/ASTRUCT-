@@ -229,4 +229,125 @@ void main() {
     expect(s.project!.numbers('model', 'ySpans', const <double>[]), ys,
         reason: 'the line the erased wall gave is still the model\'s');
   });
+
+  PlanCanvasPainter painter(WidgetTester tester) => tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((CustomPaint x) => x.painter)
+      .whereType<PlanCanvasPainter>()
+      .first;
+
+  Future<void> arm(WidgetTester tester, Finder item) async {
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a column tapped beside a crossing lands on the crossing itself', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = await _pump(tester);
+    await _room(tester);
+    await _generate(tester);
+    final ({double x, double y}) corner = _corner(s);
+    final Rect c = tester.getRect(find.byType(PlanCanvas));
+    final PlanCanvasPainter p = painter(tester);
+    await arm(tester, find.text(tr('Column: tap a crossing')).last);
+
+    // A finger is not a pixel: the tap is a few pixels off the crossing, and
+    // the column still stands exactly on it.
+    await tester.tapAt(c.topLeft + p.view.toScreen(Offset(corner.x, corner.y)) + const Offset(6, -5));
+    await tester.pumpAndSettle();
+
+    final List<dynamic>? cols = s.project!.modules['model']?['columns'] as List<dynamic>?;
+    expect(cols, isNotNull, reason: 'a tap beside the crossing puts the column on it');
+    expect(cols!.length, 1);
+
+    await expectLater(find.byType(PlanEditorScreen),
+        matchesGoldenFile('goldens/plan_column_on_crossing.png'));
+  });
+
+  testWidgets('a column tapped away from every crossing says where it stands', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = await _pump(tester);
+    await _room(tester);
+    await _generate(tester);
+    final Rect c = tester.getRect(find.byType(PlanCanvas));
+    await arm(tester, find.text(tr('Column: tap a crossing')).last);
+
+    await tester.tapAt(c.center);
+    await tester.pumpAndSettle();
+
+    expect(s.project!.modules['model']?['columns'], isNull,
+        reason: 'the middle of a room is not a crossing');
+    expect(find.text(tr('a column stands on a crossing: tap where two grid lines meet')),
+        findsOneWidget,
+        reason: 'the tool says what it wants instead of doing nothing in silence');
+    await expectLater(find.byType(PlanEditorScreen),
+        matchesGoldenFile('goldens/plan_column_miss.png'));
+  });
+
+  testWidgets('the beam tool says what it is standing on: a column, or a span', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = await _pump(tester);
+    await _room(tester);
+    await _generate(tester);
+    final ({double x, double y}) corner = _corner(s);
+    final Rect c = tester.getRect(find.byType(PlanCanvas));
+    final PlanCanvasPainter p = painter(tester);
+
+    // A column on the corner, so there is something for the beam to stand on.
+    await arm(tester, find.text(tr('Column: tap a crossing')).last);
+    await tester.tapAt(c.topLeft + p.view.toScreen(Offset(corner.x, corner.y)));
+    await tester.pumpAndSettle();
+
+    await arm(tester, find.text(tr('Beam: tap a span')).last);
+    await tester.tapAt(c.topLeft + p.view.toScreen(Offset(corner.x, corner.y)));
+    await tester.pumpAndSettle();
+    expect(find.text(tr('that is a column: a beam runs on the span beside it')), findsOneWidget,
+        reason: 'the column is the end of a beam, and the tool says so');
+
+    await tester.tapAt(c.center);
+    await tester.pumpAndSettle();
+    expect(find.text(tr('a beam runs between two columns: tap the span between them')),
+        findsOneWidget,
+        reason: 'and a tap in the middle of a room is not a span either');
+  });
+
+
+  testWidgets('the eraser takes a door out of the wall and leaves the wall', (WidgetTester tester) async {
+    final AppState s = await _pump(tester);
+    await _room(tester);
+    final Rect c = tester.getRect(find.byType(PlanCanvas));
+    final PlanCanvasPainter p = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((CustomPaint x) => x.painter)
+        .whereType<PlanCanvasPainter>()
+        .first;
+    final PlanWall wall = planSourceOf(s.project).walls.first;
+    expect(openingRows(s.project).length, 1, reason: 'the room comes with one door');
+
+    // A door on the wall, through the library and a tap.
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Door')).last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(c.topLeft + p.view.toScreen(wall.mid));
+    await tester.pumpAndSettle();
+    expect(openingRows(s.project).length, 2, reason: 'the library cut a second door');
+
+    // The eraser on the door.
+    await tester.tap(find.byTooltip(
+        tr('Pick the eraser up: tap a wall or a piece to delete it')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(c.topLeft + p.view.toScreen(wall.mid));
+    await tester.pumpAndSettle();
+    // The door he just cut is gone, the room's own door is still there, and the
+    // wall it was cut in is whole: an eraser that takes the wall to remove a
+    // door is an eraser that removes a room.
+    expect(openingRows(s.project).length, 1, reason: 'one door went');
+    expect(planSourceOf(s.project).walls.length, 4, reason: 'the wall stayed');
+  });
 }

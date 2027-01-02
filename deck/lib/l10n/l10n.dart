@@ -7060,6 +7060,12 @@ const Map<String, String> _ar = {
   'Square walls: tap to draw any angle': 'حيطان متعامدة: دوس ترسم بأي زاوية',
   // The snaps, one switch each: a snap that cannot be turned off is a prison.
   'Snap to forty-five degrees': 'سناب على ٤٥ درجة',
+  'a column stands on a crossing: tap where two grid lines meet':
+      'العمود بيقف على تقاطع: دوس على نقطة بتلتقي فيها خطين من الشبكة',
+  'that is a column: a beam runs on the span beside it':
+      'ده عمود: الكمرة بتمشي على المسافة اللي جنبه',
+  'a beam runs between two columns: tap the span between them':
+      'الكمرة بتمشي بين عمودين: دوس على المسافة اللي بينهم',
   'Snaps': 'السنابات',
   'a wall snaps to 0 or 90 degrees, so a corner is a right angle':
       'الحيطة بتتسنّب على ٠ أو ٩٠ درجة، فالركن يطلع قايم',
@@ -7086,6 +7092,7 @@ const Map<String, String> _ar = {
   'the drawing has no grid in it yet: draw two walls that cross':
       'الرسمة لسه مفيهاش شبكة: ارسم حيطتين بيتقاطعوا',
   '45 DEGREES': '٤٥ درجة',
+  'Square walls: hold the angle': 'حيطان قايمة: امسك الزاوية',
   'Snap to the grid': 'سناب على الشبكة',
   'Snap to wall ends': 'سناب على أطراف الحيطان',
   'Snap to the middle of a wall': 'سناب على نص الحيطة',

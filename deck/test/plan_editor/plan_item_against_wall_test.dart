@@ -23,6 +23,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -74,10 +75,10 @@ PlanCanvasPainter _p(WidgetTester t) => t
 Offset _g(WidgetTester t, Offset local) =>
     local + t.getRect(find.byType(PlanCanvas)).topLeft;
 
-Future<void> _tool(WidgetTester t, String name) async {
+Future<void> _tool(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('More tools')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(name)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
@@ -97,15 +98,29 @@ Future<void> _wall(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-Future<void> _library(WidgetTester t, String item) async {
+Future<void> _library(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('Add')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(item)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Chair',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
 
   testWidgets('a chair tapped on a wall stands against its face, not inside it', (
     WidgetTester tester,
@@ -114,7 +129,7 @@ void main() {
     await _wall(tester);
     final PlanWall wall = planSourceOf(s.project).walls.single;
 
-    await _library(tester, 'Chair');
+    await _library(tester, find.text(tr('Chair')).last);
     await tester.tapAt(_g(tester, _p(tester).view.toScreen(wall.a + (wall.b - wall.a) * 0.5)));
     await tester.pumpAndSettle();
 

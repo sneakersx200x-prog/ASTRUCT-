@@ -24,6 +24,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -75,10 +76,10 @@ PlanCanvasPainter _p(WidgetTester t) => t
 Offset _g(WidgetTester t, Offset local) =>
     local + t.getRect(find.byType(PlanCanvas)).topLeft;
 
-Future<void> _library(WidgetTester t, String item) async {
+Future<void> _library(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('Add')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(item)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
@@ -101,6 +102,21 @@ Future<void> _wall(WidgetTester t) async {
 void main() {
   setUpAll(_loadFonts);
 
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Chair',
+      'Door',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
+
   testWidgets('a door is cut where he taps the wall, and the tool stays in his hand', (
     WidgetTester tester,
   ) async {
@@ -109,7 +125,7 @@ void main() {
     final List<PlanWall> walls = planSourceOf(s.project).walls;
     expect(walls.length, 1, reason: 'one wall drawn');
 
-    await _library(tester, 'Door');
+    await _library(tester, find.text(tr('Door')).last);
     final PlanCanvasPainter p = _p(tester);
     final Offset mid = _g(tester, p.view.toScreen(walls.first.a + (walls.first.b - walls.first.a) * 0.5));
     final Offset threeQuarters =
@@ -138,7 +154,7 @@ void main() {
     final AppState s = await _pump(tester);
     await _wall(tester);
 
-    await _library(tester, 'Chair');
+    await _library(tester, find.text(tr('Chair')).last);
     final Rect c = tester.getRect(find.byType(PlanCanvas));
     // The first chair goes down ON the wall, because that is where furniture
     // stands in a room and because it is the tap a broken library path loses:

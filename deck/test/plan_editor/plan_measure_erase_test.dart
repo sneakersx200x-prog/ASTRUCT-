@@ -23,6 +23,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -90,17 +91,17 @@ Future<void> _wall(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-Future<void> _tool(WidgetTester t, String name) async {
+Future<void> _tool(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('More tools')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(name)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
 Future<PlanMeasure> _measureOnWall(WidgetTester t, AppState s) async {
   await _wall(t);
   final PlanWall wall = planSourceOf(s.project).walls.single;
-  await _tool(t, 'Measure between two points');
+  await _tool(t, find.text(tr('Measure between two points')).last);
   await t.tapAt(_g(t, _p(t).view.toScreen(wall.a)));
   await t.pumpAndSettle();
   await t.tapAt(_g(t, _p(t).view.toScreen(wall.b)));
@@ -110,6 +111,20 @@ Future<PlanMeasure> _measureOnWall(WidgetTester t, AppState s) async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Measure between two points',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
 
   testWidgets('the eraser takes a saved measurement away', (WidgetTester tester) async {
     final AppState s = await _pump(tester);

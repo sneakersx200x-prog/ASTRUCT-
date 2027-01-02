@@ -699,6 +699,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// The eraser took a door or a window: its row goes, and the wall it was cut
+  /// in stays whole. A hole is a thing on the sheet, so the eraser takes it the
+  /// way it takes a chair.
+  void _eraseOpening(String id) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = openingRows(p);
+    if (!rows.any((Map<String, dynamic> r) => '${r['id']}' == id)) return;
+    _remember(rows, key: kOpeningRowsKey);
+    app.writeValue(kWallModule, kOpeningRowsKey,
+        <Map<String, dynamic>>[for (final Map<String, dynamic> r in rows) if ('${r['id']}' != id) r]);
+    setState(() {});
+  }
+
   /// A saved measurement goes: the eraser took its line, or a tap on its number
   /// took it. One model for him - the eraser removes what is on the sheet - and
   /// one shortcut, because the number is the thing in his way.
@@ -2427,6 +2442,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     eraseMode: _erasing,
     onWallErased: _eraseWall,
     onItemErased: _eraseItem,
+    onOpeningErased: _eraseOpening,
     columnMode: _columnTool,
     beamMode: _beamTool,
     onBeamTap: _toggleBeam,

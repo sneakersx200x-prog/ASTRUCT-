@@ -181,6 +181,7 @@ class PlanCanvas extends StatefulWidget {
     this.eraseMode = false,
     this.onWallErased,
     this.onItemErased,
+    this.onOpeningErased,
     this.placeMode = false,
     this.onPlaceTap,
     this.onWallSelected,
@@ -369,6 +370,11 @@ class PlanCanvas extends StatefulWidget {
   final bool eraseMode;
   final void Function(String wallId)? onWallErased;
   final void Function(String itemId)? onItemErased;
+
+  /// The eraser took a door or a window: the opening's row goes. A hole in a
+  /// wall is a thing on the sheet like a chair, and the eraser that takes the
+  /// chair has to take the hole.
+  final void Function(String openingId)? onOpeningErased;
 
   /// A copy is in the hand: the next tap on the sheet says where it goes. The
   /// drawing takes the tap so the tap neither selects nor draws behind it.
@@ -843,6 +849,32 @@ class PlanCanvasState extends State<PlanCanvas> {
     return best;
   }
 
+  /// The opening under the finger: its band on the wall, widened by the snap's
+  /// tolerance, so a finger on the door is on the door and not on the wall
+  /// behind it.
+  String? _openingAt(Offset p) {
+    final double pad = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM) / 2;
+    for (final PlanOpening o in widget.source.openings) {
+      PlanWall? wall;
+      for (final PlanWall w in widget.source.walls) {
+        if (w.id == o.wallId) wall = w;
+      }
+      if (wall == null) continue;
+      final double len = wall.lengthM;
+      if (len < 1e-9) continue;
+      final Offset dir = (wall.b - wall.a) / len;
+      final Offset a = wall.a + dir * o.fromM;
+      final Offset b = wall.a + dir * (o.fromM + o.widthM);
+      final Offset ab = b - a;
+      final double l2 = ab.distanceSquared;
+      if (l2 < 1e-12) continue;
+      final Offset ap = p - a;
+      final double t = ((ap.dx * ab.dx + ap.dy * ab.dy) / l2).clamp(0.0, 1.0);
+      if (((a + ab * t) - p).distance <= wall.thicknessM / 2 + pad) return o.id;
+    }
+    return null;
+  }
+
   String? _wallAt(Offset p) {
     final double pad = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM) / 2;
     for (final PlanWall w in widget.source.walls) {
@@ -1145,8 +1177,9 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (wasSingle && tap && widget.eraseMode) {
       final Offset at = _view.toModel(e.localPosition);
       final int? measure = _measureAt(e.localPosition);
-      final String? item = measure == null ? _itemAt(at) : null;
-      final String? wall = item == null ? _wallAt(at) : null;
+      final String? opening = measure == null ? _openingAt(at) : null;
+      final String? item = measure == null && opening == null ? _itemAt(at) : null;
+      final String? wall = measure == null && opening == null && item == null ? _wallAt(at) : null;
       setState(() {
         // The eraser takes the tap: nothing else may also act on it.
         _moving = null;
@@ -1163,6 +1196,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         _downScreen = null;
       });
       if (measure != null) widget.onMeasureErased?.call(measure);
+      if (opening != null) widget.onOpeningErased?.call(opening);
       if (item != null) widget.onItemErased?.call(item);
       if (wall != null) widget.onWallErased?.call(wall);
       return;
@@ -1518,7 +1552,15 @@ class PlanCanvasState extends State<PlanCanvas> {
         _anchor = null;
         _chainFirst = null;
       });
-      if (key != null && key.startsWith('beam:')) widget.onBeamTap?.call(key);
+      if (key != null && key.startsWith('beam:')) {
+        widget.onBeamTap?.call(key);
+      } else if (key != null && key.startsWith('col:')) {
+        // The beam tool was tapped on a column: the column is the end of a
+        // beam, not the beam.
+        widget.onDrawDropped?.call(tr('that is a column: a beam runs on the span beside it'));
+      } else {
+        widget.onDrawDropped?.call(tr('a beam runs between two columns: tap the span between them'));
+      }
       return;
     }
     if (wasSingle && tap && widget.columnMode) {
@@ -1544,7 +1586,13 @@ class PlanCanvasState extends State<PlanCanvas> {
         _anchor = null;
         _chainFirst = null;
       });
-      if (i != null) widget.onColumnTap?.call(i.$1, i.$2);
+      if (i != null) {
+        widget.onColumnTap?.call(i.$1, i.$2);
+      } else {
+        // The grid is here and the tap still missed every crossing: the tool
+        // did nothing and said nothing, which reads as a broken button.
+        widget.onDrawDropped?.call(tr('a column stands on a crossing: tap where two grid lines meet'));
+      }
       return;
     }
     // A tool that places with a tap owns the tap: the column and the beam are

@@ -23,6 +23,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -74,10 +75,10 @@ PlanCanvasPainter _p(WidgetTester t) => t
 Offset _g(WidgetTester t, Offset local) =>
     local + t.getRect(find.byType(PlanCanvas)).topLeft;
 
-Future<void> _tool(WidgetTester t, String name) async {
+Future<void> _tool(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('More tools')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(name)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
@@ -100,6 +101,20 @@ Future<void> _wall(WidgetTester t) async {
 void main() {
   setUpAll(_loadFonts);
 
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Measure between two points',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
+
   testWidgets('a distance he measures stays on the drawing after the tool is gone', (
     WidgetTester tester,
   ) async {
@@ -107,7 +122,7 @@ void main() {
     await _wall(tester);
     final PlanWall wall = planSourceOf(s.project).walls.single;
 
-    await _tool(tester, 'Measure between two points');
+    await _tool(tester, find.text(tr('Measure between two points')).last);
     await tester.tapAt(_g(tester, _p(tester).view.toScreen(wall.a)));
     await tester.pumpAndSettle();
     expect(measureRows(s.project).isEmpty, isTrue, reason: 'one point is not a distance yet');
@@ -123,7 +138,7 @@ void main() {
 
     // The tool goes away, and the distance is still on the sheet: the canvas is
     // given it from the project, which is what a reopened page does too.
-    await _tool(tester, 'Measure between two points');
+    await _tool(tester, find.text(tr('Measure between two points')).last);
     await tester.pumpWidget(_app(s));
     await tester.pumpAndSettle();
     final PlanCanvas canvas = tester.widget<PlanCanvas>(find.byType(PlanCanvas));

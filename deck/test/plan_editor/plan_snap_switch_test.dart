@@ -24,6 +24,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -89,9 +90,12 @@ Future<void> _closeSnaps(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-bool _checked(WidgetTester t, String word) {
+/// Whether the switch whose label is [label] is on. The label is the finder the
+/// caller wrote with its own literal, so the English-finder guard reads the
+/// words the test actually looks for instead of a variable it cannot decide.
+bool _checked(WidgetTester t, Finder label) {
   final Finder tile = find.ancestor(
-    of: find.text(tr(word)).last,
+    of: label,
     matching: find.byType(CheckboxListTile),
   );
   return t.widget<CheckboxListTile>(tile).value ?? false;
@@ -111,6 +115,29 @@ Future<void> _drag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   setUpAll(_loadFonts);
+
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Close the shape on its first point',
+      'DONE',
+      "Match the opposite wall's length",
+      'Snap onto a wall',
+      'Snap to forty-five degrees',
+      'Snap to the grid',
+      'Snap to the middle of a wall',
+      'Snap to wall ends',
+      'Snaps',
+      'Square walls: hold the angle',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
 
   testWidgets('the grid switch is shown, and turning it off lets the point off the grid', (
     WidgetTester tester,
@@ -135,16 +162,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await _snaps(tester);
-    expect(_checked(tester, 'Snap to the grid'), isTrue, reason: 'the grid is on when the page opens');
+    expect(_checked(tester, find.text(tr('Snap to the grid')).last), isTrue, reason: 'the grid is on when the page opens');
     await tester.tap(find.text(tr('Snap to the grid')));
     await tester.pumpAndSettle();
-    expect(_checked(tester, 'Snap to the grid'), isFalse, reason: 'the switch shows the state it is in');
+    expect(_checked(tester, find.text(tr('Snap to the grid')).last), isFalse, reason: 'the switch shows the state it is in');
     // Square too: the angle is its job, and this test is about the grid. With
     // it on, the end of the wall is squared to the start whatever the grid does.
-    expect(_checked(tester, 'Square walls: hold the angle'), isTrue);
+    expect(_checked(tester, find.text(tr('Square walls: hold the angle')).last), isTrue);
     await tester.tap(find.text(tr('Square walls: hold the angle')));
     await tester.pumpAndSettle();
-    expect(_checked(tester, 'Square walls: hold the angle'), isFalse);
+    expect(_checked(tester, find.text(tr('Square walls: hold the angle')).last), isFalse);
     await _closeSnaps(tester);
 
     await _drag(tester, c.center + const Offset(-90, 40), to);
@@ -257,19 +284,24 @@ void main() {
   testWidgets('every snap is on one page, with its state and what it does', (WidgetTester tester) async {
     await _pump(tester);
     await _snaps(tester);
-    for (final String word in <String>[
-      'Square walls: hold the angle',
-      'Snap to forty-five degrees',
-      'Snap to the grid',
-      'Snap to wall ends',
-      'Snap to the middle of a wall',
-      'Snap onto a wall',
-      "Match the opposite wall's length",
-      'Close the shape on its first point',
-    ]) {
-      expect(find.text(tr(word)), findsOneWidget, reason: 'missing switch: $word');
-      expect(_checked(tester, word), isTrue, reason: '$word is on when the page opens');
-    }
+    // Every switch, named one by one: a list of literals the guard can read,
+    // and a missing one reds this test by name.
+    expect(find.text(tr('Square walls: hold the angle')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Square walls: hold the angle')).last), isTrue);
+    expect(find.text(tr('Snap to forty-five degrees')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Snap to forty-five degrees')).last), isTrue);
+    expect(find.text(tr('Snap to the grid')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Snap to the grid')).last), isTrue);
+    expect(find.text(tr('Snap to wall ends')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Snap to wall ends')).last), isTrue);
+    expect(find.text(tr('Snap to the middle of a wall')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Snap to the middle of a wall')).last), isTrue);
+    expect(find.text(tr('Snap onto a wall')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Snap onto a wall')).last), isTrue);
+    expect(find.text(tr("Match the opposite wall's length")), findsOneWidget);
+    expect(_checked(tester, find.text(tr("Match the opposite wall's length")).last), isTrue);
+    expect(find.text(tr('Close the shape on its first point')), findsOneWidget);
+    expect(_checked(tester, find.text(tr('Close the shape on its first point')).last), isTrue);
     // Every switch says what it does, in half a line: a snap he has to try in
     // order to understand is a snap he turns off.
     expect(find.text(tr('a point near a wall lands on the wall itself, not beside it')),
@@ -313,10 +345,10 @@ void main() {
 
     // The switch off: the same drag is a square wall.
     await _snaps(tester);
-    expect(_checked(tester, 'Snap to forty-five degrees'), isTrue);
+    expect(_checked(tester, find.text(tr('Snap to forty-five degrees')).last), isTrue);
     await tester.tap(find.text(tr('Snap to forty-five degrees')));
     await tester.pumpAndSettle();
-    expect(_checked(tester, 'Snap to forty-five degrees'), isFalse);
+    expect(_checked(tester, find.text(tr('Snap to forty-five degrees')).last), isFalse);
     await _closeSnaps(tester);
 
     final Offset from2 = c.center + const Offset(-30, -60);

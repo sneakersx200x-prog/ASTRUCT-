@@ -24,6 +24,7 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
     'Inter': 'assets/fonts/Inter.ttf',
@@ -75,10 +76,10 @@ PlanCanvasPainter _p(WidgetTester t) => t
 Offset _g(WidgetTester t, Offset local) =>
     local + t.getRect(find.byType(PlanCanvas)).topLeft;
 
-Future<void> _library(WidgetTester t, String item) async {
+Future<void> _library(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('Add')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(item)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
@@ -98,10 +99,10 @@ Future<void> _wall(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-Future<void> _tool(WidgetTester t, String name) async {
+Future<void> _tool(WidgetTester t, Finder item) async {
   await t.tap(find.byTooltip(tr('More tools')));
   await t.pumpAndSettle();
-  await t.tap(find.text(tr(name)).last);
+  await t.tap(item);
   await t.pumpAndSettle();
 }
 
@@ -120,11 +121,26 @@ Future<void> _drag(WidgetTester t, Offset from, Offset to) async {
 void main() {
   setUpAll(_loadFonts);
 
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>[
+      'Door',
+      'Measure between two points',
+    ]) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
+
   testWidgets('a drag with the ruler measures, and never draws a wall', (WidgetTester tester) async {
     final AppState s = await _pump(tester);
     await tester.tap(find.byTooltip(tr('Pick the pen up: drag on the sheet to draw a wall')));
     await tester.pumpAndSettle();
-    await _tool(tester, 'Measure between two points');
+    await _tool(tester, find.text(tr('Measure between two points')).last);
     final Rect c = tester.getRect(find.byType(PlanCanvas));
     await _drag(tester, c.center + const Offset(-60, -60), c.center + const Offset(60, -20));
 
@@ -136,7 +152,7 @@ void main() {
 
   testWidgets('a drag with the door tool in his hand draws nothing either', (WidgetTester tester) async {
     final AppState s = await _pump(tester);
-    await _library(tester, 'Door');
+    await _library(tester, find.text(tr('Door')).last);
     // The pen goes down after the tool is in his hand: that is the state the
     // fault was measured in - a tool armed and the sheet still drawing.
     await tester.tap(find.byTooltip(tr('Pick the pen up: drag on the sheet to draw a wall')));

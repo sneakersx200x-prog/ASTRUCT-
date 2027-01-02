@@ -90,6 +90,17 @@ List<Map<String, dynamic>> _rows(AppState state) {
 }
 
 void main() {
+  // The keys this file presses, checked once: a key the dictionary does not hold
+  // comes back as the English word, and a tap on English on an Arabic screen is
+  // a test that passes on the defect it exists to catch.
+  setUpAll(() {
+    for (final String key in <String>['Bed', 'WC']) {
+      expect(translations.containsKey(key), isTrue,
+          reason: 'the test passes a key to tr(); if the dictionary does not hold '
+              'it, tr returns the key and the tap lands on English on an Arabic screen');
+    }
+  });
+
   testWidgets('the canvas is the page: it takes every pixel the sheet does not', (
     WidgetTester tester,
   ) async {
@@ -912,10 +923,10 @@ void main() {
 
     // By the word the menu shows, not by its position: a piece added to the
     // library must not silently turn this test into a test of another piece.
-    Future<void> addNamed(String key, Offset at) async {
+    Future<void> addNamed(Finder name, Offset at) async {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(tr(key)));
+      await tester.tap(name);
       await tester.pumpAndSettle();
       // The piece lands where he taps, so each one needs its own point: a tap
       // on top of the last piece picks that piece up instead of placing.
@@ -923,8 +934,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await addNamed('Bed', const Offset(-50, -60));
-    await addNamed('WC', const Offset(50, 60));
+    await addNamed(find.text(tr('Bed')), const Offset(-50, -60));
+    await addNamed(find.text(tr('WC')), const Offset(50, 60));
 
     final List<dynamic> items = state.project!.modules['plan']!['items'] as List<dynamic>;
     expect(items, hasLength(2));
