@@ -9,13 +9,18 @@ the time this replaced it the file named 113 tests, 85 of the failures were on
 it, and 28 of its lines were about tests that had gone green. The list itself
 had become a reason for the run to fail.
 
-A ceiling says something different, and something true: the suite has this many
-reds today, and tomorrow it may have this many or fewer. It is the same shape as
-the language guard's per-file ceiling, which works.
+What decides the run is not the total: it is whether the suite printed a red
+that `known-reds.md` does not name. The total is a debt figure - it is printed,
+it is expected to come down, and it is not the gate. A gate that fails on the
+total asks for the whole debt to be paid before anything merges, which turns the
+list into a lock on the branch instead of a guard on it.
 
 Exits 1 when:
 
-  - the suite printed more failures than the ceiling,
+  - the suite printed a red that `known-reds.md` does not name - this is the
+    verdict: a new red is a red nobody is working on, and a merge that adds one
+    fails here,
+  - the list cannot be read (a gate with no list measures nothing),
   - the suite exited non-zero and printed no failing test at all (a crash, a
     compile error, a runner that died - none of which is a pass),
   - the ceiling file holds no number (a gate with no number measures nothing).
@@ -71,6 +76,41 @@ def failing(path):
 def _rel(path):
     m = re.search(r'((?:test|integration_test)/.*)$', path)
     return m.group(1) if m else path
+
+
+KNOWN_HEADING = re.compile(r'^###\s+`((?:test|integration_test)/[^`]+)`')
+KNOWN_ROW = re.compile(r'^-\s+`:(\d+|\?)`\s+—\s+(.*)$')
+
+
+def known_rows(path):
+    """known-reds.md as (file -> lines, (file, name) -> line).
+
+    The list is the record of which red is which. A red that is not on it is a
+    red nobody is working on, and that - not the total - is what the gate is
+    for: the total is a debt figure that only comes down, and a gate that fails
+    on the total asks for the whole debt to be paid before anyone can merge,
+    which is how a list of 128 known rows becomes a lock on the branch instead
+    of a guard on it.
+
+    Matched by `file:line` first, because that is what the list records, and by
+    `file` + the test's own name second, because a row whose frame the run could
+    not print is written `:?` and a position that is not known is not a red that
+    is new.
+    """
+    lines, names = {}, {}
+    cur = None
+    for raw in open(path, encoding='utf-8', errors='replace'):
+        line = raw.rstrip('\n')
+        m = KNOWN_HEADING.match(line)
+        if m:
+            cur = m.group(1)
+            lines.setdefault(cur, set())
+            continue
+        m = KNOWN_ROW.match(line.strip())
+        if m and cur:
+            lines[cur].add(m.group(1))
+            names[(cur, m.group(2).strip().lower())] = m.group(1)
+    return lines, names
 
 
 FRAME = re.compile(r'((?:test|integration_test)/[\w/.\-]+\.dart)[ :](\d+):\d+')
@@ -161,25 +201,57 @@ def main(argv):
     # do not hold the same number of entries (a file that fails to load prints
     # one [E] and records no test), and a frame printed against the wrong name
     # is worse than no frame - it is a row someone would write down.
+    # The list is the verdict. It sits beside the ceiling file, in the package
+    # the ceiling describes.
+    known_path = os.path.join(
+        os.path.dirname(os.path.abspath(ceiling_path)), os.pardir, 'known-reds.md')
+    if not os.path.exists(known_path):
+        print(f'FAIL: no known-reds.md at {known_path} - the list is the verdict, '
+              'and a gate that cannot read it measures nothing')
+        return 1
+    known_lines, known_names = known_rows(known_path)
+    rows = []
     for path, name in failed:
         spot = where.get(name)
         if spot:
-            print(f'  red: {spot[0]}:{spot[1]}  {name}')
+            rows.append((spot[0], str(spot[1]), name))
         elif path:
-            print(f'  red: {path}:?  {name}')
+            rows.append((path, '?', name))
         else:
-            print(f'  red: ?  {name}')
-    if n > ceiling:
-        print(f'FAIL: {n - ceiling} more red(s) than the ceiling of {ceiling}')
+            rows.append(('', '?', name))
+    new, seen = [], set()
+    for path, line, name in rows:
+        hit = line in known_lines.get(path, set())
+        if not hit and (path, name.strip().lower()) in known_names:
+            hit = True
+        if hit:
+            print(f'  red: {path}:{line}  {name}')
+            seen.add((path, line))
+            seen.add((path, known_names.get((path, name.strip().lower()), line)))
+        else:
+            print(f'  NEW red: {path}:{line}  {name}')
+            new.append((path, line, name))
+    gone = [(f, l) for f, ls in known_lines.items() for l in ls if (f, l) not in seen]
+    for path, line in sorted(gone):
+        print(f'  fixed: {path}:{line}  (still on the list: delete the row)')
+    print(f'new: {len(new)} · known rows: {sum(len(v) for v in known_lines.values())} '
+          f'· absolute: {n} · ceiling indicator: {ceiling}')
+    if new:
+        print(f'FAIL: {len(new)} red(s) the list does not name - a new red is a red '
+              'nobody is working on')
         return 1
     if code != '0' and n == 0:
         print('FAIL: the suite exited non-zero and printed no failing test - a crash, '
               'not a pass')
         return 1
-    if n < ceiling:
-        print(f'{ceiling - n} under the ceiling: lower {ceiling_path} to {n} in the '
+    if n > ceiling:
+        print(f'DEBT: {n} absolute, {n - ceiling} over the indicator in '
+              f'{ceiling_path} - the indicator only comes down, and it is not the '
+              'gate')
+    elif n < ceiling:
+        print(f'{ceiling - n} under the indicator: lower {ceiling_path} to {n} in the '
               'commit that got there')
-    print('OK: the suite is at or under its ceiling')
+    print('OK: no red the list does not name')
     return 0
 
 
