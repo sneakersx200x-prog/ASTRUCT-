@@ -14,6 +14,7 @@
 // member that is absent shows as nothing.
 import 'package:astruct/l10n/l10n.dart';
 import 'concrete_quantities.dart';
+import 'quantity_reasons.dart';
 
 /// Where one member stands.
 ///
@@ -213,12 +214,23 @@ MemberInventory memberInventoryOf(
                       'counted here',
             ),
     ),
+    // One row per member that is in the building and not in the model. The
+    // reader counts them and knows the total is short by their amount - which
+    // is why a row here is not bookkeeping: without it the number is complete
+    // and wrong, and with it the number is incomplete and says so.
+    //
+    // `drops` and `meydat` were one row: the drops (الأسقاط) and the ground
+    // beams (الميدات) are two different members, and a reader looking for the
+    // ground beams did not find them inside a label that began with "Drops".
     for (final absent in const <(String, String)>[
-      ('drops', 'Drops (meydat)'),
+      ('drops', 'Drops'),
+      ('ground_beams', 'Ground beams (meydat)'),
       ('parapet', 'Parapet'),
       ('water_tank', 'Water tank'),
       ('lift_shaft', 'Lift shaft'),
       ('retaining_walls', 'Retaining walls'),
+      ('driveway', 'Driveway and shower tray'),
+      ('fences', 'Fences'),
     ])
       MemberEntry(
         id: absent.$1,
@@ -231,5 +243,19 @@ MemberInventory memberInventoryOf(
           const [],
         ),
       ),
+    // The backfill has its own sentence in the vocabulary - the reason table
+    // already says what stops it - so the row names the state and prints the
+    // table's sentence rather than a second one written here. Two sentences for
+    // one state is how a reader ends up with two different stories about one
+    // missing number.
+    MemberEntry(
+      id: 'backfill',
+      label: tr('Backfill'),
+      state: MemberState.notRepresented,
+      reason: tr(
+        quantityReasonById('earthwork.no_backfill')?.text ??
+            'no footing has been designed, so there is no pit to backfill',
+      ),
+    ),
   ]);
 }

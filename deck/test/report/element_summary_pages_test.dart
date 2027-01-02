@@ -24,6 +24,8 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/soil_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/quantities/family_quantities.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
@@ -151,6 +153,30 @@ Project _project() {
   return p;
 }
 
+/// A seismic project, so the tie beam is the member ECP 201 8-8-2-6 gives a
+/// force and this build cannot produce it.
+const SeismicInput _seismic = SeismicInput(
+  place: 'القاهرة',
+  spectralType: SpectralType.type1,
+  soil: SoilClass.c,
+  importance: ImportanceGroup.ii,
+  use: BuildingUse.residential,
+  system: StructuralSystem.momentFrames,
+  ductility: DuctilityLevel.limited,
+  storeys: <SeismicStorey>[
+    SeismicStorey(heightM: 3.1, deadKN: 3000, liveKN: 900, elasticDriftM: 0.004),
+    SeismicStorey(heightM: 3.1, deadKN: 3000, liveKN: 900, elasticDriftM: 0.006),
+    SeismicStorey(heightM: 3.1, deadKN: 2800, liveKN: 700, elasticDriftM: 0.008),
+  ],
+  planLengthM: 15,
+  planWidthM: 12,
+  regularInPlan: true,
+  regularInElevation: true,
+  frictionCoefficient: 0.55,
+  requiredOverturningFactor: 1.5,
+  requiredSlidingFactor: 1.5,
+);
+
 AppState _open(Project p) {
   final AppState s = AppState(
     isAr: true,
@@ -201,6 +227,34 @@ void main() {
       titles.length,
       reason: 'two members with one title are two pages of one family',
     );
+  });
+
+  testWidgets('a refused tie design is on the sheet with its reason', (
+    WidgetTester tester,
+  ) async {
+    // The paper is what the engineer takes to the site, so the refusal has to
+    // be on it. The engine puts the sentence in `refusal`, and the sheet read
+    // `refused` and `missing` only: a seismic building's tie page would have
+    // printed a heading and a blank table, which reads as a building with no
+    // ties in it.
+    final Project p = _project();
+    p.modules[kSeismicModule] = <String, dynamic>{
+      kSeismicInputKey: encodeSeismicInput(_seismic),
+    };
+    final AppState s = _open(p);
+    addTearDown(s.dispose);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    expect(r.tieBeams?.refusal, isNotNull,
+        reason: 'the reading designed a tie in a seismic building');
+    final FamilySheet sheet =
+        ElementFamily.tieBeams.sheetOf(r, s.project!, 'en');
+    final String said = sheet.reasons.join(' | ');
+    expect(said.contains('8-8-2-6'), isTrue,
+        reason: 'the sheet does not carry the refusal: $said');
+    expect(sheet.note, contains('refused'), reason: sheet.note);
   });
 
   testWidgets('a summary member is one page, not a member list', (

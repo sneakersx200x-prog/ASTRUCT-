@@ -102,10 +102,17 @@ class StairSteel {
     required this.rows,
     required this.source,
     required this.missing,
+    this.missingId,
   });
 
   final double? kg;
   final int runs;
+
+  /// The state's name in the quantity vocabulary, when the sentence above is
+  /// one the table holds. The sentence stays the engine's own - a dynamic state
+  /// carries its number - and this is what a reader names it by. Null where the
+  /// state has no entry: the id is not invented here.
+  final String? missingId;
   final double perRunKg;
 
   /// The bars, mark by mark, as the schedule cut them.
@@ -125,6 +132,7 @@ StairSteel stairSteelFor(BuildingModel model, {required double fy}) {
       rows: <({String mark, String role, double kg})>[],
       source: '',
       missing: 'no stair bay is marked',
+      missingId: 'stair.no_cell_marked',
     );
   }
   final Project? project = model.inputs.project;
@@ -137,6 +145,7 @@ StairSteel stairSteelFor(BuildingModel model, {required double fy}) {
       rows: <({String mark, String role, double kg})>[],
       source: '',
       missing: 'the project holds no concrete grade for the stair',
+      missingId: 'stair.no_grades',
     );
   }
   final ElementSchedule? schedule = stairScheduleForBuilding(

@@ -27,11 +27,19 @@ DateTime Function() saveClock = DateTime.now;
 /// What a save did. A success carries when it landed; a failure carries the
 /// [StorageFailure] so the screen can print the step and the path.
 class SaveResult {
-  const SaveResult.saved(this.at) : failure = null;
-  const SaveResult.failed(this.failure) : at = null;
+  const SaveResult.saved(this.at, {this.relocated = false}) : failure = null;
+  const SaveResult.failed(this.failure)
+      : at = null,
+        relocated = false;
 
   final DateTime? at;
   final StorageFailure? failure;
+
+  /// True when the write landed somewhere other than where it started: the
+  /// folder the app had opened was gone, it made the folder again, and the
+  /// project was written there. It is a save, not a failure - and it is not the
+  /// same sentence as "saved", because his file is not where it was.
+  final bool relocated;
 
   bool get ok => failure == null;
 
@@ -224,16 +232,42 @@ class ProjectStore {
       lastFailure = failure;
       return SaveResult.failed(failure);
     }
+    final String json = jsonEncode(p.toJson());
     try {
-      await files.write('${p.id}.json', jsonEncode(p.toJson()));
+      await files.write('${p.id}.json', json);
       lastFailure = null;
       return SaveResult.saved(at);
     } catch (e) {
-      p.modified = before;
-      final StorageFailure failure =
+      // The folder can go while the app is running: the platform clears its
+      // temporary folder, or the folder the app made is removed under it. The
+      // test never sees this - it makes its own folder and nothing deletes it -
+      // and the phone sees it as «the save did not complete» over a file that
+      // is nowhere. One retry on a folder made again, and the answer says the
+      // file moved instead of saying the save failed.
+      final StorageFailure first =
           StorageFailure('save ${p.name}', files.path, '$e');
-      lastFailure = failure;
-      return SaveResult.failed(failure);
+      if (first.kind == StorageCause.pathMissing) {
+        _files = null;
+        _opening = null;
+        // The folder it opened again, kept outside the try so a failure on the
+        // retry can name the path it actually tried.
+        ProjectFiles? again;
+        try {
+          again = await this.files();
+          await again.write('${p.id}.json', json);
+          lastFailure = null;
+          return SaveResult.saved(at, relocated: true);
+        } catch (e2) {
+          p.modified = before;
+          final StorageFailure failure =
+              StorageFailure('save ${p.name}', again?.path ?? files.path, '$e2');
+          lastFailure = failure;
+          return SaveResult.failed(failure);
+        }
+      }
+      p.modified = before;
+      lastFailure = first;
+      return SaveResult.failed(first);
     }
   }
 

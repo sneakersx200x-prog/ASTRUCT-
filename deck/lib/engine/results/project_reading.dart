@@ -394,6 +394,11 @@ class ProjectReading {
         model,
         footings,
         config: TieBeamConfig(fcu: grades.fcu, fy: grades.fy),
+        // A seismic project's ties carry a force this build does not compute,
+        // and the engine refuses rather than printing the clause minimum as a
+        // design. The reading asks the same question the column design asks
+        // (:251), so the two cannot answer it differently.
+        seismic: seismicReportOf(project) != null,
       );
       tieBeams = ties;
       // Whether a pile cap belongs to this building at all: the cap page writes

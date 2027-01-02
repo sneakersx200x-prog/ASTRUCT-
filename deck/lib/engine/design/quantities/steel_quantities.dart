@@ -560,7 +560,11 @@ class SteelQuantities {
         SteelGap(
           'Tie beams',
           'the tie-beam design is refused: '
-              '${[...tieBeams.missing, ...tieBeams.refused.map((r) => r.$2)].join(', ')}',
+              '${[
+                if (tieBeams.refusal != null) tieBeams.refusal!,
+                ...tieBeams.missing,
+                ...tieBeams.refused.map((r) => r.$2),
+              ].join(', ')}',
         ),
       );
     }

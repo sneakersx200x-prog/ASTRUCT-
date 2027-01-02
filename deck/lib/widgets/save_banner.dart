@@ -48,8 +48,15 @@ class _SaveBannerState extends State<SaveBanner> {
         if (key == null || key == _closed) return const SizedBox.shrink();
         final SaveResult r = app.lastSave!;
         final Color colour = r.ok ? t.ok : t.fail;
+        // A save that landed in a folder the app had to make again is not the
+        // same news as a save that landed where the file was: the file moved.
+        // Saying «saved» alone over a moved file is how the next report is a
+        // search for a project that is on the phone, in another folder.
         final String text = r.ok
-            ? '${tr('Saved')} · ${_time(r.at!)}'
+            ? r.relocated
+                  ? '${tr('Saved')} · ${_time(r.at!)} · '
+                        '${tr('the app folder had gone, so it was made again')}'
+                  : '${tr('Saved')} · ${_time(r.at!)}'
             : r.failure!.headline();
         return Container(
           width: double.infinity,

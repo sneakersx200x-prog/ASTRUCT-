@@ -244,6 +244,7 @@ class TieBeamDesign {
     required this.runs,
     required this.missing,
     required this.refused,
+    this.refusal,
   });
 
   final TieBeamConfig config;
@@ -256,7 +257,13 @@ class TieBeamDesign {
   /// without a word is a tie the drawing shows and the bill does not.
   final List<(String, String)> refused;
 
-  bool get designed => missing.isEmpty;
+  /// Why the design as a whole was not made, when it was not. Not the same as
+  /// [missing] (an input the project has not entered) and not the same as
+  /// [refused] (a pair that cannot be tied): this is a member the engine will
+  /// not size, and the sentence is the one the bill and the screen print.
+  final String? refusal;
+
+  bool get designed => missing.isEmpty && refusal == null;
 
   int get count => runs.length;
 
@@ -282,7 +289,26 @@ class TieBeamDesign {
 TieBeamDesign designTieBeams(
   List<TieBeamPoint> points, {
   TieBeamConfig config = const TieBeamConfig(),
+  bool seismic = false,
 }) {
+  // A seismic project's tie beam is a member with a tensile force in it:
+  // ECP 201 8-8-2-6 is what makes the tie worth building, and this engine has
+  // no analysis that produces that force. It used to design the tie on its own
+  // weight and say so in a note, which is a clause minimum printed where a
+  // design belongs. A minimum is not a design: the answer is that there is no
+  // design, and the refusal names what is missing.
+  if (seismic) {
+    return TieBeamDesign(
+      config: config,
+      runs: const [],
+      missing: const [],
+      refused: const [],
+      refusal:
+          'the tie beam carries the seismic tensile force of ECP 201 8-8-2-6, '
+          'and no analysis in this build produces it: the tie is not designed, '
+          'and the clause minimum is not a design',
+    );
+  }
   if (!config.enabled) {
     return TieBeamDesign(
       config: config,
@@ -546,14 +572,20 @@ TieBeamDesign tieBeamsForModel(
   BuildingModel model,
   FootingsDesign footings, {
   TieBeamConfig config = const TieBeamConfig(),
+  bool seismic = false,
 }) {
   final p = tieBeamPoints(model, footings);
-  final design = designTieBeams(p.points, config: config);
+  final design = designTieBeams(p.points, config: config, seismic: seismic);
   if (p.refused.isEmpty) return design;
   return TieBeamDesign(
     config: design.config,
     runs: design.runs,
     missing: design.missing,
+    // The design's own refusal, carried through the rebuild: this constructor
+    // built a second design object and dropped the field, so a seismic
+    // project's ties came back with no runs and no reason - the blank table
+    // the field was added to prevent.
+    refusal: design.refusal,
     refused: [...design.refused, ...p.refused],
   );
 }

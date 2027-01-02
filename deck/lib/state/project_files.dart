@@ -34,6 +34,7 @@ enum StorageCause {
   corruptFile,
   writeRefused,
   deleteFailed,
+  migrationFailed,
   unknown,
 }
 
@@ -93,6 +94,9 @@ class StorageFailure implements Exception {
     if (step.startsWith('open the projects folder')) {
       return StorageCause.noFolder;
     }
+    if (step.startsWith('carry the old projects over')) {
+      return StorageCause.migrationFailed;
+    }
     if (step.startsWith('read ')) return StorageCause.corruptFile;
     if (step.startsWith('delete ')) return StorageCause.deleteFailed;
     if (step.startsWith('save')) return StorageCause.writeRefused;
@@ -124,6 +128,9 @@ class StorageFailure implements Exception {
             'The project cannot be read, and the work in it is not safe to build on.'),
         StorageCause.writeRefused =>
           '${tr('The save did not complete.')} · $step',
+        StorageCause.migrationFailed =>
+          tr('The old projects could not be carried over. Nothing was deleted: '
+              'they are still in the old folder, and saving is not what failed.'),
         StorageCause.deleteFailed => tr('The project cannot be deleted.'),
         // Nothing classified it, so the sentence says everything the failure
         // knows: the step, the place and the platform's own words.
@@ -283,7 +290,15 @@ Future<ProjectFiles> openProjectFiles({String? rootPath}) async {
   try {
     return IoProjectFiles(await openOrMigrate(next, legacy));
   } catch (e) {
-    throw StorageFailure('open the projects folder', next.path, '$e');
+    // Carrying the old build's projects over is not opening the folder, and it
+    // is certainly not saving: a message that says «the save did not complete»
+    // over a migration tells the engineer his work is gone when it is sitting
+    // in the old folder untouched. Nothing in the copy deletes the original.
+    throw StorageFailure(
+      'carry the old projects over',
+      legacy.path,
+      '$e',
+    );
   }
 }
 

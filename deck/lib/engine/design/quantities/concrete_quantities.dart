@@ -358,6 +358,20 @@ class ConcreteQuantities {
         missingId: 'tie_beams.not_designed',
       );
     }
+    // A member the engine will not size is not a member that has no run: the
+    // bill printed "no two footings face each other closely enough" over a
+    // refusal that was about the seismic force, which is a reason for a
+    // different fact.
+    if (tieBeams.refusal != null) {
+      return ConcretePart(
+        id: 'tie_beams',
+        label: tr('Tie beams'),
+        unit: 'm3',
+        volumeM3: null,
+        source: 'the tie beams between neighbouring footings',
+        missing: tieBeams.refusal,
+      );
+    }
     if (!tieBeams.designed) {
       return ConcretePart(
         id: 'tie_beams',

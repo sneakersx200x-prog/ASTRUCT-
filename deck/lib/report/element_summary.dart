@@ -808,6 +808,12 @@ extension ElementFamilySheet on ElementFamily {
             for (final TieBeamRun _ in runs) 'ARITHMETIC: $computed',
           ],
           reasons: <String>[
+            // The design's own refusal first: a family the engine will not
+            // size has no runs, and a sheet that prints the reasons of the
+            // pairs and the missing inputs would print nothing at all - a
+            // blank table under a heading, which reads as a family with no
+            // ties in the building.
+            if (r.tieBeams?.refusal != null) r.tieBeams!.refusal!,
             for (final (String, String) pair
                 in r.tieBeams?.refused ?? const <(String, String)>[])
               '${pair.$1}: ${pair.$2}',
@@ -815,7 +821,10 @@ extension ElementFamilySheet on ElementFamily {
           ],
           note: docTr(
             lang,
-            (r.tieBeams?.refused.isEmpty ?? true)
+            (r.tieBeams?.refusal != null)
+                ? 'the tie-beam design was refused: the reason is printed '
+                      'under the table, and no bar in this family is a design'
+                : (r.tieBeams?.refused.isEmpty ?? true)
                 ? 'the ties between the pads, one row per run'
                 : 'one row per tie run the design sized; a run it refused is '
                       'named under the table with the reason it gave',
