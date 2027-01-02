@@ -34,13 +34,39 @@ FAIL = re.compile(r'^\d+:\d+ \+\d+(?: ~\d+)?(?: -\d+)?: (.*?)(?: \[E\])$')
 TALLY = re.compile(r'^\d+:\d+ \+\d+')
 
 
+LOADING = re.compile(r'^loading (.+?\.dart)$')
+WHERE = re.compile(r'^(.*?\.dart): (.*)$')
+
+
 def failing(path):
+    """(file, name) for every [E] the runner printed.
+
+    The log line carries the file, and the file is the half known-reds.md needs:
+    a test that failed to load has no stack and no `expect`, so the only place
+    its file is written is here. Reading the name and dropping the file is how
+    the tool came to print `?` for forty-five reds that had a file all along.
+    """
     out = []
     for raw in open(path, encoding='utf-8', errors='replace'):
         m = FAIL.match(raw.rstrip('\n'))
-        if m:
-            out.append(re.sub(r'^.*?\.dart: ', '', m.group(1).strip()))
+        if not m:
+            continue
+        body = m.group(1).strip()
+        load = LOADING.match(body)
+        if load:
+            out.append((_rel(load.group(1)), body))
+            continue
+        where = WHERE.match(body)
+        if where:
+            out.append((_rel(where.group(1)), where.group(2).strip()))
+        else:
+            out.append(('', body))
     return out
+
+
+def _rel(path):
+    m = re.search(r'((?:test|integration_test)/.*)$', path)
+    return m.group(1) if m else path
 
 
 FRAME = re.compile(r'((?:test|integration_test)/[\w/.\-]+\.dart)[ :](\d+):\d+')
@@ -131,9 +157,14 @@ def main(argv):
     # do not hold the same number of entries (a file that fails to load prints
     # one [E] and records no test), and a frame printed against the wrong name
     # is worse than no frame - it is a row someone would write down.
-    for name in failed:
+    for path, name in failed:
         spot = where.get(name)
-        print(f'  red: {spot[0]}:{spot[1]}  {name}' if spot else f'  red: ?  {name}')
+        if spot:
+            print(f'  red: {spot[0]}:{spot[1]}  {name}')
+        elif path:
+            print(f'  red: {path}:?  {name}')
+        else:
+            print(f'  red: ?  {name}')
     if n > ceiling:
         print(f'FAIL: {n - ceiling} more red(s) than the ceiling of {ceiling}')
         return 1
