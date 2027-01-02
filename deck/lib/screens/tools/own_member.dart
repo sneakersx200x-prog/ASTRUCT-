@@ -130,7 +130,6 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
 
   double? _v(String key) => parseNumber(_c[key]!.text);
 
-  double _or(String key, double fallback) => _v(key) ?? fallback;
 
   bool _fixedX(_Support s) => s != _Support.roller;
   bool _fixedR(_Support s) => s == _Support.fixed;
@@ -169,16 +168,23 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
       model.addUdl(0, 0, span, -q);
       loaded = true;
     }
+    // A position outside the member is refused rather than clamped: clamping
+    // moves the load to the end and prints the answer as if it had been entered
+    // there, which is the model quietly becoming a different model.
+    final double? paTyped = _v('pa');
+    if (paTyped != null && (paTyped < 0 || paTyped > span)) return null;
+    final double? maTyped = _v('ma');
+    if (maTyped != null && (maTyped < 0 || maTyped > span)) return null;
     final double? p = _v('p');
     if (p != null && p != 0) {
-      model.addPoint(0, _or('pa', span / 2).clamp(0.0, span).toDouble(), -p);
+      model.addPoint(0, paTyped ?? span / 2, -p);
       loaded = true;
     }
     final double? m = _v('m');
     if (m != null && m != 0) {
       // A moment is entered counter-clockwise positive, which is the kernel's
       // own convention, so it is passed as it stands.
-      model.addCouple(0, _or('ma', span / 2).clamp(0.0, span).toDouble(), m);
+      model.addCouple(0, maTyped ?? span / 2, m);
       loaded = true;
     }
 
@@ -207,7 +213,7 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
     final ({KModel model, double span, int restraints, bool loaded})? built = _model();
     if (built == null) {
       return const _Solve.refused(
-          'the span and the section have to be lengths before the member exists', null);
+          'the span, the section and every load position have to sit inside the member before it exists', null);
     }
     final KModel model = built.model;
     final double span = built.span;
@@ -243,7 +249,14 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
     }
 
     final KMemberState st = result.members.first;
-    final double x = _or('x', span / 2).clamp(0.0, span).toDouble();
+    // A station outside the member has no section to read. Clamping it printed
+    // the numbers at the end under the station the engineer typed.
+    final double? xTyped = _v('x');
+    if (xTyped != null && (xTyped < 0 || xTyped > span)) {
+      return _Solve.refused(
+          'The station is outside the member: it runs 0 to ${kernelNumber(span)} m', null);
+    }
+    final double x = xTyped ?? span / 2;
     final KSection left = sectionAt(result, 0, x, side: SectionSide.left);
     final KSection right = sectionAt(result, 0, x, side: SectionSide.right);
     final ({double value, double station}) maxM = maxMoment(result, 0);
@@ -270,6 +283,7 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
         _Line('M_B_internal', b.m, 'kN·m'),
       ]),
       _Group('At the station', <_Line>[
+        if (xTyped == null) _Line('x_defaulted_to_midspan', span / 2, 'm'),
         _Line('N_left_of_x_$sx', left.n, 'kN'),
         _Line('V_left_of_x_$sx', left.v, 'kN'),
         _Line('M_left_of_x_$sx', left.m, 'kN·m'),
@@ -279,9 +293,11 @@ class _OwnMemberPanelState extends State<OwnMemberPanel> {
         _Line('v_at_x_$sx', deflectionAt(result, 0, x) * 1000, 'mm'),
       ]),
       _Group('The governing values', <_Line>[
-        _Line('M_max', maxM.value, 'kN·m'),
+        // the face is in the name: a governing moment called "M_max" could be
+        // sagging or hogging, and the reader cannot tell which from the number
+        _Line(maxM.value >= 0 ? 'M_max_sagging' : 'M_max_hogging', maxM.value, 'kN·m'),
         _Line('x_of_M_max', maxM.station, 'm'),
-        _Line('v_max', maxV.value * 1000, 'mm'),
+        _Line('v_max_downward', maxV.value * 1000, 'mm'),
         _Line('x_of_v_max', maxV.station, 'm'),
       ]),
     ]);

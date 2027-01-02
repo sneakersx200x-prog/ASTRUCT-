@@ -65,8 +65,10 @@ class DetailingItem {
     required this.item,
     required this.text,
     required this.state,
+    this.textEn = '',
     this.where = '',
     this.note = '',
+    this.noteEn = '',
   });
 
   /// The clause's own letter: 'أ', 'ب', 'ج' …
@@ -74,6 +76,22 @@ class DetailingItem {
 
   /// The requirement in one line, in the clause's own words where they fit.
   final String text;
+
+  /// The same requirement in English, written beside the Arabic: this card is
+  /// printed on a page that runs in one language, and an Arabic paragraph under
+  /// an English heading is a sheet that reads as unfinished. Clause numbers,
+  /// symbols and numbers stay as they are - they are the code's, not the
+  /// sentence's.
+  final String textEn;
+
+  /// The English of [note], the sentence under the row.
+  final String noteEn;
+
+  String textIn({required bool arabic}) =>
+      arabic ? text : (textEn.isEmpty ? text : textEn);
+
+  String noteIn({required bool arabic}) =>
+      arabic ? note : (noteEn.isEmpty ? note : noteEn);
 
   final DetailingState state;
 
@@ -91,6 +109,7 @@ class DetailingClause {
     required this.clause,
     required this.page,
     required this.title,
+    this.titleEn = '',
     required this.items,
     this.printedItems = 0,
   });
@@ -102,6 +121,13 @@ class DetailingClause {
   final String page;
 
   final String title;
+
+  /// The clause's title in English, written beside the Arabic.
+  final String titleEn;
+
+  String titleIn({required bool arabic}) =>
+      arabic ? title : (titleEn.isEmpty ? title : titleEn);
+
   final List<DetailingItem> items;
 
   /// How many items the clause prints on its pages, the ones this build has not
@@ -126,37 +152,54 @@ const DetailingClause limitedBeamClause = DetailingClause(
   clause: '6-8-2-2',
   page: 'p.6-83, p.6-84',
   title: 'كمرات الإطارات ذات المطاولية المحدودة',
+  titleEn: 'The beams of a frame of limited ductility',
   items: [
     DetailingItem(
       item: 'أ',
       text: 'عزم موجب عند وجه الركيزة لا يقل عن ثلث أكبر عزم سالب',
+      textEn: 'a positive moment at the support face of at least one third of '
+          'the largest negative moment',
       state: DetailingState.missing,
       note:
           'محرك الكمرات بيصمم العزم اللي التحليل بيديه، ومش بيحط حد أدنى '
           'للجانب الموجب.',
+      noteEn: 'The beam engine designs the moment the analysis hands it, and '
+          'sets no minimum on the positive side.',
     ),
     DetailingItem(
       item: 'ب',
       text: 'مقاومة أي قطاع لا تقل عن خمس أكبر عزم عند وجه الركيزة',
+      textEn: 'the resistance of any section at least one fifth of the largest '
+          'moment at the support face',
       state: DetailingState.missing,
       note: 'مفيش مغلف بيتحسب على طول البحر.',
+      noteEn: 'No envelope is computed along the span.',
     ),
     DetailingItem(
       item: 'ج',
       text: 'قوى القص من العزوم القصوى بإشارتين عند النهايتين',
+      textEn: 'the shear forces from the maximum moments with both signs at the '
+          'two ends',
       state: DetailingState.missing,
       note: 'القص اللي على السطر هو قص التحليل، مش المغلف ده.',
+      noteEn: 'The shear on the line is the analysis shear, not this envelope.',
     ),
     DetailingItem(
       item: 'د',
       text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
+      textEn: 'the first stirrup at most 50 mm from the face, and the spacing in '
+          'the critical region at most the least of h/4, 8d_b, 24d_s and 200 mm',
       state: DetailingState.applied,
       where: 'beam_engine.dart#seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
+      noteEn: 'Computed for the beam the project declares part of a seismic '
+          'frame.',
     ),
     DetailingItem(
       item: 'ه',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
+      textEn: 'the spacing over the rest of the length at most half the depth '
+          'or 200 mm',
       state: DetailingState.applied,
       where: 'beam_engine.dart#seismicStirrupLimits',
     ),
@@ -169,12 +212,14 @@ const DetailingClause limitedColumnClause = DetailingClause(
   clause: '6-8-2-2-3',
   page: 'p.6-84',
   title: 'أعمدة الإطارات ذات المطاولية المحدودة',
+  titleEn: 'The columns of a frame of limited ductility',
   items: [
     DetailingItem(
       item: 'أ',
       text:
           'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
           'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
+      textEn: 'the stirrup spacing in the critical regions at most s_o: 8d_b for 420 steel or 6d_b for 500 steel, 24d of the stirrup, half the least dimension, and 150 mm',
       state: DetailingState.partial,
       where:
           'frame_joint_checks.dart · portal_frame_engine.dart '
@@ -183,6 +228,7 @@ const DetailingClause limitedColumnClause = DetailingClause(
           'ال420 وال500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
           'الإطار المفرد: s_o والمسافة المدخلة، ومدخل ناقص = مش محسوب. '
           'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
+      noteEn: 'The 420 and 500 on the page are yield stresses, not lengths. The check runs on the single frame: s_o against the entered spacing, and a missing input is not computed. The column engine itself still carries no seismic detailing.',
     ),
   ],
 );
@@ -193,46 +239,56 @@ const DetailingClause adequateBeamClause = DetailingClause(
   clause: '6-8-2-3-1',
   page: 'p.6-86, p.6-87',
   title: 'كمرات الإطارات ذات المطاولية الكافية',
+  titleEn: 'The beams of a frame of adequate ductility',
   // Six items on the print, أ to و, all six carried below.
   printedItems: 6,
   items: [
     DetailingItem(
       item: 'أ',
       text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
+      textEn: 'the beam width at least 0.30 of its depth and not less than 250 mm',
       state: DetailingState.missing,
       note:
           'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.⁦6-86⁩؛ '
           'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
+      noteEn: 'The 300 mm on the column\'s beam sheet is item (a) on p.6-86; the beam asks 250 mm, and the engine checks neither number.',
     ),
     DetailingItem(
       item: 'ب',
       text:
           'الموجب عند وجه الركيزة ≥ 50٪ من السالب، وفي البحر ≥ ربع أكبر مقاومة',
+      textEn: 'the positive moment at the support face at least 50 % of the negative, and in the span at least a quarter of the largest resistance',
       state: DetailingState.missing,
     ),
     DetailingItem(
       item: 'ج',
       text: 'كل الوصلات وصلات شد، وكانات مغلقة، والمسافة ≤ ربع العمق أو 100 مم، وممنوعة في الوصلة والمنطقة الحرجة',
+      textEn: 'every splice a tension splice, the stirrups closed, the spacing at most a quarter of the depth or 100 mm, and no splice at the joint or in the critical region',
       state: DetailingState.missing,
     ),
     DetailingItem(
       item: 'د',
       text: 'إهمال مقاومة الخرسانة في القص داخل المناطق الحرجة',
+      textEn: 'the concrete\'s shear resistance neglected inside the critical regions',
       state: DetailingState.missing,
       note: 'تصميم قص الكمرة بياخد نصيب الخرسانة في كل قطاع.',
+      noteEn: 'The beam\'s shear design takes the concrete\'s share at every section.',
     ),
     DetailingItem(
       item: 'ه',
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
+      textEn: 'the spacing in the critical region at most the least of h/4, 8d_b, 24d_s and 150 mm',
       state: DetailingState.partial,
       where: 'beam_engine.dart#seismicStirrupLimits',
       note:
           'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
+      noteEn: 'The same four limits are computed, but the fourth is 200 mm: the engine carries the limited grade\'s ceiling on an adequate beam.',
     ),
     DetailingItem(
       item: 'و',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
+      textEn: 'the spacing over the rest of the length at most half the depth or 200 mm',
       state: DetailingState.applied,
       where: 'beam_engine.dart#seismicStirrupLimits',
     ),
@@ -253,31 +309,37 @@ const DetailingClause adequateColumnClause = DetailingClause(
   clause: '6-8-2-3-2',
   page: 'p.6-87, p.6-88, p.6-89',
   title: 'أعمدة الإطارات ذات المطاولية الكافية',
+  titleEn: 'The columns of a frame of adequate ductility',
   // Eleven items on the print: أ, ب, ج on p.6-87, د on p.6-88, ه to ك on p.6-89.
   printedItems: 11,
   items: [
     DetailingItem(
       item: 'أ',
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
+      textEn: 'the least dimension at least 300 mm, and the ratio of the least to the largest at least 0.40',
       state: DetailingState.partial,
       // No `where`: the only code that computes either number is
       // column_seismic_detail.dart, and nothing in the app imports it.
       note:
           'أصغر بعد والنسبة ٠٫٤٠ بيحسبهم ⁦column_seismic_detail.dart⁩ اللي مفيش حاجة في التطبيق بتستورده، '
           'فالرقمين مش بيتطبعوا ومش بيرفضوا؛ والـ٠٫٤٠ الحي في ⁦frame_joint_checks.dart:237⁩ حكم على وصلة الإطار مش على القطاع.',
+      noteEn: 'The least dimension and the 0.40 ratio are computed by column_seismic_detail.dart, which nothing in the app imports, so neither number is printed and neither refuses; the live 0.40 in frame_joint_checks.dart:237 is a verdict on the frame joint, not on the section.',
     ),
     DetailingItem(
       item: 'ب',
       text: 'بعد العمود في اتجاه الكمرة ≥ 20 مثل قطر أكبر سيخ ممتد عبر الوصلة',
+      textEn: 'the column dimension in the beam\'s direction at least 20 times the diameter of the largest bar running through the joint',
       state: DetailingState.partial,
       where: 'portal_frame_engine.dart#_jointChecks',
       note:
           'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
           'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
+      noteEn: 'Computed on the single frame: the column dimension against 20 times the bar diameter, and a failing frame fails the verdict. The building\'s own columns still carry no such check.',
     ),
     DetailingItem(
       item: 'ج',
       text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
+      textEn: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 where the axial compression exceeds 0.04 \u2066A_g f_cu\u2069',
       state: DetailingState.partial,
       where: 'portal_frame_engine.dart#_jointChecks',
       note:
@@ -285,6 +347,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
           'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '
           'الحكم. اللي لسه مش موجود: نفس الفحص على أعمدة المبنى، لأن مجموع '
           'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
+      noteEn: 'The function is called from the frame path: ΣM_c against 1.2 ΣM_g at the single frame\'s joint, both numbers printed on the screen, and a failing frame fails the verdict. What is still missing: the same check on the building\'s own columns, because the sum of the columns\' resistance above and below each joint is not computed in the building model.',
     ),
   ],
 );

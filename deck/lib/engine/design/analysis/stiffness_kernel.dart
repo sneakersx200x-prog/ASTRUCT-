@@ -926,23 +926,63 @@ double? _station(double Function(double) f, double lo, double hi,
   return null;
 }
 
-/// The largest sagging moment on a member, and the station it happens at.
+/// The governing moment on a member, its sign, and the station it happens at.
 ///
-/// Found where the shear changes sign, not by sampling a grid: a sample is a
-/// value at a station, not the extreme of the function.
+/// The candidates are the two ends, every station where the shear crosses zero,
+/// and **both faces** of every applied couple - a couple makes the moment jump,
+/// so the two sides of it are two different numbers. The largest magnitude among
+/// them is the governing one.
+///
+/// This used to fall back to midspan when the shear never crossed zero, which
+/// reported half the governing moment under the name "M_max": a propped member
+/// whose extreme sits at a support got the midspan value and the midspan
+/// station, with nothing on the page saying a fallback had happened. A fallback
+/// that invents a station is worse than no row at all.
 ({double value, double station}) maxMoment(KResult result, int mi) {
   final double l = result.members[mi].length;
-  final double? x =
-      _station((double t) => sectionForces(result, mi, t)[1], 0, l);
-  final double at = x ?? l / 2;
-  return (value: sectionForces(result, mi, at)[2], station: at);
+  final List<double> stations = <double>[0.0, l];
+  for (final bool falling in <bool>[true, false]) {
+    final double? x =
+        _station((double t) => sectionForces(result, mi, t)[1], 0, l,
+            falling: falling);
+    if (x != null) stations.add(x);
+  }
+  for (final KPointMoment c in result.model.couples) {
+    if (c.member == mi) stations.add(c.a);
+  }
+  double best = 0;
+  double at = 0;
+  bool first = true;
+  for (final double x in stations) {
+    for (final SectionSide side in SectionSide.values) {
+      final double m = sectionAt(result, mi, x, side: side).m;
+      if (first || m.abs() > best.abs()) {
+        best = m;
+        at = x;
+        first = false;
+      }
+    }
+  }
+  return (value: best, station: at);
 }
 
 /// The largest deflection on a member (most negative), and where.
 ({double value, double station}) maxDeflection(KResult result, int mi) {
   final double l = result.members[mi].length;
+  final List<double> stations = <double>[0.0, l];
   final double? x =
       _station((double t) => slopeAt(result, mi, t), 0, l, falling: false);
-  final double at = x ?? l / 2;
-  return (value: deflectionAt(result, mi, at), station: at);
+  if (x != null) stations.add(x);
+  double best = 0;
+  double at = 0;
+  bool first = true;
+  for (final double s in stations) {
+    final double v = deflectionAt(result, mi, s);
+    if (first || v < best) {
+      best = v;
+      at = s;
+      first = false;
+    }
+  }
+  return (value: best, station: at);
 }

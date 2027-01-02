@@ -22,7 +22,11 @@ Directory? _dir;
 Directory outputDir() {
   final Directory? cached = _dir;
   if (cached != null && cached.existsSync()) return cached;
-  final Directory d = Directory.systemTemp.createTempSync('astruct-out-');
+  // Inside the repo, not the system temp: a picture that lands in /tmp is a
+  // picture nobody after this run can open, and a test image is evidence. The
+  // folder is ignored by git and rebuilt by the run that writes it.
+  final Directory d = Directory('build/test-images');
+  if (!d.existsSync()) d.createSync(recursive: true);
   _dir = d;
   return d;
 }

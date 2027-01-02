@@ -236,6 +236,12 @@ void main() {
     // badge on an English page is the same fault the other way round.
     expect(find.text('page visited, text not copied'), findsWidgets);
     expect(find.textContaining('الصفحة اتزارت'), findsNothing);
+    // The detailing card is on the same page and was Arabic under an English
+    // heading: the clause titles and the items now carry their own English, and
+    // a sheet that runs in one language says so here.
+    expect(find.textContaining('مطاولية'), findsNothing,
+        reason: 'the detailing card still prints an Arabic clause title on the '
+            'English page');
     final RenderRepaintBoundary boundary =
         tester.renderObject<RenderRepaintBoundary>(
       find.byKey(const ValueKey<String>('shot')),

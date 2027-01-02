@@ -1001,7 +1001,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
           // verdict was read on: a clause number alone leaves the reader to
           // guess which of the two lists he is looking at.
           if (c.title.isNotEmpty)
-            Text(c.title, style: Theme.of(context).textTheme.bodySmall),
+            Text(c.titleIn(arabic: isArabic),
+                style: Theme.of(context).textTheme.bodySmall),
           for (final DetailingItem i in c.items)
             Padding(
               padding: const EdgeInsets.only(top: 4, left: 8),
@@ -1009,12 +1010,13 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    '(${latinItem(i.item)}) ${i.text} — ${_stateWord(i.state)}',
+                    '(${latinItem(i.item)}) ${i.textIn(arabic: isArabic)} — '
+                    '${_stateWord(i.state)}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   if (i.note.isNotEmpty)
                     Text(
-                      i.note,
+                      i.noteIn(arabic: isArabic),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                 ],

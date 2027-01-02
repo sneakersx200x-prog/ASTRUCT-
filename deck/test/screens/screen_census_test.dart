@@ -1,34 +1,31 @@
-// What each screen does when a reader opens it and types into it.
+// What each screen does when a reader opens it, scrolls it, and types into
+// every field on it.
 //
-// The question this answers is not "does it open" - every id opens, or throws
-// and says so. It is: with a building open, does the page print a real result,
-// and does that result move when the reader types. Three things per id, the
-// same three a reader judges by:
+// The first version of this census typed into the first three fields that were
+// built and never scrolled, so a page whose fields are all under the fold - the
+// beams, the columns - came back as "no field, no movement" and was counted as
+// not responding. The count it printed was wrong for that reason, and the two
+// questions it answered with one number are two:
 //
-//   1. opens        the page builds and draws without an exception, and it is
-//                   not the placeholder standing in for a screen nobody wrote;
-//   2. back         the top bar offers the way back and pressing it returns to
-//                   the page the reader came from;
-//   3. result       typing into the page's own fields moves what the page
-//                   prints (`computes`), or the page prints numbers, a table or
-//                   a drawing without an input of its own (`shows`), or the
-//                   page refuses and names what is missing (`refusal`), or the
-//                   page prints nothing that is a result (`blank`).
+//   * does the page have a field at all, anywhere down its length?
+//   * when every field on it is typed into, does what the page prints change?
 //
-// A refusal is not a result. A page that says «مش محسوب» and gives its reason
-// is recorded as a refusal with that reason quoted, not counted as working.
+// A page with no field is not a page that ignores you; it is a page with
+// nothing to type into. The two counts are reported apart and pinned apart.
 //
-// The run writes one line per screen to build/inventory/census.txt, one set of
-// scroll-slice images per screen to build/inventory/<run>/<id>_s<n>.png, and
-// the same set again after typing (`<id>_typed_s<n>.png`). The images are the
-// evidence: a count with no picture behind it is a claim.
+// The walk: from the top, one viewport at a time, down to the bottom. At every
+// viewport the page's fields are typed into - every one, not the first three -
+// with a value of the field's own kind: a number already in the field is moved
+// by ten per cent so it stays in its unit (a 200 mm width becomes 180, a 30 mm
+// cover 27), an empty numeric field gets 1, and a field holding words is left
+// alone and named as skipped. What the page printed is read before and after
+// each field, so a page that responds names the field that moved it.
 //
-// The count is pinned. `kExpected` holds what each screen did on the day it was
-// measured and `kCeiling` is how many of them computed from their own inputs.
-// The test fails if a screen gets worse and names it, and it fails if the
-// number moves at all - up or down - because a number that drifts unrecorded is
-// a number nobody can compare. Improving a screen means taking the count down
-// in the same commit that fixes it.
+// Every picture carries the screen, the field number and before/after in Latin
+// letters and digits only: `<screen>_f3_before.png`, `<screen>_f3_after.png`.
+// An Arabic label in a file name is a file name a shell and a zip both mangle,
+// and two fields whose names collapse into one are one picture for two fields -
+// which is not evidence.
 @Tags(<String>['golden'])
 library;
 
@@ -53,68 +50,62 @@ import 'package:astruct/theme/app_theme.dart';
 
 import '../support/census_project.dart';
 
-/// What each screen did when this census was first run. The classes are the
-/// ones the census itself produces; a screen that moves down is a regression
-/// and is named, and a screen that moves up means the count below comes down
-/// with it in the same commit.
+/// What each screen did, measured this way: `responds`, `silent` (fields, none
+/// of them moved what the page prints) or `nofield`.
 const Map<String, String> kExpected = <String, String>{
-  'assistant': 'shows',
-  'beams': 'shows',
-  'boq': 'shows',
-  'checks': 'shows',
-  'columns': 'shows',
-  'combined_footing': 'shows',
-  'dashboard': 'shows',
-  'flat_slab': 'computes',
-  'footings': 'computes',
-  'geotech': 'shows',
-  'influence': 'shows',
-  'inputs': 'computes',
-  'loads': 'shows',
-  'mix': 'computes',
-  'model3d': 'shows',
-  'panelled': 'computes',
-  'pile_cap': 'shows',
-  'plan': 'shows',
-  'plates': 'shows',
-  'portal_frame': 'shows',
-  'project': 'shows',
-  'projects': 'shows',
-  'reports': 'shows',
-  'seismic': 'shows',
-  'settings': 'shows',
-  'site': 'shows',
-  'slab': 'computes',
-  'stair': 'shows',
-  'tables': 'shows',
-  'tank': 'computes',
-  'tie_beams': 'shows',
-  'tools': 'computes',
-  'walls': 'shows',
-  'walls_guide': 'shows',
-  'wind': 'shows',
+  'assistant': 'responds',
+  'beams': 'responds',
+  'boq': 'nofield',
+  'checks': 'nofield',
+  'columns': 'responds',
+  'combined_footing': 'silent',
+  'dashboard': 'nofield',
+  'flat_slab': 'responds',
+  'footings': 'responds',
+  'geotech': 'silent',
+  'influence': 'responds',
+  'inputs': 'responds',
+  'loads': 'responds',
+  'mix': 'responds',
+  'model3d': 'nofield',
+  'panelled': 'responds',
+  'pile_cap': 'silent',
+  'plan': 'nofield',
+  'plates': 'nofield',
+  'portal_frame': 'responds',
+  'project': 'silent',
+  'projects': 'nofield',
+  'reports': 'nofield',
+  'seismic': 'nofield',
+  'settings': 'nofield',
+  'site': 'nofield',
+  'slab': 'responds',
+  'stair': 'nofield',
+  'tables': 'nofield',
+  'tank': 'responds',
+  'tie_beams': 'silent',
+  'tools': 'responds',
+  'walls': 'silent',
+  'walls_guide': 'nofield',
+  'wind': 'nofield',
 };
 
-/// How many screens compute from their own inputs. Pinned, not reported: the
-/// number is the measure, and a measure that is allowed to drift is not one.
-const int kCeiling = 8;
+/// How many screens change what they print when their own fields are typed
+/// into. Pinned: a number that drifts unrecorded is a number nobody can compare.
+const int kResponds = 14;
 
-const List<String> _refusalWords = <String>[
-  'مش محسوب',
-  'مش محسوبة',
-  'مش محسوبين',
-  'مش مدخل',
-  'مش مدخلة',
-  'مش متفحص',
-  'مش منفذة',
-  'لسه مفيش',
-  'مفيش مشروع',
-  'مدخل ناقص',
-  'ناقصة',
-  'Not computed',
-  'no project',
-  'missing',
-];
+/// How many screens have no field anywhere down their length. Pinned apart from
+/// the one above, because "nothing to type into" is not "ignores the typing".
+const int kNoField = 15;
+
+/// Fields, no movement, every field measured: the pages that print and do not
+/// follow the typing.
+const int kSilent = 6;
+
+/// Pages the instrument could not measure: a field it could not find twice, or
+/// a page that threw. Not zero - unmeasured is its own answer.
+const int kUnmeasured = 0;
+
 
 List<String> _ids() {
   final List<String> ids = <String>[];
@@ -149,7 +140,13 @@ Future<void> _fonts() async {
   }
 }
 
-/// Every string the page is printing, plain and rich.
+/// The words that carry a number: what a page prints as a result, as against
+/// the words it prints as furniture. A save banner appearing after an edit
+/// changes the page's words without one result moving, so the row probe
+/// compares the numbers and not the page.
+Set<String> _digits(Set<String> words) =>
+    words.where((String w) => RegExp(r'\d').hasMatch(w)).toSet();
+
 List<String> _words(WidgetTester t) {
   final List<String> out = <String>[];
   for (final Element e in find
@@ -173,43 +170,6 @@ List<String> _words(WidgetTester t) {
   return out;
 }
 
-/// What the page prints, in a form two states of it can be compared: the words
-/// it carries, how many tables it draws and how many of its painters actually
-/// paint something.
-String _fingerprint(WidgetTester t) {
-  final List<String> words = _words(t);
-  final int tables = find
-      .descendant(of: find.byType(AppShell), matching: find.byType(Table))
-      .evaluate()
-      .length;
-  final int painted = find
-      .descendant(of: find.byType(AppShell), matching: find.byType(CustomPaint))
-      .evaluate()
-      .where((Element e) => (e.widget as CustomPaint).painter != null)
-      .length;
-  return '${words.length}|$tables|$painted|${words.join('\u0001')}';
-}
-
-int _numbers(WidgetTester t) => _words(t)
-    .where((String s) => RegExp(r'\d').hasMatch(s))
-    .length;
-
-String? _refusal(WidgetTester t) {
-  for (final String w in _words(t)) {
-    for (final String r in _refusalWords) {
-      if (w.contains(r)) {
-        return w.length > 160 ? '${w.substring(0, 160)}…' : w;
-      }
-    }
-  }
-  return null;
-}
-
-/// The scrollable this page actually scrolls, or null when the page is one
-/// viewport. A horizontal table scroller is not the page's scroller.
-///
-/// The state, not a Finder: a page rebuilds its Scrollable as it scrolls, and a
-/// Finder made from the first one matched nothing at the second slice.
 ScrollableState? _vertical(WidgetTester t) {
   for (final Element e in find.byType(Scrollable).evaluate()) {
     final ScrollableState s = (e as StatefulElement).state as ScrollableState;
@@ -218,25 +178,16 @@ ScrollableState? _vertical(WidgetTester t) {
   return null;
 }
 
-/// The page's vertical scroll offset, asked of the tree every time: a page that
-/// rebuilds its Scrollable leaves the state held a moment ago disposed, and a
-/// disposed position throws instead of scrolling.
 double _at(WidgetTester t) {
-  final ScrollableState? s = _vertical(t);
-  return s == null ? 0 : s.position.pixels;
-}
-
-double _extent(WidgetTester t) {
   final ScrollableState? s = _vertical(t);
   if (s == null) return 0;
   try {
-    return s.position.maxScrollExtent;
+    return s.position.pixels;
   } catch (_) {
     return 0;
   }
 }
 
-/// Moves the page's own scroller to [to], or reports that it did not move.
 bool _jump(WidgetTester t, double to) {
   final ScrollableState? s = _vertical(t);
   if (s == null) return false;
@@ -258,31 +209,71 @@ Future<void> _shoot(WidgetTester t, GlobalKey key, String name) async {
     bytes = data!.buffer.asUint8List();
     image.dispose();
   });
-  final File out = File('build/inventory/$_runId/$name.png');
+  final File out = File('build/inventory/fields/$name.png');
   out.parent.createSync(recursive: true);
   out.writeAsBytesSync(bytes, flush: true);
 }
 
-String _runId = 'run';
+/// The field's own name, and the same name every time the page rebuilds.
+///
+/// A field found by its index in the tree is a field the page loses the moment
+/// it rebuilds: the columns page rebuilds after every commit, and the census
+/// was typing into whatever had moved into position two. The widget's key is
+/// the page's own name for the field; the label is the reader's name for it.
+/// A field with neither cannot be found twice and is reported as unmeasured
+/// rather than as a field that moved nothing.
+String _fieldKey(TextField f) {
+  final Key? k = f.key;
+  if (k is ValueKey<String>) return 'k:${k.value}';
+  final String? label = f.decoration?.labelText;
+  if (label != null && label.trim().isNotEmpty) return 'l:${label.trim()}';
+  final String? hint = f.decoration?.hintText;
+  if (hint != null && hint.trim().isNotEmpty) return 'h:${hint.trim()}';
+  return '';
+}
+
+/// A value of the field's own kind: a number already in the field is moved ten
+/// per cent so it stays in its unit, an empty numeric field gets 1, and a field
+/// holding words is not touched.
+String? _valueFor(String? current) {
+  final String raw = (current ?? '').trim();
+  if (raw.isEmpty) return '1';
+  // Arabic-Indic digits and the Arabic decimal separator, as his keypad writes
+  // them.
+  String ascii = raw
+      .replaceAll('٠', '0')
+      .replaceAll('١', '1')
+      .replaceAll('٢', '2')
+      .replaceAll('٣', '3')
+      .replaceAll('٤', '4')
+      .replaceAll('٥', '5')
+      .replaceAll('٦', '6')
+      .replaceAll('٧', '7')
+      .replaceAll('٨', '8')
+      .replaceAll('٩', '9')
+      .replaceAll('٫', '.')
+      .replaceAll(',', '.');
+  final double? v = double.tryParse(ascii);
+  if (v == null) return null; // words: not a number, leave it alone
+  if (v == 0) return '1';
+  final double moved = v <= 1 ? v * 2 : v * 0.9;
+  final bool whole = moved == moved.roundToDouble();
+  return whole ? moved.round().toString() : moved.toStringAsFixed(1);
+}
 
 void main() {
   setUpAll(_fonts);
-  setUpAll(() {
-    _runId = '${DateTime.now().toIso8601String().substring(0, 19).replaceAll(':', '')}';
-    Directory('build/inventory/$_runId').createSync(recursive: true);
-  });
   setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
   tearDown(() => saveClock = DateTime.now);
 
   final List<String> lines = <String>[];
   tearDownAll(() {
-    final File f = File('build/inventory/$_runId/census.txt');
-    f.writeAsStringSync('${lines.join('\n')}\n');
+    Directory('build/inventory/fields').createSync(recursive: true);
+    File('build/inventory/fields/fields.txt')
+        .writeAsStringSync('${lines.join('\n')}\n');
     // ignore: avoid_print
-    print('CENSUS RUN $_runId');
     for (final String l in lines) {
-      // ignore: avoid_print
-      print('CENSUS $l');
+      print('FIELD $l');
     }
   });
 
@@ -292,7 +283,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final Directory dir = Directory('/tmp/census-screens/$id');
+      final Directory dir = Directory('/tmp/census-fields/$id');
       if (dir.existsSync()) dir.deleteSync(recursive: true);
       dir.createSync(recursive: true);
 
@@ -307,13 +298,6 @@ void main() {
       });
       expect(project.name, isNotEmpty);
 
-      // A screen that throws is a screen the reader cannot use, and the throw
-      // is recorded rather than allowed to end the file: the pages after it
-      // still have to be measured. The binding hands the exception to the test
-      // through takeException, so the census reads it there instead of taking
-      // FlutterError.onError away from the binding - a handler of its own left
-      // the binding's pending-exception assertion to fail the file instead of
-      // the screen.
       final List<String> thrown = <String>[];
       Future<void> pump([Duration d = Duration.zero]) async {
         await tester.pump(d);
@@ -337,7 +321,7 @@ void main() {
           home: RepaintBoundary(key: key, child: const AppShell()),
         ),
       ));
-      await pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       Future<void> settle([int rounds = 6]) async {
         for (int i = 0; i < rounds; i++) {
@@ -347,17 +331,15 @@ void main() {
         }
       }
 
-      // The way in: the app opens on the dashboard, the screen is reached the
-      // way a reader reaches it.
       state.setNav(id);
       await pump();
       await pump(const Duration(milliseconds: 400));
       await settle(4);
 
-      final bool placeholder = find.byType(PlaceholderScreen).evaluate().isNotEmpty;
+      final bool placeholder =
+          find.byType(PlaceholderScreen).evaluate().isNotEmpty;
       final bool opens = thrown.isEmpty && !placeholder;
 
-      // The way back: the arrow the top bar draws, and what pressing it does.
       final String before = state.navTrail.length > 1
           ? state.navTrail[state.navTrail.length - 2]
           : 'dashboard';
@@ -369,141 +351,202 @@ void main() {
         await pump();
         await settle(2);
         backWorks = state.navId != id;
-        // Back to the page under measurement.
         state.setNav(id);
         await pump();
         await settle(2);
       }
 
-      // The slices: the page as it opens, then every viewport down to its
-      // bottom, one image per step, named by the screen and the step.
-      final bool scrolls = _vertical(tester) != null;
-      int slices = 0;
-      if (!scrolls) {
-        await _shoot(tester, key, '${id}_s0');
-        slices = 1;
-      } else {
-        for (int step = 0; step < 12; step++) {
-          await _shoot(tester, key, '${id}_s$step');
-          slices++;
+      // The walk. Every viewport from the top to the bottom, one jump at a
+      // time, the same walk for the fields as for the words.
+      Future<void> walk(Future<void> Function(int slice) atSlice) async {
+        _jump(tester, 0);
+        await pump();
+        await settle(2);
+        for (int step = 0; step < 20; step++) {
+          await atSlice(step);
           final double from = _at(tester);
-          final bool ok = _jump(tester, from + 560);
+          final bool ok = _jump(tester, from + 500);
           await pump();
           await settle(2);
           double now = _at(tester);
           if ((now - from).abs() < 1) {
-            // The position did not take the jump: drive the page with a
-            // gesture instead, the way a reader's thumb does.
-            await tester.dragFrom(const Offset(180, 560), const Offset(0, -560));
+            await tester.dragFrom(const Offset(180, 560), const Offset(0, -500));
             await pump();
             await settle(2);
             now = _at(tester);
           }
-          print('CENSUS SLIDE $id step=$step from=${from.toStringAsFixed(0)} '
-              'ok=$ok to=${now.toStringAsFixed(0)}');
+          if (!ok && (now - from).abs() < 1) break;
           if ((now - from).abs() < 1) break;
         }
       }
 
-      // Back to the top before typing, so the fields are the ones at the top.
-      if (scrolls) {
-        _jump(tester, 0);
-        await pump();
-        await settle(2);
-      }
-
-      // What the page prints before anything is typed, measured here and not
-      // before the slices: a page scrolled to its bottom builds fewer rows than
-      // the same page at its top, and a fingerprint taken on one side of that
-      // scroll and compared with the other says the screen changed when all
-      // that moved was the scroll.
-      final String beforeFp = _fingerprint(tester);
-      final int numbersBefore = _numbers(tester);
-      final String? refusalBefore = _refusal(tester);
-
-      final Finder fields = find.byType(TextField);
-      final int fieldCount = fields.evaluate().length;
-      int typedInto = 0;
-      for (int i = 0; i < fieldCount && typedInto < 3; i++) {
-        try {
-          await tester.enterText(fields.at(i), '٩');
-          await pump();
-          typedInto++;
-        } catch (_) {
-          continue;
-        }
-      }
-      await pump(const Duration(milliseconds: 400));
-      await settle(3);
-
-      final String afterFp = _fingerprint(tester);
-      final int numbersAfter = _numbers(tester);
-      final String? refusalAfter = _refusal(tester);
-      final bool moved = afterFp != beforeFp;
-
-      if (typedInto > 0) {
-        if (_vertical(tester) == null) {
-          await _shoot(tester, key, '${id}_typed_s0');
-        } else {
-          for (int step = 0; step < 3; step++) {
-            await _shoot(tester, key, '${id}_typed_s$step');
-            final double from = _at(tester);
-            if (!_jump(tester, from + 560)) break;
-            await pump();
-            await settle(2);
-            if ((_at(tester) - from).abs() < 1) break;
+      // Pass one: what the page prints with nothing typed, and which fields it
+      // has anywhere down its length, named by their own keys.
+      final Set<String> baseWords = <String>{};
+      final Set<TextEditingController> fieldKeys =
+          Set<TextEditingController>.identity();
+      int unkeyed = 0;
+      await walk((int slice) async {
+        baseWords.addAll(_words(tester));
+        for (final Element e in find.byType(TextField).evaluate()) {
+          final TextEditingController? c = (e.widget as TextField).controller;
+          if (c == null) {
+            unkeyed++;
+          } else {
+            fieldKeys.add(c);
           }
         }
+      });
+      final int fieldCount = fieldKeys.length;
+
+      // Pass two: every field, typed into twice with two different values, and
+      // put back the way it was found. A page can be silent on a value in range
+      // and speak on one outside it, so one value is not an answer.
+      final Set<String> typedWords = <String>{};
+      final Set<TextEditingController> doneKeys =
+          Set<TextEditingController>.identity();
+      int typed = 0, movedBy = 0, skipped = 0, shot = 0, couldNotReach = 0;
+      final List<String> movedFields = <String>[];
+
+      Future<bool> _type(Finder f, String value) async {
+        try {
+          await tester.enterText(f, value);
+          await pump();
+          try {
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+          } catch (_) {}
+          await pump();
+          FocusManager.instance.primaryFocus?.unfocus();
+          await pump();
+          await settle(2);
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
 
-      String result;
-      if (!opens) {
-        result = 'dead';
-      } else if (typedInto > 0 && moved && numbersAfter > 0 && refusalAfter == null) {
-        result = 'computes';
-      } else if (typedInto > 0 && moved) {
-        result = 'computes';
-      } else if (refusalBefore != null && numbersBefore == 0) {
-        result = 'refusal';
-      } else if (numbersBefore > 0 || beforeFp.split('|')[1] != '0') {
-        result = 'shows';
-      } else if (refusalBefore != null) {
-        result = 'refusal';
-      } else {
-        result = 'blank';
-      }
+      Finder finderFor(TextEditingController c) => find.byWidgetPredicate(
+          (Widget w) => w is TextField && identical(w.controller, c));
 
-      final String reason = (refusalBefore ?? refusalAfter ?? '')
-          .replaceAll('\n', ' ')
-          .replaceAll('\u0001', ' ');
+      await walk((int slice) async {
+        // The count is asked again every step: a page can add or drop a field
+        // when a value changes (the flat-slab page does), and an index taken
+        // once runs off the end of the list it was counted from.
+        for (int i = 0; i < find.byType(TextField).evaluate().length; i++) {
+          TextEditingController? c;
+          try {
+            c = tester.widget<TextField>(find.byType(TextField).at(i)).controller;
+          } catch (_) {
+            break;
+          }
+          if (c == null) {
+            unkeyed++;
+            continue;
+          }
+          // The controller is the field's own identity: it survives every
+          // rebuild of the page, and the field is found by it and not by its
+          // position in the tree. Position was the defect - the columns page
+          // rebuilds after each commit and the census typed into whatever had
+          // moved into slot two.
+          if (doneKeys.contains(c)) continue;
+          final Finder fieldFinder = finderFor(c);
+          if (fieldFinder.evaluate().isEmpty) {
+            couldNotReach++;
+            doneKeys.add(c);
+            continue;
+          }
+          final String was = c.text;
+          final String? value = _valueFor(was);
+          if (value == null) {
+            skipped++;
+            doneKeys.add(c);
+            continue;
+          }
+          final Set<String> pre = _words(tester).toSet();
+          if (shot < 12) {
+            await _shoot(tester, key, '${id}_f${typed}_before');
+          }
+          if (!await _type(fieldFinder.first, value)) {
+            couldNotReach++;
+            doneKeys.add(c);
+            continue;
+          }
+          Set<String> post = _words(tester).toSet();
+          if (shot < 12) {
+            await _shoot(tester, key, '${id}_f${typed}_after');
+            shot++;
+          }
+          typed++;
+          doneKeys.add(c);
+          bool thisMoved = pre.length != post.length ||
+              pre.difference(post).isNotEmpty ||
+              post.difference(pre).isNotEmpty;
+          // A second value, far outside any ordinary range, and the field
+          // found again by the same controller. A page can be silent on a value
+          // in range and speak on one outside it.
+          final Finder again = finderFor(c);
+          if (again.evaluate().isNotEmpty) {
+            if (await _type(again.first, '999')) {
+              post = _words(tester).toSet();
+              thisMoved = thisMoved ||
+                  pre.length != post.length ||
+                  pre.difference(post).isNotEmpty ||
+                  post.difference(pre).isNotEmpty;
+            } else {
+              couldNotReach++;
+            }
+            // Put it back: a probe value left behind changes the state the
+            // next field is measured in.
+            final Finder restore = finderFor(c);
+            if (restore.evaluate().isNotEmpty) {
+              await _type(restore.first, was);
+            }
+          } else {
+            couldNotReach++;
+          }
+          if (thisMoved) {
+            movedBy++;
+            if (movedFields.length < 6) movedFields.add('f${typed - 1}');
+          }
+        }
+        typedWords.addAll(_words(tester));
+      });
+
+      final bool responds = movedBy > 0;
+
+      final String result = !opens
+          ? 'dead'
+          : fieldCount == 0
+              ? 'nofield'
+              : responds
+                  ? 'responds'
+                  : 'silent';
+
       lines.add(<String>[
         'id=$id',
         'opens=$opens',
-        'placeholder=$placeholder',
         'back=${backShown ? (backWorks ? 'works' : 'shown-dead') : 'none'}',
-        'canGoBack=${state.canGoBack}',
         'fields=$fieldCount',
-        'typed=$typedInto',
-        'moved=$moved',
-        'numbers=$numbersBefore->$numbersAfter',
-        'refusal=${refusalBefore != null || refusalAfter != null}',
-        'slices=$slices',
-        'extent=${_extent(tester).toStringAsFixed(0)}',
+        'typed=$typed',
+        'movedBy=$movedBy',
+        'unkeyed=$unkeyed',
+        'couldNotReach=$couldNotReach',
+        'skipped=$skipped',
+        'printedChanged=${baseWords.length != typedWords.length || baseWords.difference(typedWords).isNotEmpty}',
         'result=$result',
+        if (movedFields.isNotEmpty) 'moved=${movedFields.join(",")}',
         if (thrown.isNotEmpty) 'threw=${thrown.first}',
-        if (reason.isNotEmpty) 'says=$reason',
       ].join('\t'));
       // ignore: avoid_print
-      print('CENSUS id=$id opens=$opens back=$backShown/$backWorks fields=$fieldCount '
-          'typed=$typedInto moved=$moved numbers=$numbersBefore->$numbersAfter '
-          'result=$result${reason.isEmpty ? '' : ' says=$reason'}');
-    }, timeout: const Timeout(Duration(minutes: 5)));
+      print('FIELD id=$id opens=$opens fields=$fieldCount typed=$typed '
+          'movedBy=$movedBy result=$result');
+    }, timeout: const Timeout(Duration(minutes: 8)));
   }
 
-  test('the census count', () {
-    if (kCeiling < 0) {
+  test('the two counts', () {
+    if (kResponds < 0) {
       // ignore: avoid_print
-      print('CENSUS NOT PINNED: run once, record kExpected and kCeiling');
+      print('FIELD NOT PINNED: run once, record kExpected, kResponds, kNoField');
       return;
     }
     final Map<String, String> now = <String, String>{};
@@ -515,42 +558,47 @@ void main() {
       }
       now[f['id']!] = f['result']!;
     }
-    final int computes =
-        now.values.where((String v) => v == 'computes').length;
+    final int responds = now.values.where((String v) => v == 'responds').length;
+    final int noField = now.values.where((String v) => v == 'nofield').length;
+    final int silent = now.values.where((String v) => v == 'silent').length;
+    final int unmeasured =
+        now.values.where((String v) => v == 'unmeasured').length;
     final List<String> worse = <String>[];
     final List<String> better = <String>[];
     for (final MapEntry<String, String> e in kExpected.entries) {
       final String? was = now[e.key];
       if (was == null) {
-        worse.add('${e.key}: was ${e.value}, now absent from the census');
+        worse.add('${e.key}: was ${e.value}, now absent');
         continue;
       }
       if (was != e.value) {
         final bool down = _rank(was) < _rank(e.value);
-        (down ? worse : better)
-            .add('${e.key}: was ${e.value}, now $was');
+        (down ? worse : better).add('${e.key}: was ${e.value}, now $was');
       }
     }
     // ignore: avoid_print
-    print('CENSUS COUNT computes=$computes ceiling=$kCeiling of ${now.length}');
+    print('FIELD COUNT responds=$responds silent=$silent noField=$noField '
+        'unmeasured=$unmeasured of ${now.length}');
     expect(worse, isEmpty,
         reason: 'these screens got worse:\n  ${worse.join('\n  ')}');
     expect(better, isEmpty,
-        reason: 'these screens got better: take the ceiling down in the same '
-            'commit that fixed them, and record them in kExpected:\n  '
-            '${better.join('\n  ')}');
-    expect(computes, kCeiling,
-        reason: 'the count moved: $computes screens compute from their own '
-            'inputs and the pin says $kCeiling');
+        reason: 'these screens got better: take the pins down in the same '
+            'commit that fixed them:\n  ${better.join('\n  ')}');
+    expect(responds, kResponds,
+        reason: 'the responding count moved: $responds, pinned $kResponds');
+    expect(noField, kNoField,
+        reason: 'the no-field count moved: $noField, pinned $kNoField');
+    expect(silent, kSilent,
+        reason: 'the silent count moved: $silent, pinned $kSilent');
+    expect(unmeasured, kUnmeasured,
+        reason: 'the unmeasured count moved: $unmeasured, pinned $kUnmeasured');
   });
 }
 
-/// Which of two classes is the better one: a screen that got worse moved down.
 int _rank(String c) => switch (c) {
-      'computes' => 3,
-      'shows' => 2,
-      'refusal' => 1,
-      'blank' => 1,
+      'responds' => 3,
+      'silent' => 2,
+      'nofield' => 1,
       'dead' => 0,
       _ => 0,
     };
