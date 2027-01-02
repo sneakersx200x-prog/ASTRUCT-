@@ -414,7 +414,6 @@ jobs:
           CEILING_CODE=$?
           echo "$CEILING_CODE" > /tmp/ceiling.code
           set -e
-          exit "$CEILING_CODE"
           # The verdict is `new`, and it is printed above: a red the list does
           # not name fails the run. The absolute count is a debt figure, not the
           # gate - it is printed and it is expected to come down, and a run does
@@ -427,6 +426,12 @@ jobs:
           ROWS=$(grep -cE '^- (`:[0-9]+`|`[^`]+\.dart:[0-9]+`)' known-reds.md || true)
           CEILING=$(grep -E '^[0-9]+$' tool/suite_ceiling.txt | tail -1 || true)
           echo "known-reds.md rows: ${ROWS:-?} / debt indicator: ${CEILING:-?}"
+          # The exit comes last. It used to sit above the three lines before
+          # this one, so they never ran: the comment above them said the debt
+          # number is printed, and the number the ceiling has to come down to
+          # was in the log nowhere. Dead code after `exit` is a comment that
+          # reads like a measurement.
+          exit "$CEILING_CODE"
 
       - name: the app opens, on a phone, and the way in is on the first frame
         # Runs even when the suite above is red: "the app does not open" and
@@ -457,13 +462,24 @@ jobs:
           # `gate/suite` red for a red analyzer, a red guard or a red startup
           # test - three things that are not the suite - and it made the status
           # useless for the question it is named after.
-          ceiling=$(cat /tmp/ceiling.code 2>/dev/null || echo 1)
-          if [ "$ceiling" = "0" ]; then
-            state=success
-            desc='the suite printed no red the list does not name'
+          #
+          # And a run that never measured is `error`, not `failure`. `|| echo 1`
+          # made a cancelled run look like a red suite: the two are different
+          # answers, and if `gate/suite` is ever required, a gate that reds on
+          # every cancellation teaches people to ignore red. `error` blocks the
+          # merge the same way and says the truth - nothing was measured.
+          if [ ! -f /tmp/ceiling.code ]; then
+            state=error
+            desc='no measurement: the suite step did not run on this head, so nothing is known about it'
           else
-            state=failure
-            desc='the suite is red on this head: a red the list does not name, or no measurement at all'
+            ceiling=$(cat /tmp/ceiling.code)
+            if [ "$ceiling" = "0" ]; then
+              state=success
+              desc='the suite printed no red the list does not name'
+            else
+              state=failure
+              desc='the suite is red on this head: a red the list does not name'
+            fi
           fi
           jq -n --arg s "$state" --arg c gate/suite --arg d "$desc" \
             '{state:$s,context:$c,description:$d}' |
