@@ -7057,9 +7057,8 @@ const Map<String, String> _ar = {
   'Window': 'شباك',
   'A whole room': 'أوضة كاملة',
   '3D model': 'المجسم',
-  'Square walls: tap to draw any angle': 'حيطان قايمة: دوس ترسم بأي زاوية',
+  'Square walls: tap to draw any angle': 'حيطان متعامدة: دوس ترسم بأي زاوية',
   // The snaps, one switch each: a snap that cannot be turned off is a prison.
-  'Square walls: hold the angle': 'حيطان قايمة: امسك الزاوية',
   'Snap to forty-five degrees': 'سناب على ٤٥ درجة',
   'Snaps': 'السنابات',
   'a wall snaps to 0 or 90 degrees, so a corner is a right angle':
@@ -7093,7 +7092,7 @@ const Map<String, String> _ar = {
   'Snap onto a wall': 'سناب على الحيطة نفسها',
   "Match the opposite wall's length": 'خلي طول الحيطة زي اللي مقابلها',
   'Close the shape on its first point': 'اقفل الشكل على أول نقطة',
-  'Any angle: tap to hold walls square': 'أي زاوية: دوس تخلي الحيطان قايمة',
+  'Any angle: tap to hold walls square': 'أي زاوية: دوس تخلي الحيطان متعامدة',
   'Desk': 'مكتب',
   'Chair': 'كرسي',
   'Turn it a quarter turn': 'لفه ربع لفة',
