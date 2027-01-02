@@ -647,15 +647,17 @@ void main() {
     await tester.tapAt(canvas.center + const Offset(140, 0));
     await tester.pump();
 
-    // Hold the wall, then add a door: a door is cut in a wall, so it needs one.
-    await tester.longPressAt(canvas.center + const Offset(70, 0));
-    await tester.pump();
+    // The library arms the door, and the tap on the wall cuts it: a door is cut
+    // in a wall, so the tap says which wall and where on it. Holding the wall
+    // first is the old gesture, and it is not what the page does any more.
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     // By name: the menu is a list the page may reorder (Wall is first now,
     // by request), and a test that takes the first item breaks on the order
     // rather than on the behaviour it means to check.
     await tester.tap(find.text(tr('Door')).last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(canvas.center + const Offset(70, 0));
     await tester.pumpAndSettle();
 
     final Object? openings = state.project!.modules['walls']?['openings'];
@@ -690,6 +692,10 @@ void main() {
     // By its word: the menu also carries a whole room, and a room is structure,
     // not furniture.
     await tester.tap(find.text(tr('Desk')));
+    await tester.pumpAndSettle();
+    // The library arms the desk and the tap puts it down: where the finger is,
+    // which is the middle of the sheet here.
+    await tester.tapAt(tester.getRect(find.byType(PlanCanvas)).center);
     await tester.pumpAndSettle();
 
     final Object? raw = state.project!.modules['plan']?['items'];
@@ -834,15 +840,32 @@ void main() {
     // screenOf is the canvas's own space; a tap is in the window's.
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
 
+    // The reading is kept as a row in the project, so the row is what a test
+    // reads: the live pair is cleared the moment it is saved, or every tap
+    // after the second would add a duplicate measurement.
+    double lastSavedLength() {
+      final List<dynamic> rows =
+          (state.project!.modules['plan']?['measures'] as List<dynamic>?) ?? <dynamic>[];
+      expect(rows, isNotEmpty, reason: 'a measurement that is taken is kept');
+      final Map<String, dynamic> m = Map<String, dynamic>.from(rows.last as Map);
+      final Offset a = Offset((m['ax'] as num).toDouble(), (m['ay'] as num).toDouble());
+      final Offset b = Offset((m['bx'] as num).toDouble(), (m['by'] as num).toDouble());
+      return (b - a).distance;
+    }
+
     await tester.tapAt(origin + canvas.screenOf(const Offset(0, 0)));
     await tester.pump();
     await tester.tapAt(origin + canvas.screenOf(const Offset(8, 0)));
     await tester.pump();
     expect(
-      canvas.measurement.lengthM,
+      lastSavedLength(),
       closeTo(8.0, 1e-9),
       reason: 'W1 is 8.00 m on the row and must measure 8.00',
     );
+    expect(canvas.measurement.a, isNull,
+        reason: 'the live pair is cleared after it is saved: a live pair left '
+            'behind turns the next tap into a third point of the same reading');
+    expect(canvas.measurement.b, isNull);
 
     // A third tap starts a new reading: the two ends of W2.
     await tester.tapAt(origin + canvas.screenOf(const Offset(0, 6)));
@@ -850,10 +873,12 @@ void main() {
     await tester.tapAt(origin + canvas.screenOf(const Offset(0, 0)));
     await tester.pump();
     expect(
-      canvas.measurement.lengthM,
+      lastSavedLength(),
       closeTo(6.0, 1e-9),
       reason: 'W2 is 6.00 m on the row and must measure 6.00',
     );
+    expect(canvas.measurement.a, isNull);
+    expect(canvas.measurement.b, isNull);
   }
 
   testWidgets('measuring a wall end to end gives its own length on a 390 px phone', (
@@ -885,15 +910,19 @@ void main() {
 
     // By the word the menu shows, not by its position: a piece added to the
     // library must not silently turn this test into a test of another piece.
-    Future<void> addNamed(String key) async {
+    Future<void> addNamed(String key, Offset at) async {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
       await tester.tap(find.text(tr(key)));
       await tester.pumpAndSettle();
+      // The piece lands where he taps, so each one needs its own point: a tap
+      // on top of the last piece picks that piece up instead of placing.
+      await tester.tapAt(tester.getRect(find.byType(PlanCanvas)).center + at);
+      await tester.pumpAndSettle();
     }
 
-    await addNamed('Bed');
-    await addNamed('WC');
+    await addNamed('Bed', const Offset(-50, -60));
+    await addNamed('WC', const Offset(50, 60));
 
     final List<dynamic> items = state.project!.modules['plan']!['items'] as List<dynamic>;
     expect(items, hasLength(2));
@@ -1115,6 +1144,8 @@ void main() {
     await tester.tap(find.byTooltip(tr('Add')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Desk')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getRect(find.byType(PlanCanvas)).center);
     await tester.pumpAndSettle();
 
     final List<Map<String, dynamic>> placed = itemRows(state.project!);
@@ -1460,11 +1491,12 @@ void main() {
     await tester.tapAt(canvas.center + const Offset(160, 0));
     await tester.pumpAndSettle();
 
-    await tester.longPressAt(canvas.center + const Offset(80, 0));
-    await tester.pump();
+    // The window is armed from the library and cut where he taps the wall.
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     await tester.tap(find.text(tr('Window')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(canvas.center + const Offset(80, 0));
     await tester.pumpAndSettle();
 
     final List<dynamic> rows =
