@@ -49,10 +49,22 @@ void main() {
     final List<String> missing = <String>[];
     final RegExp call = RegExp(r'(?<![\w.])(?:tr|trf)\(\s*((?:\x27(?:[^\x27\\]|\\.)*\x27\s*)+)');
     final RegExp piece = RegExp(r"\x27((?:[^\x27\\]|\\.)*)\x27");
+    // Two things the scan reads that are not a screen handing a word to the
+    // dictionary, and both were reported as a missing key before this:
+    //
+    //   * the dictionary itself - `lib/l10n/` defines the keys, and the word
+    //     `'literal'` in it is prose about a literal, not a label on a screen;
+    //   * a comment - a `tr('...')` written in a `///` block is an example,
+    //     and the code beside it is what runs.
+    final RegExp words = RegExp(r'[A-Za-z]{2}');
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
+      if (e.path.startsWith('lib/l10n/')) continue;
       final String source = e.readAsStringSync();
       for (final RegExpMatch m in call.allMatches(source)) {
+        // The comment case: what stands before the call on its own line.
+        final int lineStart = source.lastIndexOf('\n', m.start) + 1;
+        if (source.substring(lineStart, m.start).contains('//')) continue;
         final String key = _unescape(piece
             .allMatches(m.group(1)!)
             .map((RegExpMatch p) => p.group(1)!)
@@ -60,6 +72,9 @@ void main() {
         // A literal built with an interpolation is not a key: the number in it
         // is filled at the call site.
         if (key.contains(r'$')) continue;
+        // A glyph is not a sentence: '…' is a mark the screen prints, and no
+        // dictionary holds a word for it.
+        if (!words.hasMatch(key)) continue;
         if (!translations.containsKey(key)) missing.add('${e.path}: $key');
       }
     }

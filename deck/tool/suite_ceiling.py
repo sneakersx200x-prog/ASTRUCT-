@@ -23,6 +23,10 @@ Exits 1 when:
 A number below the ceiling is not an error and is not silently accepted either:
 the run prints it, so the next commit can lower the file to it. The names of the
 failures are printed too - as work, not as permission.
+
+The key here is `file:line`, and the reason is `known-reds.md`: that list is
+written in it, and matching by name printed 125 new and 121 gone on one run -
+a number that cannot be true. A name guesses; a position proves.
 """
 import os
 import re

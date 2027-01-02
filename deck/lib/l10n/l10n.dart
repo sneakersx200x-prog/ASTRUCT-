@@ -354,6 +354,13 @@ const Map<String, String> _ar = {
 
   // The hand tool on the plan: three sentences it says while it is on.
   'Hand: tap to move the sheet by dragging': 'إيد: دوس عشان تحرك اللوحة بالسحب',
+  // The hand's own words: a man dragging the sheet has to be told that the drag
+  // moves the sheet and does not draw, in his language - this is the sentence
+  // that explains why his finger is not leaving a wall.
+  'Hand: tap to draw again': 'إيد: دوس عشان ترسم تاني',
+  'Hand: drag the sheet, do not draw on it': 'إيد: اسحب اللوحة، مش بترسم عليها',
+  'More tools': 'أدوات أكتر',
+  'close': 'اقفل',
   'Hand is on: tap to go back to the pen': 'الإيد شغالة: دوس عشان ترجع للقلم',
   'two fingers to move': 'الصباعين للتحريك',
 
@@ -4756,7 +4763,7 @@ const Map<String, String> _ar = {
   'computed': 'محسوب',
   'not implemented': 'مش منفذ',
   'applied': 'مطبق',
-  'partly implemented': 'جزئي',
+  'partly implemented': 'منفّذ جزئيًا',
   'THE DETAILING THE GRADE ASKS FOR': 'التفصيل اللي الدرجة بتطلبه',
   'the grade and its detailing agree': 'الدرجة وتفصيلها متفقين',
   '{0} selected, and its detailing is not in the build':
@@ -7559,7 +7566,7 @@ const Map<String, String> _ar = {
       'ورقة المشروع فيها بيانات المبنى: افتحها واملأ الحقل اللي هيسميه',
   'the number of storeys': 'عدد الأدوار',
   'the storey heights': 'ارتفاعات الأدوار',
-  'the column side': 'مقاس العمود',
+  'the column side': 'ضلع العمود',
   'The deflection exemption, cl 4-3-2': 'إعفاء الترخيم، بند 4-3-2',
   'The clause waives the deflection calculation only where these two hold':
       'البند بيعفي من حساب الترخيم بس لما الاتنين دول يتحققوا',
@@ -7974,7 +7981,7 @@ const Map<String, String> _ar = {
   'the grading check is in the engine and its inputs are in the project; its verdict does not reach this page yet. The quantity in the card above is the takeoff\'s own': 'فحص التدرج موجود في المحرك ومدخلاته في المشروع، وحكمه لسه مابيوصلش للصفحة دي. أما الكمية في الكارت فوق فهي كمية الحصر نفسها',
   'Steel, member by member': 'الحديد، عضوا عضوا',
   'Concrete sections': 'القطاعات الخرسانية',
-  'Steel sections': 'الحديد',
+  'Steel sections': 'قطاعات الحديد',
   'the same reason as under the concrete sections: {0}':
       'نفس السبب المكتوب تحت القطاعات الخرسانية: {0}',
   'Measured section': 'القطاع المقاس',

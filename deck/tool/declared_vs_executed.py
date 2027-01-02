@@ -41,6 +41,28 @@ are concatenated here, which is what Dart does with them.
 
 Two more things this check holds, both learned the same way:
 
+  - The comparison is by name, and a name can be shared. `a page` is declared
+    twice in the literals of `host_direction_guard_test.dart` and also runs as a
+    real test elsewhere, so a false declaration was matched to a real execution
+    and never reported. A guard that reports eleven false failures is visible; a
+    guard that reports none while reading something that is not there is blind,
+    and blindness is the harder fault to notice. The name is what the reporter
+    gives for every test; see the note on positions below for why the file and
+    line cannot replace it yet.
+  - Positions are not a usable key. The JSON reporter does carry `url` and
+    `line` on every testStart, and for a plain `test()` the line is the `test(`
+    line itself. But `testWidgets` reports `widget_tester.dart` as the url and
+    the framework's own line: of the 5722 testStart entries in the run measured
+    for fa2db3f73, 3853 named the file that declares them, 862 named
+    `widget_tester.dart`, 916 were file loads and 91 were `(tearDownAll)`
+    callbacks - so 862 real tests have no position at all. Matching on
+    (file, line) was tried and produced 261 false "never ran" across 54 files,
+    because a screen test can never match its own declaration line.
+
+  The key here is the NAME, and the reason is the 862: a screen test has no
+  position to match on, so the name is the only thing every test has. It is not
+  a preference - it is what the reporter leaves usable.
+
   - A "loading <path>" entry in the JSON report is a file being loaded, not a
     test being run. It is not counted as an execution; a file that declares
     tests and produces no execution is named as a load failure instead, because
@@ -229,6 +251,14 @@ def executed_names(path):
                 continue
             if name.startswith('loading '):
                 loading.add(name[len('loading '):])
+            elif name.endswith('(tearDownAll)'):
+                # The runner reports a file's teardown callback as a testStart
+                # named "(tearDownAll)", or "<group> (tearDownAll)". It is not a
+                # test and cannot be declared, so counting it as an execution
+                # only ever lets a missing declaration be matched to nothing.
+                # 91 of the 1007 entries with no url in the run measured for
+                # fa2db3f73 were these; the other 916 were file loads.
+                continue
             else:
                 seen.add(name)
                 # The JSON reporter composes a test's name as its group
