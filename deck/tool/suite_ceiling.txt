@@ -1,8 +1,6 @@
 # The suite has this many reds today, and tomorrow it may have this many or fewer.
-# 136, read twice: 0d7f21258 (run 53233784791) and b26db3c1f (run 53233703104).
-# f06b55818 measured 143, and its seven extra were the plan-editor screen tests
-# fixed in the commit below this one - so the head this file lands on carries the
-# 136 and nothing else moved. The run on that head is what confirms it.
+# 130, read on af5956676 (run 53251224533) after the cover patch: 136 minus the
+# six it fixed, and nothing new appeared. The run on that head is the measurement.
 # A commit that fixes a red lowers this number in the same commit: the number only
 # goes down. More failures than this fails the run; fewer is printed, not an error.
-136
+130

@@ -1,17 +1,19 @@
-# Known reds — measured on `0d7f21258`
+# Known reds — measured on `af5956676`
 
-Run `53233784791`, artifact `suite-evidence` (`suite.json` + `suite.log`).
-**136 rows: 135 in the list, 1 golden below. The suite counts the golden as a
+Run `53251224533`, artifact `suite-evidence` (`suite.json` + `suite.log`).
+**130 rows: 129 in the list, 1 golden below. The suite counts the golden as a
 failure, so the gate counts its row too.**
 
 Every row is `file:line` — the test's own name — the reason it fails.
 The line is the failing frame from the stack in the log, not the test's
 declaration line, so it points at the `expect` that threw.
 
-The census is this file's head. `f06b55818` measured 143 and its seven extra were
-seven plan-editor screen tests, fixed in the commit before this one; none of them
-is on this list, and no row here changed for them. The count below is the count
-in `tool/suite_ceiling.txt`, and the gate reads both.
+The census is this file's head. Six rows left on this run and nothing took their
+place: a refused column card and a refused column row now name the field, the
+reference building's elements all carry a section, no group is designed on less
+than its own end moment, and the footing design is the column design on every
+building and on both paths. The count below is the count in
+`tool/suite_ceiling.txt`, and the gate reads both.
 
 This replaces the 25-name list checked at `6e08dca79` and `cc9103fa8` on 30
 December. That list was a census on `032ab8ff0` (593 test files, 3,547 rows),
@@ -108,11 +110,6 @@ What the gate holds, in two places and one direction:
 - `:89` — the row names the source, the ratio and the length it produced
   Expected: <10.0> / Actual: <null>
 
-### `test/engine/column_moment_share_test.dart`
-
-- `:142` — no group is designed on less than its own end moment
-  Expected: a value greater than or equal to <2> / Actual: <0> / Which: is not a value greater than or equal to <2>
-
 ### `test/engine/column_reference_baseline_test.dart`
 
 - `:67` — its sections and its steel are the numbers a reader was given
@@ -130,9 +127,6 @@ What the gate holds, in two places and one direction:
 - `:63` — no exposure section leaves the ribbed cover at the typed number
   Bad state: No element / dart:core                                   _Array.first / test/engine/cover_one_axis_test.dart 63:26  main.<fn>
 
-### `test/engine/dead_storage_key_test.dart`
-
-
 ### `test/engine/element_fields_test.dart`
 
 - `:62` — the field itself carries a module, a key, a unit and a range, and a name in both languages
@@ -149,13 +143,6 @@ What the gate holds, in two places and one direction:
 
 - `:36` — no engine file sums its loads bare while calling them factored
   Expected: empty / Actual: ['lib/engine/design/misc/frame3_for_model.dart:1450: => wallKN + columnKN'] / a file that calls its loads factored is summing them as they are: the factors are missing where the load is built
-
-### `test/engine/footing_columns_config_test.dart`
-
-- `:228` — the footing design is the column design, on every building
-  Expected: a value greater than or equal to <60> / Actual: <0> / Which: is not a value greater than or equal to <60>
-- `:282` — the two paths agree on the same design for the same inputs
-  Expected: a value greater than or equal to <60> / Actual: <0> / Which: is not a value greater than or equal to <60>
 
 ### `test/engine/footing_from_columns_test.dart`
 
@@ -220,11 +207,6 @@ What the gate holds, in two places and one direction:
   Expected: {} / Actual: { / 'lib/engine/input/loads/load_model.dart': Set:[
 - `:160` — a design does not write the project
   Expected: { / 'lib/engine/design/torsion/torsion_input.dart': Set:['.modules.putIfAbsent(kTorsionModule, () ='] / }
-
-### `test/engine/member_section_coverage_test.dart`
-
-- `:116` — every element of the reference building has a section the card draws
-  SECTIONS columns=0 beams=17 spans=17 of=29 / Expected: <12> / Actual: <0>
 
 ### `test/engine/no_sample_building_guard_test.dart`
 
@@ -340,9 +322,6 @@ What the gate holds, in two places and one direction:
 - `:66` — every display literal the deck hands to tr() is a key
   Expected: empty / Actual: [ / 'lib/screens/projects_screen.dart: The projects could not be read',
 
-### `test/l10n/kn_unit_guard_test.dart`
-
-
 ### `test/l10n/latin_refs_in_arabic_test.dart`
 
 - `:41` — every Latin reference inside Arabic is on the list, and the list only shrinks
@@ -362,9 +341,6 @@ What the gate holds, in two places and one direction:
 
 - `:164` — every key the code passes is in the dictionary
   Expected: empty / Actual: [ / 'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\
-
-### `test/l10n/raw_key_guard_test.dart`
-
 
 ### `test/l10n/report_arabic_register_test.dart`
 
@@ -460,11 +436,6 @@ What the gate holds, in two places and one direction:
 - `:73` — a designed column draws the section, not the inputs sketch
   The following TestFailure was thrown running a test: / Expected: at least one matching candidate / Actual: _WidgetPredicateWidgetFinder:<Found 0 widgets with widget matching predicate: []>
 
-### `test/screens/columns_refusal_says_why_test.dart`
-
-- `:82` — a refused column card names the field, not the grades
-  The following TestFailure was thrown running a test: / Expected: true / Actual: <false>
-
 ### `test/screens/columns_screen_test.dart`
 
 - `:182` — the section the engine designs is the section on the page
@@ -510,9 +481,6 @@ What the gate holds, in two places and one direction:
 - `:81` — every number the page shows is a number the project holds, before anything is touched
   The following TestFailure was thrown running a test: / Expected: <75.0> / Actual: <null>
 
-### `test/screens/parse_finite_gate_test.dart`
-
-
 ### `test/screens/results_page_equals_engine_test.dart`
 
 - `:159` — the concrete card is the board figure, and the board is the building
@@ -524,8 +492,6 @@ What the gate holds, in two places and one direction:
 
 - `:262` — the column dimensions row is the design's own columns
   Expected: true / Actual: <false>
-- `:282` — a refused column row names the field the design is missing
-  Expected: contains '4-13' / Actual: '⁦the concrete cover⁩' / Which: does not contain '4-13'
 - `:332` — a row nothing computes says "not computed", not "not wired"
   Expected: contains 'row-by-row' / Actual: 'ترتيب الأسياخ صف ورا صف مش محسوب في المحرك لسه: الجدول بيطبع كل سيخ كنص، والمسافة الصافية مسافة بين صفوف' / Which: does not contain 'row-by-row'
 
