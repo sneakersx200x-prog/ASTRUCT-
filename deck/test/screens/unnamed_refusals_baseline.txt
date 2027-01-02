@@ -5,12 +5,8 @@
 # StatusChip, so they cannot be told apart by widget: they are counted here
 # and not in a second list.)
 project: ناقص
-inputs: مش متسجل
 inputs: ناقص
 inputs: مش مدخل
-loads: مش متسجل
-mix: مش متسجل
-site: مش متسجل
 geotech: مش مدخل
 slab: ناقص
 beams: مش محسوب
@@ -18,7 +14,6 @@ beams: ⁨مش محسوب⁩
 columns: مش مدخل
 footings: مش مدخل
 pile_cap: مش مدخل
-flat_slab: مش متسجل
 tank: ⁨مش محسوب⁩
 boq: مش محسوب
 checks: مش محسوب
