@@ -82,16 +82,24 @@ EXCEPTIONS = {
     'PlateBridge.slabPlate':
         'todo-01MBAT506JN70KZQNYSPA59F1D — missing output: the slab plate is '
         'not exported, and the plates page says so',
-    'PlateBridge.wallSheetFromProject':
-        'todo-01MBASR0KYW3VGAY876EJBADW4 — not connected: the plates screen '
-        'still calls wallSheet directly',
+    'PlateBridge.wallSheet':
+        'todo-01MBASR0KYW3VGAY876EJBADW4 — superseded on d13a33409: the plates '
+        'screen now calls wallSheetFromProject, so this one has no caller left '
+        'and is a candidate for deletion with the same todo',
     'ReportBuild.slabSheet':
         'duplicate wrapper: the report already uses slabSheetPage. Declared '
         'here, not deleted: removing it is a change to lib, not to this list',
-    'BeamReport.pdf': 'no caller anywhere; the report builds its beam page through plate_pages',
-    'ColumnReport.pdf': 'no caller anywhere; the column plate is built by PlateBridge.columnSheet',
-    'FootingReport.pdf': 'no caller anywhere; the footing page is built by plate_pages',
-    'ColumnReport.circularPdf': 'no caller anywhere; circular columns are designed and never printed on their own',
+    # Part of plate_build, which is parked by decision. Not a delete todo: the
+    # decision comes when plate_build itself is decided, and deleting is a lib
+    # change, not an inventory one.
+    'BeamReport.pdf': 'parked by decision, not an open item: part of plate_build; '
+        'candidate for deletion if plate_build is dropped',
+    'ColumnReport.pdf': 'parked by decision, not an open item: part of plate_build; '
+        'candidate for deletion if plate_build is dropped',
+    'FootingReport.pdf': 'parked by decision, not an open item: part of plate_build; '
+        'candidate for deletion if plate_build is dropped',
+    'ColumnReport.circularPdf': 'parked by decision, not an open item: part of plate_build; '
+        'candidate for deletion if plate_build is dropped',
     'PlatePage.pdf': 'parked by decision, not an open item: the PDF writer for the plate_build documents',
     'plate_build.footingDetailPlate': 'parked by decision, not an open item: the DXF document path is not wired (2 Jan)',
     'plate_build.stairPlate': 'parked by decision, not an open item: the DXF document path is not wired (2 Jan)',
