@@ -130,6 +130,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   bool _columnTool = false;
 
+  /// The library tool in the hand: a door, a window, or a piece of furniture.
+  /// The tap places it, the way the column tool places a column, and the tool
+  /// stays in the hand so the next tap places the next one.
+  String? _openingTool;
+  String? _itemTool;
+
   /// The beam tool: out, a tap on a span says whether it carries a beam. The
   /// project keeps the answer in `model.beams`, so the plan, the 3D and the
   /// quantities read one list.
@@ -504,6 +510,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     for (final PlanWall w in src.walls) {
       if (w.id == wallId) wall = w;
     }
+    final PlanWall? found = wall;
     if (wall == null) return;
     if (wall.lengthM < widthM) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -537,6 +544,71 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// A desk or a chair, at the middle of what he is looking at. It is a row in
   /// `plan`/`items`, and no engine reads that key: furniture carries no load and
   /// is counted in nothing.
+  /// A door or a window, cut where he tapped the wall.
+  ///
+  /// The tap already says which wall and where along it, so the tool needs
+  /// nothing held first: the opening lands under the finger, clamped so it
+  /// fits between the wall's two ends, and the row is the one the walls screen
+  /// prints and the 3D cuts.
+  void _placeOpening(String wallId, double alongM) {
+    final String kind = _openingTool ?? 'door';
+    final double widthM = kind == 'window' ? 1.2 : 0.9;
+    final double heightM = kind == 'window' ? 1.4 : 2.1;
+    final double sillM = kind == 'window' ? 0.9 : 0;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    PlanWall? wall;
+    for (final PlanWall w in planSourceOf(p).walls) {
+      if (w.id == wallId) wall = w;
+    }
+    if (wall == null) return;
+    final double len = wall.lengthM;
+    if (len < widthM) {
+      setState(() => _fault = trf('the wall is {0} m and the opening is {1} m',
+          <String>[lengthText(len), lengthText(widthM)]));
+      return;
+    }
+    final List<Map<String, dynamic>> rows = openingRows(p);
+    final double from = (alongM - widthM / 2).clamp(0.0, len - widthM);
+    _remember(wallRows(p), key: kOpeningRowsKey);
+    app.writeValue(
+      kWallModule,
+      kOpeningRowsKey,
+      <Map<String, dynamic>>[
+        ...rows,
+        <String, dynamic>{
+          'id': 'O${rows.length + 1}',
+          'wallId': wallId,
+          'from': double.parse(from.toStringAsFixed(3)),
+          'width': widthM,
+          'height': heightM,
+          'sill': sillM,
+          'kind': kind,
+        },
+      ],
+    );
+    setState(() {});
+  }
+
+  /// A piece of furniture, where he tapped.
+  void _placeItem(Offset at) {
+    final String? kind = _itemTool;
+    if (kind == null) return;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    _remember(rows, module: kPlanModule, key: kItemRowsKey);
+    app.writeValue(
+      kPlanModule,
+      kItemRowsKey,
+      withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
+    );
+    setState(() {});
+  }
+
   void _addItem(String kind) {    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
     final AppState app = context.app;
     final Project? p = app.project;
@@ -1567,10 +1639,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               onSelected: (String v) {
                 switch (v) {
                   case 'door':
-                    _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
+                    setState(() {
+                      _openingTool = _openingTool == 'door' ? null : 'door';
+                      _itemTool = null;
+                      _columnTool = false;
+                      _beamTool = false;
+                    });
                     _dropPen();
                                   case 'window':
-                    _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
+                    setState(() {
+                      _openingTool = _openingTool == 'window' ? null : 'window';
+                      _itemTool = null;
+                      _columnTool = false;
+                      _beamTool = false;
+                    });
                     _dropPen();
                                   case 'room':
                     _addRoom();
@@ -1597,7 +1679,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       _beamTool = false;
                     });
                   default:
-                    _addItem(v);
+                    setState(() {
+                      _itemTool = _itemTool == v ? null : v;
+                      _openingTool = null;
+                      _columnTool = false;
+                      _beamTool = false;
+                    });
                     _dropPen();
                                 }
               },
@@ -2117,6 +2204,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     showSections: _showSections,
     columnLoadsNote: _columnLoadsNote,
     structureGaps: context.app.modelGaps.join(', '),
+    openingMode: _openingTool != null,
+    onOpeningTap: _placeOpening,
+    itemMode: _itemTool != null,
+    onItemTap: _placeItem,
     gridOrigin: Offset(
       context.app.project?.maybeNumber('plan', 'gridOriginX') ?? 0,
       context.app.project?.maybeNumber('plan', 'gridOriginY') ?? 0,

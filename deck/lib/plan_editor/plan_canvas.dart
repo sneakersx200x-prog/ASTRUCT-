@@ -190,6 +190,10 @@ class PlanCanvas extends StatefulWidget {
     this.onColumnTap,
     this.beamMode = false,
     this.onBeamTap,
+    this.openingMode = false,
+    this.onOpeningTap,
+    this.itemMode = false,
+    this.onItemTap,
     this.columnLoads = const <String, double>{},
     this.columnLoadsNote,
     this.structureGaps,
@@ -291,6 +295,17 @@ class PlanCanvas extends StatefulWidget {
   /// the key is built from the grid - so a span with no beam on it can still be
   /// named, which is the whole point: the tool has to be able to put one back.
   final bool beamMode;
+
+  /// A door or a window is in the hand: the tap names the wall and the place
+  /// along it, and the opening is cut there. It used to need a wall held
+  /// first, which is a second thing to do before the first one, and the tap on
+  /// the wall is already the whole instruction.
+  final bool openingMode;
+  final void Function(String wallId, double alongM)? onOpeningTap;
+
+  /// A piece of furniture is in the hand: the tap is where it stands.
+  final bool itemMode;
+  final void Function(Offset at)? onItemTap;
   final void Function(String memberId)? onBeamTap;
 
   /// What each column carries, kN, by the model's own key `col:i,j`.
@@ -498,6 +513,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (widget.handMode) return PlanTool.hand;
     if (widget.columnMode) return PlanTool.column;
     if (widget.beamMode) return PlanTool.beam;
+    if (widget.openingMode || widget.itemMode) return PlanTool.column;
     if (_draws) return PlanTool.pen;
     return PlanTool.none;
   }
@@ -744,6 +760,20 @@ class PlanCanvasState extends State<PlanCanvas> {
       if ((foot - p).distance <= w.thicknessM / 2 + pad) return w.id;
     }
     return null;
+  }
+
+  /// How far along [wallId] the point [p] sits, in metres from its start: where
+  /// the tap landed on the wall, so the door is cut where he touched it.
+  double _alongWall(String wallId, Offset p) {
+    for (final PlanWall w in widget.source.walls) {
+      if (w.id != wallId) continue;
+      final Offset ab = w.b - w.a;
+      final double l2 = ab.distanceSquared;
+      if (l2 < 1e-12) return 0;
+      final Offset ap = p - w.a;
+      return ((ap.dx * ab.dx + ap.dy * ab.dy) / l2).clamp(0.0, 1.0) * math.sqrt(l2);
+    }
+    return 0;
   }
 
   /// The model point in the middle of the canvas, where a new desk goes.
@@ -1154,10 +1184,15 @@ class PlanCanvasState extends State<PlanCanvas> {
         !widget.angleMode &&
         !widget.placeMode &&
         // A tap is not a drag: with the pen in his hand a tap on a wall still
-        // selects it, and the drag that carries the drawing on draws. Only the
-        // column and the beam own the tap, because their place is a tap.
+        // selects it, and the drag that carries the drawing on draws. The
+        // column, the beam, the door and the furniture own the tap, because
+        // their place is a tap - and a door is cut by tapping the wall it sits
+        // in, so a wall body must not take that tap first (measured: the door
+        // tool armed, a tap on the wall, and nothing but a selected wall).
         !widget.columnMode &&
         !widget.beamMode &&
+        !widget.openingMode &&
+        !widget.itemMode &&
         _movingItem == null &&
         _moving == null) {
       final Offset at = _view.toModel(e.localPosition);
@@ -1280,6 +1315,37 @@ class PlanCanvasState extends State<PlanCanvas> {
       });
       return;
     }
+    if (wasSingle && tap && widget.openingMode) {
+      final Offset at = _view.toModel(e.localPosition);
+      final String? wall = _wallAt(at);
+      setState(() {
+        _dragging = false;
+        _downScreen = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _hit = null;
+      });
+      if (wall == null) {
+        widget.onDrawDropped?.call(tr('a door or a window is cut in a wall: tap the wall'));
+        return;
+      }
+      widget.onOpeningTap?.call(wall, _alongWall(wall, at));
+      return;
+    }
+    if (wasSingle && tap && widget.itemMode) {
+      final Offset at = _view.toModel(e.localPosition);
+      setState(() {
+        _dragging = false;
+        _downScreen = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _hit = null;
+      });
+      widget.onItemTap?.call(at);
+      return;
+    }
     if (wasSingle && tap && widget.beamMode) {
       final String? key = _memberAt(_view.toModel(e.localPosition));
       if (key == null && widget.structure == null) {
@@ -1337,7 +1403,14 @@ class PlanCanvasState extends State<PlanCanvas> {
     // read further down, and this branch used to take their taps first and
     // answer nothing at all - the second column of a pair landed nowhere while
     // the first one worked.
-    if (wasSingle && tap && _hit != null && !_draws && !widget.columnMode && !widget.beamMode) {
+    if (wasSingle &&
+        tap &&
+        _hit != null &&
+        !_draws &&
+        !widget.columnMode &&
+        !widget.beamMode &&
+        !widget.openingMode &&
+        !widget.itemMode) {
       // The pen is down: a tap on the sheet names nothing and draws nothing.
       setState(() {
         _anchor = null;
