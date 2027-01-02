@@ -543,10 +543,6 @@ What the gate holds, in two places and one direction:
 - `:147` — a missing input is named, and nothing is computed
   The following TestFailure was thrown running a test: / Expected: exactly one matching candidate / Actual: _TextContainingWidgetFinder:<Found 15 widgets with text containing ناقص: [
 
-### `test/shell/routes_test.dart`
-
-- `:123` — every screen the router opens has a row in the sidebar
-  Expected: empty / Actual: [ / 'layout opens a screen in routes.dart and has no row in the sidebar and no line in the alias list'
 
 ### `test/state/settings_scope_test.dart`
 
