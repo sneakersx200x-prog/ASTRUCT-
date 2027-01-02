@@ -3453,7 +3453,7 @@ const Map<String, String> _ar = {
   // the print's own condition column, with its brackets opened out: a bracketed
   // group inside an Arabic value is what the bidi guards exist to stop.
   'Durability condition, tables 2-21 to 2-23':
-      'شرط الدوام — جداول 2-21..2-23',
+      'شرط الدوام — جداول ٢-٢١ إلى ٢-٢٣',
   'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من 30٪',
   'carbonation_dry_or_permanently_wet':
       'جفاف رطوبة نسبية من 30 إلى 50٪، أو بلل دائم',
@@ -7340,7 +7340,6 @@ const Map<String, String> _ar = {
   'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة {0}، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
   'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
   'beam.refusal.cover': 'الغطا الخرساني مش مدخل، وعمق المقطع ومواضع الحديد بتتحسب منه. أدخل الغطا في المشروع والصفحة دي تتصمم لوحدها.',
-  'beam.refusal.coverSection': 'قسم التعرض اللي الغطا بيتقرا بيه مش مذكور، فالغطا اللي الخط ده بيتصمم عليه مفيش له جدول يتقرا. حدّد القسم في المشروع والصفحة دي تتصمم لوحدها.',
   'Consistency: the storey forces add up to the base shear': 'اتساق: مجموع قوى الأدوار بيساوي قاعدة القص',
   'Frames resisting in X, of the lines the grid draws': 'إطارات مقاومة في X من خطوط الشبكة',
   'Frames resisting in Y, of the lines the grid draws': 'إطارات مقاومة في Y من خطوط الشبكة',
@@ -8935,10 +8934,6 @@ const Map<String, String> _en = {
       'the concrete cover is not entered, and the section depth and the bar '
           'positions are read from it. Enter the cover in the project and this '
           'page designs itself',
-  'beam.refusal.coverSection':
-      'the exposure section the cover is read by is not stated, so there is no '
-          'table to read this line\'s cover from. State the section on the '
-          'project and this page designs itself',
   'columns.missing.cover': 'the columns\' concrete cover',
   'columns.missing.fcu': 'the concrete grade f_cu',
   'columns.missing.floors': 'the number of floors',

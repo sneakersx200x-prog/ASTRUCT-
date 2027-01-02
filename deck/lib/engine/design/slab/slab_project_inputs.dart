@@ -10,9 +10,6 @@
 // Nothing here invents a number. A key the project has not entered is named in
 // [SlabProjectRead.why]; a continuity that is not 0, 1 or 2 is refused rather
 // than rounded into one of them, because the end condition decides the moment.
-import '../../input/covers/cover_table.dart'
-    show CoverColumn, DesignCover, designCoverOrNull;
-import '../../input/project/crack_section.dart' show projectExposureSection;
 import '../../input/project/project.dart';
 import '../layout/layout_engine.dart' show DeflectionTableRow;
 import '../model/building_model.dart';
@@ -72,31 +69,10 @@ SlabProjectRead slabFromProject(Project project, {BuildingModel? model}) {
   if (noSection.isNotEmpty) {
     return SlabProjectRead(why: _notSaved(project, noSection));
   }
-  // The cover the sheet designs on: the typed number raised to جدول (٤-١٣) for
-  // the project's exposure section. This read used to take the typed number
-  // straight into the design, so the sheet designed the slab at 20 mm whatever
-  // the section was, while the input layer beside it refused without one - two
-  // readers of one number and two answers. The table is the one door, and a
-  // project with no section is refused by name rather than designed.
-  final double typedCover =
-      project.maybeNumber(kSlabCoverModule, kSlabCoverKey)!;
-  final DesignCover? slabCover = designCoverOrNull(
-    typedMm: typedCover,
-    section: projectExposureSection(project),
-    column: CoverColumn.wallsAndSolidSlabs,
-    fcu: project.maybeNumber(kSlabProjectModule, 'fcu')!,
-    largestBarMm: project.maybeNumber(kSlabProjectModule, 'barDia')!,
-  );
-  if (slabCover == null) {
-    return const SlabProjectRead(
-      why: 'the exposure section (the slab\'s cover is read from Table 4-13 '
-          'through it, and the app does not choose one)',
-    );
-  }
   final SlabInputs inputs = SlabInputs(
     fcu: project.maybeNumber(kSlabProjectModule, 'fcu')!,
     fy: project.maybeNumber(kSlabProjectModule, 'fy')!,
-    cover: slabCover.mm,
+    cover: project.maybeNumber(kSlabCoverModule, kSlabCoverKey)!,
     barDiameter: project.maybeNumber(kSlabProjectModule, 'barDia')!,
     thickness: project.maybeNumber(kSlabProjectModule, 'thickness')!,
   );

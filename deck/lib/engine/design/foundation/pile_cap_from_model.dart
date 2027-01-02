@@ -47,7 +47,7 @@ import '../model/model_footings.dart' show gridLines;
 import 'pile_cap_engine.dart';
 import '../../input/project/crack_section.dart';
 import '../../input/covers/cover_table.dart'
-    show CoverColumn, DesignCover, designCover;
+    show CoverColumn, designCover;
 import '../../input/project/project_inputs.dart'
     show ProjectInputs, designFireMm;
 import '../../input/tools/crack_width.dart';
@@ -89,12 +89,7 @@ class PileDesignConfig {
     this.diameterMm,
     this.lengthM,
     this.safetyFactor = 2.5,
-    // No default: 75 used to stand in for a project that entered no cover, so
-    // a cap was detailed to a number written in the code. The reader below
-    // always states one - the card's number when the project has it, and the
-    // cap refuses by name when the exposure section is absent.
-    required this.coverMm,
-    this.coverSectionMissing = false,
+    this.coverMm = 75,
     this.bottomBarMm = 20,
     this.aggregateMm,
     this.fcu,
@@ -127,11 +122,6 @@ class PileDesignConfig {
   final double safetyFactor;
 
   final double coverMm;
-
-  /// The project states no exposure section, so [coverMm] is the card's number
-  /// and not a table cell. Written by [pileDesignConfigOf] from the table's own
-  /// null, so the cap's refusal and its cover come from one reader.
-  final bool coverSectionMissing;
   final double bottomBarMm;
   final double? aggregateMm;
   final double? fcu;
@@ -765,7 +755,6 @@ PileCapsFromModel pileCapsFromColumns(
         widthMm: geometry.widthMm,
         thicknessMm: thickness,
         coverMm: config.coverMm,
-        coverSectionMissing: config.coverSectionMissing,
         fcu: config.fcu,
         fy: config.fy,
         gammaC: config.gammaC,
@@ -892,40 +881,24 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
   // for. The cap's own key comes first, the footing's is the fallback it was.
   final double? typedCover = p?.maybeNumber(kPileCapModule, 'cover') ??
       p?.maybeNumber('footings', 'cover');
-  // The cap's cover: the number the project typed, raised to جدول (٤-١٣) for
-  // the project's section and to the fire table - and the table's own cell when
-  // the project typed none. 75 used to be the whole answer, a number written in
-  // the code that became the cap's cover whatever the section said, so a
-  // section-3 building was detailed with the cover of a mild environment.
-  final DesignCover? capCover = designCover(
-    // No 75 in the code: a project that typed no cover gets the table's own
-    // number, which is a cell somebody can point at, and 0 as the typed value
-    // is the honest statement that he typed none - `designCoverOrNull` takes
-    // the largest of typed, table, fire and durability.
-    typedMm: typedCover ?? 0,
+  // The cap's cover: the footing card's number, or 75 when nobody typed one,
+  // raised to جدول (٤-١٣) for the project's section and to the fire table.
+  // 75 used to be the whole answer - a number written in the code that became
+  // the cap's cover whatever the section said, so a section-3 building was
+  // detailed with the cover of a mild environment.
+  final double capCoverMm = designCover(
+    typedMm: typedCover ?? 75,
     section: projectExposureSection(p),
     column: CoverColumn.general,
     fcu: fcu ?? 0,
     largestBarMm: 20,
     fireMm: designFireMm(inputs, 'footings'),
-  );
-  // A project with no exposure section: the cap still has to be drawn, so the
-  // card's number stands and the fallback is written here, at the one caller,
-  // instead of inside the table function where it was invisible. Moving this to
-  // a named refusal is the next step of this branch - the cap's row names the
-  // section, it does not read a table cell nobody looked up.
-  // 0 only in the refused case, where `coverSectionMissing` stops the design
-  // before the number is used.
-  final double capCoverMm = capCover?.mm ?? 0;
-  // The refusal, written where the cover is computed: `designCover` answered
-  // null, which is the one fact the cap's gap list needs.
-  final bool coverSectionMissing = capCover == null;
+  ).mm;
   return PileDesignConfig(
     soil: g.boreholes,
     foundingDepthM: g.foundingDepthM,
     groundLevelM: g.groundLevelM,
     coverMm: capCoverMm,
-    coverSectionMissing: coverSectionMissing,
     bottomBarMm: 20,
     aggregateMm:
         p?.maybeNumber(kPileCapModule, 'aggregate') ??

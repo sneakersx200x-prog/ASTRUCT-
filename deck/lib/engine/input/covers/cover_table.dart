@@ -233,19 +233,7 @@ DesignCover? designCoverOrNull({
 /// call sites still read it - `beam_loads.dart` and `pile_cap_from_model.dart` -
 /// and each needs its own refusal text and its own page before it moves. Every
 /// other caller is on [designCoverOrNull].
-/// The cover a member is designed with, or null when the project states no
-/// exposure section.
-///
-/// This used to answer a number when the section was absent - `max(typed,
-/// fire, durability)` with `table: null` - and that fallback was the whole
-/// defect: "the section is not chosen" turned into a number that entered the
-/// depth, the steel and the drawing, and nothing on any screen said a table had
-/// not been read. Absent is absent: the member refuses and names the section,
-/// exactly as it refuses a missing grade.
-///
-/// The callers are the four places a member is assembled (columns, beams, pile
-/// caps and the two-way slab), and every one of them has a refusal to hand back.
-DesignCover? designCover({
+DesignCover designCover({
   required double typedMm,
   required ExposureSection? section,
   required CoverColumn column,
@@ -254,7 +242,7 @@ DesignCover? designCover({
   double fireMm = 0,
   double durabilityMm = 0,
 }) {
-  return designCoverOrNull(
+  final DesignCover? raised = designCoverOrNull(
     typedMm: typedMm,
     section: section,
     column: column,
@@ -262,5 +250,19 @@ DesignCover? designCover({
     largestBarMm: largestBarMm,
     fireMm: fireMm,
     durabilityMm: durabilityMm,
+  );
+  if (raised != null) return raised;
+  final double fire = fireMm > 0 ? fireMm : 0.0;
+  final double durability = durabilityMm > 0 ? durabilityMm : 0.0;
+  final double floor = math.max(typedMm, math.max(fire, durability));
+  return DesignCover(
+    mm: floor,
+    typedMm: typedMm,
+    table: null,
+    fireMm: fire,
+    durabilityMm: durability,
+    governs: floor == fire
+        ? CoverGoverns.fire
+        : (floor == durability ? CoverGoverns.durability : CoverGoverns.typed),
   );
 }
