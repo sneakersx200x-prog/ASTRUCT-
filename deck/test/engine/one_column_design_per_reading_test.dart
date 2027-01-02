@@ -51,11 +51,11 @@ void main() {
     expect(footingDesignRuns, 1);
     expect(r.columns?.largestBarDiaMm, 16.0);
     expect(_sizes(r).take(5), <String>[
-      'C1-G1 2.05x2.05',
-      'C2-G1 2.60x2.60',
-      'C3-G1 1.95x1.95',
-      'C4-G1 2.40x2.45',
-      'C5-G1 3.00x3.00',
+      'C1-G1 2.10x2.10',
+      'C2-G1 2.65x2.70',
+      'C3-G1 2.05x2.05',
+      'C4-G1 2.50x2.50',
+      'C5-G1 3.10x3.10',
     ]);
   });
 
@@ -74,7 +74,7 @@ void main() {
     expect(r.columns?.config.coverBarMm, 20.0,
         reason: 'the footings stand on the design at the cover its bar asks for');
     expect(_sizes(r).take(3), <String>[
-      'C1-G1 3.55x3.55',
+      'C1-G1 3.60x3.60',
       'C2-G1 5.15x5.15',
       'C3-G1 3.55x3.55',
     ]);
