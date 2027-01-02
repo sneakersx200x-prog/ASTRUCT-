@@ -316,23 +316,22 @@ const Map<String, String> docAr = {
   // drift: one string, printed in the page's language.
   'the largest moment over every case the frame solved, and the case that '
       'produced it: the design moment is that one':
-      'أكبر عزم في كل الحالات اللي الإطار حلها، والحالة اللي طلعته: عزم التصميم هو ده',
+      'أكبر عزم في كل الحالات التي حللها الإطار، والحالة التي أنتجته: عزم التصميم هو هذا',
   'no lateral case reached this column, so the design fell back to the plane '
       'frame and the moment carries no case name':
-      'مفيش حالة أفقية وصلت للعمود ده، فالتصميم رجع للإطار المستوي والعزم مالوش اسم حالة',
+      'لم تصل حالة أفقية إلى هذا العمود، فعاد التصميم إلى الإطار المستوي ولا اسم حالة للعزم',
   'the storey forces sum to the base shear: the analysis closes':
-      'قوى الأدوار بتجمع على قاعدة القص: التحليل بيقفل',
+      'قوى الأدوار تتجمع على قاعدة القص: التحليل يغلق',
   'the storey forces do not sum to the base shear: every number carried from '
       'this run is suspect':
-      'قوى الأدوار مش بتجمع على قاعدة القص: كل رقم جاي من الرن ده مشكوك فيه',
+      'قوى الأدوار لا تتجمع على قاعدة القص: كل رقم جاء من هذا التشغيل مشكوك فيه',
   'clause 6-8-2-3-1 is written for a beam in a frame detailed for adequate '
       'ductility, and this beam is not one':
-      'البند 6-8-2-3-1 مكتوب لكمرة في إطار مفصل لمطاوعة كافية، والكمرة دي مش كده',
+      'البند 6-8-2-3-1 مكتوب لكمرة في إطار مفصل لمطاوعة كافية، وهذه الكمرة ليست كذلك',
   'the quarter is met on the steel the engine holds, and the ratio is 1.00 '
       'because no curtailment is drawn: the span carries the same steel as the '
       'face. REVIEW until a cut is represented':
-      'الربع متحقق على التسليح اللي المحرك شايله، والنسبة 1.00 لأن مفيش كمس مرسوم: '
-      'البحر شايل نفس تسليح الوش. مراجعة لحد ما الكمس يتمثل',
+      'الربع متحقق على التسليح الذي يحمله المحرك، والنسبة 1.00 لأن الكمس غير مرسوم: البحر يحمل تسليح الوش نفسه. مراجعة حتى يتم تمثيل الكمس',
   'the clause asks for at least half: {0} kNm positive against {1} kNm negative '
       'at the face':
       'البند بيطلب النص على الأقل: {0} kNm موجب مقابل {1} kNm سالب عند الوش',
@@ -343,9 +342,7 @@ const Map<String, String> docAr = {
       'affected by the deflection and L/240 (Eq 4-79) where they are not, '
       'p.4-63 - the answer is on the slab page, and until it is given the '
       'numbers above are not a verdict':
-      'الجزء المضاف بعد التشطيبات: {8} مم، وحده لسه مش متحدد: البند 4-3-1-2 بيطبع '
-      'L/480 (معادلة 4-78) لما العناصر الملاصقة بتتأثر بالترخيم، وL/240 (معادلة 4-79) '
-      'لما ما بتتأثرش، ص.4-63، والإجابة على صفحة البلاطة',
+      'الجزء المضاف بعد التشطيبات: {8} مم، وحده لم يحدد بعد: البند 4-3-1-2 يطبع L/480 (معادلة 4-78) حيث تتأثر العناصر الملاصقة بالترخيم، وL/240 (معادلة 4-79) حيث لا تتأثر، ص.4-63، والإجابة على صفحة البلاطة',
   // The separator between two limbs of a requirement, which is a word like any
   // other: «و» and a comma in Arabic, "and" in English.
   ', and ': '، و',
@@ -358,9 +355,9 @@ const Map<String, String> docAr = {
   // prints when the design refused a member, which no render of a clean project
   // reaches.
   'one row per beam line the model draws, flexure and shear from the line its own load was applied to':
-      'صف لكل خط كمرة الموديل بيرسمه، والعزم والقص من الخط اللي حمله اتطبق عليه',
+      'صف لكل خط كمرة يرسمه الموديل، والعزم والقص من الخط الذي وقع عليه حمله',
   'one row per column pad, sized on the bearing pressure the soil report states':
-      'صف لكل قاعدة عمود، متحددة على ضغط التحمل اللي تقرير التربة بيقوله',
+      'صف لكل قاعدة عمود، محددة على ضغط التحمل الذي يذكره تقرير التربة',
   'the ties between the pads, one row per run':
       'كمرات الربط بين القواعد، صف لكل بحر',
 
@@ -370,25 +367,20 @@ const Map<String, String> docAr = {
   // they leak the first time one of those is printed. The list is every docTr
   // literal in lib/report that has no entry, not only the four a render showed.
   'NO SECTION: the diameter or the bars are not entered, so the sheet has no section to draw.':
-      'مفيش مقطع: القطر أو الأسياخ مش مدخلة، فالورقة مالهاش مقطع يترسم.',
+      'لا يوجد مقطع: القطر أو الأسياخ غير مدخلة، فلا مقطع للورقة يرسم.',
   'Every number on this sheet is a field of the circular column design. A check that was never compared is printed as not computed, and no number stands in its place.':
-      'كل رقم على الورقة دي حقل من تصميم العمود الدائري. والفحص اللي ما اتقارنش '
-          'بيتطبع «مش محسوب»، ومفيش رقم بيقف مكانه.',
+      'كل رقم على هذه الورقة حقل من تصميم العمود الدائري. والفحص الذي لم يقارن يطبع إشارة إلى أنه غير محسوب، ولا رقم يقف مكانه.',
   'one row per column group the frame gave a moment to; a column the analysis did not reach is not on this sheet and is named on the checks page. M_d is the envelope of the column line, not the storey the band stands on, so two bands of one column can print one moment':
-      'صف لكل مجموعة أعمدة الإطار إداها عزم؛ والعمود اللي التحليل ماوصلهوش مش على '
-          'الورقة دي ومسمى على صفحة الفحوصات. و\u2066M_d\u2069 غلاف خط العمود، '
-          'مش الدور اللي الشريحة واقفة عليه، فشريحتين من عمود واحد ممكن يطبعوا '
-          'عزم واحد.',
+      'صف لكل مجموعة أعمدة أعطاها الإطار عزما؛ والعمود الذي لم يصله التحليل ليس على هذه الورقة ويسمى على صفحة الفحوصات. و\u2066M_d\u2069 غلاف خط العمود، لا الدور الذي تقف عليه الشريحة، فشريحتان من عمود واحد قد تطبعان عزما واحدا.',
   'Eq (3-1) 1.40 dead and 1.60 live; Eq (3-2) 1.50 of both under it':
-      'معادلة (3-1): \u20661.40\u2069 ميت و\u20661.60\u2069 حي؛ ومعادلة '
-          '(3-2): \u20661.50\u2069 من الاتنين لو الحي أقل من كده',
+      'معادلة (3-1): \u20661.40\u2069 ميت و\u20661.60\u2069 حي؛ ومعادلة (3-2): \u20661.50\u2069 من الاثنين إذا كان الحي أقل من ذلك',
   'the share each beam takes is the practice of the two-way panel; the clause sends a crossing grid to an elastic analysis and prints no coefficients':
       'نصيب كل كمرة من ممارسة البلاطة العاملة في الاتجاهين؛ والبند بيحول الشبكة '
           'المتقاطعة لتحليل مرن وما بيطبعش معاملات',
   'The panel meets the dimensional limits the app holds.':
-      'البلاطة مستوفية الحدود الهندسية اللي التطبيق ماسكها.',
+      'البلاطة مستوفية الحدود الهندسية التي يمسكها التطبيق.',
   'This panel is outside the one-way engine: its thickness is checked and its moments are not designed here.':
-      'البلاطة دي بره محرك الاتجاه الواحد: سماكتها بتتفحص وعزومها مش بتتصمم هنا.',
+      'هذه البلاطة خارج محرك الاتجاه الواحد: سماكتها تفحص وعزومها لا تصمم هنا.',
   'waist on the slope, steps and half landing':
       'سماكة الشاحط على الميل، والدرج، ونص البسطة',
   'soffit of both flights and the face of every riser':
@@ -396,11 +388,9 @@ const Map<String, String> docAr = {
   'The design, the checks, and where each number came from':
       'التصميم والفحوصات ومنين كل رقم جاي',
   'ECP 203-2025 · the flight, the landing and the bars, and the clause or the formula behind every number':
-      'الكود 203-2025 · الشاحط والبسطة والأسياخ، والبند أو المعادلة اللي ورا كل رقم',
+      'الكود 203-2025 · الشاحط والبسطة والأسياخ، والبند أو المعادلة وراء كل رقم',
   'The source column names the clause and the printed page the number was read from. A row this app computed says "app formula" and does not borrow a clause number for it, and a row nothing established prints a dash.':
-      'عمود المصدر بيسمي البند والصفحة المطبوعة اللي الرقم اتقرا منها. والصف اللي '
-          'التطبيق حسبه بيقول «معادلة التطبيق» وما بيستعيرش رقم بند، والصف اللي '
-          'محدش أثبته بيطبع شرطة.',
+      'عمود المصدر يسمي البند والصفحة المطبوعة التي قرئ منها الرقم. والصف الذي حسبه التطبيق يقول «معادلة التطبيق» ولا يستعير رقم بند، والصف الذي لم يثبته أحد يطبع شرطة.',
   'The bars the 250 mm spacing forces put {0} % on the section, against the {1} % the clause allows at this column\'s place in the frame. This is a ceiling the bars can pass while the section\'s own ceiling still holds, and the answer is a bigger section, not fewer bars.{2}':
       'الحديد الذي يفرضه تباعد ٢٥٠ مم يضع {0}٪ على المقطع، مقابل {1}٪ التي يسمح بها البند في موضع هذا العمود من الإطار. هذا سقف يتجاوزه الحديد مع بقاء سقف المقطع سليما، والحل مقطع أكبر لا أسياخ أقل.{2}',
   'The grid draws {0} lines in X and {1} of them resist: {2} are not part of the lateral system in this direction.':
@@ -727,10 +717,10 @@ const Map<String, String> docAr = {
   'Footing  B × L': 'القاعدة  B × L',
   'from the allowable bearing pressure': 'من جهد التربة المسموح',
   'Uplift': 'الرفع',
-  'not verified: no smallest axial for this column': 'مش متحقق: مفيش أقل حمل محوري للعمود',
-  'the pad does not lift': 'القاعدة مش هترتفع',
-  'the tension is inside what holds the pad down': 'الشد أقل من اللي ماسك القاعدة',
-  'the tension is more than what holds the pad down': 'الشد أكتر من اللي ماسك القاعدة',
+  'not verified: no smallest axial for this column': 'غير متحقق: لا يوجد أقل حمل محوري للعمود',
+  'the pad does not lift': 'القاعدة لا ترتفع',
+  'the tension is inside what holds the pad down': 'الشد أقل مما يمسك القاعدة',
+  'the tension is more than what holds the pad down': 'الشد أكثر مما يمسك القاعدة',
   'Thickness  h': 'السماكة  h',
   'the deepest of punching, one-way shear and flexure':
       'الأعمق من الثقب والقص باتجاه واحد والانحناء',
