@@ -143,12 +143,18 @@ SlabPanels slabPanelsForModel(
   if (fcu == null) missing.add('the concrete grade f_cu');
   if (fy == null) missing.add('the steel grade f_y');
 
-  // The slab's own cover, from the cover module the cover card writes. Not the
-  // placeholder the reader hands back when it is unset: a slab designed on the
-  // wrong cover is a slab designed on the wrong depth.
-  final cover = model.inputs.project?.value<num>('cover', 'slab')?.toDouble();
+  // The slab's own cover, read through the same door the design reads it by:
+  // the typed number raised to جدول (٤-١٣) for the project's exposure section.
+  // The raw typed number was read here and the table at the design, so a
+  // section-3 building was told its cover was fine and then designed on 20 mm.
+  final double? cover = slabCoverMm(model.inputs);
   if (cover == null || cover <= 0) {
-    missing.add('the slab cover');
+    missing.add(
+      model.inputs.project?.value<num>('cover', 'slab') == null
+          ? 'the slab cover'
+          : 'the exposure section (the slab cover is read from Table 4-13 '
+              'through it, and the app does not choose one)',
+    );
   }
 
   // The sustained part of the live load, from the project's own field. The

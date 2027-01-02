@@ -151,14 +151,15 @@ ColumnsConfig columnsConfigOf({
     coverMm: projectExposureSection(project) == null ||
             !coverReadiness(inputs).columnCoverEntered
         ? 0
-        : designCover(
-      typedMm: coverInputs(inputs).columnMm,
-      section: projectExposureSection(project),
-      column: CoverColumn.general,
-      fcu: fcu ?? 0,
-      largestBarMm: largestBarMm,
-      fireMm: designFireMm(inputs, 'column'),
-    ).mm,
+        : (designCover(
+                typedMm: coverInputs(inputs).columnMm,
+                section: projectExposureSection(project),
+                column: CoverColumn.general,
+                fcu: fcu ?? 0,
+                largestBarMm: largestBarMm,
+                fireMm: designFireMm(inputs, 'column'),
+              )?.mm ??
+              0),
     nFloors: model?.floors ?? 5,
     hGroundM: heights != null && heights.isNotEmpty ? heights.first : 3.5,
     hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,

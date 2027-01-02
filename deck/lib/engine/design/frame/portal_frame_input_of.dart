@@ -19,6 +19,9 @@
 // frame the engineer is about to design. Those open on the suggestion and are
 // named in [FrameInputRead.ambiguous], which is the list a page shows beside
 // the field and a board prints instead of a number.
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, DesignCover, designCover;
+import '../../input/project/crack_section.dart' show projectExposureSection;
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
@@ -120,7 +123,31 @@ FrameInputRead portalFrameInputOf(Project? project, {BuildingModel? model}) {
   if (columnCover != null || beamCover != null) ambiguous.add('cover');
 
   const PortalFrameInput fallback = PortalFrameInput(fcu: 0, fy: 0);
-  final PortalFrameInput? input = fcu == null || fy == null
+  // The number itself comes through the one door, raised to جدول (٤-١٣) for the
+  // project's section - the same call the column and the beam make. The frame
+  // used to design at `fallback.coverMm`, 50 mm written in the code, so on a
+  // project whose columns read 25 the frame designed a section the element did
+  // not: 392 mm² of beam steel against the beam's own 410. The frame has one
+  // cover field, so it takes the column's - the member whose depth the frame's
+  // own d' is built on - and a project whose two covers differ is already named
+  // in [ambiguous].
+  final DesignCover? frameCover = designCover(
+    typedMm: columnCover ?? beamCover ?? 0,
+    section: projectExposureSection(project),
+    column: CoverColumn.general,
+    fcu: fcu ?? 0,
+    largestBarMm: fallback.columnBarMm > fallback.topBarMm
+        ? fallback.columnBarMm
+        : fallback.topBarMm,
+  );
+  if (frameCover == null) {
+    missing.add(
+      'the exposure section (the frame\'s cover is read from Table 4-13 '
+      'through it, and the app does not choose one)',
+    );
+  }
+
+  final PortalFrameInput? input = fcu == null || fy == null || frameCover == null
       ? null
       : PortalFrameInput(
           fcu: fcu,
@@ -131,7 +158,7 @@ FrameInputRead portalFrameInputOf(Project? project, {BuildingModel? model}) {
           beamDepthMm: fallback.beamDepthMm,
           columnWidthMm: columnWidthMm ?? fallback.columnWidthMm,
           columnDepthMm: fallback.columnDepthMm,
-          coverMm: fallback.coverMm,
+          coverMm: frameCover.mm,
           deadKNm: fallback.deadKNm,
           liveKNm: fallback.liveKNm,
           columnFaceBars: fallback.columnFaceBars,

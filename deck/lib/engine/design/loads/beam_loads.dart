@@ -337,6 +337,11 @@ String? beamLineRefusal(
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
   }
+  if (projectExposureSection(inputs.project) == null) {
+    return 'the exposure section the cover is read by is not stated, so there '
+        'is no table to read this line\'s cover from. State the section on the '
+        'project and this page designs itself.';
+  }
   // A span with no panel beside it carries no share, and the design used to
   // read that as a zero load. The line refuses and names itself instead.
   if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
@@ -359,6 +364,13 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  // The section the cover is read by, before the cover itself: a project can
+  // hold a number in the cover field and still have no section, and then the
+  // number is a cover nobody looked up. The two refusals send the reader to two
+  // different fields, so they are two keys.
+  if (projectExposureSection(model.inputs.project) == null) {
+    return 'beam.refusal.coverSection';
+  }
   // The cover the project does not hold. The cover card keeps a placeholder in
   // its field so the card can print something, and a beam designed on it is a
   // beam designed and drawn to a number nobody entered - 25 mm on a section the
@@ -477,20 +489,26 @@ BeamLineDesign? designBeamLineWithLoads(
   var depthMm = 0.0;
   // The cover the project holds, raised to its section and its fire period: the
   // beam is designed and drawn at this number, so it cannot be a default.
+  // The beam's cover, or no beam. The section is what the cover table is read
+  // by, and a beam designed without it was designed at the card's number and
+  // drawn to a cover the table may not allow - the line refuses and the screen
+  // names the section, the same way it refuses a missing grade.
+  final DesignCover? beamCover = designCover(
+    typedMm: coverInputs(inputs).beamMm,
+    section: projectExposureSection(inputs.project),
+    column: CoverColumn.general,
+    fcu: gradeFcu,
+    largestBarMm: 16,
+    fireMm: designFireMm(inputs, 'beam'),
+  );
+  if (beamCover == null) return null;
   var usedInputs = BeamDesignInputs(
     // The aggregate the project states, for the clear spacing of 7-3-3-1: null
     // when it states none, and then the gap is the bar's diameter.
     nominalMaxAggMm: inputs.maybeNumber('cover', 'aggregateSize'),
     fcu: gradeFcu,
     fy: gradeFy,
-    coverMm: designCover(
-      typedMm: coverInputs(inputs).beamMm,
-      section: projectExposureSection(inputs.project),
-      column: CoverColumn.general,
-      fcu: gradeFcu,
-      largestBarMm: 16,
-      fireMm: designFireMm(inputs, 'beam'),
-    ).mm,
+    coverMm: beamCover.mm,
   );
   late BeamDesign d;
   late ContinuousBeamResult r;
@@ -509,9 +527,9 @@ BeamLineDesign? designBeamLineWithLoads(
   // جدول (٤-١٣) ص.٤-٧٢ for the project's exposure section and to the largest
   // bar in the beam. It used to be the card's 25 mm alone, so a section-2
   // project designed its beams 5 mm shallow and drew them to a cover the table
-  // does not allow. No section chosen leaves the card's number standing, and
-  // the card says the section is missing rather than a table cell.
-  final DesignCover designCoverOfBeam = designCover(
+  // does not allow. A project with no section has no cover here: the line
+  // refuses below rather than designing on the card's number.
+  final DesignCover? designCoverOfBeam = designCover(
     typedMm: coverInputs(inputs).beamMm,
     section: projectExposureSection(inputs.project),
     column: CoverColumn.general,
@@ -522,6 +540,7 @@ BeamLineDesign? designBeamLineWithLoads(
     // designed by the row.
     fireMm: designFireMm(inputs, 'beam'),
   );
+  if (designCoverOfBeam == null) return null;
   // The service load the crack width is checked at, kN/m2: the dead and the
   // live added with no factors, which is the state the member is in when it
   // cracks. Null while either is missing.

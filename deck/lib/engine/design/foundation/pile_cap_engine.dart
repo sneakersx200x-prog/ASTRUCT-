@@ -85,6 +85,7 @@ class PileCapInput {
     this.widthMm = 5200,
     this.thicknessMm = 1500,
     this.coverMm = 75,
+    this.coverSectionMissing = false,
     // No default. The cap's capacity goes with sqrt(fcu / gamma_c) in four
     // places and its steel with 1/fy, so a cap designed on the engine's own
     // 30/400 is a cap for another building - and until this change not one of
@@ -122,6 +123,11 @@ class PileCapInput {
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
 
+  /// Whether the project states no exposure section. Written where the cover is
+  /// computed (the table returns null), never by a screen: one writer for the
+  /// fact, so the refusal and the cover cannot disagree.
+  final bool coverSectionMissing;
+
   /// The concrete and steel grades, from the project. Null when the project has
   /// not entered them, and then there is no design.
   final double? fcu;
@@ -131,6 +137,12 @@ class PileCapInput {
   /// What this input is missing, named one at a time. Empty means a cap can be
   /// designed from it.
   List<String> get missing => [
+    // The cap's cover is a table read by the project's exposure section. A
+    // project with the cover typed and no section has a number nobody looked
+    // up, so the cap refuses and names the section rather than designing on it.
+    if (coverSectionMissing)
+      'the exposure section (the cap\'s cover is read from Table 4-13 through '
+          'it, and the app does not choose one)',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
     if (maxAggregateMm == null) 'the nominal maximum aggregate size',
@@ -216,6 +228,7 @@ class PileCapInput {
     double? widthMm,
     double? thicknessMm,
     double? coverMm,
+    bool? coverSectionMissing,
     double? fcu,
     double? fy,
     int? columnType,
@@ -240,6 +253,7 @@ class PileCapInput {
     widthMm: widthMm ?? this.widthMm,
     thicknessMm: thicknessMm ?? this.thicknessMm,
     coverMm: coverMm ?? this.coverMm,
+    coverSectionMissing: coverSectionMissing ?? this.coverSectionMissing,
     fcu: fcu ?? this.fcu,
     fy: fy ?? this.fy,
     gammaC: gammaC,
