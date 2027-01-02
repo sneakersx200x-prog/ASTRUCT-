@@ -12,12 +12,14 @@ import 'dart:typed_data';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInputFor;
 import '../../engine/design/schedule/bar_schedules.dart'
-    show landingSupportOf, slabCoverMmFor;
+    show landingSupportOf, slabCoverMmFor, wallElementSchedule;
 import '../../engine/design/stair/stair_detailing.dart'
     show StairDetail, StairDetailer;
 import '../../engine/design/stair/stair_engine.dart' show StairInput;
 import '../../engine/design/stair/stair_space.dart'
     show StairSpaceInput, StairSpaceResult, StairSpaceSolver;
+import '../../engine/design/walls/wall_engine.dart' show WallDesign;
+import '../../engine/design/walls/walls_for_model.dart' show wallDesignsForModel;
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
@@ -1330,9 +1332,31 @@ class PlateBridge {
           refusals.join('; '),
       ]);
     }
+    // The wall's own bar rows, from the same schedule the general schedule
+    // reads: `wallElementSchedule` per design, converted by the bridge's one
+    // reading of an element's rows. The wall sheet prints them beside the wall,
+    // so the drawn mesh and the cut list are one set of numbers.
+    final List<String> barRefusals = <String>[];
+    final List<BarRow> bars = <BarRow>[
+      for (final WallDesign d in wallDesignsForModel(
+        walls: model.walls ?? const <WallNode>[],
+        inputs: wallsInputsOf(project, model),
+        refusals: barRefusals,
+        project: project,
+      ))
+        ...barRowsOfElement(
+          wallElementSchedule(
+            d,
+            fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+            fy: project.value<num>('slab', 'fy')?.toDouble(),
+          ),
+          refusals: barRefusals,
+        ),
+    ];
     return wallSheet(
       project: project.name,
       walls: walls,
+      schedule: bars,
       sheetNo: sheetNo,
       revision: revision,
       language: language,
@@ -1342,6 +1366,12 @@ class PlateBridge {
   BridgeResult wallSheet({
     required List<WallPlateInput> walls,
     required String sheetNo,
+    // The cut list the sheet carries beside the wall. S-11 used to be the
+    // drawing and nothing else: a mesh drawn to scale with no table of marks,
+    // diameters, lengths and weights, which is the half of the sheet a bender
+    // reads. The rows come from the same `wallElementSchedule` the general
+    // schedule prints, so a row here and a row there are one row.
+    List<BarRow> schedule = const <BarRow>[],
     // The project whose name goes on every block. Required, not defaulted: a
     // default is how the blank got in, and a sheet that does not say which
     // building it belongs to is a sheet nobody can file.
@@ -1390,6 +1420,17 @@ class PlateBridge {
                   maxScaleDenominator: 20,
                   groupKey: w.mark,
                 ),
+            // The cut list: the schedule generator's own view, which is the
+            // table S-12 prints, so a row on the wall sheet and the same row
+            // on the general schedule are one row with one rule.
+            if (schedule.isNotEmpty)
+              GeneralSchedulePlate(
+                rows: schedule,
+                title: language == PlateLanguage.arabic
+                    ? 'جدول تسليح الحوائط'
+                    : 'WALL BAR SCHEDULE',
+                rowsPerPage: schedule.length,
+              ).view(1),
           ],
           block: TitleBlock(
             project: project,

@@ -83,4 +83,38 @@ void main() {
       expect(s.smallestPrintedTextMm, greaterThanOrEqualTo(2.0));
     }
   }, timeout: const Timeout(Duration(minutes: 6)));
+
+  // S-11 was the drawing and nothing else: a mesh drawn to scale with no table
+  // of marks, diameters, lengths and weights - the half of the sheet a bender
+  // reads. The cut list is on the sheet now, and this holds it there: a wall
+  // sheet with no schedule is a sheet that ships with the steel undimensioned.
+  test('the wall sheet carries the wall cut list', () {
+    final Project p = _projectWithWalls();
+    final AppState st = AppState(isAr: false, webFonts: false);
+    st.openProject(p);
+    final BridgeResult built = const PlateBridge()
+        .wallSheetFromProject(project: p, model: st.model!, sheetNo: 'S-11');
+    expect(built.plates, isNotEmpty, reason: built.refusals.join('; '));
+
+    final List<PlateView> views = built.plates.first.viewsAt(20);
+    final List<String> texts = <String>[
+      for (final PlateView v in views)
+        for (final Ent e in v.view.entities)
+          if (e is Txt) e.text,
+    ];
+    // ignore: avoid_print
+    print('WALL SHEET views=${views.length} '
+        'mark_rows=${texts.where((String t) => t.contains('W1')).length}');
+
+    // The walls themselves: two of them, one view each.
+    expect(views.length, greaterThan(2),
+        reason: 'the sheet carries the walls and the table of their bars');
+    // The table's own headings, and a row for each wall's bars.
+    for (final String heading in <String>['MARK', 'BAR', 'No.', 'SPACING']) {
+      expect(texts, contains(heading),
+          reason: 'the cut list prints its "$heading" column');
+    }
+    expect(texts.where((String t) => t.startsWith('W1')).length, greaterThan(1),
+        reason: 'the bars of W1 are rows of the table, by the engine\'s mark');
+  }, timeout: const Timeout(Duration(minutes: 6)));
 }

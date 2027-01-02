@@ -53,7 +53,7 @@ int _bends(ScheduleShape shape) => switch (shape) {
 /// after the column it carries, so its rows would print the column's name in
 /// the ELEMENT column and a reader counting off the sheet could not tell a pad's
 /// bar from a column's.
-List<BarRow> _rowsOf(
+List<BarRow> barRowsOfElement(
   ElementSchedule s, {
   List<String>? refusals,
   String? element,
@@ -157,7 +157,7 @@ List<BarRow> barRowsForModel(
   }
 
   void addRefusal(String kind, String code, String reason) {
-    rows.addAll(_rowsOf(
+    rows.addAll(barRowsOfElement(
       notDesignedElementSchedule(kind, code, note: reason),
       refusals: refusals,
     ));
@@ -188,7 +188,7 @@ List<BarRow> barRowsForModel(
     for (final ColumnGroupResult g in settled.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
       rows.addAll(
-        _rowsOf(
+        barRowsOfElement(
           columnElementSchedule(
             g,
             fcu: grades.fcu,
@@ -220,7 +220,7 @@ List<BarRow> barRowsForModel(
       project: project,
       coverMm: design.inputs.coverMm,
     )) {
-      rows.addAll(_rowsOf(s, refusals: refusals));
+      rows.addAll(barRowsOfElement(s, refusals: refusals));
     }
   }
 
@@ -240,7 +240,7 @@ List<BarRow> barRowsForModel(
   }
   for (final SlabPanel panel in panels.panels) {
     if (ribbedProject) break;
-    rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id),
+    rows.addAll(barRowsOfElement(slabElementSchedule(panel.design, code: panel.id),
         refusals: refusals));
   }
 
@@ -263,7 +263,7 @@ List<BarRow> barRowsForModel(
       // designed at.
       coverMm: panel.inputs.coverMm,
     );
-    rows.addAll(_rowsOf(s, refusals: refusals));
+    rows.addAll(barRowsOfElement(s, refusals: refusals));
   }
 
   // Walls: one schedule per wall the design reached. The designs are the wall
@@ -274,7 +274,7 @@ List<BarRow> barRowsForModel(
   // without a wall. Walls that exist and cannot be designed are named.
   final List<WallNode> wallNodes = model.walls ?? const <WallNode>[];
   if (wallNodes.isEmpty) {
-    rows.addAll(_rowsOf(noWallsInProjectSchedule(), refusals: refusals));
+    rows.addAll(barRowsOfElement(noWallsInProjectSchedule(), refusals: refusals));
   }
   final List<String> wallRefusals = <String>[];
   final List<WallDesign> wallDesigns = wallNodes.isEmpty
@@ -290,7 +290,7 @@ List<BarRow> barRowsForModel(
   }
   for (final WallDesign d in wallDesigns) {
     rows.addAll(
-      _rowsOf(
+      barRowsOfElement(
         wallElementSchedule(
           d,
           fcu: project.value<num>('slab', 'fcu')?.toDouble(),
@@ -313,7 +313,7 @@ List<BarRow> barRowsForModel(
   final double? manualPileCapFy = project.maybeNumber('pileCap', 'fy');
   if (manualPileCapInProject &&
       (manualPileCapFcu == null || manualPileCapFy == null)) {
-    rows.addAll(_rowsOf(
+    rows.addAll(barRowsOfElement(
       noPileCapGradesSchedule(fcu: manualPileCapFcu, fy: manualPileCapFy),
       refusals: refusals,
     ));
@@ -326,7 +326,7 @@ List<BarRow> barRowsForModel(
       addRefusal('Footing', 'F-NO-COLUMN',
           'The model has footing nodes but no ground-floor column locations to design them under.');
     } else {
-      rows.addAll(_rowsOf(noFootingsInModelSchedule(), refusals: refusals));
+      rows.addAll(barRowsOfElement(noFootingsInModelSchedule(), refusals: refusals));
     }
   } else if (footings.refusal != null) {
     addRefusal('Footing', 'F-REFUSED', footings.refusal!);
@@ -349,7 +349,7 @@ List<BarRow> barRowsForModel(
     for (var i = 0; i < footings.results.length; i++) {
       final FootingResult f = footings.results[i];
       if (f.sizeBM <= 0 || f.sizeLM <= 0) continue;
-      rows.addAll(_rowsOf(
+      rows.addAll(barRowsOfElement(
         footingElementSchedule(footings.config, f),
         refusals: refusals,
         element: 'F${i + 1}',
@@ -375,7 +375,7 @@ List<BarRow> barRowsForModel(
         '${combined.input.missing.join('; ')}',
       );
     } else {
-      rows.addAll(_rowsOf(
+      rows.addAll(barRowsOfElement(
         combinedFootingElementSchedule(
           design,
           // The footing is the project's own, not the app's starter: without
@@ -417,7 +417,7 @@ List<BarRow> barRowsForModel(
           'no stair is on the plan: the bay a stair stands in is marked on the '
           'plan page');
     } else {
-      rows.addAll(_rowsOf(stair, refusals: refusals));
+      rows.addAll(barRowsOfElement(stair, refusals: refusals));
     }
   }
 
@@ -430,7 +430,7 @@ List<BarRow> barRowsForModel(
             sum + row.count * row.cutLengthMm / 1000 * row.diameterMm * row.diameterMm / 162,
       );
   if (steelKg > 0) {
-    rows.addAll(_rowsOf(wasteAllowanceSchedule(steelKg), refusals: refusals));
+    rows.addAll(barRowsOfElement(wasteAllowanceSchedule(steelKg), refusals: refusals));
   }
 
   return rows;
