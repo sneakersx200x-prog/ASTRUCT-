@@ -59,6 +59,34 @@ Set<String> _familiesNamed() {
 }
 
 /// The styles that name a family with no fallback beside it.
+/// Whether the line at [i] is a painter constructor passing a family down,
+/// rather than a style that draws text.
+///
+/// `fontFamily: fontFamily,` appears both in a `TextStyle(` and in a
+/// `SomePainter(...)` call that hands the family on. The second is not a style:
+/// whether that painter carries a fallback is asked where the painter is
+/// declared, and answering it here both over-counts and - worse - makes a
+/// painter that takes a family and no fallback look handled. `BeamSectionPainter`
+/// and `FootingPlanPainter` are exactly that, and this guard was counting their
+/// call sites as if they were styles.
+///
+/// Both conditions are required: the enclosing call ends in `Painter` AND the
+/// value is the bare `fontFamily` identifier. A screen that resolves its family
+/// from the theme inside a `TextPainter(` is a style and stays counted - a rule
+/// keyed on the name alone dropped three of those, and a guard that quietly
+/// stops seeing sites is worse than one that over-reports.
+bool _insideAPainterCall(List<String> lines, int i) {
+  if (!RegExp(r'^\s*fontFamily:\s*fontFamily\s*,\s*$').hasMatch(lines[i])) {
+    return false;
+  }
+  for (var j = i - 1; j >= 0 && j > i - 14; j--) {
+    final RegExpMatch? m =
+        RegExp(r'([A-Za-z_][A-Za-z0-9_.]*)\s*\(\s*$').firstMatch(lines[j]);
+    if (m != null) return m.group(1)!.endsWith('Painter');
+  }
+  return false;
+}
+
 List<String> _withoutFallback() {
   final List<String> out = <String>[];
   for (final FileSystemEntity e
@@ -68,6 +96,7 @@ List<String> _withoutFallback() {
     for (var i = 0; i < lines.length; i++) {
       if (!lines[i].contains('fontFamily:')) continue;
       if (lines[i].contains('fontFamilyFallback')) continue;
+      if (_insideAPainterCall(lines, i)) continue;
       final String window =
           lines.sublist(i > 6 ? i - 6 : 0, i + 7 > lines.length ? lines.length : i + 7).join('\n');
       if (window.contains('fontFamilyFallback')) continue;
