@@ -600,10 +600,6 @@ What the gate holds, in two places and one direction:
 - `:109` — a row that did not pass says what fills it, in its own verdict words
   Expected: empty / Actual: [ / 'columns/convergence: REVIEW with no line under it',
 
-### `test/version_guard_test.dart`
-
-- `:22` — the version constants are the pubspec version
-  Expected: <66> / Actual: <67>
 
 ### `test/walls_page_verdicts_test.dart`
 
