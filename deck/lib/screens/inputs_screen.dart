@@ -889,10 +889,14 @@ class _InputsScreenState extends State<InputsScreen> {
             helperText: tr('clause 2-4-4-3-2, tables 2-25, 2-26 and 2-28'),
             isDense: true,
           ),
+          // The same silence, on the fire period: an unset period painted an
+          // empty field, and its null item carried Arabic typed in the source
+          // instead of the dictionary's word.
+          hint: Text(tr('not set')),
           items: <DropdownMenuItem<double>>[
-            const DropdownMenuItem<double>(
+            DropdownMenuItem<double>(
               value: null,
-              child: Text('مش محدد'),
+              child: Text(tr('not set')),
             ),
             for (final double h in _firePeriods)
               DropdownMenuItem<double>(
@@ -964,6 +968,13 @@ class _InputsScreenState extends State<InputsScreen> {
         helperText: stored == null ? tr('not set') : null,
         isDense: true,
       ),
+      // The closed field on "not set". A DropdownButtonFormField does not show
+      // its null item, so a row with nothing chosen painted an empty box: the
+      // engineer saw a field with no word in it and could not tell "not chosen"
+      // from "the program cannot see it". The word is the row's own - the same
+      // one its helper line and its null item carry - so one state reads one
+      // way.
+      hint: Text(tr('not set')),
       items: <DropdownMenuItem<String>>[
         DropdownMenuItem<String>(
           value: null,

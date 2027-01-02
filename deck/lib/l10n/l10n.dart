@@ -3440,7 +3440,7 @@ const Map<String, String> _ar = {
   // the print's own condition column, with its brackets opened out: a bracketed
   // group inside an Arabic value is what the bidi guards exist to stop.
   'Durability condition, tables 2-21 to 2-23':
-      'شرط الدوام — جداول 2-21..2-23',
+      'شرط الدوام — جداول ٢-٢١ إلى ٢-٢٣',
   'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من 30٪',
   'carbonation_dry_or_permanently_wet':
       'جفاف رطوبة نسبية من 30 إلى 50٪، أو بلل دائم',

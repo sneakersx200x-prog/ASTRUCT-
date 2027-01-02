@@ -31,7 +31,13 @@ import 'package:astruct/theme/app_theme.dart';
 
 /// The row's label as the card paints it: the dictionary's Arabic, not the
 /// English key it is written with.
-const String kRowLabelAr = 'شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣';
+/// The row's label, read from the dictionary rather than typed here.
+///
+/// A test that writes the Arabic itself is a second copy of the dictionary: it
+/// says what the string was when it was typed, and it fails the day the
+/// dictionary is reworded even though the row is on the card. The label is the
+/// card's, so the test asks the card's own source for it.
+String get kRowLabelAr => tr('Durability condition, tables 2-21 to 2-23');
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -129,7 +135,9 @@ void main() {
     // Two: the closed field's value, and the helper line under it. Both say
     // the same word, and neither says a number.
     expect(
-      find.descendant(of: _row(), matching: find.text('مش مكتوب')),
+      // The word is the card's, read from the dictionary rather than typed: a
+      // test that spells the Arabic itself is a second copy of it.
+      find.descendant(of: _row(), matching: find.text(tr('not set'))),
       findsWidgets,
       reason: 'an unset condition does not read as "not set"',
     );
