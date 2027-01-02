@@ -938,7 +938,29 @@ double? _station(double Function(double) f, double lo, double hi,
 /// whose extreme sits at a support got the midspan value and the midspan
 /// station, with nothing on the page saying a fallback had happened. A fallback
 /// that invents a station is worse than no row at all.
-({double value, double station}) maxMoment(KResult result, int mi) {
+({double value, double station}) maxMoment(KResult result, int mi) =>
+    _maxMomentBySign(result, mi);
+
+/// The largest sagging moment on the member, and where.
+///
+/// `maxMoment` answers "which moment governs this member", which is the one
+/// with the largest magnitude and is as often the hogging at a support as the
+/// sagging at midspan. A reader that wants the sagging asks for the sagging:
+/// the tools screen labelled a propped cantilever's -45 kNm as "M max
+/// (sagging)" because the two were one function.
+({double value, double station}) maxSagging(KResult result, int mi) =>
+    _maxMomentBySign(result, mi, positive: true);
+
+/// The largest hogging moment on the member, and where. Null value when the
+/// member never goes into hogging.
+({double value, double station}) maxHogging(KResult result, int mi) =>
+    _maxMomentBySign(result, mi, positive: false);
+
+({double value, double station}) _maxMomentBySign(
+  KResult result,
+  int mi, {
+  bool? positive,
+}) {
   final double l = result.members[mi].length;
   final List<double> stations = <double>[0.0, l];
   for (final bool falling in <bool>[true, false]) {
@@ -956,6 +978,8 @@ double? _station(double Function(double) f, double lo, double hi,
   for (final double x in stations) {
     for (final SectionSide side in SectionSide.values) {
       final double m = sectionAt(result, mi, x, side: side).m;
+      if (positive == true && m <= 0) continue;
+      if (positive == false && m >= 0) continue;
       if (first || m.abs() > best.abs()) {
         best = m;
         at = x;

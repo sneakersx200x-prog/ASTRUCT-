@@ -414,6 +414,8 @@ class _ToolsScreenState extends State<ToolsScreen> {
     m.addUdl(0, 0, _l, -_w);
     final KResult r = solveKernel(m);
     final ({double value, double station}) mm = maxMoment(r, 0);
+    final ({double value, double station}) sg = maxSagging(r, 0);
+    final ({double value, double station}) hg = maxHogging(r, 0);
     final ({double value, double station}) dd = maxDeflection(r, 0);
     return _CaseResult(
       tr('Propped cantilever, uniform load'),
@@ -422,10 +424,11 @@ class _ToolsScreenState extends State<ToolsScreen> {
         _Row(tr('R_A'), r.reaction(a, 1), 'kN', 5 * _w * _l / 8),
         _Row(tr('R_B'), r.reaction(b, 1), 'kN', 3 * _w * _l / 8),
         _Row(tr('M at A'), sectionForces(r, 0, 0)[2], 'kN·m', -_w * _l * _l / 8),
-        _Row(tr('M max (sagging)'), mm.value, 'kN·m', 9 * _w * _l * _l / 128),
+        _Row(tr('M max (sagging)'), sg.value, 'kN·m', 9 * _w * _l * _l / 128),
+        _Row(tr('M max (hogging)'), hg.value, 'kN·m', -_w * _l * _l / 8),
         // measured from the fixed end A, which is where the case's own numbers
         // are measured from: 5L/8 = 3.750 m, not 3L/8
-        _Row(tr('x of M max'), mm.station, 'm', 5 * _l / 8),
+        _Row(tr('x of M max (sagging)'), sg.station, 'm', 5 * _l / 8),
         _Row(tr('deflection max'), dd.value, 'mm', -_w * _l * _l * _l * _l / (184.6 * _ei), 1000),
         _Row(tr('x of deflection max'), dd.station, 'm', 0.578465 * _l),
       ],
@@ -446,6 +449,8 @@ class _ToolsScreenState extends State<ToolsScreen> {
     m.addUdl(1, 0, _l, -_w);
     final KResult r = solveKernel(m);
     final ({double value, double station}) mm = maxMoment(r, 0);
+    final ({double value, double station}) sg = maxSagging(r, 0);
+    final ({double value, double station}) hg = maxHogging(r, 0);
     final ({double value, double station}) dd = maxDeflection(r, 0);
     return _CaseResult(
       tr('Two equal spans, continuous, uniform load'),
@@ -455,8 +460,9 @@ class _ToolsScreenState extends State<ToolsScreen> {
         _Row(tr('R_B'), r.reaction(b, 1), 'kN', 10 * _w * _l / 8),
         _Row(tr('R_C'), r.reaction(c, 1), 'kN', 3 * _w * _l / 8),
         _Row(tr('M at B'), sectionForces(r, 0, _l)[2], 'kN·m', -_w * _l * _l / 8),
-        _Row(tr('M max (sagging)'), mm.value, 'kN·m', 9 * _w * _l * _l / 128),
-        _Row(tr('x of M max'), mm.station, 'm', 3 * _l / 8),
+        _Row(tr('M max (sagging)'), sg.value, 'kN·m', 9 * _w * _l * _l / 128),
+        _Row(tr('M max (hogging)'), hg.value, 'kN·m', -_w * _l * _l / 8),
+        _Row(tr('x of M max (sagging)'), sg.station, 'm', 3 * _l / 8),
         _Row(tr('deflection max'), dd.value, 'mm', -0.0054161 * _w * _l * _l * _l * _l / _ei, 1000),
         _Row(tr('x of deflection max'), dd.station, 'm', 0.421535 * _l),
       ],
