@@ -23,6 +23,7 @@ import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/quantities/family_quantities.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
@@ -120,7 +121,11 @@ Project _project() {
   p.setValue('footings', 'fcu', 30.0);
   p.setValue('footings', 'fy', 400.0);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
-  p.setValue('footings', 'soilDensity', 18.0);
+  // The soil unit weight lives on the soil card now: `footings/soilDensity` is
+  // a key nothing writes, and a fixture that writes it keeps a dead key alive
+  // and makes the old read path look needed. This is the writer the soil card
+  // calls.
+  setSoilNumber(p, kSoilUnitWeightKey, 18.0);
   p.setValue('footings', 'concreteDensity', 25.0);
   p.setValue('cover', 'crackSection', 'first');
   p.setValue('cover', 'slab', 20.0);

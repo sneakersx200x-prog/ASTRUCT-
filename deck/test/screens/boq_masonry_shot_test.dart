@@ -16,6 +16,7 @@ import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plan_editor/plan_source.dart';
@@ -104,7 +105,9 @@ Project _project() {
   p.setValue('model', 'beamWidthM', 0.25);
   p.setValue('model', 'slabThicknessM', 0.14);
   p.setValue('model', 'columnEndCase', 1);
-  p.setValue('footings', 'qAllow', 250);
+  // The bearing capacity lives on the soil card; `footings/qAllow` is a key
+  // nothing writes, and a fixture that writes it keeps the dead key alive.
+  setSoilNumber(p, kSoilBearingKey, 250);
   p.setValue('footings', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
