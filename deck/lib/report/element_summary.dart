@@ -242,7 +242,12 @@ extension ElementFamilySheet on ElementFamily {
           'no beam line carries a design load, so no beam is designed',
         );
       case ElementFamily.footings:
-        final List<String> missing = r.footings?.missing ?? const <String>[];
+        // The design's own list when there is a design, and the reading's when
+        // there is none: a project whose grades are missing designs no footing,
+        // and the sheet used to say "the footing design produced no pad" - a
+        // sentence about the outcome of a design that never ran.
+        final List<String> missing =
+            r.footings?.missing ?? r.footingsMissing;
         if (missing.isNotEmpty) {
           return docTrf(lang, 'the footings are short of: {0}', <String>[
             missing.join(', '),

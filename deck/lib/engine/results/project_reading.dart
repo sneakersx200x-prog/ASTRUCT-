@@ -67,6 +67,7 @@ class ProjectReading {
     this.pileCaps,
     required this.columns,
     this.columnsMissing = const <String>[],
+    this.footingsMissing = const <String>[],
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.beamRefusals =
         const <({BeamLine line, String key, List<String> args})>[],
@@ -127,6 +128,11 @@ class ProjectReading {
   /// column the engine had refused by name: the sheet's index printed the
   /// reason and the screen did not, so the paper said more than the app.
   final List<String> columnsMissing;
+
+  /// The footings' own refusal list, in the same shape as [columnsMissing]: the
+  /// footings are a design and not a list of them, so a project that cannot
+  /// design one had nowhere to say why and answered with a null.
+  final List<String> footingsMissing;
 
   /// The beams, one design per line the grid draws.
   ///
@@ -231,6 +237,7 @@ class ProjectReading {
     ProjectMaterials? materials;
     ColumnsDesign? columns;
     List<String> columnsMissing = const <String>[];
+    List<String> footingsMissing = const <String>[];
     FootingsDesign? footings;
     BarSchedule? schedule;
     PileCapsFromModel? pileCaps;
@@ -549,12 +556,44 @@ class ProjectReading {
         board: board,
         inputs: MaterialInputs.read(project),
       );
-    }
+        } else {
+      // The grades are not entered, so nothing inside this guard runs - and
+      // until now nothing was said either. One gate, and it silenced four
+      // elements at once: the board came back with no columns, no beams, no
+      // footings and no slabs, and not one reason among them. The naming that
+      // does exist for the columns (line 277) and the footings (line 489) sits
+      // *inside* the guard, so it never ran on this path either.
+      //
+      // One reason and one key, carried by each element's own list: the reason
+      // is the grades, and four keys would be four spellings of one fact. The
+      // key travels to the dictionary like every other refusal; no sentence is
+      // written here.
+      const String gradesKey = 'element.refusal.grades';
+      columnsMissing = <String>[gradesKey];
+      footingsMissing = <String>[gradesKey];
+      for (final BeamLine line in model.beamLines) {
+        beamRefusals.add((
+          line: line,
+          key: gradesKey,
+          args: beamLineRefusalArgs(model, line),
+        ));
+      }
+      // The panels carry their own lists, and an empty reading that says
+      // nothing is the sheet that looks complete: the refusal travels with the
+      // panels even when there are none to travel with.
+      slabPanelsRead = const SlabPanels(
+        panels: <SlabPanel>[],
+        missing: <String>[gradesKey],
+        refused: <String>[],
+        refusedPanels: <({String id, String key, List<String> args})>[],
+      );
+}
     return ProjectReading(
       grades: grades,
       pileCaps: pileCaps,
       columns: columns,
       columnsMissing: columnsMissing,
+      footingsMissing: footingsMissing,
       beams: beams,
       beamRefusals: beamRefusals,
       slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
