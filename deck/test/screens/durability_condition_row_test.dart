@@ -113,7 +113,7 @@ Future<AppState> _pump(WidgetTester tester, Project project) async {
 }
 
 Finder _row() => find.ancestor(
-  of: find.text(tr(kRowLabelKey)),
+  of: find.text(tr('Durability condition, tables 2-21 to 2-23')),
   matching: find.byType(DropdownButtonFormField<String>),
 );
 
