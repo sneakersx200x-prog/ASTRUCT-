@@ -225,17 +225,19 @@ void main() {
     }
   });
 
-  testWidgets('opening the plates page builds the beam rows once',
-      (WidgetTester tester) async {
+  testWidgets('opening the plates page builds the beam rows off the main '
+      'isolate', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    // The schedule is the building's, and it is not cheap: the page built it in
-    // `didChangeDependencies` for the plan and again in the first `build` for
-    // the header, twice per state, 2,050 ms of first frame on `70f3056`. A
-    // static scan cannot see the second call - it goes through a method - so
-    // this counts the build itself.
+    // The schedule is the building's and it is not cheap: 857 ms cold on the
+    // reference project, and the page used to build it in `didChangeDependencies`
+    // for the plan and again in the first `build` for the header - twice per
+    // state, 2,050 ms of first frame on `70f3056`. A static scan cannot see the
+    // second call, because it goes through a method: this counts the build.
+    // The count is now zero on the main isolate because the rows are built off
+    // it, in `AppState`, and a page that solves them itself would show here.
     final int before = beamRowsRuns;
     final AppState s = AppState(
       webFonts: false,
@@ -246,8 +248,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(
       beamRowsRuns - before,
-      1,
-      reason: 'the plates page built the beam rows '
+      0,
+      reason: 'the plates page built the beam rows on the main isolate '
           '${beamRowsRuns - before} times for one open',
     );
     s.dispose();

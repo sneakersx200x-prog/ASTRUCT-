@@ -18,6 +18,11 @@ class FrameSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    // The first frame of each screen is recorded in every build, so the card
+    // shows it in every build: it is the one number that comes off the phone
+    // the complaint came from. The per-frame log under it needs a build made to
+    // be measured.
+    final List<String> first = firstFrameLines(top: 8);
     final List<String> lines = frameSummaryLines(top: 8);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -32,9 +37,17 @@ class FrameSummaryCard extends StatelessWidget {
           Text('FRAME LOG',
               style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.text)),
           const SizedBox(height: 6),
-          if (lines.isEmpty)
-            Text('no frames recorded yet',
+          if (first.isEmpty)
+            Text('no screen has been timed yet',
                 style: ts(context, size: 11.5, color: t.muted))
+          else
+            for (final String line in first)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(line, style: ts(context, size: 11.5)),
+              ),
+          if (lines.isEmpty)
+            const SizedBox.shrink()
           else
             for (final String line in lines)
               Padding(

@@ -74,16 +74,16 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       return const <BeamRow>[];
     }
     _lines = model.beamLines.length;
-    // The rows are the kernel's, not this page's: the report prints the same
-    // set, and a row mapper in a screen state is a mapper the second caller
-    // cannot reach. One builder, two callers.
-    final List<BeamRow> rows = beamRowsForModel(
-      model,
-      refusals: refusals,
-      tr: (String key) => tr(key),
-    );
-    _spans = rows.length;
-    return rows;
+    // The rows are the state's: the schedule is every line of the building
+    // designed, 857 ms cold on the reference project, and the page that solved
+    // it itself paid it before its first pixel. Null is "not yet", never "no
+    // beams".
+    final ({List<BeamRow> rows, List<String> refusals})? got =
+        app.beamRowsFor(model);
+    if (got == null) return const <BeamRow>[];
+    refusals.addAll(got.refusals);
+    _spans = got.rows.length;
+    return got.rows;
   }
 
   /// S-04 and S-03B, from the caps the engine designs for this project.
@@ -511,12 +511,14 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
   List<PlatePlanLine>? _plan;
   int _planStamp = 0;
 
-  List<PlatePlanLine> _planFor(AppState app) {
+  List<PlatePlanLine>? _planFor(AppState app) {
     final int stamp = app.valueRevision.value * 31 + app.revision.value;
-    if (_planStamp == stamp && _plan != null) return _plan!;
+    if (_planStamp == stamp && _plan != null) return _plan;
+    final List<PlatePlanLine> lines = _planLines(app);
+    if (lines.isEmpty && app.model != null && app.computingBeamRows) return null;
     _planStamp = stamp;
-    _plan = _planLines(app);
-    return _plan!;
+    _plan = lines;
+    return lines;
   }
 
   /// The plan's lines, straight off the model: the geometry a beam line has
@@ -527,7 +529,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     if (model == null) return const <PlatePlanLine>[];
     // The header's cached rows, not a second pass: `_rows` builds the whole bar
     // schedule, and this page asked for it twice per state.
-    final List<BeamRow> rows = _headerRows(app);
+    final List<BeamRow>? rows = _headerRows(app);
+    if (rows == null) return const <PlatePlanLine>[];
     final Map<String, String> sections = <String, String>{
       for (final BeamRow r in rows)
         r.mark: '${r.widthMm.toStringAsFixed(0)}x${r.depthMm.toStringAsFixed(0)}',
@@ -551,10 +554,13 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
   /// button alone - so the header printed "spans: 0" until the reader pressed a
   /// button he had no reason to press. The count is read here, and cached on
   /// the project's own write stamp so a frame does not re-design every line.
-  List<BeamRow> _headerRows(AppState app) {
+  List<BeamRow>? _headerRows(AppState app) {
     final int stamp = app.valueRevision.value * 31 + app.revision.value;
-    if (_headerStamp == stamp && _headerCache != null) return _headerCache!;
+    if (_headerStamp == stamp && _headerCache != null) return _headerCache;
     final List<BeamRow> rows = _rows(app, <String>[]);
+    // A schedule that has not arrived is not cached: the stamp does not move
+    // when it lands, and an empty answer kept under it would be kept for ever.
+    if (rows.isEmpty && app.model != null && app.computingBeamRows) return null;
     _headerStamp = stamp;
     _headerCache = rows;
     return rows;
@@ -577,7 +583,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
             // while this one is building: the header printed 0 lines beside a
             // beams page that printed 7, because the count was one build behind.
             '${tr('Beam lines')}: ${context.app.model?.beamLines.length ?? 0}'
-            ' · ${tr('spans')}: ${_headerRows(context.app).length}',
+            ' · ${tr('spans')}: ${_headerRows(context.app)?.length ?? 0}',
             style: ts(context, size: 13, color: t.muted),
           ),
           const SizedBox(height: 8),
@@ -597,12 +603,30 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           // showed him a table of numbers, and a table is not a drawing of the
           // building. The same rows feed both, so the picture cannot say one
           // thing and the table another.
-          _PlatePlanCard(lines: _planFor(context.app), tokens: t),
+          if (_headerRows(context.app) == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                tr(context.app.designFailed
+                    ? 'the design stopped - the reason is in the log; open the '
+                        'project again'
+                    : 'computing the design - the answers arrive when it lands'),
+                style: ts(context, size: 12, color: t.muted),
+              ),
+            ),
+          _PlatePlanCard(
+            lines: _planFor(context.app) ?? const <PlatePlanLine>[],
+            tokens: t,
+          ),
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
-              onPressed: _busy ? null : _draw,
+              // The set is made from the schedule: a button that draws before
+              // it arrives writes a file with no bars in it.
+              onPressed: _busy || _headerRows(context.app) == null
+                  ? null
+                  : _draw,
               icon: const Icon(Icons.architecture),
               label: Text(_busy ? tr('Drawing...') : tr('Draw the sheets')),
             ),

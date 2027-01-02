@@ -7,6 +7,7 @@ import '../screens/placeholder_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../diagnostics/frame_log.dart' show timeFirstFrame;
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/field_door.dart';
@@ -37,6 +38,10 @@ class AppShell extends StatelessWidget {
 
   Widget _shell(BuildContext context) {
     final AppState app = context.app;
+    // The first frame of a screen, timed where it happens: from the build that
+    // opens it to the end of the frame that draws it. One stopwatch per
+    // navigation, recorded whether or not the build was made to be measured.
+    timeFirstFrame(app.navId);
     final ScreenClass sc = context.screenClass;
     final AppTokens t = context.tokens;
 

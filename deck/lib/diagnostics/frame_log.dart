@@ -47,9 +47,59 @@ class FrameStats {
 
 final Map<String, FrameStats> _byScreen = <String, FrameStats>{};
 
+/// The first frame of each screen, in ms, best of this run.
+///
+/// Always recorded, unlike the per-frame log: it is one stopwatch per
+/// navigation and one number per screen, so an ordinary build can carry it.
+/// It is the only number that comes off the reader's own phone - a widget test
+/// measures the test's layout, and a phone in his hand is where "it hangs" is
+/// either true or not.
+final Map<String, int> _firstFrameMs = <String, int>{};
+
+/// The first frame of each screen this run, in ms.
+Map<String, int> get firstFrameMs => Map<String, int>.unmodifiable(_firstFrameMs);
+
+/// Records the first frame of a screen. The best of the run is kept: a screen
+/// opened twice is measured by its better frame, so a cold start does not hide
+/// what the screen costs once the app is warm.
+void recordFirstFrame(String screen, int ms) {
+  final int? had = _firstFrameMs[screen];
+  if (had == null || ms < had) _firstFrameMs[screen] = ms;
+}
+
+/// Starts the stopwatch for [screen] if it is not already running for it.
+///
+/// Called from the shell's build: the first build of a navigation starts the
+/// watch, and the end of that frame stops it. A rebuild inside the same
+/// navigation does not start a second one.
+String? _timingNav;
+void timeFirstFrame(String screen) {
+  if (_timingNav == screen) return;
+  _timingNav = screen;
+  final Stopwatch sw = Stopwatch()..start();
+  SchedulerBinding.instance.addPostFrameCallback((_) {
+    sw.stop();
+    recordFirstFrame(screen, sw.elapsedMilliseconds);
+  });
+}
+
+/// The screens by their first frame, slowest first, as the card prints them.
+List<String> firstFrameLines({int top = 8}) {
+  final List<MapEntry<String, int>> rows = _firstFrameMs.entries.toList()
+    ..sort((MapEntry<String, int> a, MapEntry<String, int> b) =>
+        b.value.compareTo(a.value));
+  return <String>[
+    for (final MapEntry<String, int> e in rows.take(top))
+      'FIRST screen=${e.key} ${e.value}ms',
+  ];
+}
+
 /// Clears the summary. For tests, so one case cannot count another's frames.
 @visibleForTesting
-void resetFrameLog() => _byScreen.clear();
+void resetFrameLog() {
+  _byScreen.clear();
+  _firstFrameMs.clear();
+}
 
 /// Records one frame. Public so a test can drive it without an engine.
 @visibleForTesting
@@ -63,7 +113,6 @@ void recordFrame(String screen, int buildMs, int rasterMs) {
 /// Empty unless the build was made to be measured: a report from an ordinary
 /// build carries no frame numbers at all.
 List<String> frameSummaryLines({int top = 5}) {
-  if (!kFrameLogEnabled) return const <String>[];
   final List<MapEntry<String, FrameStats>> rows = _byScreen.entries.toList()
     ..sort((MapEntry<String, FrameStats> a, MapEntry<String, FrameStats> b) {
       final int byTotal = (b.value.worstBuild + b.value.worstRaster)
@@ -76,18 +125,24 @@ List<String> frameSummaryLines({int top = 5}) {
   ];
 }
 
-/// Starts the per-frame log. A no-op unless [kFrameLogEnabled].
+/// Starts the per-frame log.
+///
+/// The callback is registered in every build, because `FrameTiming` is the only
+/// split of a frame the engine gives - build on the Dart side, raster on the
+/// GPU - and it exists on a phone and nowhere in a widget test. What the flag
+/// gates is the line per frame in the log; the summary is always kept, small,
+/// and shown on the diagnostics card.
 ///
 /// [screenId] is read at the moment the frame lands, so a line names the screen
 /// the frame was for rather than the screen that was open when the log started.
 void startFrameLog(String Function() screenId) {
-  if (!kFrameLogEnabled) return;
   SchedulerBinding.instance.addTimingsCallback((List<FrameTiming> timings) {
     for (final FrameTiming t in timings) {
       final int build = t.buildDuration.inMilliseconds;
       final int raster = t.rasterDuration.inMilliseconds;
       final String screen = screenId();
       recordFrame(screen, build, raster);
+      if (!kFrameLogEnabled) continue;
       debugPrint('FRAME screen=$screen build=${build}ms raster=${raster}ms '
           'total=${build + raster}ms');
     }

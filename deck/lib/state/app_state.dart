@@ -31,6 +31,9 @@ import '../engine/design/misc/frame_beam_pass.dart' show beamDesignsFor;
 import '../engine/design/loads/beam_loads.dart' show BeamLineDesign;
 import '../engine/results/footing_seismic.dart';
 import '../engine/results/project_reading.dart';
+import '../l10n/l10n.dart' show tr;
+import '../plate_kernel/bridge/model_rows.dart' show beamRowsForModel;
+import '../plate_kernel/bridge/plate_bridge.dart' show BeamRow;
 import '../engine/results/required_inputs.dart';
 import '../engine/input/project/soil_inputs.dart' show setSoilNumber;
 import '../engine/input/project/footings_inputs.dart'
@@ -420,6 +423,66 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The building's beam rows - the schedule the plates page draws and counts.
+  ///
+  /// `beamRowsForModel` designs every line: 857 ms cold, 421 ms warm on the
+  /// reference project, measured on `70f3056`. The page built it in its own
+  /// frame, so it paid that before the first pixel. Cached on the project's
+  /// revision pair and solved off the UI thread, like the reading and the pads.
+  ///
+  /// Null means "not yet": the page says it is computing and keeps its draw
+  /// button off, rather than drawing an empty plan over a building it has not
+  /// measured.
+  final Map<int, ({List<BeamRow> rows, List<String> refusals})> _beamRowsCache =
+      <int, ({List<BeamRow> rows, List<String> refusals})>{};
+  final Set<int> _beamRowsInflight = <int>{};
+
+  /// True while the beam rows are being built off the main isolate.
+  bool get computingBeamRows => _beamRowsInflight.isNotEmpty;
+
+  ({List<BeamRow> rows, List<String> refusals})? beamRowsFor(
+    BuildingModel base,
+  ) {
+    final int key = Object.hash(revision.value, valueRevision.value);
+    final ({List<BeamRow> rows, List<String> refusals})? hit =
+        _beamRowsCache[key];
+    if (hit != null) return hit;
+    if (_beamRowsInflight.contains(key)) return null;
+    if (!computeOffMain) {
+      final List<String> refusals = <String>[];
+      final List<BeamRow> rows =
+          beamRowsForModel(base, refusals: refusals, tr: tr);
+      if (_beamRowsCache.length > 4) _beamRowsCache.clear();
+      final ({List<BeamRow> rows, List<String> refusals}) answer =
+          (rows: rows, refusals: refusals);
+      _beamRowsCache[key] = answer;
+      return answer;
+    }
+    _beamRowsInflight.add(key);
+    _runBeamRows(key, base);
+    return null;
+  }
+
+  Future<void> _runBeamRows(int key, BuildingModel base) async {
+    try {
+      final ({List<BeamRow> rows, List<String> refusals}) answer =
+          await Isolate.run(() {
+        final List<String> refusals = <String>[];
+        final List<BeamRow> rows =
+            beamRowsForModel(base, refusals: refusals, tr: tr);
+        return (rows: rows, refusals: refusals);
+      });
+      if (_beamRowsCache.length > 4) _beamRowsCache.clear();
+      _beamRowsCache[key] = answer;
+      lastDesignError = null;
+    } catch (e) {
+      lastDesignError = '$e';
+    } finally {
+      _beamRowsInflight.remove(key);
+      _notifyIfAlive();
+    }
+  }
+
   /// The footings chain off the main isolate, same rule again.
   Future<void> _runFootings(
     int key,
@@ -624,6 +687,10 @@ class AppState extends ChangeNotifier {
       final Completer<void>? gate = debugDesignGate;
       if (gate != null) await gate.future;
       if (debugDesignFailure) {
+        // After a turn of the event loop, like the isolate it stands in for: a
+        // failure thrown before the first await notifies during build, which is
+        // an assertion rather than the failure the page has to survive.
+        await Future<void>.value();
         throw StateError('injected design failure');
       }
       final ProjectReading r =

@@ -9,27 +9,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/diagnostics/frame_log.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(resetFrameLog);
 
   test('the frame log is off unless the build asked for it', () {
     expect(kFrameLogEnabled, isFalse);
   }, skip: kFrameLogEnabled ? 'this run asked for the log' : false);
 
-  test('starting it when it is off throws nothing and records nothing', () {
+  // The callback is registered in every build: `FrameTiming` is the only split
+  // of a frame the engine gives, and it exists on a phone and nowhere in a
+  // widget test. What the flag gates is the line per frame in the log, so the
+  // summary is kept either way.
+  test('starting it when it is off still records the summary', () {
     startFrameLog(() => 'seismic');
     recordFrame('seismic', 400, 60);
-    expect(frameSummaryLines(), isEmpty);
-  }, skip: kFrameLogEnabled ? 'this run asked for the log' : false);
+    if (kFrameLogEnabled) return;
+    expect(frameSummaryLines(), isNotEmpty);
+  });
 
   test('a recorded frame is counted per screen', () {
     recordFrame('seismic', 120, 5);
     recordFrame('seismic', 40, 2);
     recordFrame('reports', 4, 1);
     final List<String> lines = frameSummaryLines();
-    if (!kFrameLogEnabled) {
-      expect(lines, isEmpty);
-      return;
-    }
     expect(lines.length, 2);
     expect(lines.first, contains('screen=seismic'));
     expect(lines.first, contains('frames=2'));
