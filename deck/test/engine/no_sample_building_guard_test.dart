@@ -35,8 +35,17 @@ final List<RegExp> _forbidden = <RegExp>[
 /// outlives the project the reader has open, so a screen that touches it edits
 /// a footing that belongs to nobody. The type has to be a project - a `static
 /// const String` that mentions one is not state.
+///
+/// It is a FIELD that parks the object, so the declaration has to end where a
+/// field ends: `;`, `=`, or `,`. The guard read `static CombinedFootingProject
+/// read(Project? project)` as a parked footing and went red on the reader that
+/// builds one from the open project - a method holds nothing, and the footing it
+/// returns is as long-lived as its caller. What the regex has to see is the
+/// field; a name followed by `(` is a method and a name followed by ` get ` is a
+/// getter, and neither is a place for an object to live.
 final RegExp _staticProject = RegExp(
-  r'\bstatic\s+(?:final\s+|const\s+|late\s+)*([A-Z][A-Za-z0-9_]*Project[A-Za-z0-9_]*)\s+[a-zA-Z_]',
+  r'\bstatic\s+(?:final\s+|const\s+|late\s+)*([A-Z][A-Za-z0-9_]*Project[A-Za-z0-9_]*)\s+'
+  r'[a-zA-Z_][A-Za-z0-9_]*\s*(?:[;=,]|$)',
 );
 
 /// The source with its comments removed, line by line.

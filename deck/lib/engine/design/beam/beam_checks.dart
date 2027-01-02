@@ -440,7 +440,12 @@ int beamRowsNotPassing(List<Check> rows) =>
       rows.where((Check c) => c.verdict == CheckVerdict.review).length;
   final int missing =
       rows.where((Check c) => c.verdict == CheckVerdict.notComputed).length;
-  final int notPassing = fail + review + missing;
+  // The total is `beamRowsNotPassing`, not a sum written here. The two were the
+  // same number computed twice: a row added to the check set with a verdict
+  // this sum did not name would be counted in one place and not the other, and
+  // the card would print a count beside a sentence that describes a different
+  // set. One function, and the sentence reads it.
+  final int notPassing = beamRowsNotPassing(rows);
   if (notPassing == 0) {
     return (
       name: tr('All checks pass'),

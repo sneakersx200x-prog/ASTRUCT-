@@ -38,10 +38,6 @@ What the gate holds, in two places and one direction:
 
 ## The list
 
-### `test/claim_test_paths_test.dart`
-
-- `:50` — every test path named in lib/ is a file that exists
-  Expected: empty / Actual: {'test/guards/font_weights_test.dart': ['lib/theme/text.dart']} / lib/ names test files that are not in the tree: test/guards/font_weights_test.dart in lib/theme/text.dart
 
 ### `test/data/code_register_test.dart`
 

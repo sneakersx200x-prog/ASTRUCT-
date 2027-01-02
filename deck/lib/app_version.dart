@@ -18,10 +18,10 @@ const String kAppVersion = String.fromEnvironment(
   defaultValue: '1.0.0',
 );
 
-/// The build number the pubspec carries after "+": 66.
+/// The build number the pubspec carries after "+": 67.
 const int kAppBuild = int.fromEnvironment(
   'ASTRUCT_BUILD',
-  defaultValue: 66,
+  defaultValue: 67,
 );
 
 /// "v1.0.0 (build 41)": the one expression the update notice and the fault
