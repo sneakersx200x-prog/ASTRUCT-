@@ -411,8 +411,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final Set<double> xs = <double>{};
     final Set<double> ys = <double>{};
     for (final Map<String, dynamic> r in wallRows(p)) {
+      // A row's number is read the way every other field's is: NaN and
+      // Infinity are not numbers somebody entered, and a wall drawn from one
+      // is a wall with no position.
       double? n(String k) =>
-          r[k] is num ? (r[k] as num).toDouble() : double.tryParse('${r[k]}');
+          r[k] is num ? finiteNum(r[k] as num) : parseFinite('${r[k]}');
       final double? x0 = n('x0'), x1 = n('x1'), y0 = n('y0'), y1 = n('y1');
       if (x0 == null || x1 == null || y0 == null || y1 == null) continue;
       final bool horizontal = (y1 - y0).abs() < 0.001;
