@@ -39,17 +39,31 @@ permissions:
   contents: write
 
 concurrency:
-  group: analyze-${{ github.ref }}
-  # Nothing queues behind this any more: the suite is asked for, not pushed. A
-  # run that started finishes, because a started run is the only thing that can
-  # produce a ceiling comparison. gate-verdict.yml still writes the conclusion
-  # onto the head, and a cancelled one is an error there, not a blank commit.
+  # Keyed on the head, not the branch. A branch key makes every head share one
+  # queue slot, and GitHub keeps one pending run per group: a newer head cancels
+  # the pending run of the older one before it ever gets a runner. On 1-2 Jan
+  # 2027 three of twelve Analyze runs died that way with no job at all
+  # (53204526395, 53205463371, 53205760071), and `cancel-in-progress: false`
+  # does not stop it - it only decides who is cancelled. Keyed on the sha, a run
+  # on one head cannot cancel a run on another, and a second dispatch on the
+  # same head queues behind the first instead of replacing it.
+  group: analyze-${{ github.sha }}
+  # A run that started finishes, because a started run is the only thing that
+  # can produce a ceiling comparison. gate-verdict.yml still writes the
+  # conclusion onto the head, and a cancelled one is an error there, not a
+  # blank commit.
   cancel-in-progress: false
 
 jobs:
   deck:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The suite is 5,678 tests and takes 22 to 29 minutes on the runner. Two
+    # runs were killed at this ceiling with the work almost done: 53230121379
+    # had reached 5,677 of 5,678 at 28:52 when the job was cancelled at 30:17,
+    # and 53204114972 died at 30:20. A ceiling that kills the measurement one
+    # test short is not a guard against a hung run, it is the reason there is no
+    # measurement: 45 leaves the margin for a slow runner.
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: deck
