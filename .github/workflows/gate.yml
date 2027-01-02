@@ -66,7 +66,10 @@ jobs:
           jq -n --arg s pending --arg c gate/fast \
             --arg d 'the text guards are running on this head' \
             '{state:$s,context:$c,description:$d}' |
-          curl -sS -X POST \
+          # `-f` so a refused write fails the step. Without it a 403 is a
+          # success: the status is not written, the step is green, and the head
+          # carries no verdict while the log says it does.
+          curl -sS -f -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
             --data @- \
@@ -249,7 +252,10 @@ jobs:
           echo "$desc"
           jq -n --arg s "$state" --arg c gate/fast --arg d "$desc" \
             '{state:$s,context:$c,description:$d}' |
-          curl -sS -X POST \
+          # `-f` so a refused write fails the step. Without it a 403 is a
+          # success: the status is not written, the step is green, and the head
+          # carries no verdict while the log says it does.
+          curl -sS -f -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
             --data @- \
