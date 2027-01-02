@@ -31,13 +31,14 @@ import 'package:astruct/theme/app_theme.dart';
 
 /// The row's label as the card paints it: the dictionary's Arabic, not the
 /// English key it is written with.
-/// The row's label, read from the dictionary rather than typed here.
+/// The row's label, as the key the card passes to the dictionary.
 ///
-/// A test that writes the Arabic itself is a second copy of the dictionary: it
-/// says what the string was when it was typed, and it fails the day the
-/// dictionary is reworded even though the row is on the card. The label is the
-/// card's, so the test asks the card's own source for it.
-String get kRowLabelAr => tr('Durability condition, tables 2-21 to 2-23');
+/// A test that writes the Arabic itself is a second copy of the dictionary, so
+/// the test names the key and translates it where it uses it. The key is a
+/// constant and not a call: a `tr(...)` hidden inside a getter is a translation
+/// no guard can read - the finder guard cannot see the literal, and a key that
+/// is not in the dictionary would pass the same way.
+const String kRowLabelKey = 'Durability condition, tables 2-21 to 2-23';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -112,7 +113,7 @@ Future<AppState> _pump(WidgetTester tester, Project project) async {
 }
 
 Finder _row() => find.ancestor(
-  of: find.text(kRowLabelAr),
+  of: find.text(tr(kRowLabelKey)),
   matching: find.byType(DropdownButtonFormField<String>),
 );
 
