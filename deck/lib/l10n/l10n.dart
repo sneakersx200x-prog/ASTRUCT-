@@ -8257,6 +8257,15 @@ const Map<String, String> _ar = {
   'Column {0}': 'عمود {0}',
   'Footing {0}': 'قاعدة {0}',
   'Slab {0}': 'بلاطة {0}',
+  // The two element keys the engines hand out and this dictionary did not
+  // answer: `elementLabel` printed the key itself, so a pile cap and a stair
+  // were the two elements named in English on an Arabic page.
+  'Pile cap {0}': 'قاعدة خازوقية {0}',
+  // The verification header's line for the families that produced no rows: the
+  // one number a header that counts rows cannot show.
+  '{0} families have no check: {1}': '\u2068{0}\u2069 عائلة من غير أي فحص: \u2068{1}\u2069',
+  'nothing was computed for it': 'مفيش أي حاجة اتحسبت لها',
+  'Stair {0}': 'سلم {0}',
   'Highest utilisation': 'أقصى استغلال',
   'the requirement for {0} is the greater of {1}': 'المطلوب لـ{0} هو الأكبر من {1}',
   'and': 'و',

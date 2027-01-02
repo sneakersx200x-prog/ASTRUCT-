@@ -53,7 +53,7 @@ class ElementCheck {
     required this.elementId,
     required this.elementName,
     required this.check,
-    this.elementKey = '',
+    required this.elementKey,
     this.elementCode = '',
   });
 
@@ -66,16 +66,20 @@ class ElementCheck {
   final String elementName;
 
   /// The same name as a dictionary key and its argument, so a screen prints it
-  /// in the reader's language from one source: `Footing {0}` and `C1-G1`. Empty
-  /// where an element has no key yet, and the reader falls back to
-  /// [elementName].
+  /// in the reader's language from one source: `Footing {0}` and `C1-G1`.
+  ///
+  /// Required, and it used to default to the empty string with a fallback to
+  /// [elementName]. The fallback was the defect: an element with no key printed
+  /// the engine's English name on an Arabic page, and nothing said the row was
+  /// incomplete. A row with no key is a row the app cannot name, and the type
+  /// now says so at the call site rather than at the reader.
   final String elementKey;
   final String elementCode;
 
   /// The element's name in the reader's language, from [elementKey] when the
   /// engine gave one, and the engine's own name when it did not.
   String elementLabel(String Function(String, List<String>) trf) =>
-      elementKey.isEmpty ? elementName : trf(elementKey, <String>[elementCode]);
+      trf(elementKey, <String>[elementCode]);
 
   final Check check;
 
