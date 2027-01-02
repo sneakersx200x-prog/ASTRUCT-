@@ -41,8 +41,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: golden-failures
+          # Beside the test that owns the golden, which is not always the root:
+          # the journey shots write `deck/test/journey/failures`.
           path: |
-            deck/test/failures
+            deck/test/**/failures
           if-no-files-found: warn
       - name: re-draw the goldens
         working-directory: deck

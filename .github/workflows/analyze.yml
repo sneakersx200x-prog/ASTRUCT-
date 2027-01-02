@@ -209,14 +209,6 @@ jobs:
       # can read the log - and the log carries a percentage, not a picture.
       # Uploading the failure images makes "what changed" an answerable question
       # from outside the run.
-      - name: the golden failures, so a pixel diff can be looked at
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: golden-failures
-          path: deck/test/failures
-          if-no-files-found: ignore
-
       - name: the sheets, as pictures a person can look at
         if: always()
         run: |
@@ -309,6 +301,28 @@ jobs:
           tail -60 /tmp/suite.log
           echo "$CODE" > /tmp/suite.code
           exit $CODE
+
+      # A golden that fails leaves its diff on the runner and nowhere else, so
+      # the only person who can say what changed in the pixels is the person who
+      # can read the log - and the log carries a percentage, not a picture.
+      #
+      # This step used to sit above the suite, with `if: failure()`, so at the
+      # moment it was evaluated nothing had failed yet and it was skipped in
+      # every run: five runs in a row carried no `golden-failures` artifact at
+      # all. It also pointed at `deck/test/failures`, while a failing golden
+      # writes its images beside the test that owns it - `deck/test/journey/
+      # failures` for the journey shots. It runs after the suite now, and it
+      # takes every `failures` directory in the tree.
+      - name: the golden failures, so a pixel diff can be looked at
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: deck/test/**/failures
+          # warn, not ignore: a run that leaves no picture says so in the log
+          # instead of going quiet, and a run with no golden red is not failed
+          # twice for it.
+          if-no-files-found: warn
 
       - name: the suite's own evidence, kept
         # Everything below reads the suite's JSON report and its log, and both
