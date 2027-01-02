@@ -69,9 +69,22 @@ void main() {
     // is held.
     await tester.tap(find.byTooltip(tr('More tools')));
     await tester.pumpAndSettle();
-    expect(find.text(tr('Square walls: hold the angle')), findsOneWidget);
+    expect(find.text(tr('Snaps')), findsOneWidget,
+        reason: 'the snaps live behind one item, so the menu stays short');
     expect(find.text(tr('Measure between two points')), findsOneWidget);
     expect(find.text(tr('Angle between two walls')), findsOneWidget);
+    expect(find.text(tr('Generate the grid from the drawing')), findsOneWidget);
+    // And nothing in it needs a scroll: every item's box is on the glass.
+    for (final String word in <String>[
+      'Snaps',
+      'Measure between two points',
+      'Angle between two walls',
+      'Generate the grid from the drawing',
+    ]) {
+      final Rect r = tester.getRect(find.text(tr(word)).last);
+      expect(r.top, greaterThanOrEqualTo(0.0), reason: '$word is above the top');
+      expect(r.bottom, lessThanOrEqualTo(360.0 * 844 / 360), reason: '$word is below the fold');
+    }
     await tester.tapAt(const Offset(180, 600));
     await tester.pumpAndSettle();
 

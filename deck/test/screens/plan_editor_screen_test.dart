@@ -287,6 +287,8 @@ void main() {
     await tester.pump();
     await _more(tester);
     expect(find.text(tr('Delete the selected wall')), findsOneWidget);
+    // The menu is short enough to hold the wall's own tools: no scroll, no
+    // bringing anything into view. A tool that needs a scroll is not there.
     await tester.tap(find.text(tr('Delete the selected wall')));
     await tester.pumpAndSettle();
     // It asks before it deletes.
