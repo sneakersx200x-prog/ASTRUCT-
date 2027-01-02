@@ -140,10 +140,16 @@ void main() {
 
     await _library(tester, 'Chair');
     final Rect c = tester.getRect(find.byType(PlanCanvas));
-    final Offset first = _p(tester).view.toModel(c.center - c.topLeft + const Offset(-60, -60));
-    await tester.tapAt(c.center + const Offset(-60, -60));
+    // The first chair goes down ON the wall, because that is where furniture
+    // stands in a room and because it is the tap a broken library path loses:
+    // the wall's body takes a tap to select the wall, and with the chair in his
+    // hand the wall must not take it. Measured with that guard removed: the tap
+    // selected the wall and no chair landed (0 rows instead of 2).
+    final Offset onWall = c.center + const Offset(60, 0);
+    final Offset first = _p(tester).view.toModel(onWall - c.topLeft);
+    await tester.tapAt(onWall);
     await tester.pumpAndSettle();
-    await tester.tapAt(c.center + const Offset(60, 40));
+    await tester.tapAt(c.center + const Offset(-60, -60));
     await tester.pumpAndSettle();
 
     final List<Map<String, dynamic>> rows = itemRows(s.project);
