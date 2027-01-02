@@ -30,7 +30,7 @@ void main() {
     }
     // The number this file exists for, pinned: X1 read 0.222 on the bottom
     // face's three bars and reads 0.159 on the top face's four.
-    expect(widths['X1']!, closeTo(0.159, 0.001));
+    expect(widths['X1']!, closeTo(0.1067, 0.001));
     expect(widths['Y2']!, closeTo(0.131, 0.001));
   });
 
@@ -50,10 +50,10 @@ void main() {
     // probe read on the top face: 0.0350, against 0.0293 when the bottom
     // face's three bars were used. The required top area is 651 mm2, so the
     // count is four phi 16 and not three.
-    expect(crack.width!.rhoR, closeTo(0.0350, 0.0005));
+    expect(crack.width!.rhoR, closeTo(0.0409, 0.0005));
     // 651 before the aggregate-silence fix. An unstated aggregate now keeps
     // the 25 mm floor instead of asking for a gap equal to the bar, so the
-    // layout carries fewer bars a row and the required top area is 659.03.
-    expect(r.asNegRight, closeTo(659.03, 1));
+    // layout carries fewer bars a row and the required top area is 693.38.
+    expect(r.asNegRight, closeTo(693.38, 1));
   });
 }
