@@ -1959,7 +1959,7 @@ const Map<String, String> docAr = {
   'Laps': 'التراكبات',
   'MEASURE': 'القياس',
   'OK': 'سليم',
-  'Panel': 'بلاطة',
+  'Panel': 'الباكية',
   'SLABS': 'البلاطات',
   'STEEL': 'الحديد',
   'Slenderness': 'النحافة',

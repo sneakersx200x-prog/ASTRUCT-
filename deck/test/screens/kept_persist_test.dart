@@ -15,6 +15,7 @@ import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
 
 Project _project() => Project(
   name: 'P',
@@ -45,6 +46,11 @@ Widget _page(AppState state, Widget child) => AppScope(
 );
 
 void main() {
+  // The words on these screens are Arabic when the project is: the test
+  // runs in Arabic so a finder built from tr() asks for the string the
+  // screen actually prints, not the English fallback.
+  setUp(() => useLanguageForSession('ar'));
+  tearDown(clearLanguageOverride);
   late AppState state;
   late Project project;
 

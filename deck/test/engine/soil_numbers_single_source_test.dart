@@ -28,6 +28,7 @@ import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart' show FootingsConfig;
+import 'package:astruct/engine/input/text/language.dart';
 
 /// A project with the soil card filled in and the footings fields the design
 /// needs, so a test can move one number and read the design back.
@@ -60,6 +61,11 @@ Project _project({
 );
 
 void main() {
+  // The words on these screens are Arabic when the project is: the test
+  // runs in Arabic so a finder built from tr() asks for the string the
+  // screen actually prints, not the English fallback.
+  setUp(() => useLanguageForSession('ar'));
+  tearDown(clearLanguageOverride);
   // The ground block's own copy of the founding level. Nothing in `lib` writes
   // it, so it cannot be the current level of any project this app saved: it is
   // a level an older build left in the block, and left there it answers the

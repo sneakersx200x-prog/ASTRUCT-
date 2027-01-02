@@ -30,6 +30,7 @@ import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
 
 /// A project with the soil card filled in and every footings field the design
 /// needs, so a test can change one number and read the design back.
@@ -69,6 +70,11 @@ FootingResult _row(FootingsConfig config) =>
     ]).results.first;
 
 void main() {
+  // The words on these screens are Arabic when the project is: the test
+  // runs in Arabic so a finder built from tr() asks for the string the
+  // screen actually prints, not the English fallback.
+  setUp(() => useLanguageForSession('ar'));
+  tearDown(clearLanguageOverride);
   test('the number typed in the soil card is the number the engine designs on',
       () {
     final Project p = _project(bearing: 175);
