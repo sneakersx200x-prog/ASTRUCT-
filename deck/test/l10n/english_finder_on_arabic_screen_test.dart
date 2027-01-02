@@ -39,6 +39,38 @@ Set<String> _allKeys() {
   };
 }
 
+
+/// The `const String NAME = '...'` a finder can hand to `tr()` instead of a
+/// literal.
+///
+/// `tr(kRowLabelKey)` is a named key, and it is better code than repeating the
+/// literal at the call site: one name, one sentence. A guard that reads only
+/// the literal refuses it and pushes people back to the copy that drifts. So an
+/// identifier is resolved to the string it was declared with, and only an
+/// identifier that resolves to nothing - a variable built at run time, a field
+/// on an object - stays outside the guard.
+String? _declared(String name, List<String> sources) {
+  final RegExp decl = RegExp('const\\s+String\\s+$name\\s*=\\s*');
+  for (final String src in sources) {
+    final RegExpMatch? m = decl.firstMatch(src);
+    if (m == null) continue;
+    final StringBuffer out = StringBuffer();
+    int i = m.end;
+    while (true) {
+      while (i < src.length && (src[i] == ' ' || src[i] == '\n' || src[i] == '\r')) {
+        i++;
+      }
+      final Match? lit = RegExp(r"'((?:[^'\\]|\\.)*)'").matchAsPrefix(src, i);
+      if (lit == null) break;
+      out.write(lit.group(1)!.replaceAll(r"\'", "'"));
+      i = lit.end;
+    }
+    if (out.isEmpty) continue;
+    return out.toString();
+  }
+  return null;
+}
+
 bool _runsArabic(String src) =>
     src.contains('isAr: true') || src.contains("useLanguageForSession('ar')");
 
@@ -73,6 +105,11 @@ void main() {
     final resolved = <String>[];
     final negatives = <String>[];
     final skipped = <String>[];
+    // A finder that hands `tr()` a name: the name is resolved to its declared
+    // string, and the same question is asked of it as of a literal.
+    final named = RegExp(
+      "find\\.(?:text|textContaining)\\(\\s*(?:ar|tr|trf)\\(\\s*([A-Za-z_][A-Za-z0-9_]*)",
+    );
     for (final f in Directory('test').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
@@ -102,6 +139,20 @@ void main() {
         } else {
           offences.add('$line  «$arg» is not a dictionary key, so the Arabic '
               'screen prints it in English');
+        }
+      }
+      for (final m in named.allMatches(body)) {
+        if (seen.contains(m.start)) continue;
+        seen.add(m.start);
+        final String id = m.group(1)!;
+        final String? value = _declared(id, <String>[src]);
+        final line = '${f.path}:${_lineOf(body, m.start)}';
+        if (value == null) continue; // resolved below as a variable
+        if (allKeys.contains(value)) {
+          resolved.add('$line  «$value»  via $id');
+        } else {
+          offences.add('$line  «$value» is not a dictionary key, so the Arabic '
+              'screen prints it in English (through $id)');
         }
       }
       for (final m in literal.allMatches(body)) {
@@ -171,5 +222,21 @@ void main() {
       reason: 'these assert an English key on an Arabic screen:\n'
           '${offences.join('\n')}',
     );
+  });
+
+  test('a literal, a named constant and a variable are three different answers',
+      () {
+    final List<String> sources = <String>[
+      "const String kRowLabelKey = 'Durability condition, tables 2-21 to 2-23';",
+    ];
+    // A literal: read as it is written.
+    expect(_allKeys().contains('Durability condition, tables 2-21 to 2-23'), isTrue);
+    // A named constant: resolved to the string it was declared with, which is
+    // the same key. This is the case the guard used to refuse.
+    expect(_declared('kRowLabelKey', sources),
+        'Durability condition, tables 2-21 to 2-23');
+    // A variable: nothing to resolve, so it stays outside the guard and is
+    // counted rather than waved through.
+    expect(_declared('rowLabel', sources), isNull);
   });
 }
