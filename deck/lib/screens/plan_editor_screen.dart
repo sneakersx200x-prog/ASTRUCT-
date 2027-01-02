@@ -1885,10 +1885,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   size: 20, color: _anyHiddenMode ? t.green : t.muted),
               onSelected: _onMoreTool,
               itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
-                CheckedPopupMenuItem<String>(
-                  value: 'square',
-                  checked: _snaps.ortho,
-                  child: Text(tr('Square walls: hold the angle')),
+                PopupMenuItem<String>(
+                  value: 'snaps',
+                  child: Row(children: <Widget>[
+                    Icon(Icons.tune, size: 18, color: t.green),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Snaps'))),
+                  ]),
                 ),
                 PopupMenuItem<String>(
                   value: 'grid-from-drawing',
@@ -1897,44 +1900,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     const SizedBox(width: 8),
                     Flexible(child: Text(tr('Generate the grid from the drawing'))),
                   ]),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:diagonal',
-                  checked: _snaps.diagonal,
-                  child: Text(tr('Snap to forty-five degrees')),
-                ),
-                const PopupMenuDivider(),
-                // One switch per snap. The tick is the state: a switch whose
-                // state has to be inferred is a switch he cannot trust.
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:grid',
-                  checked: _snaps.grid,
-                  child: Text(tr('Snap to the grid')),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:endpoint',
-                  checked: _snaps.endpoint,
-                  child: Text(tr('Snap to wall ends')),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:midpoint',
-                  checked: _snaps.midpoint,
-                  child: Text(tr('Snap to the middle of a wall')),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:onWall',
-                  checked: _snaps.perpendicular,
-                  child: Text(tr('Snap onto a wall')),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:equalRun',
-                  checked: _snaps.equalRun,
-                  child: Text(tr("Match the opposite wall's length")),
-                ),
-                CheckedPopupMenuItem<String>(
-                  value: 'snap:close',
-                  checked: _snaps.close,
-                  child: Text(tr('Close the shape on its first point')),
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem<String>(
@@ -2061,26 +2026,84 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   bool get _anyHiddenMode =>
       _measuring || _angleMode || _copying || _trimming || _extending;
 
+  /// The snaps, in one place: what each one does, and whether it is on.
+  ///
+  /// Eight switches in the menu made the menu scroll, and a tool below the fold
+  /// is a tool that is not there. One item opens a page that says what every
+  /// snap does in half a line - a snap he has to try to understand is a snap he
+  /// will turn off.
+  Future<void> _openSnaps() async {
+    void set(SnapSettings next) => setState(() => _snaps = next);
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext c) => StatefulBuilder(
+        builder: (BuildContext c, void Function(void Function()) setLocal) {
+          Widget row(String title, String what, bool on, SnapSettings Function() next) =>
+              CheckboxListTile(
+                value: on,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(tr(title), style: ts(context, size: 13)),
+                subtitle: Text(tr(what), style: ts(context, size: 11, color: c.tokens.muted)),
+                onChanged: (bool? v) {
+                  final SnapSettings now = next();
+                  setLocal(() {});
+                  set(now);
+                },
+              );
+          return AlertDialog(
+            title: Text(tr('Snaps')),
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+            content: SizedBox(
+              width: 320,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    row('Square walls: hold the angle',
+                        'a wall snaps to 0 or 90 degrees, so a corner is a right angle',
+                        _snaps.ortho, () => _snaps.copyWith(ortho: !_snaps.ortho)),
+                    row('Snap to forty-five degrees',
+                        'a wall snaps to 45 degrees when that is clearly nearer than square',
+                        _snaps.diagonal, () => _snaps.copyWith(diagonal: !_snaps.diagonal)),
+                    row('Snap to the grid',
+                        'the point lands on the nearest 0.25 m of the grid',
+                        _snaps.grid, () => _snaps.copyWith(grid: !_snaps.grid)),
+                    row('Snap to wall ends',
+                        'a point near the end of a wall lands exactly on that end',
+                        _snaps.endpoint, () => _snaps.copyWith(endpoint: !_snaps.endpoint)),
+                    row('Snap to the middle of a wall',
+                        'a point near the middle of a wall lands on the middle',
+                        _snaps.midpoint, () => _snaps.copyWith(midpoint: !_snaps.midpoint)),
+                    row('Snap onto a wall',
+                        'a point near a wall lands on the wall itself, not beside it',
+                        _snaps.perpendicular,
+                        () => _snaps.copyWith(perpendicular: !_snaps.perpendicular)),
+                    row("Match the opposite wall's length",
+                        'the wall being drawn takes the length of the wall it faces',
+                        _snaps.equalRun, () => _snaps.copyWith(equalRun: !_snaps.equalRun)),
+                    row('Close the shape on its first point',
+                        'the run closes into a room when it comes back to where it started',
+                        _snaps.close, () => _snaps.copyWith(close: !_snaps.close)),
+                  ],
+                ),
+              ),
+            ),
+            actions: <Widget>[
+              TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(tr('DONE'))),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   void _onMoreTool(String v) {
     switch (v) {
-      case 'square':
-        setState(() => _snaps = _snaps.copyWith(ortho: !_snaps.ortho));
+      case 'snaps':
+        _openSnaps();
       case 'grid-from-drawing':
         _generateGridFromDrawing();
-      case 'snap:diagonal':
-        setState(() => _snaps = _snaps.copyWith(diagonal: !_snaps.diagonal));
-      case 'snap:grid':
-        setState(() => _snaps = _snaps.copyWith(grid: !_snaps.grid));
-      case 'snap:endpoint':
-        setState(() => _snaps = _snaps.copyWith(endpoint: !_snaps.endpoint));
-      case 'snap:midpoint':
-        setState(() => _snaps = _snaps.copyWith(midpoint: !_snaps.midpoint));
-      case 'snap:onWall':
-        setState(() => _snaps = _snaps.copyWith(perpendicular: !_snaps.perpendicular));
-      case 'snap:equalRun':
-        setState(() => _snaps = _snaps.copyWith(equalRun: !_snaps.equalRun));
-      case 'snap:close':
-        setState(() => _snaps = _snaps.copyWith(close: !_snaps.close));
       case 'measure':
         setState(() {
           _measuring = !_measuring;

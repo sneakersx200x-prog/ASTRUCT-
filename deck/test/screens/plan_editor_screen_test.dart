@@ -287,10 +287,8 @@ void main() {
     await tester.pump();
     await _more(tester);
     expect(find.text(tr('Delete the selected wall')), findsOneWidget);
-    // The menu carries every snap switch now, so it scrolls: the wall's own
-    // tools sit below the fold and have to be brought into view first.
-    await tester.ensureVisible(find.text(tr('Delete the selected wall')));
-    await tester.pumpAndSettle();
+    // The menu is short enough to hold the wall's own tools: no scroll, no
+    // bringing anything into view. A tool that needs a scroll is not there.
     await tester.tap(find.text(tr('Delete the selected wall')));
     await tester.pumpAndSettle();
     // It asks before it deletes.

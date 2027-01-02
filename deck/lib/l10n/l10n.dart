@@ -7061,6 +7061,23 @@ const Map<String, String> _ar = {
   // The snaps, one switch each: a snap that cannot be turned off is a prison.
   'Square walls: hold the angle': 'حيطان قايمة: امسك الزاوية',
   'Snap to forty-five degrees': 'سناب على ٤٥ درجة',
+  'Snaps': 'السنابات',
+  'a wall snaps to 0 or 90 degrees, so a corner is a right angle':
+      'الحيطة بتتسنّب على ٠ أو ٩٠ درجة، فالركن يطلع قايم',
+  'a wall snaps to 45 degrees when that is clearly nearer than square':
+      'الحيطة بتتسنّب على ٤٥ درجة لما تكون أقرب من القايمة بفرق واضح',
+  'the point lands on the nearest 0.25 m of the grid':
+      'النقطة بتقف على أقرب ٠٫٢٥ متر في الشبكة',
+  'a point near the end of a wall lands exactly on that end':
+      'النقطة اللي تقرب من طرف حيطة بتقف على الطرف بالظبط',
+  'a point near the middle of a wall lands on the middle':
+      'النقطة اللي تقرب من نص حيطة بتقف على النص',
+  'a point near a wall lands on the wall itself, not beside it':
+      'النقطة اللي تقرب من حيطة بتقف على الحيطة نفسها مش جانبها',
+  'the wall being drawn takes the length of the wall it faces':
+      'الحيطة اللي بترسمها بتاخد طول الحيطة اللي مقابلها',
+  'the run closes into a room when it comes back to where it started':
+      'الرسمة بتتقفل أوضة لما ترجع لنفس النقطة اللي بدأت منها',
   'Generate the grid from the drawing': 'ولّد الشبكة من الرسمة',
   'Generate': 'ولّد',
   'the drawing gives {0} lines one way and {1} the other, and {2} crossings':

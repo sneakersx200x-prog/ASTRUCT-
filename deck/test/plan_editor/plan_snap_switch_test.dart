@@ -77,12 +77,24 @@ Future<void> _menu(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+Future<void> _snaps(WidgetTester t) async {
+  await t.tap(find.byTooltip(tr('More tools')));
+  await t.pumpAndSettle();
+  await t.tap(find.text(tr('Snaps')).last);
+  await t.pumpAndSettle();
+}
+
+Future<void> _closeSnaps(WidgetTester t) async {
+  await t.tap(find.text(tr('DONE')).last);
+  await t.pumpAndSettle();
+}
+
 bool _checked(WidgetTester t, String word) {
-  final Finder item = find.ancestor(
+  final Finder tile = find.ancestor(
     of: find.text(tr(word)).last,
-    matching: find.byType(CheckedPopupMenuItem<String>),
+    matching: find.byType(CheckboxListTile),
   );
-  return t.widget<CheckedPopupMenuItem<String>>(item).checked;
+  return t.widget<CheckboxListTile>(tile).value ?? false;
 }
 
 Future<void> _drag(WidgetTester t, Offset from, Offset to) async {
@@ -122,21 +134,18 @@ void main() {
     await tester.tap(find.byTooltip(tr('Pick the pen up: drag on the sheet to draw a wall')));
     await tester.pumpAndSettle();
 
-    await _menu(tester);
+    await _snaps(tester);
     expect(_checked(tester, 'Snap to the grid'), isTrue, reason: 'the grid is on when the page opens');
     await tester.tap(find.text(tr('Snap to the grid')));
     await tester.pumpAndSettle();
-    await _menu(tester);
-    expect(_checked(tester, 'Snap to the grid'), isFalse, reason: 'the menu shows the state it is in');
+    expect(_checked(tester, 'Snap to the grid'), isFalse, reason: 'the switch shows the state it is in');
     // Square too: the angle is its job, and this test is about the grid. With
     // it on, the end of the wall is squared to the start whatever the grid does.
     expect(_checked(tester, 'Square walls: hold the angle'), isTrue);
     await tester.tap(find.text(tr('Square walls: hold the angle')));
     await tester.pumpAndSettle();
-    await _menu(tester);
     expect(_checked(tester, 'Square walls: hold the angle'), isFalse);
-    await tester.tapAt(const Offset(195, 700));
-    await tester.pumpAndSettle();
+    await _closeSnaps(tester);
 
     await _drag(tester, c.center + const Offset(-90, 40), to);
     final Map<String, dynamic> row = wallRows(s.project).single;
@@ -245,9 +254,9 @@ void main() {
         isNot(SnapKind.close));
   });
 
-  testWidgets('the snap switches are on the page, each with its state', (WidgetTester tester) async {
+  testWidgets('every snap is on one page, with its state and what it does', (WidgetTester tester) async {
     await _pump(tester);
-    await _menu(tester);
+    await _snaps(tester);
     for (final String word in <String>[
       'Square walls: hold the angle',
       'Snap to forty-five degrees',
@@ -261,10 +270,15 @@ void main() {
       expect(find.text(tr(word)), findsOneWidget, reason: 'missing switch: $word');
       expect(_checked(tester, word), isTrue, reason: '$word is on when the page opens');
     }
-    // The whole app, not the page: a popup menu lives in the overlay above the
-    // page, and a picture of the page alone would not show the switches.
+    // Every switch says what it does, in half a line: a snap he has to try in
+    // order to understand is a snap he turns off.
+    expect(find.text(tr('a point near a wall lands on the wall itself, not beside it')),
+        findsOneWidget);
+    expect(find.text(tr('the run closes into a room when it comes back to where it started')),
+        findsOneWidget);
+    // The whole app, not the page: a dialog lives in the overlay above it.
     await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/plan_snap_switches.png'));
+        matchesGoldenFile('goldens/plan_snaps_dialog.png'));
   });
 
   testWidgets('the forty-five switch: a drag at 43 degrees is diagonal, and square without it', (
@@ -298,14 +312,12 @@ void main() {
         reason: '43 degrees is nearer 45 than square, so the wall is a diagonal');
 
     // The switch off: the same drag is a square wall.
-    await _menu(tester);
+    await _snaps(tester);
     expect(_checked(tester, 'Snap to forty-five degrees'), isTrue);
     await tester.tap(find.text(tr('Snap to forty-five degrees')));
     await tester.pumpAndSettle();
-    await _menu(tester);
     expect(_checked(tester, 'Snap to forty-five degrees'), isFalse);
-    await tester.tapAt(const Offset(195, 700));
-    await tester.pumpAndSettle();
+    await _closeSnaps(tester);
 
     final Offset from2 = c.center + const Offset(-30, -60);
     await _drag(tester, from2, from2 + const Offset(60, -56));
