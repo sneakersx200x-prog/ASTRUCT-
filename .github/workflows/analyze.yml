@@ -372,18 +372,31 @@ jobs:
           python3 tool/gen_pending_clauses.py --check
 
       - name: the reds the gate knows about are the reds the suite printed
-        # The list in deck/tool/known_reds.txt existed and nothing read it, so
-        # every red run passed and the only thing catching a red was whoever
-        # read the log. This step makes the list a gate, in both directions: a
-        # failing test that is not named there fails the run, and a test named
-        # there that passes fails it too, because a list that only grows hides
-        # the fixes behind it. Runs even when the suite above is red, which is
-        # the case it exists for.
+        # The old list in deck/tool/known_reds.txt named tests that were allowed
+        # to fail, and nothing read it, so every red run passed. What replaced it
+        # is a ceiling: one number in tool/suite_ceiling.txt, and the suite may
+        # not print more failures than that. The ceiling is read against the log
+        # here, and known-reds.md is read against the ceiling - the list says who
+        # the reds are, the ceiling says how many there may be, and a run fails
+        # when either one has drifted away from the suite. Runs even when the
+        # suite above is red, which is the case it exists for.
         if: always()
         run: |
           set -euo pipefail
           CODE=$(cat /tmp/suite.code 2>/dev/null || echo 1)
           python3 tool/suite_ceiling.py /tmp/suite.log tool/suite_ceiling.txt "$CODE"
+          # The ceiling and the list are one number written twice, and for a
+          # while they were not: the ceiling said 186 over a suite with 136 reds,
+          # and known-reds.md was a document nothing read. A number in a file
+          # nothing reads is not a guard. So the list is read here, for its count,
+          # and a file that disagrees with the ceiling fails the run.
+          ROWS=$(grep -cE '^- (`:[0-9]+`|`[^`]+\.dart:[0-9]+`)' known-reds.md || true)
+          CEILING=$(grep -E '^[0-9]+$' tool/suite_ceiling.txt | tail -1 || true)
+          echo "known-reds.md rows: $ROWS / suite ceiling: $CEILING"
+          if [ -z "$ROWS" ] || [ -z "$CEILING" ] || [ "$ROWS" != "$CEILING" ]; then
+            echo '::error::known-reds.md and tool/suite_ceiling.txt do not agree: the list is not describing the suite'
+            exit 1
+          fi
 
       - name: the app opens, on a phone, and the way in is on the first frame
         # Runs even when the suite above is red: "the app does not open" and
