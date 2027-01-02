@@ -218,10 +218,6 @@ What the gate holds, in two places and one direction:
 - `:116` — every element of the reference building has a section the card draws
   SECTIONS columns=0 beams=17 spans=17 of=29 / Expected: <12> / Actual: <0>
 
-### `test/engine/no_sample_building_guard_test.dart`
-
-- `:95` — no project object is parked on a class
-  Expected: empty / Actual: [ / 'lib/engine/input/project/combined_footing_project.dart:37: static CombinedFootingProject read(Project? project) {'
 
 ### `test/engine/project_store_test.dart`
 
